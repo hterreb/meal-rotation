@@ -1,0 +1,83 @@
+import type { ReactNode } from 'react'
+
+export type TabId = 'week' | 'recipes' | 'pantry' | 'list'
+
+// Icons are taken from the design document's tab bar component.
+const svg = (children: ReactNode) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+)
+
+const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
+  {
+    id: 'week',
+    label: 'Week',
+    icon: svg(
+      <>
+        <circle cx="6" cy="7" r="1.9" fill="currentColor" stroke="none" />
+        <path d="M11 7h9" />
+        <circle cx="6" cy="12" r="1.9" fill="currentColor" stroke="none" />
+        <path d="M11 12h9" />
+        <circle cx="6" cy="17" r="1.9" fill="currentColor" stroke="none" />
+        <path d="M11 17h9" />
+      </>,
+    ),
+  },
+  {
+    id: 'recipes',
+    label: 'Recipes',
+    icon: svg(
+      <>
+        <rect x="4.5" y="8" width="15" height="12" rx="2.5" />
+        <path d="M7.5 4.5h9" />
+      </>,
+    ),
+  },
+  {
+    id: 'pantry',
+    label: 'Pantry',
+    icon: svg(
+      <>
+        <rect x="8" y="3" width="8" height="3.5" rx="1" />
+        <rect x="6" y="6.5" width="12" height="14" rx="3" />
+      </>,
+    ),
+  },
+  {
+    id: 'list',
+    label: 'List',
+    icon: svg(
+      <>
+        <path d="M4 7l1.6 1.6L8.5 5.8" />
+        <path d="M12 7h8" />
+        <path d="M4 13l1.6 1.6 2.9-2.8" />
+        <path d="M12 13h8" />
+        <path d="M5 19h1.5" />
+        <path d="M12 19h8" />
+      </>,
+    ),
+  },
+]
+
+export function TabBar({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
+  return (
+    <nav className="tabs" role="tablist" aria-label="Main">
+      {TABS.map((t) => (
+        <button
+          key={t.id}
+          id={`tab-${t.id}`}
+          role="tab"
+          type="button"
+          aria-selected={active === t.id}
+          aria-controls={`panel-${t.id}`}
+          className={active === t.id ? 'tab is-on' : 'tab'}
+          onClick={() => onChange(t.id)}
+        >
+          {t.icon}
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}

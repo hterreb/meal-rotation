@@ -1,0 +1,156 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("./assets/bricolage-grotesque-700.woff") format("woff");
+}
+
+/* Design tokens: meal-rotation-design-document.html, draft 0.1 */
+:root {
+  color-scheme: light;
+  --enamel: #EDF1F0;
+  --paper: #FFFFFF;
+  --ink: #17224D;
+  --pencil: #5E6878;
+  --rule: #D3DAD8;
+  --alert: #B42318;
+  --on-ink: #FFFFFF;
+  --lettering: #17224D; /* text on magnets, both modes */
+
+  --tomato: #FF6B4A;     /* Monday */
+  --carrot: #FF9A2E;     /* Tuesday */
+  --corn: #FFD23F;       /* Wednesday */
+  --basil: #5CCB6B;      /* Thursday */
+  --blueberry: #6EA8FF;  /* Friday */
+  --aubergine: #B08CFF;  /* Saturday */
+  --beetroot: #FF7DB0;   /* Sunday */
+
+  --wash: rgba(23, 34, 77, .07);
+  --shadow-pinned: 0 1px 1px rgba(23, 34, 77, .06), 0 2px 6px rgba(23, 34, 77, .08);
+  --shadow-tray: 0 -6px 24px rgba(23, 34, 77, .12);
+  --shadow-lifted: 0 18px 36px rgba(23, 34, 77, .26), 0 4px 10px rgba(23, 34, 77, .14);
+
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --type-display: 700 32px/36px;
+  --type-title: 700 22px/26px;
+  --type-magnet: 700 13px/13px;
+  --type-headline: 600 17px/22px;
+  --type-body: 400 17px/24px;
+  --type-callout: 400 15px/20px;
+  --type-caption: 400 13px/18px;
+  --type-tab: 600 12px/16px;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --radius-thumb: 8px; --radius-card: 12px; --radius-toast: 14px; --radius-sheet: 24px; --radius-round: 999px;
+  --tap-min: 44px;
+
+  --motion-quick: 120ms; --motion-standard: 200ms; --motion-shuffle: 250ms; --motion-settle: 280ms;
+  --lift-scale: 1.04; --lift-tilt: -2deg; --pull-scale: 1.15;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --enamel: #0F1532;
+    --paper: #1A2350;
+    --ink: #EEF1F7;
+    --pencil: #A9B2C7;
+    --rule: #2E3A6E;
+    --alert: #FF8A7A;
+    --on-ink: #17224D;
+    --wash: rgba(238, 241, 247, .10);
+    --shadow-pinned: 0 1px 1px rgba(0, 0, 0, .30), 0 2px 6px rgba(0, 0, 0, .30);
+    --shadow-tray: 0 -6px 24px rgba(0, 0, 0, .45);
+    --shadow-lifted: 0 18px 36px rgba(0, 0, 0, .60), 0 4px 10px rgba(0, 0, 0, .40);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--enamel);
+  color: var(--ink);
+  font: var(--type-body) var(--font-text);
+  -webkit-text-size-adjust: 100%;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-4) var(--space-4);
+}
+
+.display {
+  margin: 0 0 var(--space-4);
+  font: var(--type-display) var(--font-display);
+  letter-spacing: -.015em;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 40%;
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius-card);
+  color: var(--pencil);
+  font: var(--type-callout) var(--font-text);
+  text-align: center;
+}
+
+.empty p { margin: 0; max-width: 28ch; }
+
+.tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: var(--tap-min);
+  border: 0;
+  background: none;
+  color: var(--pencil);
+  font: var(--type-tab) var(--font-text);
+  cursor: pointer;
+}
+
+.tab svg { width: 24px; height: 24px; }
+.tab.is-on { color: var(--ink); }
+.tab.is-on::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  margin-left: -14px;
+  border-radius: 0 0 3px 3px;
+  background: var(--ink);
+}
+.tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; border-radius: var(--radius-card); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,133 @@
+// Types for every object in spec §10. Field names follow the spec.
+// IDs are strings (crypto.randomUUID()) so records stay portable if sync arrives later.
+// Dates: weekStart is a local calendar date 'YYYY-MM-DD'; timestamps are epoch ms.
+
+/** ISO weekday: 1 = Monday ... 7 = Sunday. Week start for display is a locale concern, not stored. */
+export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export type SourceType = 'url' | 'picture' | 'manual'
+export type Effort = 'quick' | 'normal' | 'slow'
+
+export interface RecipeTags {
+  dishType?: string
+  mainIngredient?: string
+  cuisine?: string
+  effort?: Effort
+}
+
+export interface Recipe {
+  id: string
+  title: string
+  /** Picture bytes stay on the device (IndexedDB holds Blobs). */
+  image?: Blob
+  servings?: number
+  steps: string[]
+  /** Minutes. */
+  totalTime?: number
+  sourceUrl?: string
+  sourceType: SourceType
+  tags: RecipeTags
+}
+
+export interface IngredientLine {
+  id: string
+  recipeId: string
+  /** Always kept, even when the line is matched to an Item. */
+  rawText: string
+  quantity?: number
+  unit?: string
+  itemId?: string
+  /** 0..1 */
+  matchConfidence?: number
+  note?: string
+}
+
+export interface Item {
+  id: string
+  name: string
+  aisle: string
+  synonyms: string[]
+}
+
+export interface RotationSlot {
+  id: string
+  weekday: Weekday
+  /** Ordered favourites served in turn. */
+  recipeIds: string[]
+  /** Index into recipeIds of the next recipe to serve. */
+  nextIndex: number
+}
+
+export type TimeBudget = 'quick' | 'normal' | 'slow'
+
+export interface DayProfile {
+  weekday: Weekday
+  timeBudget: TimeBudget
+}
+
+export type DayStatus = 'planned' | 'skipped' | 'cooked'
+
+export interface PlannedDay {
+  weekday: Weekday
+  recipeId?: string
+  status: DayStatus
+}
+
+export interface WeekPlan {
+  weekStart: string
+  days: PlannedDay[]
+}
+
+export type SuggestionOutcome = 'accepted' | 'dismissed' | 'replaced'
+
+export interface SuggestionFeedback {
+  id: string
+  weekStart: string
+  weekday: Weekday
+  recipeId: string
+  outcome: SuggestionOutcome
+}
+
+export type PantryState = 'in stock' | 'out'
+export type PantrySource = 'staple' | 'manual' | 'scan'
+
+export interface PantryItem {
+  itemId: string
+  state: PantryState
+  isStaple: boolean
+  source: PantrySource
+  updatedAt: number
+}
+
+export interface PantryScanFind {
+  itemId: string
+  /** 0..1 */
+  confidence: number
+  confirmed: boolean
+}
+
+/** Photos are not stored, only the result. */
+export interface PantryScan {
+  id: string
+  scannedAt: number
+  photoCount: number
+  finds: PantryScanFind[]
+}
+
+export type ListLineOrigin = 'auto' | 'manual'
+
+export interface ShoppingListLine {
+  itemId: string
+  quantity?: number
+  unit?: string
+  recipeIds: string[]
+  checked: boolean
+  origin: ListLineOrigin
+}
+
+export interface ShoppingList {
+  weekStart: string
+  /** epoch ms, unset until sent to Bring! */
+  exportedAt?: number
+  lines: ShoppingListLine[]
+}
