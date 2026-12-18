@@ -1,6 +1,6 @@
 # Meal Chaser — product spec
 
-Draft v0.5 · 18 December 2026
+Draft v0.6 · 19 December 2026
 
 Meal Chaser is a lightweight app that pins your favourite recipes to weekdays, suggests what fits each day, checks the plan against your pantry and sends whatever is missing to a Bring! shopping list.
 
@@ -110,7 +110,7 @@ Both import paths end on the same review screen, where every field can be correc
 
 **From a URL**
 
-- Entry points: paste a link in the app, or share a page to the app from the browser.
+- Entry points: paste a link in the app, or share a page to the app from the browser. Sharing into a web app works on Android only. On iOS the user pastes the link.
 - The app reads the page’s schema.org Recipe data (JSON-LD or microdata) first and falls back to AI extraction of the page text when none exists.
 - Captured fields: title, picture, servings, ingredients, steps, total time and the source link.
 
@@ -135,7 +135,7 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 
 **Pantry**
 
-- Onboarding seeds about 30 common staples such as salt, oil, flour and rice; the user removes what they do not keep, or scans their shelves instead.
+- Onboarding seeds about 30 common staples such as salt, oil, flour and rice; the user removes what they do not keep, or scans their shelves instead. Skip in onboarding leaves the pantry empty; the Pantry tab offers the staples later.
 - Staples count as in stock until marked out.
 - Ingredient names map to one canonical item (“extra virgin olive oil” maps to olive oil), and a manual link is remembered.
 - Items marked out sort to the top of the pantry screen.
@@ -211,7 +211,7 @@ Each recipe gets a fit score for each day, computed on the device from six facto
 
 Pantry match, the pantry check and the shopping list all depend on linking each ingredient line to the right item.
 
-- At import, AI links each ingredient line to a canonical item across synonyms, plurals, brands and languages: “passata”, “strained tomatoes” and “passierte Tomaten” are one item.
+- At save, the on-device matcher links each ingredient line to a canonical item across synonyms, plurals, brands and languages: “passata”, “strained tomatoes” and “passierte Tomaten” are one item. Only the lines it cannot link go to the AI. If the AI call fails or times out, or the device is offline, those lines stay unmatched.
 - Each link carries a confidence. Below the threshold the line stays unmatched and goes onto the shopping list as written.
 - Precision comes before coverage, because a wrong link can hide an item the user needs to buy.
 - The weekly pantry check shows every matched item for confirmation, and a manual correction applies to all recipes.
@@ -220,7 +220,7 @@ Pantry match, the pantry check and the shopping list all depend on linking each 
 **Rules**
 
 - **Suggest, never decide.** Nothing changes on the board or in the rotation without a tap or a drop. The weekly proposal still follows the rotation order.
-- **AI runs only on demand.** The model is called at import, for tags and ingredient links, and on a pantry scan. Scoring runs on the device, so suggestions appear at once, work offline and add no cost per suggestion.
+- **AI runs only on demand.** The model is called at import, for tags and for ingredient lines the device cannot link, and on a pantry scan. Scoring runs on the device, so suggestions appear at once, work offline and add no cost per suggestion.
 - **History stays on the device.** The stored pantry state and cooking history are never sent to an AI model. The model sees only recipe text and pictures at import, and pantry photos during a scan.
 - **Dismissals count.** Dismissing a suggestion lowers that recipe-and-day pairing.
 - **Off switch.** With suggestions switched off, the app behaves as described in section 4.
@@ -254,7 +254,7 @@ https://api.getbring.com/rest/bringrecipes/deeplink?url=<encoded page URL>&sourc
 - Quantities are merged before export. A Mealie user reported in 2023 that Bring! joins amounts as text when the same item arrives from several recipes.
 - `baseQuantity` and `requestedQuantity` carry the same value, so Bring! does not rescale the merged amounts.
 - A single recipe can also be sent to Bring! from its detail screen.
-- If Bring! is not installed or the hand-off fails, the in-app list stays usable and can be copied as text.
+- The app cannot tell whether Bring! opened. The in-app list always stays usable and can be copied as text. A failed export request names its cause (no connection or a server error); it does not guess that Bring! is missing.
 
 **Why no direct sync.** Libraries that read and write Bring! lists, such as bring-api, describe themselves as unofficial and sign in with the user’s Bring! email and password. Home Assistant’s Bring! integration needs the same credentials, and users who signed up with Apple or Google must set a password first. Storing those credentials is a security liability, and an unofficial endpoint can change without notice.
 
@@ -289,7 +289,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 | RotationSlot | One weekday’s ordered favourites | weekday, recipeIds, pointer to the next recipe |
 | DayProfile | A weekday’s time budget | weekday, timeBudget (quick, normal, slow) |
 | WeekPlan | The concrete plan for one week | weekStart; per day: recipeId, status (planned, skipped, cooked) |
-| SuggestionFeedback | What the user did with a suggestion | weekStart, weekday, recipeId, outcome (accepted, dismissed, replaced) |
+| SuggestionFeedback | What the user did with a suggestion | weekStart, weekday, recipeId, outcome (accepted, dismissed, replaced, skipped, swapped) |
 | PantryItem | What is at home | itemId, state (in stock, out), isStaple, source (staple, manual, scan), updatedAt |
 | PantryScan | One photo scan and its result; photos are not stored | scannedAt, photoCount; per find: itemId, confidence, confirmed |
 | ShoppingList | The missing items for one week | weekStart, exportedAt; per line: itemId, quantity, unit, recipeIds, checked, origin (auto, manual) |
