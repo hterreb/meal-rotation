@@ -11,17 +11,80 @@ function onKey(e: KeyboardEvent) {
   top()
 }
 
-/** Register a sheet for the Escape key while it is mounted. Only the topmost sheet reacts. */
+// History: while any sheet is open, one history entry sits on top, so the Android Back gesture
+// closes the topmost sheet instead of the app. Closing by tap or Escape steps that entry back.
+let entry = false // our entry is the current history entry
+let pendingBack: ReturnType<typeof setTimeout> | undefined
+let ignorePops = 0
+let keepEntry = false
+
+function onPop() {
+  if (ignorePops > 0) {
+    ignorePops--
+    return
+  }
+  entry = false
+  const top = stack[stack.length - 1]
+  if (!top) return
+  if (stack.length > 1) {
+    history.pushState({ sheet: true }, '') // the sheets below stay open and keep their entry
+    entry = true
+  }
+  top()
+}
+
+function claimEntry() {
+  if (pendingBack !== undefined) {
+    clearTimeout(pendingBack) // a sheet closed and another opened at once (or StrictMode remount): reuse the entry
+    pendingBack = undefined
+  }
+  if (!entry) {
+    history.pushState({ sheet: true }, '')
+    entry = true
+  }
+}
+
+function releaseEntry() {
+  // Deferred, so a sheet that opens right after this one closes can take the entry over.
+  pendingBack = setTimeout(() => {
+    pendingBack = undefined
+    if (stack.length > 0 || !entry) return
+    if (keepEntry) {
+      keepEntry = false
+      return
+    }
+    entry = false
+    ignorePops++
+    history.back()
+  }, 0)
+}
+
+/**
+ * Call before closing a sheet for a navigation away (the Bring! deeplink): the close then leaves
+ * the history entry in place, because a history step back would cancel that navigation.
+ */
+export function keepHistoryOnClose(): void {
+  keepEntry = true
+}
+
+/** Register a sheet for the Escape key and the Back gesture while it is mounted. Only the topmost sheet reacts. */
 export function useSheetEscape(onClose: () => void): void {
   const ref = useRef(onClose)
   ref.current = onClose
   useEffect(() => {
-    const entry = () => ref.current()
-    stack.push(entry)
-    if (stack.length === 1) document.addEventListener('keydown', onKey)
+    const close = () => ref.current()
+    stack.push(close)
+    if (stack.length === 1) {
+      document.addEventListener('keydown', onKey)
+      window.addEventListener('popstate', onPop)
+    }
+    claimEntry()
     return () => {
-      stack.splice(stack.indexOf(entry), 1)
-      if (stack.length === 0) document.removeEventListener('keydown', onKey)
+      stack.splice(stack.indexOf(close), 1)
+      if (stack.length === 0) {
+        document.removeEventListener('keydown', onKey)
+        releaseEntry()
+      }
     }
   }, [])
 }

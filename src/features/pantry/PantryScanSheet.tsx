@@ -22,7 +22,7 @@ const rememberPrivacy = () => {
   try { localStorage.setItem(PRIVACY_FLAG, '1') } catch { /* private mode: show the notice again next time */ }
 }
 
-const ERROR_KEYS = ['ai_quota_exhausted', 'ai_failed', 'rate_limited', 'turnstile_failed', 'too_large', 'network'] as const
+const ERROR_KEYS = ['ai_quota_exhausted', 'ai_busy', 'ai_failed', 'rate_limited', 'turnstile_failed', 'too_large', 'network'] as const
 function errorKey(e: unknown): TextKey {
   const code = e instanceof ApiError ? e.code : undefined
   return (ERROR_KEYS as readonly string[]).includes(code ?? '') ? (`pantry.error.${code}` as TextKey) : 'pantry.error.generic'

@@ -25,3 +25,27 @@ test('switching to Deutsch translates the UI and persists', async ({ page, openS
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await expect(page.getByRole('button', { name: 'Diese Woche', exact: true })).toBeVisible() // This week / Rotation switch
 })
+
+test('the Back gesture closes the topmost sheet, not the app', async ({ page, openSeeded }) => {
+  await openSeeded(BOARD_SEED)
+  const weekTab = page.getByRole('navigation').getByRole('button', { name: 'Week' })
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await settings.getByRole('button', { name: 'Privacy policy' }).click()
+  const privacy = page.getByRole('dialog', { name: /Privacy/ })
+  await expect(privacy).toBeVisible()
+
+  await page.goBack() // Privacy closes, Settings stays
+  await expect(privacy).toBeHidden()
+  await expect(settings).toBeVisible()
+  await page.goBack() // Settings closes, the app stays
+  await expect(settings).toBeHidden()
+  await expect(weekTab).toBeVisible()
+
+  // Closing by tap removes the history entry again, so the next Back is not swallowed.
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await expect(settings).toBeHidden()
+  await expect.poll(() => page.evaluate(() => (history.state as { sheet?: boolean } | null)?.sheet ?? false)).toBe(false)
+  await expect(weekTab).toBeVisible()
+})

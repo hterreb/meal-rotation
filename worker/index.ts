@@ -307,7 +307,11 @@ export default Sentry.withSentry((env: Env) => sentryOptions(env), {
     try {
       res = await route(request, env, ctx, pathname)
     } catch (e) {
-      if (e instanceof HttpError) res = errorResponse(e.code)
+      if (e instanceof HttpError) {
+        // The operator needs to know when the free daily AI allocation runs out. Code only, no user data.
+        if (e.code === 'ai_quota_exhausted') Sentry.captureMessage('ai_quota_exhausted', 'warning')
+        res = errorResponse(e.code)
+      }
       else {
         // Never log request bodies, photos or messages; only the error class. The client sees a generic 500 (it maps to "network").
         console.error('unhandled', e instanceof Error ? e.name : 'error')

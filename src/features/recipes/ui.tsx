@@ -76,12 +76,13 @@ export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: {
 }
 
 type ErrKey =
-  | 'recipes.error.offline' | 'recipes.error.quota' | 'recipes.error.aiFailed' | 'recipes.error.rate' | 'recipes.error.turnstile' | 'recipes.error.fetch'
+  | 'recipes.error.offline' | 'recipes.error.quota' | 'recipes.error.busy' | 'recipes.error.aiFailed' | 'recipes.error.rate' | 'recipes.error.turnstile' | 'recipes.error.fetch'
   | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.image' | 'recipes.error.generic'
 
 const ERROR_KEY: Record<string, ErrKey> = {
   network: 'recipes.error.offline',
   ai_quota_exhausted: 'recipes.error.quota',
+  ai_busy: 'recipes.error.busy',
   ai_failed: 'recipes.error.aiFailed',
   rate_limited: 'recipes.error.rate',
   turnstile_failed: 'recipes.error.turnstile',

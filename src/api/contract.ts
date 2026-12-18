@@ -18,6 +18,7 @@ export type ApiErrorCode =
   | 'turnstile_failed'
   | 'rate_limited'
   | 'ai_quota_exhausted'
+  | 'ai_busy'
   | 'ai_failed'
   | 'fetch_failed'
   | 'no_recipe'

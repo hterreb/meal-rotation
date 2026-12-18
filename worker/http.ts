@@ -11,6 +11,7 @@ export const STATUS: Record<ApiErrorCode, number> = {
   turnstile_failed: 403,
   rate_limited: 429,
   ai_quota_exhausted: 503,
+  ai_busy: 503,
   ai_failed: 502,
   fetch_failed: 502,
   no_recipe: 422,

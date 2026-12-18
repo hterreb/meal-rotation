@@ -140,6 +140,7 @@ describe('Bring! signing', () => {
     expect(data.recipeYield).toBe('4')
     expect(html).not.toContain('<b>')
     expect(renderGone().status).toBe(410)
+    expect(await renderGone().text()).toContain('<a href="/">Open Meal Chaser</a>')
   })
   it('builds the deeplink', () => {
     expect(deeplinkFor('https://meal.chaser.page/bring/a.b', 4)).toBe(
@@ -222,8 +223,10 @@ describe('security hardening', () => {
     expect(sniffImage(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>'))).toBeNull()
     expect(sniffImage(new TextEncoder().encode('GIF89a.........................'))).toBeNull()
   })
-  it('maps AI errors: quota stays quota, everything else is ai_failed and never leaks the message', () => {
+  it('maps AI errors: quota stays quota, capacity is busy, everything else is ai_failed and never leaks the message', () => {
     expect(() => mapAiError(new Error('4006: daily free allocation exceeded'))).toThrowError(expect.objectContaining({ code: 'ai_quota_exhausted' }))
+    expect(() => mapAiError(new Error('3040: Capacity temporarily exceeded'))).toThrowError(expect.objectContaining({ code: 'ai_busy', status: 503 }))
+    expect(() => mapAiError(new Error('429 Too Many Requests'))).toThrowError(expect.objectContaining({ code: 'ai_busy' }))
     try { mapAiError(new Error('secret upstream body')) } catch (e) {
       expect(e).toMatchObject({ code: 'ai_failed', status: 502 })
       expect(JSON.stringify(e)).not.toContain('secret')

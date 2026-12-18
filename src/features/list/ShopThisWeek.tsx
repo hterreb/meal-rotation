@@ -7,7 +7,7 @@ import { db } from '../../db/db'
 import { applyPantryAnswers, loadPantryCheck, refreshShoppingList } from '../../db/list'
 import { weekStartFor } from '../../domain/rotation'
 import type { PantryCheckItem } from '../../domain/shoppingList'
-import { useSheet } from '../../components/sheetStack'
+import { keepHistoryOnClose, useSheet } from '../../components/sheetStack'
 import { formatDate, useT } from '../../i18n'
 import { CloseIcon } from '../../components/icons'
 import { downscale } from '../pantry/image'
@@ -63,6 +63,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
       onShowList?.()
       const title = t('list.week', { date: formatDate(lang, week, { day: 'numeric', month: 'long' }) })
       const deeplink = await sendWeekToBring(week, title, lang)
+      keepHistoryOnClose() // a history step back would cancel the Bring! navigation
       onClose()
       location.href = deeplink
     } catch (e) {

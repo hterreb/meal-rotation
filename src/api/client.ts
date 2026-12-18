@@ -19,7 +19,7 @@ export type { ImportedRecipe }
 
 export type ApiErrorKind = ApiErrorCode | 'network'
 const KNOWN: readonly ApiErrorKind[] = [
-  'turnstile_failed', 'rate_limited', 'ai_quota_exhausted', 'ai_failed', 'fetch_failed', 'no_recipe', 'bad_request', 'too_large', 'network',
+  'turnstile_failed', 'rate_limited', 'ai_quota_exhausted', 'ai_busy', 'ai_failed', 'fetch_failed', 'no_recipe', 'bad_request', 'too_large', 'network',
 ]
 
 export class ApiError extends Error {

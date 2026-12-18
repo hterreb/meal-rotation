@@ -107,9 +107,9 @@ export function deeplinkFor(pageUrl: string, servings: number): string {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-const COPY: Record<Lang, { items: string; author: string; expiredTitle: string; expired: string; servings: string }> = {
-  en: { items: 'Shopping list', author: 'Meal Chaser', expiredTitle: 'Link expired', expired: 'This shopping list link has expired. Send the list from Meal Chaser again.', servings: 'servings' },
-  de: { items: 'Einkaufsliste', author: 'Meal Chaser', expiredTitle: 'Link abgelaufen', expired: 'Dieser Einkaufslisten-Link ist abgelaufen. Sende die Liste erneut aus Meal Chaser.', servings: 'Portionen' },
+const COPY: Record<Lang, { items: string; author: string; expiredTitle: string; expired: string; back: string; servings: string }> = {
+  en: { items: 'Shopping list', author: 'Meal Chaser', expiredTitle: 'Link expired', expired: 'This shopping list link has expired. Send the list from Meal Chaser again.', back: 'Open Meal Chaser', servings: 'servings' },
+  de: { items: 'Einkaufsliste', author: 'Meal Chaser', expiredTitle: 'Link abgelaufen', expired: 'Dieser Einkaufslisten-Link ist abgelaufen. Sende die Liste erneut aus Meal Chaser.', back: 'Meal Chaser öffnen', servings: 'Portionen' },
 }
 
 const PAGE_HEADERS = {
@@ -146,7 +146,7 @@ export function renderBringPage(p: BringPayload, origin: string): Response {
 export function renderGone(lang: Lang = 'en'): Response {
   const c = COPY[lang]
   return new Response(
-    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>${c.expiredTitle}</title></head><body><h1>${c.expiredTitle}</h1><p>${c.expired}</p></body></html>`,
+    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>${c.expiredTitle}</title></head><body><h1>${c.expiredTitle}</h1><p>${c.expired}</p><p><a href="/">${c.back}</a></p></body></html>`,
     { status: 410, headers: PAGE_HEADERS },
   )
 }

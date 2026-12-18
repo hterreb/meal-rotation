@@ -13,10 +13,11 @@ type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { u
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', de: 'German' }
 
-/** Maps Workers AI failures to our error codes. Quota and daily-limit errors become ai_quota_exhausted; everything else is ai_failed. The message is never forwarded. */
+/** Maps Workers AI failures to our error codes. The daily free allocation is ai_quota_exhausted (try tomorrow); short capacity or rate errors are ai_busy (try in a minute); everything else is ai_failed. The message is never forwarded. */
 export function mapAiError(e: unknown): never {
   const msg = e instanceof Error ? e.message : String(e)
-  if (/allocation|neurons|quota|4006|3036|rate.?limit|too many requests|capacity/i.test(msg)) throw fail('ai_quota_exhausted')
+  if (/allocation|neurons|quota|4006|3036/i.test(msg)) throw fail('ai_quota_exhausted')
+  if (/rate.?limit|too many requests|capacity|3040/i.test(msg)) throw fail('ai_busy')
   throw fail('ai_failed')
 }
 
