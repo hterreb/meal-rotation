@@ -1,0 +1,53 @@
+// Shared pieces of the "Recipe card" (design doc, Components): thumbnail with initial fallback, and the meta line
+// (time, effort, pantry match). Week cards and the Recipes grid both use them; each keeps its own layout.
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Recipe } from '../db/types'
+import { effortOf } from '../domain/suggest'
+import { useT, type TextKey } from '../i18n'
+import './recipe-card.css'
+
+type T = (key: TextKey, params?: Record<string, string | number>) => string
+
+export function minutesText(t: T, minutes: number | undefined): string | undefined {
+  if (!minutes) return undefined
+  return minutes >= 60 && minutes % 60 === 0 ? t('week.hours', { n: minutes / 60 }) : t('week.minutes', { n: minutes })
+}
+
+function useObjectUrl(blob: Blob | undefined): string | undefined {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    if (!blob) return setUrl(undefined)
+    const u = URL.createObjectURL(blob)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [blob])
+  return url
+}
+
+/** Recipe picture, or the first letter on a wash when there is none. A `size` gives a fixed square; without it the CSS class sizes it. */
+export function RecipeThumb({ recipe, size, className }: { recipe: Recipe; size?: number; className?: string }) {
+  const url = useObjectUrl(recipe.image)
+  const style = size ? { width: size, height: size } : undefined
+  const cls = (base: string) => [base, className].filter(Boolean).join(' ')
+  return url ? (
+    <img className={cls('thumb')} src={url} alt="" style={style} draggable={false} />
+  ) : (
+    <span className={cls('thumb thumb--letter')} style={size ? { ...style, fontSize: size * 0.42 } : undefined} aria-hidden="true">
+      {recipe.title.trim().charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
+/** Time, effort (translated) and pantry match, as small spans. Wrap them in the layout's own meta element. */
+export function RecipeMeta({ recipe, match, showEffort, lead }: { recipe: Recipe; match?: { have: number; total: number }; showEffort?: boolean; lead?: ReactNode }) {
+  const { t } = useT()
+  const time = minutesText(t, recipe.totalTime)
+  return (
+    <>
+      {lead}
+      {time && <span>{time}</span>}
+      {showEffort && <span>{t(`recipes.effort.${effortOf(recipe)}`)}</span>}
+      {match && match.total > 0 && <span>{t('week.atHome', { have: match.have, total: match.total })}</span>}
+    </>
+  )
+}

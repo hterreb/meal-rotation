@@ -1,0 +1,80 @@
+/* Pantry tab and scan sheet. Rows, checks and buttons follow the design document's components. */
+
+.p-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap-min); padding: 0 var(--space-6);
+  border: 0; border-radius: var(--radius-round);
+  background: var(--ink); color: var(--on-ink);
+  font: 600 17px/22px var(--font-text); cursor: pointer; white-space: nowrap;
+}
+.p-btn svg { width: 20px; height: 20px; }
+.p-btn--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.p-btn--small { padding: 0 var(--space-4); }
+.p-btn:disabled { opacity: .45; cursor: not-allowed; }
+.p-btn:focus-visible, .p-row:focus-visible, .p-icon:focus-visible, .p-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.p-note { margin: var(--space-2) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.p-error { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--wash); color: var(--alert); font: var(--type-callout) var(--font-text); }
+
+.p-search { margin: var(--space-4) 0 var(--space-2); }
+.p-search input {
+  width: 100%; height: var(--tap-min); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-round); background: var(--paper); color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule); font: var(--type-body) var(--font-text);
+}
+.p-search input::placeholder { color: var(--pencil); }
+
+.p-group { margin: var(--space-4) 0 0; }
+.p-group h2 { margin: 0; padding: var(--space-2) 0; color: var(--pencil); font: var(--type-tab) var(--font-text); text-transform: uppercase; letter-spacing: .06em; }
+.p-list { margin: 0; padding: 0; list-style: none; }
+
+.p-row {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 48px; padding: 0;
+  border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink);
+  font: var(--type-body) var(--font-text); text-align: left; cursor: pointer;
+}
+.p-row-main { flex: 1; min-width: 0; padding: 5px 0; }
+.p-row-title { display: block; }
+.p-row-sub { display: block; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.p-row-end { display: flex; align-items: center; color: var(--pencil); font: var(--type-callout) var(--font-text); white-space: nowrap; }
+.p-row.is-out .p-row-title { color: var(--pencil); }
+.p-check {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--on-ink);
+}
+.p-check.is-on { background: var(--ink); }
+.p-check.is-off { box-shadow: none; border: 1.5px dashed var(--pencil); }
+.p-check svg { width: 15px; height: 15px; stroke-width: 2.5; }
+.p-check.is-add { box-shadow: none; color: var(--ink); }
+.p-check.is-add svg { width: 20px; height: 20px; stroke-width: 1.75; }
+
+/* Scan sheet */
+.p-sheet {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  background: var(--enamel); color: var(--ink);
+}
+.p-sheet-inner { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 640px; margin: 0 auto; }
+.p-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-2); }
+.p-sheet-top h2 { margin: 0; font: var(--type-title) var(--font-display); }
+.p-icon { display: grid; place-items: center; width: var(--tap-min); height: var(--tap-min); border: 0; border-radius: 50%; background: var(--wash); color: var(--ink); cursor: pointer; }
+.p-icon svg { width: 22px; height: 22px; }
+.p-sheet-body { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-4); }
+.p-sheet-foot { flex: none; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--paper); }
+.p-card { padding: var(--space-4); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-pinned); }
+.p-card h3 { margin: 0 0 var(--space-2); font: var(--type-headline) var(--font-text); }
+.p-card p { margin: 0 0 var(--space-4); color: var(--pencil); font: var(--type-callout) var(--font-text); }
+.p-tip { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--wash); font: var(--type-callout) var(--font-text); }
+.p-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.p-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin: var(--space-4) 0 var(--space-2); padding: 0; list-style: none; }
+.p-thumb { position: relative; aspect-ratio: 1; border-radius: var(--radius-thumb); overflow: hidden; background: var(--wash); }
+.p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.p-thumb button { position: absolute; top: 4px; right: 4px; width: var(--tap-min); height: var(--tap-min); display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+.p-thumb button span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--on-ink); }
+.p-thumb svg { width: 16px; height: 16px; }
+.p-busy { display: grid; place-items: center; gap: var(--space-4); min-height: 50%; color: var(--pencil); font: var(--type-callout) var(--font-text); text-align: center; }
+.p-spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: var(--ink); animation: p-spin 900ms linear infinite; }
+@keyframes p-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .p-spin { animation: none !important; border-top-color: var(--rule); } }
+.p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.p-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }

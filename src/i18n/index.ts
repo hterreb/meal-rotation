@@ -3,7 +3,7 @@ import { useSettings } from '../db/settings'
 import { detectLanguage, translate, translatePlural, type Language, type Params } from './core'
 import type { TextKey } from './en'
 
-export { APP_NAME } from '../config'
+export { APP_NAME } from '../config/app'
 export { detectLanguage, interpolate, translate, translatePlural, type Language, type Params } from './core'
 export { formatDate, weekdayName } from './format'
 export type { TextKey } from './en'

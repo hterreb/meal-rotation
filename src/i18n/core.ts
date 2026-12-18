@@ -1,4 +1,4 @@
-import { APP_NAME } from '../config'
+import { APP_NAME } from '../config/app'
 import { de } from './de'
 import { en, type TextKey } from './en'
 

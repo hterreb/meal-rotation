@@ -1,19 +1,33 @@
 import { useState } from 'react'
 import { TabBar, type TabId } from './components/TabBar'
 import { EmptyState } from './components/EmptyState'
+import { AppHeader } from './components/AppHeader'
+import { ListScreen } from './features/list'
 import { useHtmlLang, useT } from './i18n'
+import { OnboardingGate } from './features/onboarding'
+import { SettingsSheet } from './features/settings'
+import { OpenSettingsContext } from './components/AppHeader'
+import { PantryTab } from './features/pantry'
+import { RecipesTab, hasSharedUrl } from './features/recipes'
+import { WeekTab } from './features/week'
 
 export function App() {
-  const [tab, setTab] = useState<TabId>('week')
+  const [tab, setTab] = useState<TabId>(() => (hasSharedUrl() ? 'recipes' : 'week'))
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const { t } = useT()
   useHtmlLang()
   return (
+    <OnboardingGate>
+    <OpenSettingsContext.Provider value={() => setSettingsOpen(true)}>
     <div className="app">
-      <main className="screen" id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <h1 className="display">{t(`${tab}.title`)}</h1>
-        <EmptyState message={t(`${tab}.empty`)} />
+      <main className={tab === 'week' ? 'screen screen--board' : 'screen'} id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === 'week' ? <WeekTab onShowList={() => setTab('list')} /> : tab === 'list' ? <ListScreen /> : tab === 'recipes' ? <RecipesTab /> : tab === 'pantry' ? <PantryTab /> : (<><AppHeader title={t(`${tab}.title`)} />
+        <EmptyState message={t(`${tab}.empty`)} /></>)}
       </main>
       <TabBar active={tab} onChange={setTab} />
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
     </div>
+    </OpenSettingsContext.Provider>
+    </OnboardingGate>
   )
 }

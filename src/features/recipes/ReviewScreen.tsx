@@ -1,0 +1,178 @@
+// One review screen for link import, picture import and typing a recipe in (spec §5).
+import { useRef, useState } from 'react'
+import { setRecipeOnWeekday } from '../../db/recipes'
+import { CATALOG } from '../../domain/catalog'
+import { useT, weekdayName } from '../../i18n'
+import type { Weekday } from '../../db/types'
+import type { Suggestion } from '../../domain/suggest'
+import { composeRaw, newKey, withQty, withServings, type LineDraft, type RecipeDraft } from './draft'
+import { downscale, useObjectUrl } from './images'
+import { suggestDay, saveDraft } from './save'
+import { TagsEditor } from './TagsEditor'
+import { icons, Sheet, WEEKDAY_COLOR } from './ui'
+
+const ITEM_NAME = new Map(CATALOG.map((c) => [c.id, c]))
+
+export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDraft; onClose: () => void; onSaved?: (id: string) => void }) {
+  const { t, lang } = useT()
+  const [draft, setDraft] = useState(initial)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState<{ id: string; suggestion?: Suggestion } | null>(null)
+  const [added, setAdded] = useState<Weekday | null>(null)
+  const pic = useRef<HTMLInputElement>(null)
+  const imageUrl = useObjectUrl(draft.image)
+  const isEdit = initial.id !== undefined
+  const low = (f: string) => draft.low.includes(f)
+  const set = <K extends keyof RecipeDraft>(k: K, v: RecipeDraft[K]) => setDraft((d) => ({ ...d, [k]: v }))
+  const setLine = (key: string, patch: Partial<LineDraft>) => setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }))
+  const canSave = draft.title.trim().length > 0 && !saving
+
+  async function save() {
+    if (!canSave) return
+    setSaving(true)
+    try {
+      const id = await saveDraft(draft, lang)
+      onSaved?.(id)
+      if (isEdit) {
+        onClose()
+        return
+      }
+      setSaved({ id, suggestion: await suggestDay(id, lang).catch(() => undefined) })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function addTo(weekday: Weekday) {
+    if (!saved) return
+    await setRecipeOnWeekday(saved.id, weekday, true)
+    setAdded(weekday)
+  }
+
+  async function pickImage(files: FileList | null) {
+    const f = files?.[0]
+    if (f) set('image', await downscale(f))
+  }
+
+  if (saved) {
+    const s = saved.suggestion
+    const canAdd = !added && !!s
+    // One primary button: "Add to <weekday>". Done is the quiet one, and the only button when there is nothing to add.
+    const footer = (
+      <div className="r-actions r-actions--col">
+        {canAdd ? <button type="button" className="r-btn" onClick={() => addTo(s.weekday)}>{t('recipes.addTo', { weekday: weekdayName(lang, s.weekday) })}</button> : null}
+        <button type="button" className={canAdd ? 'r-btn r-btn--quiet' : 'r-btn'} onClick={onClose}>{t('recipes.done')}</button>
+      </div>
+    )
+    return (
+      <Sheet title={t('recipes.saved.title')} onClose={onClose} compact footer={footer}>
+        <p className="r-saved-name">{draft.title.trim()}</p>
+        {added ? (
+          <p className="r-note" role="status">{t('recipes.saved.added', { weekday: weekdayName(lang, added) })}</p>
+        ) : s ? (
+          <div className="r-suggest">
+            <span className="r-magnet r-magnet--lg" style={{ background: WEEKDAY_COLOR[s.weekday] }} aria-hidden="true">{weekdayName(lang, s.weekday, 'short').slice(0, 2)}</span>
+            <div>
+              <p className="r-suggest-head">{t('recipes.saved.fits', { weekday: weekdayName(lang, s.weekday) })}</p>
+              <p className="r-note">{reasonText(s, t, lang)}</p>
+            </div>
+          </div>
+        ) : null}
+      </Sheet>
+    )
+  }
+
+  const lineRows = draft.lines.map((l) => (
+    <li key={l.key} className="r-line">
+      <div className="r-line-row">
+        <input className="r-input r-qty" inputMode="decimal" aria-label={t('recipes.line.quantity')} placeholder={t('recipes.line.quantity')} value={l.qty} onChange={(e) => setDraft((d) => withQty(d, l.key, e.target.value))} />
+        <input className="r-input r-unit" aria-label={t('recipes.line.unit')} placeholder={t('recipes.line.unit')} value={l.unit} onChange={(e) => setLine(l.key, { unit: e.target.value })} />
+        <input className="r-input r-item" aria-label={t('recipes.line.item')} placeholder={t('recipes.line.item')} value={l.item} onChange={(e) => setLine(l.key, { item: e.target.value })} />
+        <button type="button" className="r-iconbtn" aria-label={t('recipes.line.remove', { line: composeRaw(l) || '-' })} onClick={() => set('lines', draft.lines.filter((x) => x.key !== l.key))}>
+          {icons.close}
+        </button>
+      </div>
+      <input className="r-input r-note-in" aria-label={t('recipes.line.note')} placeholder={t('recipes.line.note')} value={l.note} onChange={(e) => setLine(l.key, { note: e.target.value })} />
+    </li>
+  ))
+
+  return (
+    <Sheet
+      title={isEdit ? t('recipes.review.editTitle') : t('recipes.review.title')}
+      onClose={onClose}
+      footer={
+        <button type="button" className="r-btn" disabled={!canSave} onClick={save}>
+          {saving ? t('recipes.saving') : t('recipes.save')}
+        </button>
+      }
+    >
+      {draft.low.length > 0 ? <p className="r-note r-low-banner">{t('recipes.review.lowHint')}</p> : null}
+
+      <label className="r-field">
+        <span className="r-label">{t('recipes.field.title')}</span>
+        <input className={low('title') ? 'r-input is-low' : 'r-input'} value={draft.title} onChange={(e) => set('title', e.target.value)} autoComplete="off" />
+      </label>
+
+      <div className="r-field">
+        <span className="r-label">{t('recipes.field.picture')}</span>
+        <div className="r-pic-row">
+          {imageUrl ? <img className="r-pic" src={imageUrl} alt="" /> : <span className="r-pic r-pic--none" aria-hidden="true">{icons.camera}</span>}
+          <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => pic.current?.click()}>
+            {draft.image ? t('recipes.picture.replace') : t('recipes.picture.add')}
+          </button>
+          {draft.image ? (
+            <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => set('image', undefined)}>
+              {t('recipes.picture.remove')}
+            </button>
+          ) : null}
+          <input ref={pic} type="file" accept="image/*" hidden onChange={(e) => { void pickImage(e.target.files); e.target.value = '' }} />
+        </div>
+      </div>
+
+      <div className="r-two">
+        <label className="r-field">
+          <span className="r-label">{t('recipes.field.servings')}</span>
+          <input className={low('servings') ? 'r-input is-low' : 'r-input'} inputMode="numeric" value={draft.servings} onChange={(e) => setDraft((d) => withServings(d, e.target.value, lang))} />
+        </label>
+        <label className="r-field">
+          <span className="r-label">{t('recipes.field.time')}</span>
+          <input className={low('totalTime') ? 'r-input is-low' : 'r-input'} inputMode="numeric" value={draft.time} onChange={(e) => set('time', e.target.value)} />
+        </label>
+      </div>
+
+      <fieldset className={low('ingredients') ? 'r-fieldset is-low' : 'r-fieldset'}>
+        <legend className="r-label">{t('recipes.field.ingredients')}</legend>
+        <ul className="r-lines">{lineRows}</ul>
+        <button type="button" className="r-add" onClick={() => set('lines', [...draft.lines, { key: newKey(), rawText: '', qty: '', unit: '', item: '', note: '' }])}>
+          {icons.plus}
+          <span>{t('recipes.line.add')}</span>
+        </button>
+      </fieldset>
+
+      <label className="r-field">
+        <span className="r-label">{t('recipes.field.steps')}</span>
+        <textarea className={low('steps') ? 'r-input is-low' : 'r-input'} rows={6} value={draft.steps} onChange={(e) => set('steps', e.target.value)} />
+        <span className="r-hint">{t('recipes.field.stepsHint')}</span>
+      </label>
+
+      <label className="r-field">
+        <span className="r-label">{t('recipes.field.source')}</span>
+        <input className="r-input" type="url" inputMode="url" value={draft.sourceUrl} onChange={(e) => set('sourceUrl', e.target.value)} />
+      </label>
+
+      <h3 className="r-section">{t('recipes.tags')}</h3>
+      <TagsEditor tags={draft.tags} onChange={(tags) => set('tags', tags)} />
+    </Sheet>
+  )
+}
+
+type Tr = ReturnType<typeof useT>['t']
+
+/** Suggestion reason as one sentence. */
+export function reasonText(s: Suggestion, t: Tr, lang: 'en' | 'de'): string {
+  const p = { ...s.reason.params }
+  if (typeof p.weekday === 'number') p.weekday = weekdayName(lang, p.weekday as Weekday)
+  if (typeof p.itemId === 'string') p.item = ITEM_NAME.get(p.itemId)?.name[lang] ?? p.itemId
+  return t(`recipes.${s.reason.key}` as 'recipes.reason.goodFit', p)
+}
+

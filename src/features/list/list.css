@@ -1,0 +1,92 @@
+/* List tab and pantry check. Classes start with ls-. Tokens come from styles.css. */
+
+.ls-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 100%; height: 52px; padding: 0 var(--space-6);
+  border: 0; border-radius: var(--radius-round);
+  background: var(--ink); color: var(--on-ink);
+  font: 600 17px/22px var(--font-text); cursor: pointer;
+}
+.ls-btn:disabled { opacity: .45; cursor: default; }
+.ls-btn:focus-visible, .ls-ghost:focus-visible, .ls-seg button:focus-visible, .ls-check:focus-visible, .ls-icon:focus-visible, .ls-input:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 2px;
+}
+.ls-ghost {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap-min); padding: 0 var(--space-4);
+  border: 1.5px solid var(--ink); border-radius: var(--radius-round);
+  background: none; color: var(--ink); font: 600 15px/20px var(--font-text); cursor: pointer;
+}
+.ls-ghost:disabled { opacity: .45; cursor: default; }
+.ls-link {
+  min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; background: none; color: var(--ink);
+  font: 600 15px/20px var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.ls-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--radius-thumb); }
+
+.ls-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); }
+.ls-input {
+  flex: 1; min-width: 0; min-height: var(--tap-min); padding: 0 var(--space-4);
+  border: 1.5px solid var(--rule); border-radius: var(--radius-round);
+  background: var(--paper); color: var(--ink); font: var(--type-body) var(--font-text);
+}
+.ls-add .ls-ghost { flex: none; }
+
+.ls-group { margin: 0; padding: 14px 0 6px; color: var(--pencil); font: 600 13px/18px var(--font-text); }
+.ls-rows { margin: 0; padding: 0; list-style: none; }
+.ls-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--rule); }
+.ls-row.is-done .ls-title { color: var(--pencil); text-decoration: line-through; }
+.ls-main { flex: 1; min-width: 0; padding: var(--space-2) 0; }
+.ls-title { display: block; font: var(--type-body) var(--font-text); overflow-wrap: anywhere; }
+.ls-note { display: block; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.ls-amount { font-weight: 600; margin-right: 4px; }
+
+.ls-check {
+  display: grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min);
+  padding: 0; border: 0; background: none; color: var(--on-ink); cursor: pointer;
+}
+.ls-check span {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.ls-check[aria-pressed="true"] span { background: var(--ink); }
+.ls-check svg { width: 15px; height: 15px; stroke-width: 2.5; }
+.ls-check:not([aria-pressed="true"]) svg { display: none; }
+.ls-icon {
+  display: grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min);
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--pencil); cursor: pointer;
+}
+.ls-icon svg { width: 20px; height: 20px; }
+
+.ls-actions {
+  position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1;
+  display: grid; gap: var(--space-2);
+  margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--enamel); border-top: 1px solid var(--rule);
+}
+.ls-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.ls-msg { margin: 0; color: var(--pencil); font: var(--type-callout) var(--font-text); }
+.ls-msg.is-alert { color: var(--alert); }
+.ls-toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; transform: translateX(-50%);
+  max-width: min(92vw, 420px); padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-toast); background: var(--ink); color: var(--on-ink);
+  font: var(--type-callout) var(--font-text); box-shadow: var(--shadow-lifted);
+}
+
+/* Pantry check: full-screen sheet */
+.ls-sheet {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+  max-width: 640px; margin: 0 auto; background: var(--enamel);
+}
+.ls-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-2) 0 var(--space-4); }
+.ls-sheet-head h2 { margin: 0; font: var(--type-title) var(--font-display); }
+.ls-sheet-body { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-4); }
+.ls-sheet-foot { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+.ls-seg { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--radius-round); background: var(--wash); }
+.ls-seg button {
+  min-width: 56px; min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-round);
+  background: none; color: var(--ink); font: 600 15px/20px var(--font-text); cursor: pointer;
+}
+.ls-seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.ls-photo-input { display: none; }

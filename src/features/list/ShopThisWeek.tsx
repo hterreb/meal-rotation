@@ -1,0 +1,160 @@
+// "Shop this week": the pantry check ("Still got these?"), then the list is built and shown.
+// Used by the Week tab's primary action and by the List tab.
+import { useEffect, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { scanPantry } from '../../api/client'
+import { db } from '../../db/db'
+import { applyPantryAnswers, loadPantryCheck, refreshShoppingList } from '../../db/list'
+import { weekStartFor } from '../../domain/rotation'
+import type { PantryCheckItem } from '../../domain/shoppingList'
+import { useSheetEscape } from '../../components/sheetStack'
+import { useT } from '../../i18n'
+import { CloseIcon } from '../../components/icons'
+import { downscale } from '../pantry/image'
+import { errorKey, recipeNames, useOnline } from './util'
+import './list.css'
+
+export interface ShopThisWeekProps {
+  /** Monday-or-locale-first-day key 'YYYY-MM-DD'. Defaults to the current week. */
+  weekStart?: string
+  /** Called when the sheet is gone (also after the check finished). */
+  onClose: () => void
+  /** Called after the list was built, so the host can switch to the List tab. */
+  onShowList?: () => void
+}
+
+type Answer = 'yes' | 'no'
+
+/** Same rule as the Week tab: the week that holds today, first day by the browser locale. */
+export function useCurrentWeekStart(): string {
+  return weekStartFor(new Date(), typeof navigator === 'undefined' ? 'en' : navigator.language)
+}
+
+export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekProps) {
+  const { t, lang } = useT()
+  const current = useCurrentWeekStart()
+  const week = weekStart ?? current
+  const online = useOnline()
+  const [items, setItems] = useState<PantryCheckItem[] | undefined>()
+  const [answers, setAnswers] = useState<Record<string, Answer>>({})
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ text: string; alert: boolean } | undefined>()
+  const photoRef = useRef<HTMLInputElement>(null)
+  const titles = useLiveQuery(async () => new Map((await db.recipes.toArray()).map((r) => [r.id, r.title])), [], new Map<string, string>())
+
+  const finish = async (outIds: string[]) => {
+    setBusy(true)
+    await applyPantryAnswers(week, outIds)
+    onShowList?.()
+    onClose()
+  }
+
+  useEffect(() => {
+    let live = true
+    loadPantryCheck(week).then(async (found) => {
+      if (!live) return
+      if (found.length === 0) {
+        // Nothing to ask: build the list straight away.
+        await refreshShoppingList(week)
+        if (!live) return
+        onShowList?.()
+        onClose()
+      } else {
+        setItems(found)
+      }
+    })
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [week])
+
+  useSheetEscape(onClose)
+
+  if (!items) return null
+
+  const answer = (id: string, a: Answer) => setAnswers((prev) => ({ ...prev, [id]: a }))
+
+  const onPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    setBusy(true)
+    setMessage({ text: t('list.check.scanning'), alert: false })
+    try {
+      const small = await Promise.all([...files].slice(0, 6).map(downscale))
+      const finds = await scanPantry(small, lang)
+      const found = new Set(finds.map((f) => f.itemId))
+      const hits = items.filter((i) => found.has(i.itemId))
+      setAnswers((prev) => ({ ...prev, ...Object.fromEntries(hits.map((i) => [i.itemId, 'yes' as Answer])) }))
+      setMessage({ text: hits.length ? t('list.check.found', { count: hits.length }) : t('list.check.found.none'), alert: false })
+    } catch (e) {
+      setMessage({ text: t(errorKey(e)), alert: true })
+    } finally {
+      setBusy(false)
+      if (photoRef.current) photoRef.current.value = ''
+    }
+  }
+
+  const outIds = items.filter((i) => answers[i.itemId] === 'no').map((i) => i.itemId)
+
+  return (
+    <div className="ls-sheet" role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
+      <div className="ls-sheet-head">
+        <h2>{t('list.check.title')}</h2>
+        <button type="button" className="ls-icon" onClick={onClose} aria-label={t('list.close')}>
+          <CloseIcon />
+        </button>
+      </div>
+      <div className="ls-sheet-body">
+        <p className="ls-msg">{t('list.check.intro')}</p>
+        <ul className="ls-rows">
+          {items.map((i) => {
+            const name = i.names[lang]
+            const a = answers[i.itemId]
+            return (
+              <li key={i.itemId} className="ls-row" role="group" aria-label={t('list.check.group', { name })}>
+                <div className="ls-main">
+                  <span className="ls-title">{name}</span>
+                  <span className="ls-note">{recipeNames(i.recipeIds, titles)}</span>
+                </div>
+                <div className="ls-seg">
+                  <button type="button" aria-pressed={a === 'yes'} onClick={() => answer(i.itemId, 'yes')}>
+                    {t('list.check.yes')}
+                  </button>
+                  <button type="button" aria-pressed={a === 'no'} onClick={() => answer(i.itemId, 'no')}>
+                    {t('list.check.no')}
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <div className="ls-sheet-foot">
+        {message && (
+          <p className={message.alert ? 'ls-msg is-alert' : 'ls-msg'} role={message.alert ? 'alert' : 'status'}>
+            {message.text}
+          </p>
+        )}
+        {!online && <p className="ls-msg">{t('list.check.offline')}</p>}
+        <input
+          ref={photoRef}
+          className="ls-photo-input"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          multiple
+          onChange={(e) => onPhotos(e.target.files)}
+          data-testid="ls-photo"
+          tabIndex={-1}
+        />
+        <button type="button" className="ls-ghost" disabled={busy || !online} onClick={() => photoRef.current?.click()}>
+          {t('list.check.photo')}
+        </button>
+        <button type="button" className="ls-btn" disabled={busy} onClick={() => finish(outIds)}>
+          {t('list.check.continue')}
+        </button>
+      </div>
+    </div>
+  )
+}
+

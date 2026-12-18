@@ -98,6 +98,13 @@ body {
   letter-spacing: -.015em;
 }
 
+/* One header for all four tabs: title (and sub line) left, action and settings gear right. */
+.app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); margin-bottom: var(--space-3); }
+.app-head-main { min-width: 0; }
+.app-head .display { margin: 0; overflow-wrap: anywhere; }
+.app-head-sub { margin: 2px 0 0; color: var(--pencil); font: var(--type-callout) var(--font-text); }
+.app-head-actions { display: flex; flex: none; align-items: center; gap: var(--space-1); margin-right: calc(-1 * var(--space-2)); }
+
 .empty {
   display: grid;
   place-items: center;
@@ -154,3 +161,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.update-toast {
+  position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-radius: 999px; background: var(--ink); color: var(--on-ink);
+  box-shadow: var(--shadow-lifted); font: var(--type-tab) var(--font-text);
+}
+.update-toast button { min-height: 36px; border: 0; border-radius: 999px; padding: 0 var(--space-3); background: var(--on-ink); color: var(--ink); font: inherit; cursor: pointer; }
+.update-toast .update-toast__x { background: none; color: var(--on-ink); padding: 0 var(--space-2); font-size: 18px; }

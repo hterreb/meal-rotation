@@ -1,0 +1,160 @@
+import { useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../db/db'
+import { addItem, seedStaples, setItemState } from '../../db/pantry'
+import { useT } from '../../i18n'
+import { EmptyState } from '../../components/EmptyState'
+import { AppHeader } from '../../components/AppHeader'
+import { aisleLabel, aisleOrder, hasExactName, searchEntries, type PantryEntry } from './search'
+import { useItemEntries } from './useItemEntries'
+import { useOnline } from './useOnline'
+import { CameraIcon, CheckIcon, PlusIcon } from './icons'
+import { PantryScanSheet } from './PantryScanSheet'
+import type { PantryState } from '../../db/types'
+import './pantry.css'
+
+interface RowProps {
+  entry: PantryEntry
+  state?: PantryState
+  onToggle: () => void
+}
+
+function Row({ entry, state, onToggle }: RowProps) {
+  const { t } = useT()
+  const tracked = state !== undefined
+  const label = tracked
+    ? t('pantry.row', { name: entry.name, state: t(state === 'out' ? 'pantry.out' : 'pantry.in') })
+    : t('pantry.row.add', { name: entry.name })
+  return (
+    <li>
+      <button
+        type="button"
+        className={state === 'out' ? 'p-row is-out' : 'p-row'}
+        role={tracked ? 'switch' : undefined}
+        aria-checked={tracked ? state === 'in stock' : undefined}
+        aria-label={label}
+        onClick={onToggle}
+      >
+        <span className={`p-check ${!tracked ? 'is-add' : state === 'in stock' ? 'is-on' : 'is-off'}`}>
+          {!tracked ? <PlusIcon /> : state === 'in stock' ? <CheckIcon /> : null}
+        </span>
+        <span className="p-row-main">
+          <span className="p-row-title">{entry.name}</span>
+        </span>
+        <span className="p-row-end">{!tracked ? t('pantry.notAdded') : t(state === 'out' ? 'pantry.out' : 'pantry.in')}</span>
+      </button>
+    </li>
+  )
+}
+
+export function PantryTab() {
+  const { t, lang } = useT()
+  const entries = useItemEntries()
+  const rows = useLiveQuery(() => db.pantryItems.toArray(), [])
+  const [query, setQuery] = useState('')
+  const [scanning, setScanning] = useState(false)
+  const online = useOnline()
+
+  const stateById = useMemo(() => new Map((rows ?? []).map((r) => [r.itemId, r.state])), [rows])
+  const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries])
+
+  const toggle = (id: string) => {
+    const s = stateById.get(id)
+    return s === undefined ? addItem(id) : setItemState(id, s === 'out' ? 'in stock' : 'out')
+  }
+
+  const q = query.trim()
+  const results = q ? searchEntries(entries, q) : []
+
+  // Out items on top, then in-stock items grouped by aisle.
+  const tracked = (rows ?? []).map((r) => byId.get(r.itemId)).filter((e): e is PantryEntry => !!e)
+  const byName = (a: PantryEntry, b: PantryEntry) => a.name.localeCompare(b.name, lang)
+  const out = tracked.filter((e) => stateById.get(e.id) === 'out').sort(byName)
+  const groups = new Map<string, PantryEntry[]>()
+  for (const e of tracked) {
+    if (stateById.get(e.id) !== 'in stock') continue
+    groups.set(e.aisle, [...(groups.get(e.aisle) ?? []), e])
+  }
+  const aisles = [...groups.keys()].sort((a, b) => aisleOrder(a) - aisleOrder(b))
+
+  return (
+    <>
+      <AppHeader
+        title={t('pantry.title')}
+        action={
+          <button type="button" className="p-btn p-btn--quiet p-btn--small" disabled={!online} onClick={() => setScanning(true)}>
+            <CameraIcon />
+            {t('pantry.scan')}
+          </button>
+        }
+      />
+      {!online && <p className="p-note">{t('pantry.offline')}</p>}
+
+      <div className="p-search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label={t('pantry.search.label')}
+          placeholder={t('pantry.search.placeholder')}
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCapitalize="none"
+        />
+      </div>
+
+      {q ? (
+        <>
+          {results.length === 0 && !hasExactName(entries, q) && <p className="p-note">{t('pantry.noMatch')}</p>}
+          <ul className="p-list">
+            {results.map((e) => (
+              <Row key={e.id} entry={e} state={stateById.get(e.id)} onToggle={() => void toggle(e.id)} />
+            ))}
+            {!hasExactName(entries, q) && (
+              <li>
+                <button
+                  type="button"
+                  className="p-row"
+                  onClick={() => {
+                    void addItem(q).then(() => setQuery(''))
+                  }}
+                >
+                  <span className="p-check is-add"><PlusIcon /></span>
+                  <span className="p-row-main"><span className="p-row-title">{t('pantry.add', { name: q })}</span></span>
+                </button>
+              </li>
+            )}
+          </ul>
+        </>
+      ) : rows === undefined ? null : tracked.length === 0 ? (
+        <>
+          <EmptyState message={t('pantry.empty')} />
+          <p style={{ textAlign: 'center' }}>
+            <button type="button" className="p-btn" onClick={() => void seedStaples()}>{t('pantry.addStaples')}</button>
+          </p>
+        </>
+      ) : (
+        <>
+          {out.length > 0 && (
+            <section className="p-group" aria-label={t('pantry.group.out')}>
+              <h2>{t('pantry.group.out')}</h2>
+              <ul className="p-list">
+                {out.map((e) => <Row key={e.id} entry={e} state="out" onToggle={() => void toggle(e.id)} />)}
+              </ul>
+            </section>
+          )}
+          {aisles.map((a) => (
+            <section className="p-group" key={a} aria-label={aisleLabel(lang, a)}>
+              <h2>{aisleLabel(lang, a)}</h2>
+              <ul className="p-list">
+                {(groups.get(a) ?? []).sort(byName).map((e) => <Row key={e.id} entry={e} state="in stock" onToggle={() => void toggle(e.id)} />)}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+
+      {scanning && <PantryScanSheet onDone={() => setScanning(false)} onClose={() => setScanning(false)} />}
+    </>
+  )
+}

@@ -1,0 +1,139 @@
+// Import from a link and from pictures, up to the review screen.
+import { useEffect, useRef, useState } from 'react'
+import { importFromPictures, importFromUrl } from '../../api/client'
+import { LIMITS } from '../../api/contract'
+import { useT } from '../../i18n'
+import { draftFromImported, type RecipeDraft } from './draft'
+import { base64ToBlob, downscale, useObjectUrl } from './images'
+import { icons, ImportError, Sheet } from './ui'
+
+interface Props {
+  onClose: () => void
+  onDraft: (draft: RecipeDraft) => void
+  onTypeIt: () => void
+}
+
+export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Props & { initialUrl?: string }) {
+  const { t, lang } = useT()
+  const [url, setUrl] = useState(initialUrl ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const started = useRef(false)
+
+  async function run(value = url) {
+    const u = value.trim()
+    if (!u || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await importFromUrl(u, lang)
+      const image = r.image ? base64ToBlob(r.image.base64, r.image.contentType) : undefined
+      onDraft(draftFromImported(r, { sourceType: 'url', image, sourceUrl: u }, lang))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // A shared link starts the import at once.
+  useEffect(() => {
+    if (initialUrl && !started.current) {
+      started.current = true
+      void run(initialUrl)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <Sheet title={t('recipes.link.title')} onClose={onClose}>
+      <form onSubmit={(e) => { e.preventDefault(); void run() }}>
+        <label className="r-field">
+          <span className="r-label">{t('recipes.link.label')}</span>
+          <input className="r-input" type="url" inputMode="url" autoFocus placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />
+        </label>
+        <button type="submit" className="r-btn r-btn--block" disabled={busy || !url.trim()}>
+          {busy ? t('recipes.link.busy') : t('recipes.link.go')}
+        </button>
+      </form>
+      {busy ? <p className="r-note" role="status">{t('recipes.link.wait')}</p> : null}
+      {error ? <ImportError error={error} onTypeIt={onTypeIt} /> : null}
+    </Sheet>
+  )
+}
+
+function Thumb({ file, onRemove, label }: { file: File; onRemove: () => void; label: string }) {
+  const url = useObjectUrl(file)
+  return (
+    <li className="r-thumb">
+      {url ? <img src={url} alt="" /> : null}
+      <button type="button" className="r-iconbtn r-thumb-x" aria-label={label} onClick={onRemove}>
+        {icons.close}
+      </button>
+    </li>
+  )
+}
+
+export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
+  const { t, lang } = useT()
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const camera = useRef<HTMLInputElement>(null)
+  const library = useRef<HTMLInputElement>(null)
+  const full = files.length >= LIMITS.importImages
+
+  function add(list: FileList | null) {
+    if (!list) return
+    setFiles((prev) => [...prev, ...Array.from(list)].slice(0, LIMITS.importImages))
+  }
+
+  async function run() {
+    if (!files.length || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const small = await Promise.all(files.map(downscale))
+      const { recipe, lowConfidence } = await importFromPictures(small, lang)
+      onDraft(draftFromImported(recipe, { sourceType: 'picture', lowConfidence, image: files[0] }, lang))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const input = (ref: typeof camera, capture: boolean) => (
+    <input ref={ref} type="file" accept="image/*" multiple {...(capture ? { capture: 'environment' as const } : {})} hidden onChange={(e) => { add(e.target.files); e.target.value = '' }} />
+  )
+
+  return (
+    <Sheet title={t('recipes.picture.title')} onClose={onClose}>
+      <p className="r-note">{t('recipes.picture.hint', { max: LIMITS.importImages })}</p>
+      <div className="r-actions">
+        <button type="button" className="r-btn r-btn--quiet" disabled={full || busy} onClick={() => camera.current?.click()}>
+          {icons.camera}
+          <span>{t('recipes.picture.camera')}</span>
+        </button>
+        <button type="button" className="r-btn r-btn--quiet" disabled={full || busy} onClick={() => library.current?.click()}>
+          {icons.plus}
+          <span>{t('recipes.picture.library')}</span>
+        </button>
+      </div>
+      {input(camera, true)}
+      {input(library, false)}
+      {files.length ? (
+        <ul className="r-thumbs">
+          {files.map((f, i) => (
+            <Thumb key={`${f.name}${f.size}${i}`} file={f} label={t('recipes.picture.removeN', { n: i + 1 })} onRemove={() => setFiles((p) => p.filter((_, j) => j !== i))} />
+          ))}
+        </ul>
+      ) : null}
+      <button type="button" className="r-btn r-btn--block" disabled={!files.length || busy} onClick={run}>
+        {busy ? t('recipes.picture.busy') : t('recipes.picture.go')}
+      </button>
+      {busy ? <p className="r-note" role="status">{t('recipes.link.wait')}</p> : null}
+      {error ? <ImportError error={error} onTypeIt={onTypeIt} /> : null}
+    </Sheet>
+  )
+}

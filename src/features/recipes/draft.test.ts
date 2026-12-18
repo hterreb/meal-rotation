@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { draftFromImported, effortFromTime, lineText, parseNum, toLines, withQty, withServings } from './draft'
+
+const imported = { title: 'Pasta', servings: 4, ingredients: ['200 g spaghetti', '2 tbsp olive oil, extra virgin', 'salt'], steps: ['Boil.', 'Eat.'], tags: {} }
+
+describe('effortFromTime', () => {
+  it('maps minutes to effort', () => {
+    expect([effortFromTime(20), effortFromTime(30), effortFromTime(45), effortFromTime(60), effortFromTime(undefined)]).toEqual(['quick', 'quick', 'normal', 'slow', undefined])
+  })
+})
+
+describe('parseNum', () => {
+  it('reads decimal comma and fractions', () => {
+    expect([parseNum('1,5'), parseNum('1/2'), parseNum(''), parseNum('abc')]).toEqual([1.5, 0.5, undefined, undefined])
+  })
+})
+
+describe('draft scaling', () => {
+  it('scales from the base amount and does not drift', () => {
+    let d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
+    d = withServings(d, '8', 'en')
+    expect(d.lines[0].qty).toBe('400')
+    d = withServings(d, '1', 'en')
+    d = withServings(d, '12', 'en')
+    expect(d.lines[0].qty).toBe('600')
+  })
+  it('a typed amount becomes the new base', () => {
+    let d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
+    d = withQty(d, d.lines[0].key, '100')
+    d = withServings(d, '8', 'en')
+    expect(d.lines[0].qty).toBe('200')
+  })
+})
+
+describe('toLines', () => {
+  it('keeps the original raw text while the fields are unchanged and an unparsed line as item', () => {
+    const d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
+    const lines = toLines(d, 'r1', () => 'id')
+    expect(lines[0]).toMatchObject({ rawText: '200 g spaghetti', itemText: 'spaghetti', quantity: 200, unit: 'g' })
+    expect(lines[2]).toMatchObject({ rawText: 'salt', itemText: 'salt' })
+    expect(lines[2].quantity).toBeUndefined()
+  })
+  it('rebuilds the raw text after an edit', () => {
+    let d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
+    d = withServings(d, '8', 'en')
+    expect(toLines(d, 'r1', () => 'id')[0].rawText).toBe('400 g spaghetti')
+  })
+})
+
+describe('lineText', () => {
+  it('scales stored lines for display', () => {
+    const d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
+    const l = toLines(d, 'r1', () => 'id')[1]
+    expect(lineText(l, 4, 2, 'en')).toBe('1 tbsp olive oil, extra virgin')
+  })
+})

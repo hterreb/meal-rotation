@@ -1,0 +1,216 @@
+// The List tab (spec §9): missing items by aisle, tick/add/remove in the app, Send to Bring! as the primary action.
+import { useEffect, useState, type FormEvent } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ApiError, sendToBring } from '../../api/client'
+import { EmptyState } from '../../components/EmptyState'
+import { AppHeader } from '../../components/AppHeader'
+import { db } from '../../db/db'
+import {
+  addManualLine,
+  markExported,
+  markShopDone,
+  openBringLines,
+  refreshShoppingList,
+  removeLine,
+  setLineChecked,
+  toListLines,
+  useShoppingList,
+} from '../../db/list'
+import { formatAmount } from '../../domain/units'
+import { groupByAisle } from '../../domain/shoppingList'
+import { formatDate, useT } from '../../i18n'
+import { ShopThisWeek, useCurrentWeekStart } from './ShopThisWeek'
+import { CrossIcon, TickIcon, errorKey, recipeNames, useOnline } from './util'
+import './list.css'
+
+/** Bring! reads the list through a recipe page; the amounts are already merged, so no rescaling. */
+const BRING_SERVINGS = 1
+
+export function ListScreen({ weekStart }: { weekStart?: string }) {
+  const { t, lang } = useT()
+  const current = useCurrentWeekStart()
+  const week = weekStart ?? current
+  const online = useOnline()
+  const list = useShoppingList(week)
+  const extraItems = useLiveQuery(() => db.items.toArray(), [], [])
+  const titles = useLiveQuery(async () => new Map((await db.recipes.toArray()).map((r) => [r.id, r.title])), [], new Map<string, string>())
+  const [text, setText] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [message, setMessage] = useState<{ text: string; alert: boolean } | undefined>()
+  const [toast, setToast] = useState<string | undefined>()
+
+  // Keep the list in step with the plan whenever the tab opens.
+  useEffect(() => {
+    refreshShoppingList(week)
+  }, [week])
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(undefined), 3500)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  const lines = list?.lines ?? []
+  const view = toListLines(lines, extraItems)
+  const byKey = new Map(lines.map((l) => [l.key, l]))
+  const groups = groupByAisle(view, lang)
+  const open = lines.filter((l) => !l.checked).length
+  const done = lines.length - open
+  const weekTitle = t('list.week', { date: formatDate(lang, week, { day: 'numeric', month: 'long' }) })
+
+  const onAdd = async (e: FormEvent) => {
+    e.preventDefault()
+    const v = text.trim()
+    if (!v) return
+    setText('')
+    await addManualLine(week, v)
+  }
+
+  const asText = () => openBringLines(lines, extraItems, lang).join('\n')
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(asText())
+      setMessage(undefined)
+      setToast(t('list.copied'))
+    } catch {
+      setMessage({ text: t('list.copy.failed'), alert: true })
+    }
+  }
+
+  const send = async () => {
+    setSending(true)
+    setMessage(undefined)
+    try {
+      const { deeplink } = await sendToBring({ title: weekTitle, lines: openBringLines(lines, extraItems, lang), servings: BRING_SERVINGS }, lang)
+      await markExported(week)
+      setMessage({ text: t('list.sent'), alert: false })
+      location.href = deeplink
+    } catch (e) {
+      // The list stays; copy as text is the way out.
+      const known = e instanceof ApiError && e.code !== 'network'
+      setMessage({ text: known ? t(errorKey(e)) : t('list.fallback'), alert: true })
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const shopDone = async () => {
+    await markShopDone(week)
+    setToast(t('list.done.toast'))
+  }
+
+  return (
+    <>
+      <AppHeader
+        title={t('list.title')}
+        sub={
+          <>
+            {weekTitle}
+            {lines.length > 0 && ` · ${t('list.progress', { done, total: lines.length })}`}
+          </>
+        }
+      />
+
+      <form className="ls-add" onSubmit={onAdd}>
+        <input
+          className="ls-input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('list.add.placeholder')}
+          aria-label={t('list.add.label')}
+          enterKeyHint="done"
+        />
+        <button type="submit" className="ls-ghost" disabled={!text.trim()}>
+          {t('list.add.button')}
+        </button>
+      </form>
+
+      {list && lines.length === 0 && (
+        <>
+          <EmptyState message={t('list.empty')} />
+          <div className="ls-actions">
+            <button type="button" className="ls-btn" onClick={() => setChecking(true)}>
+              {t('list.shop')}
+            </button>
+          </div>
+        </>
+      )}
+
+      {groups.map((g) => (
+        <section key={g.aisle} aria-label={g.label[lang]}>
+          <h2 className="ls-group">{g.label[lang]}</h2>
+          <ul className="ls-rows">
+            {g.lines.map((l) => {
+              const stored = byKey.get(l.key)
+              if (!stored) return null
+              const name = l.names[lang]
+              const amount = l.amounts.map((a) => formatAmount(a, lang)).filter(Boolean).join(' + ')
+              // A deleted recipe has no title: no "For ..." line with nothing after it.
+              const names = recipeNames(stored.recipeIds, titles)
+              const note = names ? t('list.for', { recipes: names }) : stored.origin === 'manual' ? t('list.for.manual') : ''
+              return (
+                <li key={l.key} className={stored.checked ? 'ls-row is-done' : 'ls-row'}>
+                  <button
+                    type="button"
+                    className="ls-check"
+                    aria-pressed={stored.checked}
+                    aria-label={t(stored.checked ? 'list.untick' : 'list.tick', { name })}
+                    onClick={() => setLineChecked(week, l.key, !stored.checked)}
+                  >
+                    <span>
+                      <TickIcon />
+                    </span>
+                  </button>
+                  <div className="ls-main">
+                    <span className="ls-title">
+                      {amount && <span className="ls-amount">{amount}</span>}
+                      {name}
+                    </span>
+                    {note && <span className="ls-note">{note}</span>}
+                  </div>
+                  <button type="button" className="ls-icon" aria-label={t('list.remove', { name })} onClick={() => removeLine(week, l.key)}>
+                    <CrossIcon />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+
+      {lines.length > 0 && (
+        <div className="ls-actions">
+          {message && (
+            <p className={message.alert ? 'ls-msg is-alert' : 'ls-msg'} role={message.alert ? 'alert' : 'status'}>
+              {message.text}
+            </p>
+          )}
+          {!online && <p className="ls-msg">{t('list.offline')}</p>}
+          <button type="button" className="ls-btn" disabled={sending || !online || open === 0} onClick={send}>
+            {sending ? t('list.sending') : t('list.send')}
+          </button>
+          <div className="ls-actions-row">
+            <button type="button" className="ls-ghost" disabled={open === 0} onClick={copy}>
+              {t('list.copy')}
+            </button>
+            <button type="button" className="ls-ghost" disabled={done === 0} onClick={shopDone}>
+              {t('list.mark.done')}
+            </button>
+          </div>
+          <button type="button" className="ls-link" onClick={() => setChecking(true)}>
+            {t('list.shop')}
+          </button>
+        </div>
+      )}
+
+      {toast && (
+        <div className="ls-toast" role="status">
+          {toast}
+        </div>
+      )}
+      {checking && <ShopThisWeek weekStart={week} onClose={() => setChecking(false)} />}
+    </>
+  )
+}

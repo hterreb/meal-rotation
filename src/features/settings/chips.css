@@ -1,0 +1,8 @@
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.chip {
+  min-height: var(--tap-min); padding: var(--space-2); border: 0; border-radius: var(--radius-thumb);
+  color: var(--lettering); box-shadow: var(--shadow-pinned); display: grid; gap: 2px; text-align: center; cursor: pointer;
+}
+.chip-day { font: var(--type-magnet) var(--font-text); }
+.chip-budget { font: var(--type-caption) var(--font-text); }
+.chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

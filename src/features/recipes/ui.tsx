@@ -1,0 +1,124 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import type { Weekday } from '../../db/types'
+import { useT } from '../../i18n'
+import { ApiError } from '../../api/client'
+import { useSheetEscape } from '../../components/sheetStack'
+
+const svg = (children: ReactNode) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+)
+
+export const icons = {
+  back: svg(<path d="M15 5l-7 7 7 7" />),
+  plus: svg(<path d="M12 5v14M5 12h14" />),
+  minus: svg(<path d="M5 12h14" />),
+  link: svg(<><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>),
+  camera: svg(<><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>),
+  pencil: svg(<><path d="M5 19l1-4 9-9 3 3-9 9z" /><path d="M14 7l3 3" /></>),
+  trash: svg(<><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></>),
+  send: svg(<><path d="M4 12l16-8-6 16-2.5-6.5z" /></>),
+  close: svg(<path d="M6 6l12 12M18 6L6 18" />),
+}
+
+export const WEEKDAY_COLOR: Record<Weekday, string> = {
+  1: 'var(--tomato)', 2: 'var(--carrot)', 3: 'var(--corn)', 4: 'var(--basil)', 5: 'var(--blueberry)', 6: 'var(--aubergine)', 7: 'var(--beetroot)',
+}
+
+/** Full-screen sheet over the current tab. Escape and the back button close it. */
+export function Sheet({ title, onClose, children, footer, compact }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; compact?: boolean }) {
+  const { t } = useT()
+  const head = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    head.current?.focus()
+  }, [])
+  useSheetEscape(onClose)
+  return (
+    <div className={compact ? 'r-sheet r-sheet--compact' : 'r-sheet'} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="r-sheet-bar">
+        <button type="button" className="r-iconbtn" onClick={onClose} aria-label={t('recipes.close')}>
+          {icons.back}
+        </button>
+        <h2 className="r-sheet-title" ref={head} tabIndex={-1}>
+          {title}
+        </h2>
+      </div>
+      <div className="r-sheet-body">{children}</div>
+      {footer ? <div className="r-sheet-foot">{footer}</div> : null}
+    </div>
+  )
+}
+
+export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => ref.current?.focus(), [])
+  useSheetEscape(onCancel)
+  return (
+    <div className="r-scrim" role="alertdialog" aria-modal="true" aria-label={title}>
+      <div className="r-dialog">
+        <h3>{title}</h3>
+        <p>{body}</p>
+        <div className="r-dialog-actions">
+          <button type="button" className="r-btn r-btn--quiet" onClick={onCancel} ref={ref}>
+            {cancel}
+          </button>
+          <button type="button" className="r-btn r-btn--danger" onClick={onConfirm}>
+            {confirm}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+type ErrKey =
+  | 'recipes.error.offline' | 'recipes.error.quota' | 'recipes.error.aiFailed' | 'recipes.error.rate' | 'recipes.error.turnstile' | 'recipes.error.fetch'
+  | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.generic'
+
+const ERROR_KEY: Record<string, ErrKey> = {
+  network: 'recipes.error.offline',
+  ai_quota_exhausted: 'recipes.error.quota',
+  ai_failed: 'recipes.error.aiFailed',
+  rate_limited: 'recipes.error.rate',
+  turnstile_failed: 'recipes.error.turnstile',
+  fetch_failed: 'recipes.error.fetch',
+  no_recipe: 'recipes.error.noRecipe',
+  bad_request: 'recipes.error.badRequest',
+  too_large: 'recipes.error.tooLarge',
+}
+
+export function errorKey(e: unknown): ErrKey {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'recipes.error.offline'
+  return e instanceof ApiError ? (ERROR_KEY[e.code] ?? 'recipes.error.generic') : 'recipes.error.generic'
+}
+
+/** Friendly import error. Offers typing the recipe in, which always works. */
+export function ImportError({ error, onTypeIt }: { error: unknown; onTypeIt: () => void }) {
+  const { t } = useT()
+  const key = errorKey(error)
+  return (
+    <div className="r-error" role="alert">
+      <p>{t(key)}</p>
+      <button type="button" className="r-btn r-btn--quiet" onClick={onTypeIt}>
+        {t('recipes.typeItIn')}
+      </button>
+    </div>
+  )
+}
+
+const EFFORT_WORDS: Record<string, 'quick' | 'normal' | 'slow'> = { quick: 'quick', normal: 'normal', slow: 'slow', schnell: 'quick', gemütlich: 'slow', gemuetlich: 'slow', langsam: 'slow' }
+
+/** Sentence case: first letter up, the rest down. Short all-caps words (BBQ) stay as they are. */
+export function sentenceCase(s: string): string {
+  const x = s.trim()
+  if (!x) return x
+  if (x.length <= 4 && x === x.toUpperCase()) return x
+  return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()
+}
+
+/** One label for a tag chip: an effort word becomes the translated effort label, anything else is sentence case. */
+export function tagLabel(tag: string, t: (key: 'recipes.effort.quick' | 'recipes.effort.normal' | 'recipes.effort.slow') => string): string {
+  const effort = EFFORT_WORDS[tag.trim().toLowerCase()]
+  return effort ? t(`recipes.effort.${effort}`) : sentenceCase(tag)
+}

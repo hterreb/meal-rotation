@@ -1,0 +1,7 @@
+.legal-body { gap: var(--space-3); }
+.legal-body h3 { margin: var(--space-3) 0 0; font: var(--type-headline) var(--font-text); }
+.legal-body p, .legal-body li { margin: 0; font: var(--type-body) var(--font-text); line-height: 1.5; overflow-wrap: anywhere; }
+.legal-body ul { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
+.legal-body a { color: var(--ink); text-decoration: underline; }
+.legal-warn { margin: 0; padding: var(--space-3); border: 2px solid var(--ink); border-radius: var(--radius-thumb); font: var(--type-headline) var(--font-text); }
+.legal-link { text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--rule); width: 100%; }

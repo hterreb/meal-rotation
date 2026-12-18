@@ -1,15 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
+import { ErrorBoundary } from '@sentry/react'
+import { initMonitoring } from './monitoring/init'
+import { ErrorFallback } from './components/ErrorFallback'
 import { requestPersistentStorage } from './db/db'
 import { App } from './App'
+import { UpdateToast } from './components/UpdateToast'
 import './styles.css'
 
-registerSW({ immediate: true })
+initMonitoring()
 void requestPersistentStorage()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary fallback={<ErrorFallback />}>
+      <App />
+      <UpdateToast />
+    </ErrorBoundary>
   </StrictMode>,
 )

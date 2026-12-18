@@ -1,0 +1,106 @@
+// Legal texts. Inline links use [label](url). Facts are checked against worker/*.ts and the product spec.
+import type { Language } from '../../i18n'
+
+export interface Section { h: string; p?: string[]; ul?: string[] }
+export interface Doc { title: string; sections: Section[] }
+
+const CF_AI = 'https://developers.cloudflare.com/workers-ai/platform/data-usage/'
+const CF_TS = 'https://www.cloudflare.com/turnstile-privacy-policy/'
+const CF_PP = 'https://www.cloudflare.com/privacypolicy/'
+const BRING = 'https://getbring.com/en/legal/privacy.html'
+const DPF = 'https://www.dataprivacyframework.gov/'
+
+/** `address` is the controller block built from src/config/legal.ts. */
+export function privacyDoc(lang: Language, address: string): Doc {
+  return lang === 'de' ? {
+    title: 'Datenschutzerklärung',
+    sections: [
+      { h: 'Verantwortlicher', p: [address, 'Meal Chaser ist ein kostenloses privates Angebot ohne Konto und ohne Login.'] },
+      { h: 'Was auf Ihrem Gerät bleibt', p: ['Rezepte, Wochenplan, Vorrat und Einkaufslisten speichert die App nur in der IndexedDB Ihres Browsers. Der Betreiber kann sie nicht sehen. Sie werden nicht automatisch übertragen. Löschen Sie die Website-Daten im Browser, sind sie weg. Zusätzlich speichert die App Einstellungen und einen Merker, dass Sie den Foto-Hinweis gesehen haben (lokal, technisch erforderlich, § 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Tracking-Cookies und keine Analyse- oder Werbedienste.'] },
+      { h: 'Hosting und Serverdaten (Cloudflare)', p: [
+        'Die App und ihr Server laufen auf Cloudflare (Cloudflare, Inc., USA; Cloudflare Workers). Beim Aufruf verarbeitet Cloudflare Ihre IP-Adresse und Anfragedaten (z. B. Zeitpunkt, Adresse, Browserkennung), um die Seite auszuliefern und vor Missbrauch zu schützen. Pro IP-Adresse gilt eine Begrenzung der Anfragen je Minute. Die Verarbeitung kann auch in den USA stattfinden. Cloudflare ist unter dem [EU-US Data Privacy Framework](' + DPF + ') zertifiziert. Details: [Datenschutzerklärung von Cloudflare](' + CF_PP + ').',
+        'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer, stabiler Betrieb).',
+      ] },
+      { h: 'Bot-Prüfung (Cloudflare Turnstile)', p: [
+        'Vor jeder KI-Anfrage lädt die App Cloudflare Turnstile von challenges.cloudflare.com. Turnstile verarbeitet dabei u. a. IP-Adresse, TLS-Fingerabdruck, User-Agent sowie Website-Schlüssel und Herkunft, um Bots zu erkennen. Der Server prüft das Ergebnis bei Cloudflare und übermittelt dazu auch Ihre IP-Adresse. Ohne KI-Funktion wird Turnstile nicht geladen. Siehe [Turnstile-Zusatz von Cloudflare](' + CF_TS + ').',
+        'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch und Überlastung des kostenlosen Dienstes).',
+      ] },
+      { h: 'KI-Funktionen (Cloudflare Workers AI)', p: [
+        'Nur wenn Sie eine KI-Funktion nutzen, sendet die App Daten an den Server, der sie an Cloudflare Workers AI weitergibt (Modell: Mistral Small 3.1 24B):',
+      ], ul: [
+        'Rezept-Import: der Text der Rezeptseite oder Ihre Rezeptfotos.',
+        'Zutatennamen und Rezepttitel, um Schlagwörter zu vergeben und Zutaten dem Vorrat zuzuordnen.',
+        'Vorrats-Scan: Ihre Fotos von Regal, Schrank oder Kühlschrank.',
+      ] },
+      { h: 'Fotos und Inhalte bei der KI', p: [
+        'Fotos werden im Arbeitsspeicher verarbeitet, nicht gespeichert und nicht protokolliert. Nach der Antwort sind sie weg. Cloudflare gibt an, Inhalte von Workers-AI-Kunden nicht zum Training von KI-Modellen zu verwenden und sie nur so lange zu verarbeiten, wie es für den Dienst nötig ist ([Cloudflare: Workers AI Data Usage](' + CF_AI + ')). Bitte fotografieren Sie keine Personen oder Dokumente.',
+        'Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (die von Ihnen angeforderte Funktion).',
+      ] },
+      { h: 'Rezept-Import per Link', p: ['Geben Sie einen Link ein, ruft unser Server die Seite selbst ab. Die Zielseite sieht dann die Server-Adresse, nicht Ihre IP-Adresse. Das Ergebnis (Rezeptdaten zu diesem Link) kann bis zu 24 Stunden im Cache von Cloudflare liegen, damit gleiche Importe schneller sind. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.'] },
+      { h: 'Export zu Bring!', p: [
+        'Beim Export zu Bring! sendet die App Titel, Portionszahl und die Einkaufszeilen (Artikelnamen und Mengen) an unseren Server. Der Server verpackt sie in einen signierten Link, der 60 Minuten gilt. Der Server speichert die Liste nicht; sie steckt im Link selbst. Öffnen Sie den Link in Bring!, ruft der Server von Bring! Labs AG (Zürich, Schweiz) diese Seite ab. Ab dann gilt dessen [Datenschutzerklärung](' + BRING + '). Ohne Ihren Tipp auf den Bring!-Link passiert nichts. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.',
+      ] },
+      { h: 'Fehlerberichte (Sentry)', p: [
+        'Tritt in der App oder auf dem Server ein Fehler auf, kann die App einen Fehlerbericht an Sentry senden (Sentry, EU-Server in Frankfurt, Betreiber Functional Software, Inc., USA). Ohne Fehler sendet die App nichts an Sentry. Es gibt kein Tracking der Nutzung, keine Sitzungsaufzeichnung und kein Feedback-Fenster.',
+        'Ein Bericht enthält technische Daten: App-Version, Browser- und Gerätetyp, die Fehlerart mit Fundstelle im Programmcode und die letzten Netzwerkaufrufe der App (nur Methode, Pfad und Status). Er enthält keine Rezepte, Titel, Zutaten, Listeneinträge, Fotos oder Linkinhalte, keinen Namen und keine E-Mail-Adresse. Vor dem Senden entfernt die App aus jeder Adresse den Teil nach dem Fragezeichen (dort steht z. B. ein geteilter Link), verwirft Klick-, Eingabe- und Konsolenprotokolle sowie Anfrage- und Antwortinhalte. Der Server sendet nur Fehlerart, Fundstelle, Methode und Pfad, ohne Fehlertext, Kopfzeilen, Inhalte und IP-Adresse. Die App weist Sentry an, die IP-Adresse nicht aus der Anfrage zu übernehmen, daher wird sie nicht gespeichert.',
+        'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Fehler finden und beheben). Sentry löscht Berichte nach spätestens 90 Tagen.',
+      ] },
+      { h: 'Entscheidungen und Weitergabe', p: ['Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO. Der Betreiber gibt Daten nicht an weitere Empfänger weiter, außer an die genannten Dienstleister.'] },
+      { h: 'Ihre Rechte', p: ['Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Wegen der lokalen Speicherung kennt der Betreiber Ihre Rezepte nicht; Sie löschen sie selbst im Browser. Schreiben Sie bei Fragen an die E-Mail-Adresse oben. Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. an Ihrem Wohnort oder am Sitz des Betreibers.'] },
+    ],
+  } : {
+    title: 'Privacy policy',
+    sections: [
+      { h: 'Controller', p: [address, 'Meal Chaser is a free private service. It has no account and no login.'] },
+      { h: 'What stays on your device', p: ['The app stores recipes, week plan, pantry and shopping lists only in your browser\'s IndexedDB. The operator cannot see them. They are not sent anywhere automatically. If you clear the site data in your browser, they are gone. The app also stores your settings and a flag that you saw the photo notice (local, strictly necessary, section 25(2) no. 2 TDDDG). There are no tracking cookies and no analytics or advertising services.'] },
+      { h: 'Hosting and server data (Cloudflare)', p: [
+        'The app and its server run on Cloudflare (Cloudflare, Inc., USA; Cloudflare Workers). When you open the site, Cloudflare processes your IP address and request data (for example time, address, browser identifier) to deliver the site and to protect it from abuse. Each IP address is rate limited per minute. Processing can also take place in the US. Cloudflare is certified under the [EU-US Data Privacy Framework](' + DPF + '). Details: [Cloudflare privacy policy](' + CF_PP + ').',
+        'Legal basis: Art. 6(1)(f) GDPR (secure and stable operation).',
+      ] },
+      { h: 'Bot check (Cloudflare Turnstile)', p: [
+        'Before each AI request, the app loads Cloudflare Turnstile from challenges.cloudflare.com. Turnstile processes, among other things, your IP address, TLS fingerprint, user agent, and the site key with its origin, to detect bots. The server verifies the result with Cloudflare and sends your IP address for that as well. Turnstile is not loaded unless you use an AI feature. See the [Cloudflare Turnstile Privacy Addendum](' + CF_TS + ').',
+        'Legal basis: Art. 6(1)(f) GDPR (protection of the free service against abuse and overload).',
+      ] },
+      { h: 'AI features (Cloudflare Workers AI)', p: [
+        'Only when you use an AI feature does the app send data to the server, which passes it to Cloudflare Workers AI (model: Mistral Small 3.1 24B):',
+      ], ul: [
+        'Recipe import: the text of the recipe page, or your recipe photos.',
+        'Ingredient names and recipe titles, to assign tags and to match ingredients to the pantry.',
+        'Pantry scan: your photos of a shelf, cupboard or fridge.',
+      ] },
+      { h: 'Photos and content in AI', p: [
+        'Photos are processed in memory, not stored and not logged. They are gone after the answer. Cloudflare states that it does not use Workers AI customer content to train AI models, and that it processes content only as long as needed to provide the service ([Cloudflare: Workers AI data usage](' + CF_AI + ')). Please do not photograph people or documents.',
+        'Legal basis: Art. 6(1)(b) GDPR (the function you requested).',
+      ] },
+      { h: 'Recipe import from a link', p: ['If you enter a link, our server fetches the page itself. The target site sees the server, not your IP address. The result (recipe data for that link) can stay in the Cloudflare cache for up to 24 hours, so that identical imports are faster. Legal basis: Art. 6(1)(b) GDPR.'] },
+      { h: 'Export to Bring!', p: [
+        'For a Bring! export, the app sends the title, the servings and the shopping lines (item names and amounts) to our server. The server puts them into a signed link that is valid for 60 minutes. The server does not store the list; it is inside the link itself. When you open the link in Bring!, the server of Bring! Labs AG (Zurich, Switzerland) fetches that page. From then on, its [privacy policy](' + BRING + ') applies. Nothing happens unless you tap the Bring! link. Legal basis: Art. 6(1)(b) GDPR.',
+      ] },
+      { h: 'Error reports (Sentry)', p: [
+        'If an error happens in the app or on the server, the app can send an error report to Sentry (Sentry, EU server in Frankfurt, operated by Functional Software, Inc., USA). Without an error, the app sends nothing to Sentry. There is no usage tracking, no session replay and no feedback widget.',
+        'A report contains technical data: the app version, the browser and device type, the type of error with its place in the program code, and the last network calls of the app (only method, path and status). It contains no recipes, titles, ingredients, list items, photos or link contents, no name and no email address. Before sending, the app removes the part after the question mark from every address (it can hold, for example, a shared link), and drops click, input and console logs and request and response contents. The server sends only the error type, the place in the code, the method and the path, without error text, headers, contents or IP address. The app tells Sentry not to take the IP address from the request, so it is not stored.',
+        'Legal basis: Art. 6(1)(f) GDPR (finding and fixing errors). Sentry deletes reports after at most 90 days.',
+      ] },
+      { h: 'Decisions and recipients', p: ['There is no automated decision-making under Art. 22 GDPR. The operator does not pass data to other recipients, except the providers named here.'] },
+      { h: 'Your rights', p: ['You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and objection (Art. 21 GDPR). Because data is stored locally, the operator does not know your recipes; you delete them yourself in the browser. For questions, write to the email address above. You may complain to a data protection supervisory authority, for example at your place of residence or at the operator\'s seat.'] },
+    ],
+  }
+}
+
+export function imprintDoc(lang: Language, address: string): Doc {
+  return lang === 'de' ? {
+    title: 'Impressum',
+    sections: [
+      { h: 'Angaben gemäß § 5 DDG', p: [address] },
+      { h: 'Kontakt', p: ['E-Mail: siehe oben. Das Angebot wird privat und nicht gewerblich betrieben.'] },
+      { h: 'Haftung für Inhalte und Links', p: ['Meal Chaser importiert Rezepte von Seiten, die Sie selbst angeben. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. KI-Ergebnisse (Schlagwörter, Zutaten, Vorrats-Scan) können Fehler enthalten; bitte prüfen Sie sie, besonders bei Allergien.'] },
+    ],
+  } : {
+    title: 'Legal notice',
+    sections: [
+      { h: 'Information under section 5 DDG (Germany)', p: [address] },
+      { h: 'Contact', p: ['Email: see above. The service is run privately and not commercially.'] },
+      { h: 'Liability for content and links', p: ['Meal Chaser imports recipes from pages that you name yourself. Their operators are responsible for their content. AI results (tags, ingredients, pantry scan) can contain errors; please check them, especially for allergies.'] },
+    ],
+  }
+}
