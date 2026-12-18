@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { updateSettings, useSettings } from '../../db/settings'
 import type { Weekday } from '../../db/types'
-import { useSheetEscape } from '../../components/sheetStack'
+import { useSheet } from '../../components/sheetStack'
 import { useT, weekdayName } from '../../i18n'
 import { TimeBudgetChips } from './TimeBudgetChips'
 import { LegalSheet, type LegalPage } from '../legal'
@@ -44,11 +44,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt)
   }, [])
 
-  useSheetEscape(onClose)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useSheet(dialogRef, onClose)
 
   const stored = s.language ?? 'auto'
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div className="sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <header className="sheet-head">
         <h2 id="settings-title" className="sheet-title">{t('settings.title')}</h2>
         <button type="button" className="sheet-close" onClick={onClose}>{t('settings.close')}</button>

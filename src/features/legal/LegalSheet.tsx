@@ -1,6 +1,6 @@
-import { Fragment } from 'react'
+import { Fragment, useRef } from 'react'
 import { LEGAL, LEGAL_UPDATED, missingLegalFields } from '../../config/legal'
-import { useSheetEscape } from '../../components/sheetStack'
+import { useSheet } from '../../components/sheetStack'
 import { useT } from '../../i18n'
 import { imprintDoc, privacyDoc } from './content'
 import './legal.css'
@@ -29,14 +29,15 @@ function addressText(): string {
 
 export function LegalSheet({ page, onClose }: { page: LegalPage; onClose: () => void }) {
   const { t, lang } = useT()
-  useSheetEscape(onClose)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useSheet(dialogRef, onClose)
 
   const address = addressText() || '–'
   const doc = (page === 'privacy' ? privacyDoc : imprintDoc)(lang, address)
   // Only the Impressum needs the full address; the privacy policy needs name and email.
   const missing = page === 'imprint' ? missingLegalFields() : []
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div className="sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="legal-title">
       <header className="sheet-head">
         <h2 id="legal-title" className="sheet-title">{doc.title}</h2>
         <button type="button" className="sheet-close" onClick={onClose}>{t('legal.close')}</button>

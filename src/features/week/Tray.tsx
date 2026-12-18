@@ -45,24 +45,20 @@ function TrayCard({ entry, onTap, onPlan }: { entry: TrayEntry; onTap: () => voi
   const { t } = useT()
   const dr = useDraggable({ id: `tray:${entry.recipe.id}`, data: { kind: 'tray', recipeId: entry.recipe.id } })
   return (
-    <div
-      ref={(n) => {
-        dr.setNodeRef(n)
-        dr.setActivatorNodeRef(n)
-      }}
-      {...dr.attributes}
-      {...dr.listeners}
-      role="button"
-      aria-pressed={undefined}
-      className={['tray-card', dr.isDragging && 'is-origin'].filter(Boolean).join(' ')}
-      // A tap (a click without a drag) opens the recipe; the plan button is the tap alternative to dragging.
-      onClick={(e) => {
-        if (!(e.target as HTMLElement).closest('button')) onTap()
-      }}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <TrayCardBody entry={entry} />
-      <button type="button" className="icon-btn icon-btn--mini tray-plan" aria-label={t('week.menu.open', { recipe: entry.recipe.title })} onClick={onPlan}>
+    <div ref={dr.setNodeRef} className={['tray-card', dr.isDragging && 'is-origin'].filter(Boolean).join(' ')} onContextMenu={(e) => e.preventDefault()}>
+      {/* The primary button is the drag activator (keyboard) and opens the recipe on tap; the plan button is a sibling, not nested. */}
+      <button
+        type="button"
+        ref={dr.setActivatorNodeRef}
+        {...dr.attributes}
+        {...dr.listeners}
+        role={undefined}
+        className="tray-card-main"
+        onClick={onTap}
+      >
+        <TrayCardBody entry={entry} />
+      </button>
+      <button type="button" className="icon-btn tray-plan" aria-label={t('week.menu.open', { recipe: entry.recipe.title })} onClick={onPlan}>
         <MenuIcon />
       </button>
     </div>

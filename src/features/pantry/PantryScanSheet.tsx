@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { applyScan } from '../../db/pantry'
 import { scanPantry, ApiError } from '../../api/client'
-import { useSheetEscape } from '../../components/sheetStack'
+import { useSheet } from '../../components/sheetStack'
 import { useT, type TextKey } from '../../i18n'
 import { downscale } from './image'
 import { buildReview, hasExactName, searchEntries, type ReviewFind } from './search'
@@ -56,10 +56,7 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews])
 
-  useEffect(() => {
-    dialogRef.current?.focus()
-  }, [])
-  useSheetEscape(onClose)
+  useSheet(dialogRef, onClose)
 
   const inStock = useMemo(() => new Set((pantry ?? []).filter((p) => p.state === 'in stock').map((p) => p.itemId)), [pantry])
   const review = useMemo(

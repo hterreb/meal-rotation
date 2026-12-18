@@ -20,7 +20,7 @@ export function App() {
     <OnboardingGate>
     <OpenSettingsContext.Provider value={() => setSettingsOpen(true)}>
     <div className="app">
-      <main className={tab === 'week' ? 'screen screen--board' : 'screen'} id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <main className={tab === 'week' ? 'screen screen--board' : 'screen'}>
         {tab === 'week' ? <WeekTab onShowList={() => setTab('list')} /> : tab === 'list' ? <ListScreen /> : tab === 'recipes' ? <RecipesTab /> : tab === 'pantry' ? <PantryTab /> : (<><AppHeader title={t(`${tab}.title`)} />
         <EmptyState message={t(`${tab}.empty`)} /></>)}
       </main>

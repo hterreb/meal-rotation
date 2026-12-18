@@ -60,15 +60,12 @@ const TABS: { id: TabId; icon: ReactNode }[] = [
 export function TabBar({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
   const { t } = useT()
   return (
-    <nav className="tabs" role="tablist" aria-label={t('nav.label')}>
+    <nav className="tabs" aria-label={t('nav.label')}>
       {TABS.map((tab) => (
         <button
           key={tab.id}
-          id={`tab-${tab.id}`}
-          role="tab"
           type="button"
-          aria-selected={active === tab.id}
-          aria-controls={`panel-${tab.id}`}
+          aria-current={active === tab.id ? 'page' : undefined}
           className={active === tab.id ? 'tab is-on' : 'tab'}
           onClick={() => onChange(tab.id)}
         >
