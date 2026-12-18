@@ -100,10 +100,10 @@ describe('shop this week', () => {
     await user.click(screen.getByRole('button', { name: 'Mark shop as done' }))
     expect(await screen.findByText(/Shop done/)).toBeTruthy()
     await waitFor(async () => expect((await db.pantryItems.get('olive_oil'))?.state).toBe('in stock'))
-    expect(screen.queryByRole('button', { name: /Olive oil/ })).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Olive oil/ })).toBeNull())
     // Unticked lines stay.
-    expect(screen.getByRole('button', { name: 'Tick Onion' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Tick Coffee' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Tick Onion' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Tick Coffee' })).toBeTruthy()
     expect((await lineKeys()).sort()).toEqual(['coffee', 'onion'])
   })
 
@@ -170,8 +170,8 @@ describe('Send to Bring!', () => {
     expect(body.servings).toBe(1)
     expect([...body.lines].sort()).toEqual(['Olive oil (3 tbsp)', 'Onion (3)', 'Spinach (300 g)'])
     expect(await screen.findByRole('heading', { name: 'List', level: 1 })).toBeTruthy()
-    expect(screen.queryByRole('dialog', { name: 'Still got these?' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Tick Onion' })).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Still got these?' })).toBeNull())
+    expect(await screen.findByRole('button', { name: 'Tick Onion' })).toBeTruthy()
     await waitFor(async () => expect((await db.shoppingLists.toArray())[0].exportedAt).toBeTypeOf('number'))
   })
 

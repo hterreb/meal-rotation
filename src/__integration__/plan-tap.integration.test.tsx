@@ -16,11 +16,13 @@ const BOARD: Seed = {
 }
 
 const day = (name: string, rest: string) => screen.findByRole('group', { name: new RegExp(`^${name}\\b.*${rest}`) })
-const toast = async (text: string | RegExp) => {
-  const el = (await screen.findAllByRole('status')).find((s) => s.textContent && (typeof text === 'string' ? s.textContent.includes(text) : text.test(s.textContent)) && within(s).queryByRole('button', { name: /^Undo/ }))
-  if (!el) throw new Error(`no undo toast with ${text}`)
-  return el
-}
+// waitFor, not findAllBy: another role=status region can exist before the Undo toast does.
+const toast = (text: string | RegExp) =>
+  waitFor(() => {
+    const el = screen.queryAllByRole('status').find((s) => s.textContent && (typeof text === 'string' ? s.textContent.includes(text) : text.test(s.textContent)) && within(s).queryByRole('button', { name: /^Undo/ }))
+    if (!el) throw new Error(`no undo toast with ${text}`)
+    return el
+  })
 const todayPlan = async () => (await db.weekPlans.get('2026-12-14'))!.days
 
 async function open() {
@@ -80,7 +82,7 @@ describe('tap alternatives', () => {
 
   it('a favourites-tray card offers a day to plan it on', async () => {
     const { user } = await open()
-    await user.click(screen.getByRole('button', { name: 'Show favourites' }))
+    await user.click(screen.getByRole('button', { name: /^Favourites/, expanded: false }))
     const tray = screen.getByRole('region', { name: 'Favourites' })
     await user.click(await within(tray).findByRole('button', { name: 'Menu for Chickpea dal' }))
     await user.click(within(await screen.findByRole('dialog', { name: 'Plan Chickpea dal on' })).getByRole('button', { name: /^Friday/ }))
