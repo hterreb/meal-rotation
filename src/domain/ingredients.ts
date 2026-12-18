@@ -114,7 +114,22 @@ function parse(raw: string): ParsedIngredient {
   }
 
   let unit: string | undefined
-  if (quantity !== undefined) {
+  // Multipack "2 x 400 g tins chopped tomatoes": 2 packs of 400 g = 800 g; the pack count goes into the note.
+  const multi = quantity !== undefined && !range ? rest.match(new RegExp(`^\\s*[x×]\\s*(${NUM})\\s*([A-Za-zÄÖÜäöüß]+)\\.?(?=\\s|$)`)) : null
+  if (multi) {
+    const each = parseNumber(multi[1])
+    const norm = Number.isNaN(each) ? undefined : normalizeAmount(each * (quantity as number), multi[2])
+    if (norm) {
+      const packs = quantity as number
+      quantity = norm.quantity
+      unit = norm.unit
+      rest = rest.slice(multi[0].length)
+      const pack = rest.match(/^\s*(tins?|cans?|dosen|dose|jars?|gl[aä]ser|glas|packs?|packungen|packung|packets?|packages?|bottles?|flaschen|flasche)(?=\s|$)/i)
+      notes.push(pack ? `${packs} ${pack[1]}` : `${packs} x`)
+      if (pack) rest = rest.slice(pack[0].length)
+    }
+  }
+  if (quantity !== undefined && !unit) {
     const u = rest.match(/^\s*([A-Za-zÄÖÜäöüß]+)\.?(?=[\s,(]|$)/)
     const norm = u ? normalizeAmount(quantity, u[1]) : undefined
     if (u && norm) {

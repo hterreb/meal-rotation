@@ -35,9 +35,14 @@ export function tokenize(text: string): string[] {
     .filter(Boolean)
 }
 
+const IRREGULAR_PLURALS: Record<string, string> = { leaves: 'leaf', loaves: 'loaf', halves: 'half' }
+
 /** Light EN + DE plural stemmer. Applied to both catalog and input, so it only has to be consistent. */
 export function stem(token: string): string {
-  let t = token
+  const irregular = IRREGULAR_PLURALS[token]
+  if (irregular) return irregular
+  // German umlaut plurals: "Äpfel" -> "aepfel" and "Apfel" must meet ("Entenbrüste" / "Entenbrust").
+  let t = token.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
   if (t.length > 3) {
     if (/(ches|shes|sses|xes|oes)$/.test(t)) t = t.slice(0, -2)
     else if (/[^suiy]s$/.test(t)) t = t.slice(0, -1)
@@ -55,11 +60,36 @@ const FILLER_WORDS = new Set([
   'ripe', 'finely', 'roughly', 'coarsely', 'chopped', 'diced', 'sliced', 'peeled', 'grated', 'of', 'the', 'some',
   'von', 'vom', 'etwas', 'gehackt', 'gehackte', 'gehackter', 'gehacktes', 'gewuerfelt', 'gewuerfelte', 'geschaelt', 'geschaelte',
   'geschnitten', 'geschnittene', 'geraspelt', 'geraspelte', 'gerieben', 'geriebene', 'geriebener', 'geriebenes',
+  'a', 'an', 'ein', 'eine', 'einen', 'einem', 'einer', 'abgeriebene', 'abgeriebener', 'abgeriebenes',
+  'boneless', 'skinless', 'lean', 'ready', 'rolled', 'vorwiegend', 'type', 'typ',
+  // Counting and packaging words the unit parser does not know: "1 bunch fresh coriander", "1 Kopf Salat".
+  'bunch', 'head', 'sheet', 'pack', 'packet', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
+  'bund', 'kopf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
+  'nest', 'nests', 'punnet', 'pck', 'x', 'g', 'kg', 'ml', 'oz', 'lb',
 ])
-const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio)(e|er|es|en|em)?$/
+const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio|festkochend|mehligkochend)(e|er|es|en|em)?$/
 
 function isFiller(token: string): boolean {
-  return FILLER_WORDS.has(token) || FILLER_PATTERN.test(token)
+  return FILLER_WORDS.has(token) || FILLER_PATTERN.test(token) || /^\d+$/.test(token)
+}
+
+/** A phrase after these words only says what the item is for ("Butter zum Braten", "Zucker nach Belieben"). */
+const PURPOSE_WORDS = new Set(['zum', 'zur', 'zu', 'fuer', 'nach', 'for'])
+/** "Saft von 1 Zitrone", "zest of 1 lime": the fruit is what the user buys, so the line links to the fruit. */
+const FRUIT_PART_WORDS = new Set(['juice', 'saft', 'zest', 'schale', 'peel', 'rind'])
+
+function normalise(tokens: string[]): string[] {
+  let t = tokens
+  const cut = t.findIndex((w, i) => i > 0 && PURPOSE_WORDS.has(w))
+  if (cut > 0) t = t.slice(0, cut)
+  const first = t[0] === 'abgeriebene' ? 1 : 0
+  if (t.length >= first + 3 && FRUIT_PART_WORDS.has(t[first])) {
+    // "juice of 1 lemon", "Saft von 1 Zitrone", "Schale einer Zitrone"
+    const rest = t.slice(first + 1)
+    const afterOf = rest[0] === 'of' || rest[0] === 'von' ? rest.slice(1) : rest
+    if (afterOf.length >= 2 && /^(\d+|an?|ein(e|er|em|en)?)$/.test(afterOf[0])) t = afterOf.slice(1)
+  }
+  return t
 }
 
 const key = (tokens: string[]): string => tokens.map(stem).join(' ')
@@ -89,23 +119,68 @@ function containsRun(haystack: string[], needle: string[]): boolean {
   return false
 }
 
-/** Matches the item part of an ingredient line ("olive oil", "Frühlingszwiebeln") to the catalog. */
-export function matchIngredient(itemText: string): MatchResult {
-  // Notes after a comma or in parentheses never decide the item.
-  const head = (itemText ?? '').split(/[,(]/)[0]
-  const tokens = tokenize(head)
-  if (tokens.length === 0) return { confidence: 0 }
-
+/** Whole-phrase lookup: exact, then with filler words dropped. */
+function lookup(tokens: string[]): MatchResult | undefined {
   const exact = INDEX.get(key(tokens))
   if (exact) return { itemId: exact, confidence: EXACT }
-
   const core = tokens.filter((t) => !isFiller(t))
   if (core.length > 0) {
     const cleaned = INDEX.get(key(core))
     if (cleaned) return { itemId: cleaned, confidence: CLEANED }
   }
+  return undefined
+}
 
+/** Matches the item part of an ingredient line ("olive oil", "Frühlingszwiebeln") to the catalog. */
+function matchText(itemText: string): MatchResult {
+  // A note after a comma or in parentheses never decides the item on its own, but it may complete a
+  // name ("Koriander, gemahlen", "Thymian, getrocknet"). So try head + note first, then the head alone.
+  const text = itemText ?? ''
+  const head = normalise(tokenize(text.split(/[,(]/)[0]))
+  if (head.length === 0) return { confidence: 0 }
+  const full = normalise(tokenize(text))
+  const whole = full.length > head.length ? lookup(full) : undefined
+  if (whole) return whole
+  const direct = lookup(head)
+  if (direct) return direct
+
+  const tokens = head
+  const core = tokens.filter((t) => !isFiller(t))
   const stemmed = (core.length ? core : tokens).map(stem)
   if (INDEX_TOKEN_LISTS.some((k) => containsRun(stemmed, k))) return { confidence: PARTIAL }
   return { confidence: 0 }
+}
+
+/** Context a parsed line carries besides its item text: the unit and the note ("2 Dosen", "canned"). */
+export interface MatchContext {
+  unit?: string
+  note?: string
+}
+
+const CANNED_UNITS = new Set(['tin', 'jar'])
+const CANNED_WORDS = /\b(canned|tinned|jarred|pickled|passiert\w*|dose|dosen|glas|glaeser|gläser|konserve\w*|eingelegt\w*|tin|tins|can|cans|jar|jars)\b|aus der dose|aus dem glas/i
+/** Fresh item -> its canned or jarred form. A fresh item without an entry stays unmatched in a can. */
+const CANNED_FORM: Record<string, string> = { tomato: 'canned_tomatoes', cherry_tomato: 'canned_tomatoes', cucumber: 'gherkins' }
+const FRESH_AISLES = new Set(['produce', 'meat_fish'])
+const AISLE_OF = new Map(CATALOG.map((c) => [c.id, c.aisle]))
+
+/**
+ * Matches the item part of an ingredient line to the catalog. `context` (unit and note from
+ * parseIngredientLine) stops a canned or jarred form from linking to the fresh item: "1 Dose Tomaten"
+ * is canned tomatoes, "1 can mushrooms" has no catalog item and stays unmatched.
+ */
+export function matchIngredient(itemText: string, context?: MatchContext): MatchResult {
+  // A typed line may still lead with the container: "Dose Tomaten", "tin tomatoes".
+  const lead = (itemText ?? '').match(/^\s*(?:tins?|cans?|dosen?|jars?|gl(?:as|aeser|äser))\s+(.+)$/i)
+  const text = lead ? lead[1] : itemText ?? ''
+  const r = matchText(text)
+  if (!r.itemId || !FRESH_AISLES.has(AISLE_OF.get(r.itemId) ?? '')) return r
+  const canned =
+    (context?.unit !== undefined && CANNED_UNITS.has(context.unit)) ||
+    CANNED_WORDS.test(context?.note ?? '') ||
+    CANNED_WORDS.test(text) ||
+    !!lead
+  if (!canned) return r
+  const form = CANNED_FORM[r.itemId]
+  return form ? { itemId: form, confidence: r.confidence } : { confidence: PARTIAL }
 }

@@ -190,18 +190,26 @@ export function pantryCheckItems(
 }
 
 /**
- * Lines as "amount unit item" in the Bring! list language, merged amounts first.
- * Amounts that cannot merge (1 tin + 400 g) become one string each, so Bring! can split item from amount.
+ * Bring! lines as "Item (amount unit)"; all merged amounts share one bracket, joined by " + ".
+ * Tested 18 Dec 2026 against Bring!'s recipe parser (de + en), item name -> spec:
+ *
+ *   unit                         "2 Dosen Tomaten" (old)    "Tomaten (2 Dosen)" (chosen)
+ *   g, kg, ml, l, 1,5 kg, 1/2    ok                         ok, clean name, spec kept
+ *   EL/TL, tbsp/tsp, Prise,      ok                         ok
+ *   Bund, Stück, Dose, tin, can  ok (Dose), jar/pack untested   ok
+ *   Glas/Gläser, Zehe/Zehen,     name "Gläser Gurken",      ok, name clean, spec "2 Gläser"
+ *   jar, pack, clove(s)          spec "2": unit lost
+ *   merged 1 Dose + 400 g        name "Tomaten + 400 g"     ok, spec "1 Dose + 400 g"
+ *   plain count (6)              ok                         ok, spec "6"
+ *   "Tomaten, 2 Dosen" also parsed cleanly; "2 x Tomaten (Dose)" did not (name "x Tomaten").
+ * Bring! may singularise the name (Gurken -> Gurke); that is its own matching.
  */
 export function toBringLines(lines: readonly ListLine[], lang: Lang): string[] {
   const out: string[] = []
   for (const line of lines) {
     const name = line.names[lang]
-    for (const amount of line.amounts) {
-      const a = formatAmount(amount, lang)
-      out.push(a ? `${a} ${name}` : name)
-    }
-    if (line.amounts.length === 0) out.push(name)
+    const amounts = line.amounts.map((a) => formatAmount(a, lang)).filter(Boolean)
+    out.push(amounts.length ? `${name} (${amounts.join(' + ')})` : name)
   }
   return out
 }

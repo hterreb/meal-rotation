@@ -11,9 +11,9 @@ describe('catalog integrity', () => {
     expect(CATALOG.every((c) => aisles.has(c.aisle))).toBe(true)
     expect(INDEX_COLLISIONS).toEqual([])
   })
-  it('has about 200 items and about 30 staples', () => {
-    expect(CATALOG.length).toBeGreaterThanOrEqual(180)
-    expect(CATALOG.length).toBeLessThanOrEqual(260)
+  it('has about 300 items and about 30 staples', () => {
+    expect(CATALOG.length).toBeGreaterThanOrEqual(280)
+    expect(CATALOG.length).toBeLessThanOrEqual(360)
     const staples = CATALOG.filter((c) => c.staple).length
     expect(staples).toBeGreaterThanOrEqual(25)
     expect(staples).toBeLessThanOrEqual(35)
@@ -80,6 +80,64 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
       expect(r.itemId, text).toBeUndefined()
       expect(r.confidence, text).toBeLessThan(MATCH_THRESHOLD)
     }
+  })
+  it('stock is not the meat: chicken stock and beef stock link to broth, not to chicken or beef', () => {
+    expect(id('chicken stock')).toBe('chicken_broth')
+    expect(id('Hühnerbrühe')).toBe('chicken_broth')
+    expect(id('beef stock cube')).toBe('beef_broth')
+    expect(id('chicken')).toBe('whole_chicken')
+  })
+  it('lemon decision: juice and zest of a counted fruit link to the fruit, bottled juice is its own item', () => {
+    expect(id('Zitronensaft')).toBe('lemon_juice')
+    expect(id('lemon juice')).toBe('lemon_juice')
+    expect(id('Zitronenschale')).toBe('lemon')
+    expect(id('lemon zest')).toBe('lemon')
+    expect(id('Saft von 1 Zitrone')).toBe('lemon')
+    expect(id('juice of 2 limes')).toBe('lime')
+    expect(id('abgeriebene Schale einer Zitrone')).toBe('lemon')
+    expect(id('Limettensaft')).toBe('lime_juice')
+  })
+  it('ground coriander is not the fresh herb; bare English "coriander" stays ambiguous', () => {
+    expect(id('Koriander, gemahlen')).toBe('ground_coriander')
+    expect(id('ground coriander')).toBe('ground_coriander')
+    expect(id('chopped coriander')).toBe('cilantro')
+    expect(id('coriander')).toBeUndefined()
+  })
+  it('a preserved or processed form never links to the fresh item', () => {
+    for (const text of [ 'whole peeled tomatoes', 'frozen tomatoes', 'dried mushrooms', 'tomato soup', 'Tomatensuppe', 'pickled onions', 'chocolate milk']) {
+      expect(id(text), text).toBeUndefined()
+    }
+    expect(id('Tomaten aus der Dose')).toBe('canned_tomatoes')
+  })
+  it('unit or note context sends fresh items to their canned form or leaves them unmatched', () => {
+    expect(matchIngredient('Tomaten', { unit: 'tin' }).itemId).toBe('canned_tomatoes')
+    expect(matchIngredient('Tomaten', { note: '2 Dosen' }).itemId).toBe('canned_tomatoes')
+    expect(matchIngredient('Gurken', { unit: 'jar' }).itemId).toBe('gherkins')
+    expect(matchIngredient('Dose Tomaten').itemId).toBe('canned_tomatoes')
+    expect(matchIngredient('Champignons', { unit: 'tin' }).itemId).toBeUndefined()
+    expect(matchIngredient('Tomaten', { unit: 'g' }).itemId).toBe('tomato')
+    expect(matchIngredient('Honig', { unit: 'jar' }).itemId).toBe('honey')
+    expect(matchIngredient('Tomaten').itemId).toBe('tomato')
+  })
+  it('lookalikes of cheaper items stay apart', () => {
+    expect(id('self-raising flour')).toBe('self_raising_flour')
+    expect(id('Butterschmalz')).toBe('ghee')
+    expect(id('Dinkelmehl')).toBe('spelt_flour')
+    expect(id('tortilla chips')).toBeUndefined()
+    expect(id('Kokosnussöl')).toBeUndefined()
+  })
+  it('a note after a comma may complete a name, never replace it', () => {
+    expect(id('Thymian, getrocknet')).toBe('dried_thyme')
+    expect(id('Thymian, frisch gehackt')).toBe('thyme')
+    expect(id('Zwiebel, fein gewürfelt')).toBe('onion')
+  })
+  it('counting and packaging words and German umlaut plurals are handled generally', () => {
+    expect(id('Bund Koriander')).toBe('cilantro')
+    expect(id('Kopf Salat')).toBe('lettuce')
+    expect(id('Entenbrüste')).toBe('duck_breast')
+    expect(id('Kartoffeln festkochend')).toBe('potato')
+    expect(id('sage leaves')).toBe('sage')
+    expect(id('Butter zum Braten')).toBe('butter')
   })
   it('empty or nonsense input does not match', () => {
     expect(matchIngredient('')).toEqual({ confidence: 0 })

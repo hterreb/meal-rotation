@@ -66,6 +66,17 @@ describe('parseIngredientLine', () => {
   })
 })
 
+describe('parseIngredientLine: multipacks', () => {
+  it('multiplies "2 x 400 g tins" and keeps the pack count in the note', () => {
+    expect(parseIngredientLine('2 x 400 g tins chopped tomatoes')).toEqual({ quantity: 800, unit: 'g', item: 'chopped tomatoes', note: '2 tins' })
+    expect(parseIngredientLine('2 x 400 g Dosen Tomaten')).toEqual({ quantity: 800, unit: 'g', item: 'Tomaten', note: '2 Dosen' })
+    expect(parseIngredientLine('3 x 250 ml Kokosmilch')).toEqual({ quantity: 750, unit: 'ml', item: 'Kokosmilch', note: '3 x' })
+  })
+  it('leaves other lines with an x alone', () => {
+    expect(parseIngredientLine('2 x pasta').item).toBe('x pasta')
+  })
+})
+
 describe('scaleQuantity', () => {
   it('scales by servings and rounds to two decimals', () => {
     expect(scaleQuantity(200, 4, 2)).toBe(100)

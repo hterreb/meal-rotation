@@ -126,12 +126,12 @@ describe('pantryCheckItems', () => {
 })
 
 describe('toBringLines', () => {
-  it('writes "amount unit item" in the list language with merged quantities', () => {
+  it('writes "item (amount unit)" in the list language with merged quantities', () => {
     const lines = buildShoppingList([pasta, { ...stew, servings: 4 }])
-    expect(toBringLines(lines, 'en')).toEqual(expect.arrayContaining(['500 g Spaghetti', '2 tbsp Olive oil']))
+    expect(toBringLines(lines, 'en')).toEqual(expect.arrayContaining(['Spaghetti (500 g)', 'Olive oil (2 tbsp)']))
     const de = toBringLines(lines, 'de')
-    expect(de).toEqual(expect.arrayContaining(['500 g Spaghetti', '2 EL Olivenöl', '1 Dose Dosentomaten', '400 g Dosentomaten']))
-    expect(de).toContain('2 unicorn dust') // 1 + 1 merged, unmatched text kept as written
+    expect(de).toEqual(expect.arrayContaining(['Spaghetti (500 g)', 'Olivenöl (2 EL)', 'Dosentomaten (1 Dose + 400 g)']))
+    expect(de).toContain('unicorn dust (2)') // 1 + 1 merged, unmatched text kept as written
   })
   it('writes the bare name when there is no quantity and uses a decimal comma in German', () => {
     const r: PlannedRecipe = {
@@ -144,6 +144,6 @@ describe('toBringLines', () => {
     }
     const out = toBringLines(buildShoppingList([r]), 'de')
     expect(out).toContain('Salz')
-    expect(out).toContain('1,5 l Milch')
+    expect(out).toContain('Milch (1,5 l)')
   })
 })
