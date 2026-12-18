@@ -10,7 +10,8 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
-    cloudflare(),
+    // CI has no Cloudflare token; e2e mocks the AI endpoints, so no remote session there.
+    cloudflare({ remoteBindings: !process.env.CI }),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png'],
