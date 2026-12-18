@@ -1,13 +1,12 @@
 // The List tab (spec §9): missing items by aisle, tick/add/remove in the app, Send to Bring! as the primary action.
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ApiError, sendToBring } from '../../api/client'
+import { ApiError } from '../../api/client'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
 import { db } from '../../db/db'
 import {
   addManualLine,
-  markExported,
   markShopDone,
   openBringLines,
   refreshShoppingList,
@@ -19,12 +18,10 @@ import {
 import { formatAmount } from '../../domain/units'
 import { groupByAisle } from '../../domain/shoppingList'
 import { formatDate, useT } from '../../i18n'
+import { sendWeekToBring } from './send'
 import { ShopThisWeek, useCurrentWeekStart } from './ShopThisWeek'
 import { CrossIcon, TickIcon, errorKey, recipeNames, useOnline } from './util'
 import './list.css'
-
-/** Bring! reads the list through a recipe page; the amounts are already merged, so no rescaling. */
-const BRING_SERVINGS = 1
 
 export function ListScreen({ weekStart }: { weekStart?: string }) {
   const { t, lang } = useT()
@@ -83,8 +80,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
     setSending(true)
     setMessage(undefined)
     try {
-      const { deeplink } = await sendToBring({ title: weekTitle, lines: openBringLines(lines, extraItems, lang), servings: BRING_SERVINGS }, lang)
-      await markExported(week)
+      const deeplink = await sendWeekToBring(week, weekTitle, lang)
       setMessage({ text: t('list.sent'), alert: false })
       location.href = deeplink
     } catch (e) {

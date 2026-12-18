@@ -66,21 +66,24 @@ export function mergeLines(
 
 /** Build or refresh the list for a week. Keeps typed lines, ticks and exportedAt. */
 export async function refreshShoppingList(weekStart: string): Promise<ShoppingList> {
-  const [planned, pantry, extraItems, existing] = await Promise.all([
+  const [planned, pantry, extraItems] = await Promise.all([
     plannedRecipesFor(weekStart),
     db.pantryItems.toArray(),
     db.items.toArray(),
-    db.shoppingLists.get(weekStart),
   ])
   const built = buildShoppingList(planned, pantry, { extraItems })
-  const list: ShoppingList = {
-    weekStart,
-    exportedAt: existing?.exportedAt,
-    lines: mergeLines(existing?.lines ?? [], built, existing?.removed),
-    ...(existing?.removed ? { removed: existing.removed } : {}),
-  }
-  await db.shoppingLists.put(list)
-  return list
+  // Read the saved list inside the write transaction, so a tick made while the plan was loading is not lost.
+  return db.transaction('rw', db.shoppingLists, async () => {
+    const existing = await db.shoppingLists.get(weekStart)
+    const list: ShoppingList = {
+      weekStart,
+      exportedAt: existing?.exportedAt,
+      lines: mergeLines(existing?.lines ?? [], built, existing?.removed),
+      ...(existing?.removed ? { removed: existing.removed } : {}),
+    }
+    await db.shoppingLists.put(list)
+    return list
+  })
 }
 
 async function mutate(weekStart: string, fn: (lines: ShoppingListLine[]) => ShoppingListLine[]): Promise<void> {

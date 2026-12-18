@@ -2,15 +2,16 @@
 // Used by the Week tab's primary action and by the List tab.
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { scanPantry } from '../../api/client'
+import { ApiError, scanPantry } from '../../api/client'
 import { db } from '../../db/db'
 import { applyPantryAnswers, loadPantryCheck, refreshShoppingList } from '../../db/list'
 import { weekStartFor } from '../../domain/rotation'
 import type { PantryCheckItem } from '../../domain/shoppingList'
-import { useSheetEscape } from '../../components/sheetStack'
-import { useT } from '../../i18n'
+import { useSheet } from '../../components/sheetStack'
+import { formatDate, useT } from '../../i18n'
 import { CloseIcon } from '../../components/icons'
 import { downscale } from '../pantry/image'
+import { sendWeekToBring } from './send'
 import { errorKey, recipeNames, useOnline } from './util'
 import './list.css'
 
@@ -49,19 +50,39 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
     onClose()
   }
 
+  // One tap: answer the open items as they stand, build the list, send it, stay on the List tab.
+  const sending = useRef(false)
+  const sendNow = async (outIds: string[]) => {
+    if (sending.current) return
+    sending.current = true
+    setBusy(true)
+    setMessage(undefined)
+    try {
+      await applyPantryAnswers(week, outIds)
+      onShowList?.()
+      const title = t('list.week', { date: formatDate(lang, week, { day: 'numeric', month: 'long' }) })
+      const deeplink = await sendWeekToBring(week, title, lang)
+      onClose()
+      location.href = deeplink
+    } catch (e) {
+      // The list is built; the user can still go on to it.
+      const known = e instanceof ApiError && e.code !== 'network'
+      setMessage({ text: known ? t(errorKey(e)) : t('list.fallback'), alert: true })
+      sending.current = false
+      setBusy(false)
+    }
+  }
+
   useEffect(() => {
     let live = true
     loadPantryCheck(week).then(async (found) => {
       if (!live) return
       if (found.length === 0) {
-        // Nothing to ask: build the list straight away.
+        // Nothing to ask: build the list; the sheet still offers the one-tap send.
         await refreshShoppingList(week)
         if (!live) return
-        onShowList?.()
-        onClose()
-      } else {
-        setItems(found)
       }
+      setItems(found)
     })
     return () => {
       live = false
@@ -69,7 +90,8 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [week])
 
-  useSheetEscape(onClose)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useSheet(dialogRef, onClose, items !== undefined)
 
   if (!items) return null
 
@@ -97,7 +119,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
   const outIds = items.filter((i) => answers[i.itemId] === 'no').map((i) => i.itemId)
 
   return (
-    <div className="ls-sheet" role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
+    <div className="ls-sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
       <div className="ls-sheet-head">
         <h2>{t('list.check.title')}</h2>
         <button type="button" className="ls-icon" onClick={onClose} aria-label={t('list.close')}>
@@ -105,18 +127,18 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
         </button>
       </div>
       <div className="ls-sheet-body">
-        <p className="ls-msg">{t('list.check.intro')}</p>
+        <p className="ls-msg">{t(items.length ? 'list.check.intro' : 'list.check.none')}</p>
         <ul className="ls-rows">
           {items.map((i) => {
             const name = i.names[lang]
             const a = answers[i.itemId]
             return (
-              <li key={i.itemId} className="ls-row" role="group" aria-label={t('list.check.group', { name })}>
+              <li key={i.itemId} className="ls-row">
                 <div className="ls-main">
                   <span className="ls-title">{name}</span>
                   <span className="ls-note">{recipeNames(i.recipeIds, titles)}</span>
                 </div>
-                <div className="ls-seg">
+                <div className="ls-seg" role="group" aria-label={t('list.check.group', { name })}>
                   <button type="button" aria-pressed={a === 'yes'} onClick={() => answer(i.itemId, 'yes')}>
                     {t('list.check.yes')}
                   </button>
@@ -135,7 +157,8 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
             {message.text}
           </p>
         )}
-        {!online && <p className="ls-msg">{t('list.check.offline')}</p>}
+        {!online && <p className="ls-msg">{t('list.offline')}</p>}
+        {!online && items.length > 0 && <p className="ls-msg">{t('list.check.offline')}</p>}
         <input
           ref={photoRef}
           className="ls-photo-input"
@@ -147,10 +170,15 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
           data-testid="ls-photo"
           tabIndex={-1}
         />
-        <button type="button" className="ls-ghost" disabled={busy || !online} onClick={() => photoRef.current?.click()}>
-          {t('list.check.photo')}
+        {items.length > 0 && (
+          <button type="button" className="ls-ghost" disabled={busy || !online} onClick={() => photoRef.current?.click()}>
+            {t('list.check.photo')}
+          </button>
+        )}
+        <button type="button" className="ls-btn" disabled={busy || !online} onClick={() => sendNow(outIds)}>
+          {busy ? t('list.sending') : t('list.send')}
         </button>
-        <button type="button" className="ls-btn" disabled={busy} onClick={() => finish(outIds)}>
+        <button type="button" className="ls-ghost" disabled={busy} onClick={() => finish(outIds)}>
           {t('list.check.continue')}
         </button>
       </div>
