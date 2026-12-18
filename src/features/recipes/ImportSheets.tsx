@@ -4,7 +4,7 @@ import { importFromPictures, importFromUrl } from '../../api/client'
 import { LIMITS } from '../../api/contract'
 import { useT } from '../../i18n'
 import { draftFromImported, type RecipeDraft } from './draft'
-import { base64ToBlob, downscale, useObjectUrl } from './images'
+import { base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
 import { icons, ImportError, Sheet } from './ui'
 
 interface Props {
@@ -27,7 +27,7 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
     setError(null)
     try {
       const r = await importFromUrl(u, lang)
-      const image = r.image ? base64ToBlob(r.image.base64, r.image.contentType) : undefined
+      const image = r.image ? await downscaleBlob(base64ToBlob(r.image.base64, r.image.contentType)).catch(() => undefined) : undefined
       onDraft(draftFromImported(r, { sourceType: 'url', image, sourceUrl: u }, lang))
     } catch (e) {
       setError(e)
@@ -103,7 +103,9 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
 
   function add(list: FileList | null) {
     if (!list) return
-    setFiles((prev) => [...prev, ...Array.from(list)].slice(0, LIMITS.importImages))
+    // Copy now: the input is reset right after, which empties the live FileList before React runs the updater.
+    const picked = Array.from(list)
+    setFiles((prev) => [...prev, ...picked].slice(0, LIMITS.importImages))
   }
 
   async function run() {
@@ -111,9 +113,17 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
     setBusy(true)
     setError(null)
     try {
-      const small = await Promise.all(files.map(downscale))
-      const { recipe, lowConfidence } = await importFromPictures(small, lang)
-      onDraft(draftFromImported(recipe, { sourceType: 'picture', lowConfidence, image: files[0] }, lang))
+      // Text needs more pixels to stay readable than a stored photo does.
+      // One decode per file, one file at a time (12 MP photos strain iOS memory). The stored photo is derived from the smaller blob.
+      const forAi: File[] = []
+      const photos: File[] = []
+      for (const f of files) {
+        const big = await downscale(f, 1600)
+        forAi.push(big)
+        photos.push(await downscale(big))
+      }
+      const { recipe, lowConfidence } = await importFromPictures(forAi, lang)
+      onDraft(draftFromImported(recipe, { sourceType: 'picture', lowConfidence, image: photos[0], photos }, lang))
     } catch (e) {
       setError(e)
     } finally {

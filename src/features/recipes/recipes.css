@@ -43,7 +43,7 @@
 
 /* Weekday chips */
 .r-daychips { display: flex; justify-content: space-between; gap: 2px; }
-.r-magnet { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--rule); color: var(--lettering); font: 700 14px/1 var(--font-display); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(23, 34, 77, .22), 0 1px 2px rgba(23, 34, 77, .28); }
+.r-magnet { display: inline-grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; border-radius: 50%; background: var(--rule); color: var(--lettering); font: 700 14px/1 var(--font-display); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(23, 34, 77, .22), 0 1px 2px rgba(23, 34, 77, .28); }
 .r-magnet.is-off { background: transparent; color: var(--pencil); box-shadow: none; border: 1.5px dashed var(--pencil); }
 .r-magnet--lg { width: 60px; height: 60px; font-size: 21px; cursor: default; }
 /* The 44 px target comes from the hit area, the visible chip stays 40 px. */
@@ -56,7 +56,7 @@
 .r-ing { list-style: none; padding: 0; }
 .r-ing li { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); }
 .r-steps li { padding: var(--space-1) 0; }
-.r-link { padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px/20px var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.r-link { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px/20px var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .r-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
 .r-sheet-foot .r-actions { margin: 0; }
 .r-actions--col { flex-direction: column; align-items: stretch; margin-top: var(--space-8); }
@@ -81,8 +81,8 @@ textarea.r-input { resize: vertical; }
 .r-note-in { font: var(--type-callout) var(--font-text); }
 .r-add { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0 var(--space-3); border: 1.5px dashed var(--pencil); border-radius: var(--radius-round); background: none; color: var(--pencil); font: 600 15px/20px var(--font-text); cursor: pointer; }
 .r-add svg { width: 16px; height: 16px; }
-.r-seg { display: inline-flex; width: fit-content; padding: 3px; border-radius: var(--radius-round); background: var(--wash); }
-.r-seg button { min-height: 38px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-round); background: none; color: var(--pencil); font: 600 15px/20px var(--font-text); cursor: pointer; }
+.r-seg { display: inline-flex; width: fit-content; padding: 0; border-radius: var(--radius-round); background: var(--wash); }
+.r-seg button { min-height: var(--tap-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-round); background: none; color: var(--pencil); font: 600 15px/20px var(--font-text); cursor: pointer; }
 .r-seg button.is-on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pinned); }
 .r-tags-editor { display: grid; }
 .r-low-banner { padding: var(--space-3); border: 1.5px dashed var(--pencil); border-radius: var(--radius-card); }
@@ -90,6 +90,10 @@ textarea.r-input { resize: vertical; }
 .r-pic-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .r-pic { width: 72px; height: 72px; border-radius: var(--radius-thumb); object-fit: cover; }
 .r-pic--none { display: grid; place-items: center; border: 1.5px dashed var(--rule); color: var(--pencil); }
+.r-pic-actions { margin: 0; flex: 1; min-width: 0; }
+.r-photo-pick { display: block; width: 100%; height: 100%; padding: 0; border: 2px solid transparent; border-radius: var(--radius-thumb); background: none; cursor: pointer; }
+.r-photo-pick.is-on { border-color: var(--ink); }
+.r-photo-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .r-pic--none svg { width: 22px; height: 22px; }
 .r-thumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; padding: 0; list-style: none; }
 .r-thumb { position: relative; width: 84px; height: 84px; }

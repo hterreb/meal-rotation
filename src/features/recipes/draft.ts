@@ -29,6 +29,8 @@ export interface RecipeDraft {
   id?: string
   title: string
   image?: Blob
+  /** Picture import: the photos the user can pick the recipe photo from (the review screen only; not saved). */
+  photos?: Blob[]
   servings: string
   time: string
   sourceUrl: string
@@ -104,12 +106,13 @@ export function lineFromRecord(l: IngredientLine, servings: number | undefined, 
 
 export function draftFromImported(
   r: ImportedRecipe,
-  opts: { sourceType: SourceType; lowConfidence?: readonly string[]; image?: Blob; sourceUrl?: string },
+  opts: { sourceType: SourceType; lowConfidence?: readonly string[]; image?: Blob; photos?: Blob[]; sourceUrl?: string },
   lang: Lang,
 ): RecipeDraft {
   return {
     title: r.title ?? '',
     image: opts.image,
+    ...(opts.photos && opts.photos.length > 1 ? { photos: opts.photos } : {}),
     servings: r.servings ? String(r.servings) : '',
     time: r.totalTime ? String(r.totalTime) : '',
     sourceUrl: opts.sourceUrl ?? r.sourceUrl ?? '',

@@ -10,7 +10,8 @@ import type { Suggestion } from '../../domain/suggest'
 import { composeRaw, newKey, withQty, withServings, type LineDraft, type RecipeDraft } from './draft'
 import { linkLine } from '../../db/links'
 import { LinkButton, useItemNames } from './LinkPicker'
-import { downscale, useObjectUrl } from './images'
+import { importPageImage } from '../../api/client'
+import { base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
 import { suggestDay, saveDraft } from './save'
 import { TagsEditor } from './TagsEditor'
 import { icons, Sheet, WEEKDAY_COLOR } from './ui'
@@ -24,6 +25,10 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   const [saved, setSaved] = useState<{ id: string; suggestion?: Suggestion } | null>(null)
   const [added, setAdded] = useState<Weekday | null>(null)
   const pic = useRef<HTMLInputElement>(null)
+  const cam = useRef<HTMLInputElement>(null)
+  const [pageBusy, setPageBusy] = useState(false)
+  const [pageNone, setPageNone] = useState(false)
+  const [photoBad, setPhotoBad] = useState(false)
   const imageUrl = useObjectUrl(draft.image)
   const overrides = useLiveQuery(loadOverrides, [])
   const itemName = useItemNames()
@@ -57,8 +62,32 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
 
   async function pickImage(files: FileList | null) {
     const f = files?.[0]
-    if (f) set('image', await downscale(f))
+    if (f) {
+      setPageNone(false)
+      setPhotoBad(false)
+      try {
+        set('image', await downscale(f))
+      } catch {
+        setPhotoBad(true) // never keep an undecodable original
+      }
+    }
   }
+
+  // Image-only request: the Worker fetches the page photo without the AI import.
+  async function usePagePhoto() {
+    setPageBusy(true)
+    setPageNone(false)
+    try {
+      const img = await importPageImage(draft.sourceUrl.trim(), lang)
+      if (img) set('image', await downscaleBlob(base64ToBlob(img.base64, img.contentType)))
+      else setPageNone(true)
+    } catch {
+      setPageNone(true)
+    } finally {
+      setPageBusy(false)
+    }
+  }
+  const canPage = /^https?:\/\//i.test(draft.sourceUrl.trim())
 
   if (saved) {
     const s = saved.suggestion
@@ -124,16 +153,26 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
         <span className="r-label">{t('recipes.field.picture')}</span>
         <div className="r-pic-row">
           {imageUrl ? <img className="r-pic" src={imageUrl} alt="" /> : <span className="r-pic r-pic--none" aria-hidden="true">{icons.camera}</span>}
-          <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => pic.current?.click()}>
-            {draft.image ? t('recipes.picture.replace') : t('recipes.picture.add')}
-          </button>
-          {draft.image ? (
-            <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => set('image', undefined)}>
-              {t('recipes.picture.remove')}
-            </button>
-          ) : null}
+          <div className="r-actions r-pic-actions">
+            <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => cam.current?.click()}>{t('recipes.photo.take')}</button>
+            <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => pic.current?.click()}>{t('recipes.photo.choose')}</button>
+            {canPage ? (
+              <button type="button" className="r-btn r-btn--quiet r-btn--sm" disabled={pageBusy} onClick={() => void usePagePhoto()}>
+                {pageBusy ? t('recipes.photo.fromPageBusy') : t('recipes.photo.fromPage')}
+              </button>
+            ) : null}
+            {draft.image ? <button type="button" className="r-btn r-btn--quiet r-btn--sm" onClick={() => set('image', undefined)}>{t('recipes.photo.remove')}</button> : null}
+          </div>
+          <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pickImage(e.target.files); e.target.value = '' }} />
           <input ref={pic} type="file" accept="image/*" hidden onChange={(e) => { void pickImage(e.target.files); e.target.value = '' }} />
         </div>
+        {photoBad ? <p className="r-note" role="alert">{t('recipes.error.image')}</p> : null}
+        {pageNone ? <p className="r-note" role="status">{t('recipes.photo.fromPageNone')}</p> : null}
+        {draft.photos ? (
+          <ul className="r-thumbs" aria-label={t('recipes.photo.pick')}>
+            {draft.photos.map((p, i) => <PhotoChoice key={i} blob={p} n={i + 1} on={draft.image === p} label={t('recipes.photo.pickN', { n: i + 1 })} onPick={() => set('image', p)} />)}
+          </ul>
+        ) : null}
       </div>
 
       <div className="r-two">
@@ -170,6 +209,17 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
       <h3 className="r-section">{t('recipes.tags')}</h3>
       <TagsEditor tags={draft.tags} onChange={(tags) => set('tags', tags)} />
     </Sheet>
+  )
+}
+
+function PhotoChoice({ blob, on, label, onPick }: { blob: Blob; n: number; on: boolean; label: string; onPick: () => void }) {
+  const url = useObjectUrl(blob)
+  return (
+    <li className="r-thumb">
+      <button type="button" className={on ? 'r-photo-pick is-on' : 'r-photo-pick'} aria-pressed={on} aria-label={label} onClick={onPick}>
+        {url ? <img src={url} alt="" /> : null}
+      </button>
+    </li>
   )
 }
 

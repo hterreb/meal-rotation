@@ -1,12 +1,27 @@
 import { describe, expect, it, vi } from 'vitest'
 import { signToken, verifyToken, encodePayload, decodePayload, deeplinkFor, renderBringPage, renderGone } from './bring'
 import { coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags, confidence, heuristicTags } from './coerce'
-import { extractStructuredRecipe, parseDurationMinutes, visibleText } from './extract'
+import { extractStructuredRecipe, ogImages, parseDurationMinutes, visibleText } from './extract'
 import { checkFetchUrl, isBlockedHost, readBodyCapped, safeFetch } from './http'
 import { mapAiError, parseModelJson } from './ai'
 import worker, { sniffImage } from './index'
 
 const ld = (o: unknown) => `<html><head><script type="application/ld+json">${JSON.stringify(o)}</script></head><body></body></html>`
+
+describe('recipe photo references', () => {
+  const base = { '@type': 'Recipe', name: 'Soup', recipeIngredient: ['1 onion'] }
+  it('reads image as string, array, ImageObject (url / contentUrl) and relative paths', () => {
+    expect(extractStructuredRecipe(ld({ ...base, image: 'https://x.test/a.jpg' }))?.images).toEqual(['https://x.test/a.jpg'])
+    expect(extractStructuredRecipe(ld({ ...base, image: ['/b.jpg', 'https://x.test/c.jpg'] }))?.images).toEqual(['/b.jpg', 'https://x.test/c.jpg'])
+    expect(extractStructuredRecipe(ld({ ...base, image: { '@type': 'ImageObject', contentUrl: 'd.jpg' } }))?.images).toEqual(['d.jpg'])
+    expect(extractStructuredRecipe(ld({ ...base, image: [{ url: 'https://x.test/e.jpg' }, 'https://x.test/f.jpg'] }))?.image).toBe('https://x.test/e.jpg')
+  })
+  it('collects og:image in either attribute order, then twitter:image', () => {
+    const html = '<meta content="https://x.test/o.jpg" property="og:image"><meta name="twitter:image" content="/t.jpg"><meta property="og:image" content="https://x.test/o.jpg">'
+    expect(ogImages(html)).toEqual(['https://x.test/o.jpg', '/t.jpg'])
+    expect(ogImages('<html></html>')).toEqual([])
+  })
+})
 
 describe('JSON-LD extraction', () => {
   const recipe = {

@@ -10,6 +10,8 @@ export interface RawRecipe {
   totalTime?: number
   /** Unresolved image reference (may be relative). */
   image?: string
+  /** Every image the structured data names, best first (the first one is `image`). */
+  images?: string[]
 }
 
 type Json = unknown
@@ -216,15 +218,18 @@ function servingsOf(v: Json): number | undefined {
   return undefined
 }
 
-function imageOf(v: Json): string | undefined {
+/** All image references in an `image` value: string, array, ImageObject (url / contentUrl / @id), nested. */
+function imagesOf(v: Json, depth = 0): string[] {
+  if (depth > 4) return []
+  const out: string[] = []
   for (const x of asArray(v)) {
-    if (typeof x === 'string' && x.trim()) return x.trim()
-    if (isObj(x)) {
-      const u = imageOf(x.url ?? x.contentUrl ?? x['@id'])
-      if (u) return u
+    if (typeof x === 'string') {
+      if (x.trim()) out.push(decodeEntities(x.trim()))
+    } else if (isObj(x)) {
+      out.push(...imagesOf(x.url ?? x.contentUrl ?? x['@id'], depth + 1))
     }
   }
-  return undefined
+  return out
 }
 
 export function normalizeRecipeNode(node: Obj): RawRecipe | null {
@@ -233,13 +238,15 @@ export function normalizeRecipeNode(node: Obj): RawRecipe | null {
   if (!title || ingredients.length === 0) return null
   const steps = stepsOf(node.recipeInstructions)
   const total = parseDurationMinutes(node.totalTime) ?? ((parseDurationMinutes(node.prepTime) ?? 0) + (parseDurationMinutes(node.cookTime) ?? 0) || undefined)
+  const images = imagesOf(node.image)
   return {
     title,
     ingredients,
     steps,
     servings: servingsOf(node.recipeYield),
     totalTime: total,
-    image: imageOf(node.image),
+    image: images[0],
+    images,
   }
 }
 
@@ -281,10 +288,22 @@ export function visibleText(html: string, maxChars = 12000): string {
     .slice(0, maxChars)
 }
 
-/** og:image as a last-resort picture when the structured data has none. */
+/** Page-level pictures (og:image in either attribute order, then twitter:image), best first. */
+export function ogImages(html: string): string[] {
+  const out: string[] = []
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    const attrs = tag.replace(/^<meta/i, '').replace(/\/?>$/, '')
+    const key = (attr(attrs, 'property') ?? attr(attrs, 'name'))?.toLowerCase()
+    if (key !== 'og:image' && key !== 'og:image:secure_url' && key !== 'twitter:image' && key !== 'twitter:image:src') continue
+    const c = attr(attrs, 'content')?.trim()
+    if (c && !out.includes(c)) out.push(c)
+  }
+  return out
+}
+
+/** First page-level picture, if any. */
 export function ogImage(html: string): string | undefined {
-  const m = html.match(/<meta\b[^>]*property\s*=\s*["']og:image["'][^>]*>/i)
-  return m ? attr(m[0].replace(/^<meta/i, '').replace(/>$/, ''), 'content') : undefined
+  return ogImages(html)[0]
 }
 
 export function pageTitle(html: string): string | undefined {

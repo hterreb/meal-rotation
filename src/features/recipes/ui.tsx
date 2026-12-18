@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { Weekday } from '../../db/types'
 import { useT } from '../../i18n'
 import { ApiError } from '../../api/client'
-import { useSheetEscape } from '../../components/sheetStack'
+import { ImageDecodeError } from './images'
+import { useSheet } from '../../components/sheetStack'
 
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -30,12 +31,13 @@ export const WEEKDAY_COLOR: Record<Weekday, string> = {
 export function Sheet({ title, onClose, children, footer, compact }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const { t } = useT()
   const head = useRef<HTMLHeadingElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     head.current?.focus()
   }, [])
-  useSheetEscape(onClose)
+  useSheet(dialogRef, onClose)
   return (
-    <div className={compact ? 'r-sheet r-sheet--compact' : 'r-sheet'} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={compact ? 'r-sheet r-sheet--compact' : 'r-sheet'} ref={dialogRef} role="dialog" aria-modal="true" aria-label={title}>
       <div className="r-sheet-bar">
         <button type="button" className="r-iconbtn" onClick={onClose} aria-label={t('recipes.close')}>
           {icons.back}
@@ -53,9 +55,10 @@ export function Sheet({ title, onClose, children, footer, compact }: { title: st
 export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLButtonElement>(null)
   useEffect(() => ref.current?.focus(), [])
-  useSheetEscape(onCancel)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useSheet(dialogRef, onCancel)
   return (
-    <div className="r-scrim" role="alertdialog" aria-modal="true" aria-label={title}>
+    <div className="r-scrim" ref={dialogRef} role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="r-dialog">
         <h3>{title}</h3>
         <p>{body}</p>
@@ -74,7 +77,7 @@ export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: {
 
 type ErrKey =
   | 'recipes.error.offline' | 'recipes.error.quota' | 'recipes.error.aiFailed' | 'recipes.error.rate' | 'recipes.error.turnstile' | 'recipes.error.fetch'
-  | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.generic'
+  | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.image' | 'recipes.error.generic'
 
 const ERROR_KEY: Record<string, ErrKey> = {
   network: 'recipes.error.offline',
@@ -90,6 +93,7 @@ const ERROR_KEY: Record<string, ErrKey> = {
 
 export function errorKey(e: unknown): ErrKey {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'recipes.error.offline'
+  if (e instanceof ImageDecodeError) return 'recipes.error.image'
   return e instanceof ApiError ? (ERROR_KEY[e.code] ?? 'recipes.error.generic') : 'recipes.error.generic'
 }
 

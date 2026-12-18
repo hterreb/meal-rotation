@@ -41,7 +41,9 @@ export interface ImportedRecipe {
   tags: RecipeTags
 }
 
-export interface ImportUrlRequest { url: string; lang: Lang }
+/** `imageOnly`: fetch the page and return just its photo; no AI call. */
+export interface ImportUrlRequest { url: string; lang: Lang; imageOnly?: boolean }
+export interface ImportUrlImageResponse { image?: ImportedRecipe['image'] }
 export interface ImportUrlResponse { recipe: ImportedRecipe }
 
 export interface ImportPictureResponse {
@@ -75,6 +77,6 @@ export const LIMITS = {
   bringLines: 200,
   linkLines: 100,
   /** Recipe image returned by URL import, bytes. */
-  recipeImageBytes: 1.5 * 1024 * 1024,
+  recipeImageBytes: 5 * 1024 * 1024,
   bringTtlMs: 60 * 60 * 1000,
 } as const

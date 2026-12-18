@@ -7,6 +7,7 @@ import {
   type BringResponse,
   type ImportedRecipe,
   type ImportPictureResponse,
+  type ImportUrlImageResponse,
   type ImportUrlResponse,
   type LinkResponse,
   type ScanResponse,
@@ -73,6 +74,11 @@ function form(files: File[], lang: Language): FormData {
 
 export async function importFromUrl(url: string, lang: Language): Promise<ImportedRecipe> {
   return (await postJson<ImportUrlResponse>('/api/import/url', { url, lang })).recipe
+}
+
+/** Photo of a recipe page only. Costs no AI quota. */
+export async function importPageImage(url: string, lang: Language): Promise<ImportedRecipe['image']> {
+  return (await postJson<ImportUrlImageResponse>('/api/import/url', { url, lang, imageOnly: true })).image
 }
 
 export async function importFromPictures(

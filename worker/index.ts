@@ -1,6 +1,6 @@
 import {
   LIMITS, TURNSTILE_ACTION, TURNSTILE_HEADER,
-  type BringRequest, type BringResponse, type ImportedRecipe, type ImportPictureResponse, type ImportUrlResponse,
+  type BringRequest, type BringResponse, type ImportedRecipe, type ImportPictureResponse, type ImportUrlImageResponse, type ImportUrlResponse,
   type Lang, type LinkResponse, type ScanResponse, type TagsResponse,
 } from '../src/api/contract'
 import * as Sentry from '@sentry/cloudflare'
@@ -9,7 +9,7 @@ import { aiExtractFromImages, aiExtractFromText, aiLink, aiScan, aiTags } from '
 import { deeplinkFor, renderBringPage, renderGone, signToken, verifyToken, decodePayload } from './bring'
 import { strings, str, num, withEffortFallback } from './coerce'
 import type { Env } from './env'
-import { extractStructuredRecipe, ogImage, visibleText, type RawRecipe } from './extract'
+import { extractStructuredRecipe, ogImages, visibleText, type RawRecipe } from './extract'
 import { HttpError, checkFetchUrl, errorResponse, fail, json, readBodyCapped, safeFetch, toBase64 } from './http'
 
 const HTML_MAX = 2 * 1024 * 1024
@@ -67,6 +67,16 @@ export function sniffImage(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/w
   return null
 }
 
+/** Like sniffImage, plus GIF and AVIF: page pictures only (uploads stay JPEG/PNG/WEBP). */
+function sniffPageImage(b: Uint8Array): string | null {
+  const t = sniffImage(b)
+  if (t) return t
+  const s = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to))
+  if (b.length > 12 && /^GIF8[79]a$/.test(s(0, 6))) return 'image/gif'
+  if (b.length > 12 && s(4, 8) === 'ftyp' && /^avi[fs]$/.test(s(8, 12))) return 'image/avif'
+  return null
+}
+
 /** Reads and validates uploaded images; returns data URLs. Photos are never stored or logged. */
 async function readImages(request: Request, max: number): Promise<{ images: string[]; lang: Lang }> {
   if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('multipart/form-data')) throw fail('bad_request')
@@ -94,16 +104,29 @@ async function readImages(request: Request, max: number): Promise<{ images: stri
   return { images, lang: langOf(form.get('lang')) }
 }
 
-async function fetchRecipeImage(imageRef: string | undefined, base: URL): Promise<ImportedRecipe['image']> {
-  if (!imageRef) return undefined
-  try {
-    const abs = new URL(imageRef, base).href
-    const img = await safeFetch(abs, { maxBytes: LIMITS.recipeImageBytes, timeoutMs: 5000, accept: 'image/*' })
-    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(img.contentType) || img.bytes.length === 0) return undefined
-    return { base64: toBase64(img.bytes), contentType: img.contentType }
-  } catch {
-    return undefined
+const IMAGE_DEADLINE_MS = 10_000
+
+/** First reachable picture of the candidates (recipe data first, then the page's og:image). A too large or broken one falls through to the next, usually smaller, one. Same SSRF vetting as the page fetch. */
+async function fetchRecipeImage(refs: (string | undefined)[], base: URL): Promise<ImportedRecipe['image']> {
+  const seen = new Set<string>()
+  const deadline = Date.now() + IMAGE_DEADLINE_MS // one budget for all candidates
+  for (const ref of refs.slice(0, 6)) {
+    if (!ref) continue
+    try {
+      const abs = new URL(ref, base).href
+      if (seen.has(abs)) continue
+      seen.add(abs)
+      const left = deadline - Date.now()
+      if (left < 500) break
+      const img = await safeFetch(abs, { maxBytes: LIMITS.recipeImageBytes, timeoutMs: Math.min(6000, left), accept: 'image/*' })
+      const type = sniffPageImage(img.bytes) // the declared type is not trusted
+      if (!type) continue
+      return { base64: toBase64(img.bytes), contentType: type }
+    } catch {
+      /* try the next candidate */
+    }
   }
+  return undefined
 }
 
 async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
@@ -117,13 +140,21 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
   const cacheKey = new Request(`https://cache.meal.chaser.page/import?lang=${lang}&u=${encodeURIComponent(target.href)}`)
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default
   const hit = await cache?.match(cacheKey)
-  if (hit) return json(await hit.json())
+  if (hit) {
+    const cached = (await hit.json()) as ImportUrlResponse
+    return json(body.imageOnly === true ? ({ image: cached.recipe.image } satisfies ImportUrlImageResponse) : cached)
+  }
 
   const page = await safeFetch(target.href, { maxBytes: HTML_MAX, timeoutMs: 8000, accept: 'text/html,application/xhtml+xml' })
   if (!HTML_TYPES.test(page.contentType)) throw fail('no_recipe')
   const html = new TextDecoder(/charset=["']?iso-8859-1/i.test(page.contentType) ? 'iso-8859-1' : 'utf-8').decode(page.bytes)
 
   const raw: RawRecipe | null = extractStructuredRecipe(html)
+  if (body.imageOnly === true) {
+    // Photo only: no AI call, no cache write.
+    const image = await fetchRecipeImage([...(raw?.images ?? []), ...ogImages(html)], page.url)
+    return json({ image } satisfies ImportUrlImageResponse)
+  }
   let recipe: ImportedRecipe
   if (raw) {
     recipe = {
@@ -137,7 +168,7 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     if (servings !== undefined) recipe.servings = Math.round(servings)
     const time = num(raw.totalTime, 1, 60 * 24 * 3)
     if (time !== undefined) recipe.totalTime = Math.round(time)
-    recipe.image = await fetchRecipeImage(raw.image ?? ogImage(html), page.url)
+    recipe.image = await fetchRecipeImage([...(raw.images ?? []), ...ogImages(html)], page.url)
     try {
       recipe.tags = await aiTags(env, recipe.title, recipe.ingredients, lang)
     } catch (e) {
@@ -149,7 +180,7 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     const ai = await aiExtractFromText(env, text, lang)
     if (!ai) throw fail('no_recipe')
     recipe = { ...ai, sourceUrl: target.href }
-    recipe.image = await fetchRecipeImage(ogImage(html), page.url)
+    recipe.image = await fetchRecipeImage(ogImages(html), page.url)
   }
   recipe.tags = withEffortFallback(recipe.tags, recipe.totalTime)
 
