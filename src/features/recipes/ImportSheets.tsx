@@ -36,6 +36,20 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
     }
   }
 
+  // iOS has no Web Share Target: one tap reads a copied link (the browser may ask for permission).
+  const canPaste = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function'
+  const [pasteError, setPasteError] = useState(false)
+  async function paste() {
+    setPasteError(false)
+    try {
+      const text = (await navigator.clipboard.readText()).trim()
+      if (text) setUrl(text)
+      else setPasteError(true)
+    } catch {
+      setPasteError(true)
+    }
+  }
+
   // A shared link starts the import at once.
   useEffect(() => {
     if (initialUrl && !started.current) {
@@ -52,6 +66,10 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
           <span className="r-label">{t('recipes.link.label')}</span>
           <input className="r-input" type="url" inputMode="url" autoFocus placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />
         </label>
+        {canPaste ? (
+          <button type="button" className="r-btn r-btn--quiet r-btn--block" onClick={() => void paste()}>{t('recipes.link.paste')}</button>
+        ) : null}
+        {pasteError ? <p className="r-note" role="status">{t('recipes.link.pasteFailed')}</p> : null}
         <button type="submit" className="r-btn r-btn--block" disabled={busy || !url.trim()}>
           {busy ? t('recipes.link.busy') : t('recipes.link.go')}
         </button>

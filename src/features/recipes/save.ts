@@ -4,7 +4,8 @@ import { db } from '../../db/db'
 import { saveRecipe } from '../../db/recipes'
 import type { Language } from '../../i18n/core'
 import { CATALOG } from '../../domain/catalog'
-import { matchIngredient, MATCH_THRESHOLD } from '../../domain/match'
+import { linkLine, loadOverrides } from '../../db/links'
+import { MATCH_THRESHOLD } from '../../domain/match'
 import { weekStartFor } from '../../domain/rotation'
 import { bestDayForRecipe, type Suggestion } from '../../domain/suggest'
 import type { RecipeTags, WeekPlan } from '../../db/types'
@@ -27,15 +28,22 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
   const byId = new Map(draft.lines.map((l) => [l.id ?? '', l]))
 
   // 1. Local match for every line whose item text is new or still unmatched.
+  const overrides = await loadOverrides()
   const unmatched: { id: string; text: string }[] = []
   for (const line of lines) {
     const prev = byId.get(line.id)
     const text = line.itemText ?? ''
-    if (prev?.matchedText === text && prev.itemId) continue // unchanged and already linked
+    const m = linkLine(text, { unit: line.unit, note: line.note }, overrides)
+    if (!m.overridden && prev?.matchedText === text && prev.itemId) continue // unchanged and already linked
     delete line.itemId
     delete line.matchConfidence
-    const m = matchIngredient(text, { unit: line.unit, note: line.note })
-    if (m.itemId) {
+    if (m.overridden) {
+      // A remembered correction decides, also "not a grocery item": no AI pass.
+      if (m.itemId) {
+        line.itemId = m.itemId
+        line.matchConfidence = m.confidence
+      }
+    } else if (m.itemId) {
       line.itemId = m.itemId
       line.matchConfidence = m.confidence
     } else if (!(prev?.matchedText === text)) {
@@ -81,7 +89,7 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
 }
 
 /** Best weekday of the current week for a recipe, with its reason. */
-export async function suggestDay(recipeId: string, lang: Language): Promise<Suggestion | undefined> {
+export async function suggestDay(recipeId: string, _lang: Language): Promise<Suggestion | undefined> {
   const [recipes, lines, pantry, dayProfiles, plans] = await Promise.all([
     db.recipes.toArray(),
     db.ingredientLines.toArray(),
@@ -89,7 +97,7 @@ export async function suggestDay(recipeId: string, lang: Language): Promise<Sugg
     db.dayProfiles.toArray(),
     db.weekPlans.toArray(),
   ])
-  const weekStart = weekStartFor(new Date(), lang)
+  const weekStart = weekStartFor(new Date(), navigator.language)
   const plan: WeekPlan = plans.find((p) => p.weekStart === weekStart) ?? { weekStart, days: [] }
   return bestDayForRecipe(
     { recipes, lines, inStock: new Set(pantry.map((p) => p.itemId)), isPerishable: (id) => PERISHABLE.has(id), dayProfiles, plan },

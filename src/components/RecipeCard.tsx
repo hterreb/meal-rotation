@@ -38,7 +38,19 @@ export function RecipeThumb({ recipe, size, className }: { recipe: Recipe; size?
   )
 }
 
-/** Time, effort (translated) and pantry match, as small spans. Wrap them in the layout's own meta element. */
+/** Up to two smart-tag chips: effort (translated), then main ingredient or cuisine. Only the library card asks for them (design doc: day and tray cards carry none). */
+function TagChips({ recipe }: { recipe: Recipe }) {
+  const { t } = useT()
+  const second = recipe.tags.mainIngredient || recipe.tags.cuisine
+  return (
+    <span className="tag-chips">
+      <span className="tag-chip">{t(`recipes.effort.${effortOf(recipe)}`)}</span>
+      {second && <span className="tag-chip">{second}</span>}
+    </span>
+  )
+}
+
+/** Time, pantry match and (with showEffort) tag chips, as small spans. Wrap them in the layout's own meta element. */
 export function RecipeMeta({ recipe, match, showEffort, lead }: { recipe: Recipe; match?: { have: number; total: number }; showEffort?: boolean; lead?: ReactNode }) {
   const { t } = useT()
   const time = minutesText(t, recipe.totalTime)
@@ -46,7 +58,7 @@ export function RecipeMeta({ recipe, match, showEffort, lead }: { recipe: Recipe
     <>
       {lead}
       {time && <span>{time}</span>}
-      {showEffort && <span>{t(`recipes.effort.${effortOf(recipe)}`)}</span>}
+      {showEffort && <TagChips recipe={recipe} />}
       {match && match.total > 0 && <span>{t('week.atHome', { have: match.have, total: match.total })}</span>}
     </>
   )

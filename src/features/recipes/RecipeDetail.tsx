@@ -9,6 +9,7 @@ import { effortOf } from '../../domain/suggest'
 import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
+import { LinkButton, useItemNames } from './LinkPicker'
 import { TagsEditor } from './TagsEditor'
 import { Confirm, icons, Sheet, tagLabel, WEEKDAY_COLOR } from './ui'
 
@@ -22,6 +23,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
   const [editingTags, setEditingTags] = useState(false)
   const [msg, setMsg] = useState('')
   const imageUrl = useObjectUrl(recipe?.image)
+  const itemName = useItemNames()
 
   if (!recipe || !lines) return <Sheet title="" onClose={onClose}>{null}</Sheet>
 
@@ -102,7 +104,12 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
         ) : null}
       </div>
       <ul className="r-ing">
-        {texts.map((tx, i) => <li key={lines[i].id}>{tx}</li>)}
+        {texts.map((tx, i) => (
+          <li key={lines[i].id}>
+            {tx}
+            <LinkButton text={lines[i].itemText ?? ''} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
+          </li>
+        ))}
       </ul>
 
       {recipe.steps.length ? (

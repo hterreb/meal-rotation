@@ -1,11 +1,15 @@
 // One review screen for link import, picture import and typing a recipe in (spec §5).
 import { useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { loadOverrides } from '../../db/links'
 import { setRecipeOnWeekday } from '../../db/recipes'
 import { CATALOG } from '../../domain/catalog'
 import { useT, weekdayName } from '../../i18n'
 import type { Weekday } from '../../db/types'
 import type { Suggestion } from '../../domain/suggest'
 import { composeRaw, newKey, withQty, withServings, type LineDraft, type RecipeDraft } from './draft'
+import { linkLine } from '../../db/links'
+import { LinkButton, useItemNames } from './LinkPicker'
 import { downscale, useObjectUrl } from './images'
 import { suggestDay, saveDraft } from './save'
 import { TagsEditor } from './TagsEditor'
@@ -21,6 +25,8 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   const [added, setAdded] = useState<Weekday | null>(null)
   const pic = useRef<HTMLInputElement>(null)
   const imageUrl = useObjectUrl(draft.image)
+  const overrides = useLiveQuery(loadOverrides, [])
+  const itemName = useItemNames()
   const isEdit = initial.id !== undefined
   const low = (f: string) => draft.low.includes(f)
   const set = <K extends keyof RecipeDraft>(k: K, v: RecipeDraft[K]) => setDraft((d) => ({ ...d, [k]: v }))
@@ -92,6 +98,7 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
           {icons.close}
         </button>
       </div>
+      {l.item.trim() ? <LinkButton text={l.item} itemId={linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId} name={itemName(linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId)} /> : null}
       <input className="r-input r-note-in" aria-label={t('recipes.line.note')} placeholder={t('recipes.line.note')} value={l.note} onChange={(e) => setLine(l.key, { note: e.target.value })} />
     </li>
   ))
