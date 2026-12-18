@@ -20,8 +20,11 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="gear" aria-label={t('settings.open')} onClick={onClick}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" />
+        {/* Sliders: three tracks with knobs (settings, not brightness). */}
+        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h10M18 18h2" />
+        <circle cx="15" cy="6" r="2" />
+        <circle cx="9" cy="12" r="2" />
+        <circle cx="16" cy="18" r="2" />
       </svg>
     </button>
   )
@@ -48,6 +51,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   useSheet(dialogRef, onClose)
 
   const stored = s.language ?? 'auto'
+  const standalone = isStandalone()
+  const install = standalone ? (
+    <small>{t('settings.install.done')}</small>
+  ) : prompt ? (
+    <button type="button" className="btn" onClick={() => void prompt.prompt().then(() => setPrompt(null))}>{t('settings.install.button')}</button>
+  ) : isIos() ? (
+    <small>{t('settings.install.ios')}</small>
+  ) : null
   return (
     <div className="sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <header className="sheet-head">
@@ -83,20 +94,19 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <span>{t('settings.budgets')}</span>
           <TimeBudgetChips />
         </section>
-        <section className="field">
-          <span>{t('settings.install')}</span>
-          {isStandalone() ? (
-            <small>{t('settings.install.done')}</small>
-          ) : prompt ? (
-            <button type="button" className="btn" onClick={() => void prompt.prompt().then(() => setPrompt(null))}>{t('settings.install.button')}</button>
-          ) : isIos() ? (
-            <small>{t('settings.install.ios')}</small>
-          ) : null}
-        </section>
+        {install && (
+          <section className="field">
+            <span>{t('settings.install')}</span>
+            {install}
+          </section>
+        )}
         {persisted !== undefined && (
           <section className="field">
             <span>{t('settings.storage')}</span>
-            <small>{t(persisted ? 'settings.storage.yes' : 'settings.storage.no')}</small>
+            <small>
+              {t(persisted ? 'settings.storage.yes' : 'settings.storage.no')}
+              {!persisted && !standalone && ` ${t('settings.storage.install')}`}
+            </small>
           </section>
         )}
         <p className="fine">{t('settings.privacy')}</p>

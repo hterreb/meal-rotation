@@ -41,11 +41,11 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .magnet {
   position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
   background: var(--m, var(--rule)); color: var(--lettering); font: var(--type-magnet) var(--font-display);
-  box-shadow: inset 0 0 0 1px rgba(23, 34, 77, .22), 0 1px 2px rgba(23, 34, 77, .28);
+  box-shadow: var(--shadow-magnet);
   transition: transform var(--motion-quick) ease;
 }
 .magnet--sm { width: 30px; height: 30px; font-size: 12px; }
-.magnet--xs { width: 24px; height: 24px; font-size: 10px; }
+.magnet--xs { width: 24px; height: 24px; font-size: 12px; }
 .magnet.is-today { outline: 2px solid var(--ink); outline-offset: 2px; }
 .magnet.is-pull { transform: scale(var(--pull-scale)); }
 .magnet.is-off { background: transparent; color: var(--pencil); box-shadow: none; border: 1.5px dashed var(--pencil); }
@@ -166,14 +166,14 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .next li { display: flex; align-items: center; gap: 10px; font: var(--type-callout) var(--font-text); }
 
 /* action sheet */
-.menu-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 34, 77, .35); }
+.menu-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
 .menu-sheet {
   width: 100%; max-width: 640px; max-height: 80%; overflow-y: auto; padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   background: var(--paper); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-tray);
 }
 .menu-title { margin: 0 0 var(--space-2); font: var(--type-title) var(--font-display); }
 .menu-list { margin: 0; padding: 0; list-style: none; }
-.menu-item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink); font: var(--type-body) var(--font-text); text-align: left; cursor: pointer; }
+.menu-item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: var(--type-body) var(--font-text); text-align: left; cursor: pointer; }
 .menu-label { flex: 1; }
 .menu-detail { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .menu-cancel { width: 100%; min-height: 52px; margin-top: var(--space-2); border: 0; background: none; color: var(--pencil); font: 600 17px/22px var(--font-text); cursor: pointer; }

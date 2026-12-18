@@ -20,17 +20,17 @@
 .p-search input {
   width: 100%; height: var(--tap-min); padding: 0 var(--space-4);
   border: 0; border-radius: var(--radius-round); background: var(--paper); color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--rule); font: var(--type-body) var(--font-text);
+  box-shadow: inset 0 0 0 1.5px var(--pencil); font: var(--type-body) var(--font-text);
 }
 .p-search input::placeholder { color: var(--pencil); }
 
 .p-group { margin: var(--space-4) 0 0; }
-.p-group h2 { margin: 0; padding: var(--space-2) 0; color: var(--pencil); font: var(--type-tab) var(--font-text); text-transform: uppercase; letter-spacing: .06em; }
-.p-list { margin: 0; padding: 0; list-style: none; }
+.p-group h2 { margin: 0; padding: var(--space-2) 0; color: var(--pencil); font: var(--type-caption) var(--font-text); font-weight: 600; }
+.p-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 
 .p-row {
   display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 48px; padding: 0;
-  border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink);
+  border: 0; background: none; color: var(--ink);
   font: var(--type-body) var(--font-text); text-align: left; cursor: pointer;
 }
 .p-row-main { flex: 1; min-width: 0; padding: 5px 0; }

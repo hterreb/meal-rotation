@@ -19,6 +19,16 @@
 .field { display: grid; gap: var(--space-2); font: var(--type-headline) var(--font-text); }
 .field small { display: block; color: var(--pencil); font: var(--type-caption) var(--font-text); }
 .field-row { min-height: var(--tap-min); grid-template-columns: 1fr auto; align-items: center; }
-.field select { min-height: var(--tap-min); padding: 0 var(--space-3); border-radius: var(--radius-thumb); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: var(--type-body) var(--font-text); }
-.field input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--ink); }
+.field select { min-height: var(--tap-min); padding: 0 var(--space-3); border-radius: var(--radius-thumb); border: 1.5px solid var(--pencil); background: var(--paper); color: var(--ink); font: var(--type-body) var(--font-text); }
+/* Switch: track with a thumb drawn as a gradient, so no pseudo-element on the input is needed. */
+.field input[role=switch] {
+  appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; margin: 0;
+  border: 1.5px solid var(--pencil); border-radius: var(--radius-round); cursor: pointer;
+  background: radial-gradient(circle 12px at 14px 50%, var(--pencil) calc(100% - .5px), transparent 100%) var(--paper);
+}
+.field input[role=switch]:checked {
+  border-color: var(--ink);
+  background: radial-gradient(circle 12px at calc(100% - 14px) 50%, var(--on-ink) calc(100% - .5px), transparent 100%) var(--ink);
+}
+.field input[role=switch]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fine { margin: 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }

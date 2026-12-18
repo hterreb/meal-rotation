@@ -27,14 +27,14 @@
 .ls-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); }
 .ls-input {
   flex: 1; min-width: 0; min-height: var(--tap-min); padding: 0 var(--space-4);
-  border: 1.5px solid var(--rule); border-radius: var(--radius-round);
+  border: 1.5px solid var(--pencil); border-radius: var(--radius-round);
   background: var(--paper); color: var(--ink); font: var(--type-body) var(--font-text);
 }
 .ls-add .ls-ghost { flex: none; }
 
 .ls-group { margin: 0; padding: 14px 0 6px; color: var(--pencil); font: 600 13px/18px var(--font-text); }
-.ls-rows { margin: 0; padding: 0; list-style: none; }
-.ls-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--rule); }
+.ls-rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.ls-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
 .ls-row.is-done .ls-title { color: var(--pencil); text-decoration: line-through; }
 .ls-main { flex: 1; min-width: 0; padding: var(--space-2) 0; }
 .ls-title { display: block; font: var(--type-body) var(--font-text); overflow-wrap: anywhere; }

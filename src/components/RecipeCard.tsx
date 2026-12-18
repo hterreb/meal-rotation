@@ -44,8 +44,8 @@ function TagChips({ recipe }: { recipe: Recipe }) {
   const second = recipe.tags.mainIngredient || recipe.tags.cuisine
   return (
     <span className="tag-chips">
-      <span className="tag-chip">{t(`recipes.effort.${effortOf(recipe)}`)}</span>
-      {second && <span className="tag-chip">{second}</span>}
+      <span className="r-tag">{t(`recipes.effort.${effortOf(recipe)}`)}</span>
+      {second && <span className="r-tag">{second}</span>}
     </span>
   )
 }
