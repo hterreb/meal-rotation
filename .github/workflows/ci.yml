@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    # Not required to pass yet: the e2e suite is still being written.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for Playwright config
+        id: pw
+        run: |
+          if [ -f playwright.config.ts ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.pw.outputs.present == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.pw.outputs.present == 'true'
+        run: npm ci
+      - if: steps.pw.outputs.present == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw.outputs.present == 'true'
+        run: npm run e2e

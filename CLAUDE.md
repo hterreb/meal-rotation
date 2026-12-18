@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> summary: Meal Chaser (https://meal.chaser.page), a meal-planning app. The scaffold (T1) exists; the spec and the design doc are the source of truth.
+> summary: Meal Chaser (https://meal.chaser.page), a meal-planning app. The app is built and live; the spec and the design doc are the source of truth.
 > GitHub: hterreb/meal-rotation (private).
 
 ## Sources of truth
@@ -31,7 +31,20 @@
 - Data: IndexedDB through Dexie. Types for spec §10 are in `src/db/types.ts`, the schema in `src/db/db.ts`.
 - Drag and drop: `@dnd-kit/core` + `@dnd-kit/sortable`.
 - Styling: plain CSS in `src/styles.css`; the design tokens are CSS custom properties (light and dark). The display font is self-hosted from `src/assets/`.
-- Tests: Vitest (`vitest.config.ts`). Pure domain logic goes in `src/domain/`.
+- Workers AI model: `@cf/mistralai/mistral-small-3.1-24b-instruct` (`worker/ai.ts`). Turnstile guards AI endpoints. Rate limits are bindings `AI_LIMITER` and `BRING_LIMITER` in `wrangler.jsonc`.
+- Bring! export: `/api/bring` signs the list (`BRING_SIGNING_KEY`). `/bring/<token>` is a stateless page. Nothing is stored.
+- API contract: `src/api/contract.ts` (shared types), `src/api/client.ts` (client).
+- Feature folders: `src/features/<tab>/` (week, recipes, pantry, list, settings, onboarding, legal).
+- i18n: each feature has its own `i18n.ts`. `src/i18n/` has one spread line per feature.
+- Tests: Vitest (`vitest.config.ts`) and Playwright (`e2e/`). Pure domain logic goes in `src/domain/`.
+
+## Conventions
+
+- Per-feature i18n files, one spread line in `src/i18n/`. Add English and German together.
+- Pure domain logic goes in `src/domain/` with tests.
+- Data access goes in `src/db/`. UI does not call Dexie directly.
+- UI goes in `src/features/<tab>/`. Detail screens are full-screen sheet overlays.
+- Never add a DB, KV or login without asking.
 
 ## Commands
 
@@ -43,3 +56,4 @@ Use Node 24 for every command: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`
 - `npm test`: Vitest, one run
 - `npm run typecheck`: `tsc -b`
 - `npm run deploy`: build, then `wrangler deploy` (needs a Cloudflare login)
+- Sentry is off until a DSN is set: `VITE_SENTRY_DSN` at build time (client, see `.env.example`) and `SENTRY_DSN` in `wrangler.jsonc` `vars` (Worker). Source-map upload is not set up. To add it later: `npm i -D @sentry/vite-plugin`, add `sentryVitePlugin({ org, project, authToken: process.env.SENTRY_AUTH_TOKEN, release: { name: version } })` last in `vite.config.ts` plugins, set `build.sourcemap: 'hidden'`, and keep the auth token in the shell or CI only.
