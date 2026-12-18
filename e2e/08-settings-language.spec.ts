@@ -1,0 +1,27 @@
+// Journey 8: Settings -> Deutsch. The UI switches to German and the choice survives a reload.
+import { BOARD_SEED, dayCard, expect, test } from './fixtures'
+
+test('switching to Deutsch translates the UI and persists', async ({ page, openSeeded }) => {
+  await openSeeded(BOARD_SEED)
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Week' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByLabel('Language').selectOption({ label: 'Deutsch' })
+
+  await expect(page.getByRole('dialog', { name: 'Einstellungen' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+  await page.getByRole('button', { name: 'Schließen' }).click()
+
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Woche' })).toBeVisible()
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Rezepte' })).toBeVisible()
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Vorrat' }).or(page.getByRole('navigation').getByRole('button', { name: 'Speisekammer' }))).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Diese Woche', exact: true })).toBeVisible() // This week / Rotation switch
+  await expect(page.getByRole('button', { name: 'Diese Woche einkaufen' })).toBeVisible()
+  await expect(dayCard(page, 'Montag', 'Spinach lasagne')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Woche' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+  await expect(page.getByRole('button', { name: 'Diese Woche', exact: true })).toBeVisible() // This week / Rotation switch
+})
