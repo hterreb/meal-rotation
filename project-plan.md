@@ -1,0 +1,146 @@
+# Meal Chaser project plan
+
+> summary: Project plan for Meal Chaser (https://meal.chaser.page) from 19 December 2026 to the post-beta phases.
+> It lists the status, the work packages per phase, the style-audit fixes from `audit.md`, the open decisions and the dependencies.
+> The spec (`meal-rotation-product-spec.md`) defines the features. The design doc defines the look. This file defines the order of the work.
+> Sizes: S = under half a day, M = 1 to 2 days, L = more than 2 days.
+
+## Status on 19 December 2026
+
+- All 15 MVP features of spec §3 are built and deployed to meal.chaser.page.
+- Tests: about 270 Vitest tests, 52 Playwright tests, integration suites. CodeQL is green.
+- CI is green on `8811142`.
+- Done audits: accessibility audit (fixes in commit `3d01453`), public-repo audit (no secrets, repo is public).
+- Open audit: `audit.md` (commits `64082b6`, `e1c9103`). Part 1 (ui-ux-pro-max, Taste Skill): 9 findings. Part 2 (Apple HIG review, journey map): 14 findings and 9 conflicts with the spec or the design doc. See phase 1, item 2.1 and decisions D6 and D7 (all decisions are made, see below).
+- Committed: pantry tile grid with emoji icons (`3541eb1`). D1 replaces them with line icons per aisle (item 1.2).
+- In progress, not committed: tray button name (`Tray.tsx`, `week/i18n.ts`; the tests accept the old and the new name), CI hardening (pinned actions, osv-scanner, zizmor, Dependabot cooldown), axe-core e2e test (`e2e/11-accessibility.spec.ts`), security scans (gitleaks, ZAP baseline, MDN Observatory).
+
+## Phase 0: Stabilize
+
+Goal: CI is green and the working tree is clean.
+
+| # | Work package | Size | Done when |
+| --- | --- | --- | --- |
+| 0.1 | Commit the tray button change (`Tray.tsx`, `week/i18n.ts`) and the e2e specs that use the new name. Then remove the old name from the test selector (`8811142`) | S | CI stays green |
+| 0.2 | Commit the CI hardening and the axe-core e2e test | S | The `security` job and journey 11 pass in CI |
+| 0.3 | Finish the security scans. Record the result in a `security-audit.md` with a greppable summary | M | Each finding is fixed or accepted in writing |
+
+## Phase 1: UI/UX audit fixes (`audit.md`)
+
+### Part 1: style
+
+Goal: the UI follows the design doc and the rules of ui-ux-pro-max and Taste Skill that apply to an app. `audit.md` has the detail for each item. The numbers in column 2 are the finding numbers in `audit.md`.
+
+| # | Audit finding | Work | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| 1.1 | 1. Input borders and tile edges have too little contrast (medium) | Use `--pencil` (D6) for the borders of `.r-input`, `.ls-input`, `.p-search input` and `.field select` (5.25:1 light, 8.42:1 dark; today `--rule` gives 1.25:1 to 1.66:1). The design doc agrees: its field mockup (`.a-field-value`) has a `--pencil` border. Part 2 adds the pantry tiles and the dashed free-day outlines | S | none |
+| 1.2 | 2. Emoji pantry icons | Replace the emoji with one-color line SVG icons in Ink, one per aisle (about 12, style of `src/components/icons.tsx`), in the Pantry tab and the pantry check (`ShopThisWeek.tsx`). `src/domain/itemIcon.ts` maps items to aisles only (D1) | M | none |
+| 1.3 | 3. Hero picture layout shift | Add `aspect-ratio: 16/9` to `.r-hero` | S | none |
+| 1.4 | 4. Uppercase group headings | Give `.p-group h2` the `.ls-group` style (600 13px, sentence case) | S | none |
+| 1.5 | 5. Two chip styles | Remove `.tag-chip`. Use `.r-tag` in `RecipeCard.tsx` | S | none |
+| 1.6 | 6. Fixed colors with no dark value | Add `--shadow-magnet` and `--scrim` tokens with light and dark values. Use them in `.magnet`, `.r-magnet`, `.menu-scrim` and `.r-scrim` | S | none |
+| 1.7 | 7. 10px text on `.magnet--xs` | Use 12px text, or one letter, at the `xs` size. The tray uses it (`Tray.tsx:36`). Do not remove the rule | S | none |
+| 1.8 | 8. No z-index scale | No change now. Add z-index tokens only if an overlap bug occurs | none | none |
+| 1.9 | 9. Hairline rows | Replace the 1px row lines with space or a quiet `--wash` fill in `list.css`, `pantry.css`, `recipes.css` and `week.css`. Update the design doc first (decided 19 December 2026) | M | none |
+
+### Part 2: Apple HIG review and journey map
+
+| # | Audit finding | Work | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| 1.10 | 10. Text does not scale (audit: critical) | Type tokens in rem with unitless line heights, fixed heights to `min-height`, day-card titles on two lines, a 200% text test in `e2e/11-accessibility.spec.ts`. See the notes below the table | M | none |
+| 1.11 | 11. Four ways to close a sheet | One shared sheet header: leading X "Close", title, trailing "Done" only where a save happens. Use it in the five sheet headers | M | none |
+| 1.12 | 12. Privacy and Imprint look like primary buttons | `.btn.legal-link`, or list rows with a chevron | S | none |
+| 1.13 | 13. Android Back closes the app | `history.pushState` when a sheet opens; close the topmost sheet on `popstate` (`src/components/sheetStack.ts`) | S | none |
+| 1.14 | 14. Suggestions switch looks like a checkbox | Style the `role="switch"` input as a switch (track and thumb, edge at 3:1 or more) | S | none |
+| 1.15 | 15. Two controls under 44px | `.update-toast button` and `.r-thumb-x` to 44px (hit area with `::after`) | S | none |
+| 1.16 | 16. Settings icon looks like a sun | Gear or sliders icon, stroke 1.75 | S | none |
+| 1.17 | 17. Bring! hand-off messages | Own message for a network failure; a link back to the app on the expired page (`worker/bring.ts`) | S | none |
+| 1.18 | 18. AI error messages | Own error code for a temporary capacity error; report `ai_quota_exhausted` to Sentry with no user data. Optional: check the cache before the rate limit | S | none |
+| 1.19 | 20. Undefined `--space-5` | Use `--space-6` in `legal.css:4`, or add `--space-5: 20px` | S | none |
+| 1.20 | 21. Empty "Install app" section | Show the section only when it has content; give the storage notice one next step | S | none |
+| 1.21 | 19. No high-contrast variant | `@media (prefers-contrast: more)` block. Optional polish | S | none |
+| 1.22 | 22. "Shop done" after Bring! | Add "Mark all as bought" to the shop-done flow: it ticks every open line and restocks the pantry (decided 19 December 2026) | S | none |
+| 1.23 | 23. Thin first onboarding step | One live magnet or day card on step 1. Optional | S | none |
+| 1.24 | Conflicts 5 to 9 | Update the spec to the code (D7): §7 linking at save for unmatched lines only; §10 outcomes `skipped` and `swapped`; §6 Skip in onboarding leaves the pantry empty, the Pantry tab offers the staples; §5 share into the app is Android only, iOS uses the paste button; §8 the list always stays usable, the app cannot detect a missing Bring! | S | none |
+| 1.25 | Conflict 9, message | Do with 1.17: a network failure must not say "Is it installed?" | S | 1.17 |
+
+Notes on 1.10:
+
+- Severity: the audit calls it critical. Browser zoom still works (the audit says so), and WCAG 1.4.4 accepts zoom. The real gap is the design-doc rule "layouts hold up to 200% text, day cards wrap to two lines", and day-card titles that are cut at 100% today. Treat it as high.
+- iOS: rem units follow the browser font-size setting (desktop browsers). On iOS, Safari does not apply Dynamic Type to web pages unless the root font is `-apple-system-body`. To follow the iOS text size, set `html { font: -apple-system-body }` and keep 17px as the fallback. Check this on a device (item 2.1).
+
+Check after phase 1: light and dark screenshots of the four tabs, and the axe-core e2e test passes. Items 1.1 and 1.3 to 1.7 change about 15 lines of CSS and one TSX file.
+
+## Phase 2: Beta readiness
+
+Goal: the app is tested on real devices and the acceptance targets can be measured.
+
+| # | Work package | Size | Done when |
+| --- | --- | --- | --- |
+| 2.1 | Device test on iPhone (installed PWA): share a page into the app, camera capture, drag on touch, offline. Also the runtime checks from `audit.md`: 375px width, landscape, largest system text size, dark mode on screen, VoiceOver and TalkBack, drag and haptics, press feedback, recipe list with many pictures | M | Spec §13 platform item has a test note; bugs are filed |
+| 2.2 | Device test on Android (same checks) | S | Same as 2.1 |
+| 2.3 | Real AI test: URL import without schema.org data, picture import (printed page, screenshot, handwriting), pantry scan | M | Each path works on production with the Workers AI free allocation |
+| 2.4 | Test set for URL import: about 40 real recipe links (EN and DE) | M | The rate of imports with no ingredient edits is measured against 85% |
+| 2.5 | Test set for picture import: about 20 pictures | M | The rate is measured against 70% |
+| 2.6 | Test set for pantry scan: 100 real pantry and fridge photos (start with 30) | L | Precision of pre-selected items is measured against 90%; scan time against 15 s |
+| 2.7 | Beta metrics on the device (D2): count the events of spec §11 in IndexedDB; a "Send beta report" action shares a summary with no personal data; update the privacy text | M | Each metric of spec §11 can be read from the reports |
+| 2.8 | Verify the Bring! deeplink parameters against the Bring! developer guide | S | Spec §13 item is ticked |
+| 2.9 | Name check: app stores and trademark registers for "Meal Chaser" | S | Spec §13 name item has the result |
+| 2.10 | Optional: Sentry source-map upload (steps in `CLAUDE.md`) | S | Stack traces in Sentry show source lines |
+
+## Phase 3: Beta
+
+Goal: real households use the app for 4 weeks. The data tunes the suggestions and closes the open questions.
+
+| # | Work package | Size | Done when |
+| --- | --- | --- | --- |
+| 3.1 | Recruit 5 to 10 households (one to four people, Bring! users) | S | Testers have the app installed |
+| 3.2 | First-run test with 5 new users: plan a day by drag without a hint | S | Result against the target "4 of 5" (spec §4) |
+| 3.3 | Tune the suggestion weights (`src/domain/suggest.ts`) with beta data | M | Acceptance rate measured against 40% |
+| 3.4 | Close the open questions of spec §13 with beta data: tray vs Recipes tab, smart rotation order, scan at launch, new recipe recommendations (D5) | S | Each question is ticked or has a new default |
+| 3.5 | Fix the beta bugs | L | No open bug that loses data or blocks the weekly flow |
+
+## Phase 4: Later features without login
+
+These features stay inside the rule "no database, no login". Order: smallest change to the data model first.
+
+| # | Feature (spec §3) | Size | Note |
+| --- | --- | --- | --- |
+| 4.1 | Per-day servings | M | Scales one day's recipe. The shopping list uses the scaled amounts |
+| 4.2 | Rotation nudges | M | Uses the stored swaps and skips. Proposes a rotation change; never changes it without a tap |
+| 4.3 | Lunch and breakfast slots | L | Changes `WeekPlan` from one meal to several meals per day. Needs a Dexie schema version |
+| 4.5 | New recipe recommendations | L | Out of v1 (D5). Decide with beta data, in phase 3 |
+
+## Phase 5: Login and paid features
+
+Spec rule: login comes only after the app is polished and feature complete. Each item needs approval for storage (Cloudflare D1, KV or Durable Objects) and login.
+
+| # | Feature | Size | Depends on |
+| --- | --- | --- | --- |
+| 5.1 | Login | L | Phases 0 to 3 done; approval for storage |
+| 5.2 | Household sharing | L | 5.1; shared library, rotation and pantry |
+| 5.3 | Premium AI subscription (stronger model for picture import and pantry scan, no daily limit) | L | 5.1; payment; D3 (pricing after the beta); Impressum postal address (TODO in `src/config/legal.ts`) |
+| 5.4 | Two-way Bring! sync | L | Official Bring! partner API access. No unofficial API (spec §8) |
+| 5.5 | Reminders | L | 5.1 (D4): Web Push stores a push subscription per device |
+
+## Decisions (made 19 December 2026)
+
+1. **D1, pantry icons:** one-color line SVG icons in Ink, one per aisle. The emoji go. Item 1.2.
+2. **D2, success metrics:** count on the device, and testers send a beta report. No analytics service. Item 2.7.
+3. **D3, business model:** the core app is free on the Workers AI free tier. Premium AI is a paid subscription with login. Pricing is set after the beta. Item 5.3.
+4. **D4, reminders:** wait for login. Reminders move to phase 5 (item 5.5). The backend stays stateless until then.
+5. **D5, new recipe recommendations:** out of v1. Decide with beta data (item 3.4).
+6. **D6, input borders:** `--pencil`, no new token. Item 1.1.
+7. **D7, spec conflicts:** update the spec to the code for conflicts 5, 6, 7, 8 and 9. For 9, also fix the network-failure message. Items 1.24 and 1.25.
+8. **"Mark shop done":** add "Mark all as bought". Item 1.22.
+9. **Hairline rows:** replace the lines with space or a quiet fill, after a design-doc update. Item 1.9.
+
+No decision is open. The open questions of spec §13 that the beta answers are in item 3.4.
+
+## Dependencies
+
+- Phase 0 before everything else: a red CI hides new failures.
+- The design-doc update before 1.9.
+- 2.7 before phase 3: beta data that is not collected cannot be used.
+- 2.1 to 2.3 before 3.1: testers must not find the device bugs first.
+- Phase 3 before phase 5: login comes after the app is polished (spec §9, `CLAUDE.md`).
