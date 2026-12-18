@@ -22,7 +22,7 @@ test('onboarding leads to an empty board with the tray open and the drag hint', 
   await expect(page.getByText('Drag a favourite onto a day.')).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Week' })).toHaveAttribute('aria-current', 'page')
   const tray = page.getByRole('region', { name: 'Favourites' })
-  await expect(tray.getByRole('button', { name: 'Hide favourites' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(tray.getByRole('button', { name: /^Favourites/ })).toHaveAttribute('aria-expanded', 'true')
   await expect(tray.getByText('No favourites yet')).toBeVisible()
   await expect(page.getByRole('group', { name: /^Monday\b.*Free day/ })).toBeVisible()
 

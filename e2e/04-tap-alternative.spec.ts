@@ -45,7 +45,7 @@ test('Remove empties the day but keeps the recipe in the library', async ({ page
 })
 
 test('the tray card menu offers a day to plan it on', async ({ page }) => {
-  await page.getByRole('button', { name: 'Show favourites' }).click()
+  await page.getByRole('button', { name: /^Favourites/, expanded: false }).click()
   await page.getByRole('region', { name: 'Favourites' }).getByRole('button', { name: 'Menu for Chickpea dal', exact: true }).click()
   await page.getByRole('dialog', { name: 'Plan Chickpea dal on' }).getByRole('button', { name: /^Friday/ }).click()
   await expect(dayCard(page, 'Friday', 'Chickpea dal')).toBeVisible()

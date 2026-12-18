@@ -4,7 +4,7 @@ import { BOARD_SEED, dayCard, dragWithMouse, expect, test, toast, trayCard } fro
 test.beforeEach(async ({ openSeeded, page }) => {
   await openSeeded(BOARD_SEED)
   await expect(dayCard(page, 'Monday', 'Spinach lasagne')).toBeVisible()
-  await page.getByRole('button', { name: 'Show favourites' }).click()
+  await page.getByRole('button', { name: /^Favourites/, expanded: false }).click()
 })
 
 test('mouse: a tray card dropped on a free day plans it; the card stays in the tray; Undo restores', async ({ page }) => {
@@ -34,7 +34,7 @@ test('mouse: a day card dropped on another day swaps the two', async ({ page }) 
 })
 
 test('keyboard: Space, arrows, Space moves a day card to a free day', async ({ page }) => {
-  await page.getByRole('button', { name: 'Hide favourites' }).click()
+  await page.getByRole('button', { name: /^Favourites/, expanded: true }).click()
   const monday = dayCard(page, 'Monday', 'Spinach lasagne')
   await monday.focus()
   await page.keyboard.press('Space')
@@ -50,7 +50,7 @@ test('keyboard: Space, arrows, Space moves a day card to a free day', async ({ p
 })
 
 test('keyboard: Escape cancels and changes nothing', async ({ page }) => {
-  await page.getByRole('button', { name: 'Hide favourites' }).click()
+  await page.getByRole('button', { name: /^Favourites/, expanded: true }).click()
   await dayCard(page, 'Monday', 'Spinach lasagne').focus()
   await page.keyboard.press('Space')
   await expect(page.getByText('Drop here to skip Monday')).toBeVisible() // lifted; keys are listened to from now on

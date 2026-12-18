@@ -82,7 +82,7 @@ export function Tray({ entries, open, sort, onToggle, onSort, onTap, onPlan, emp
   return (
     <section className="tray" aria-label={t('week.tray.title')}>
       <div className="tray-head">
-        <button type="button" className="tray-toggle" aria-expanded={open} aria-label={open ? t('week.tray.hide') : t('week.tray.show')} onClick={onToggle}>
+        <button type="button" className="tray-toggle" aria-expanded={open} onClick={onToggle}>
           <span className="tray-title">{t('week.tray.title')}</span>
           <span className="tray-count">{plural('week.tray.count', entries.length)}</span>
           <span className={open ? 'chev is-open' : 'chev'}>
