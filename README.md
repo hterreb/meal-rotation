@@ -18,7 +18,7 @@ English and German. No account. Data stays on the device.
 
 - Vite 8, React 19, TypeScript (strict), npm. No router: four tabs in React state.
 - Dexie 4 on IndexedDB. `@dnd-kit` for drag and drop. Plain CSS tokens (light and dark).
-- PWA: `vite-plugin-pwa` (generateSW, autoUpdate).
+- PWA: `vite-plugin-pwa` (generateSW, registerType `prompt`: an update toast asks before reloading; /api/ and /bring/ are outside the SW).
 - Backend: one Cloudflare Worker (`worker/index.ts`, plain `fetch`) with static assets, through `@cloudflare/vite-plugin` v1 and `wrangler.jsonc`.
 - Workers AI model `@cf/mistralai/mistral-small-3.1-24b-instruct`. Cloudflare Turnstile. Rate-limit bindings.
 - Sentry (`@sentry/react`, `@sentry/cloudflare`). Tests: Vitest, Playwright.

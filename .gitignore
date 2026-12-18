@@ -5,3 +5,7 @@ dist
 .wrangler
 .dev.vars
 *.tsbuildinfo
+.env*
+!.env.example
+test-results/
+playwright-report/

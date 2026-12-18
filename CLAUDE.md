@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 > summary: Meal Chaser (https://meal.chaser.page), a meal-planning app. The app is built and live; the spec and the design doc are the source of truth.
-> GitHub: hterreb/meal-rotation (private).
+> GitHub: hterreb/meal-rotation (public).
 
 ## Sources of truth
 
@@ -27,7 +27,7 @@
 
 - Vite + React + TypeScript (strict), npm. No router: four tabs in React state; detail screens open as full-screen sheets.
 - Cloudflare: `@cloudflare/vite-plugin` v1 (reads `wrangler.jsonc`; v2 needs `cloudflare.config.ts`, so keep `^1`). One project: static assets plus `worker/index.ts` (plain `fetch`, no framework). The Worker runs first for `/api/*` and `/bring/*`.
-- PWA: `vite-plugin-pwa` (generateSW, autoUpdate). Icons are in `public/` (made by `scripts/gen-icons.mjs`).
+- PWA: `vite-plugin-pwa` (generateSW, registerType `prompt`: an update toast asks before reloading; /api/ and /bring/ are outside the SW). Icons are in `public/` (made by `scripts/gen-icons.mjs`).
 - Data: IndexedDB through Dexie. Types for spec §10 are in `src/db/types.ts`, the schema in `src/db/db.ts`.
 - Drag and drop: `@dnd-kit/core` + `@dnd-kit/sortable`.
 - Styling: plain CSS in `src/styles.css`; the design tokens are CSS custom properties (light and dark). The display font is self-hosted from `src/assets/`.
