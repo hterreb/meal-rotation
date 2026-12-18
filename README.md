@@ -1,8 +1,8 @@
-# Meal Rotation
+# Meal Chaser
 
-> summary: Design-phase repo for Meal Rotation, a mobile-first app that pins favourite recipes to weekdays,
+> summary: Repo for Meal Chaser, a mobile-first app that pins favourite recipes to weekdays,
 > rotates them week by week, checks the plan against the pantry and sends missing items to Bring!.
-> It contains the product spec (v0.5) and the UI/UX design document (draft 0.1). There is no code yet.
+> It holds the product spec (v0.5), the UI/UX design document (draft 0.1) and the app: a React PWA with a Cloudflare Worker. Production: https://meal.chaser.page.
 
 ## Files
 

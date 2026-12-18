@@ -11,7 +11,7 @@ describe('i18n', () => {
   it('interpolates {params} and the app name', () => {
     expect(interpolate('Hi {name}, {n} left', { name: 'Ana', n: 2 })).toBe('Hi Ana, 2 left')
     expect(interpolate('{missing}')).toBe('{missing}')
-    expect(translate('en', 'nav.label')).toBe('Meal Rotation navigation')
+    expect(translate('en', 'nav.label')).toBe('Meal Chaser navigation')
   })
   it('detects language and formats weekdays via Intl', () => {
     expect(detectLanguage('de-AT')).toBe('de')

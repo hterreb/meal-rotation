@@ -1,8 +1,8 @@
-# Meal Rotation — product spec
+# Meal Chaser — product spec
 
 Draft v0.5 · 18 December 2026
 
-Meal Rotation is a lightweight app that pins your favourite recipes to weekdays, suggests what fits each day, checks the plan against your pantry and sends whatever is missing to a Bring! shopping list.
+Meal Chaser is a lightweight app that pins your favourite recipes to weekdays, suggests what fits each day, checks the plan against your pantry and sends whatever is missing to a Bring! shopping list.
 
 ## 1. Problem and goals
 
@@ -348,7 +348,7 @@ Each line states the default this spec assumes.
 - [ ] **Deeplink parameters.** Verify them against Bring!’s developer guide before build. The guide could not be opened while drafting; the format in section 8 comes from Mealie’s docs and a community implementation.
 - [ ] **Languages at launch.** Bring!’s item matching depends on the list language. Default: English and German.
 - [ ] **Business model.** Free, one-off purchase or subscription? AI imports and pantry scans carry a per-use cost.
-- [ ] **Name.** “Meal Rotation” stays for now. A web check on 18 December 2026 found no app with exactly this name. The phrase is generic, though: an iPhone app is listed as “Dinner Regulars: Meal Rotation”, and OnRotation is a close neighbour. Still to do: search both app stores directly, and check trademark registers and the domain.
+- [x] **Name.** Decided 18 December 2026: “Meal Chaser”, at meal.chaser.page. Web searches on 18 December 2026 found no app with this name; app stores, trademark registers still to check.
 
 ## Sources
 

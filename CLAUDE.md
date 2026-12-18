@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> summary: Meal Rotation, a meal-planning app. The scaffold (T1) exists; the spec and the design doc are the source of truth.
+> summary: Meal Chaser (https://meal.chaser.page), a meal-planning app. The scaffold (T1) exists; the spec and the design doc are the source of truth.
 > GitHub: hterreb/meal-rotation (private).
 
 ## Sources of truth

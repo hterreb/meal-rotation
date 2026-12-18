@@ -16,8 +16,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,webmanifest}'],
       },
       manifest: {
-        name: 'Meal Rotation',
-        short_name: 'Meals',
+        name: 'Meal Chaser',
+        short_name: 'Meal Chaser',
         description: 'Pin favourite recipes to weekdays, rotate them week by week.',
         theme_color: '#EDF1F0',
         background_color: '#EDF1F0',

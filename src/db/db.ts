@@ -26,6 +26,7 @@ export class MealRotationDB extends Dexie {
   shoppingLists!: EntityTable<ShoppingList, 'weekStart'>
   settings!: EntityTable<Settings, 'id'>
 
+  // Legacy name kept on purpose: renaming the product must not orphan local data.
   constructor(name = 'meal-rotation') {
     super(name)
     // Only indexed fields are listed; the first name is the primary key.
