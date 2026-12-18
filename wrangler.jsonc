@@ -10,7 +10,7 @@
   },
   // Workers AI on the free daily allocation. remote: true makes local dev call the real models.
   // Public Sentry DSN for Worker errors (EU project: https://<key>@o<org>.ingest.de.sentry.io/<id>). Empty = off.
-  "vars": { "SENTRY_DSN": "" },
+  "vars": { "SENTRY_DSN": "https://54e00d0ff861f44d583b5dc6b9c16212@o4511746986934272.ingest.de.sentry.io/4512625131389008" },
   "ai": { "binding": "AI", "remote": true },
   // Per-IP limits (counted per Cloudflare location). AI endpoints: 10 per 60 s. Bring! export: 30 per 60 s.
   "ratelimits": [
