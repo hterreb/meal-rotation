@@ -82,7 +82,7 @@ describe('tap alternatives', () => {
 
   it('a favourites-tray card offers a day to plan it on', async () => {
     const { user } = await open()
-    await user.click(screen.getByRole('button', { name: /^Favourites/, expanded: false }))
+    await user.click(screen.getByRole('button', { name: /favourites/i, expanded: false }))
     const tray = screen.getByRole('region', { name: 'Favourites' })
     await user.click(await within(tray).findByRole('button', { name: 'Menu for Chickpea dal' }))
     await user.click(within(await screen.findByRole('dialog', { name: 'Plan Chickpea dal on' })).getByRole('button', { name: /^Friday/ }))
