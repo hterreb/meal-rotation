@@ -16,7 +16,11 @@
 - Bring! export is one way only, through the recipe-import deeplink. Do not use the unofficial bring-api.
 - Every drag has a tap alternative (WCAG 2.2 SC 2.5.7). Respect reduced motion.
 - No account to start. Data lives on the device.
+- Platform: installable web app (PWA) first, mobile-first. A native app may follow later.
+- No login. All user data stays in browser storage on the device (IndexedDB, not localStorage: recipe pictures exceed its ~5 MB limit).
+- Hosting: PWA and backend on Cloudflare. The backend runs as Workers and is stateless.
+- No database and no auth. Do not add D1, KV, Durable Objects or a login without asking. Login comes only after the app is polished and feature complete.
 
 ## Open before build
 
-- Platform (spec §13). Ask before scaffolding a stack.
+- Framework and stack are not chosen. Ask before scaffolding.

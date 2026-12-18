@@ -238,13 +238,15 @@ https://api.getbring.com/rest/bringrecipes/deeplink?url=<encoded page URL>&sourc
 
 **Design for the MVP**
 
-1. On Send to Bring!, the backend publishes the week’s missing items as a public page carrying one schema.org Recipe named after the week, for example “Week of 21 December”.
+1. On Send to Bring!, the app sends the week’s missing items to the backend. The backend returns a signed page address that carries the items themselves, compressed, with a timestamp and an HMAC signature. Nothing is stored.
 2. The app opens the deeplink with that page’s address.
-3. The user reviews the items and adds them to a list inside Bring!.
+3. Bring! fetches the address. The backend checks the signature and the age and renders a page carrying one schema.org Recipe named after the week, for example “Week of 21 December”.
+4. The user reviews the items and adds them to a list inside Bring!.
 
 **Requirements**
 
-- The page address holds a random, unguessable token, expires after 60 minutes and is excluded from search indexing.
+- The page address is signed by the backend, expires 60 minutes after signing and is excluded from search indexing. An unsigned, altered or expired address returns an error page, so the backend cannot be used to host arbitrary content.
+- Bring! may reject long page addresses; test the longest expected week list before build. Fallback: store the page in Cloudflare KV with a 60-minute expiry and put a random token in the address. KV is storage, so it needs approval first.
 - The page contains only item names and amounts, no personal data.
 - The page’s recipe data includes a title, an author and ingredients, which Bring!’s integration check treats as mandatory. A picture and amounts are strongly recommended.
 - Ingredient lines are written as “amount unit item” in the language of the user’s Bring! list, so Bring! can separate item from amount.
@@ -272,7 +274,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 - **Playful, not noisy.** A colour per weekday, cards that lift and settle with a haptic tick, a shuffle animation under 300 ms, and friendly empty states. Motion switches off when the device asks for reduced motion.
 - **Quiet suggestions.** One ghost card per free day and one reason per suggestion; nothing moves without a tap or a drop.
 - **Short, warm copy.** “Still got these?” rather than “Confirm inventory”.
-- **No account to start.** Data lives on the device; sign-in arrives only with sharing.
+- **No account.** Data lives on the device. Sign-in is a later feature, added only once the app is polished and feature complete; sharing depends on it.
 - **Offline for the basics.** Week, recipes and list work offline; imports, pantry scans and the Bring! export need a connection.
 - **Fast first run.** Import one recipe, drag it onto a day, and the first day is planned in under two minutes.
 
@@ -291,7 +293,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 | PantryScan | One photo scan and its result; photos are not stored | scannedAt, photoCount; per find: itemId, confidence, confirmed |
 | ShoppingList | The missing items for one week | weekStart, exportedAt; per line: itemId, quantity, unit, recipeIds, checked, origin (auto, manual) |
 
-A small backend covers three jobs: fetching and parsing recipe pages, running the AI model for recipe pictures, pantry scans, tags and ingredient links, and hosting the temporary Bring! export page. Everything else, including suggestion scoring, runs on the device.
+A small backend covers three jobs: fetching and parsing recipe pages, running the AI model for recipe pictures, pantry scans, tags and ingredient links, and hosting the temporary Bring! export page. Everything else, including suggestion scoring, runs on the device. The PWA and the backend are deployed on Cloudflare, and the backend runs as Workers. The backend is stateless: no database, no user accounts, no stored user data.
 
 ## 11. Success metrics
 
@@ -322,14 +324,15 @@ These targets are proposals to validate in beta, not benchmarks.
 | A pantry scan misses or misreads items | Wrong pantry state, lost trust | Review before saving, scan only adds, uncertain finds unselected, weekly pantry check |
 | Pantry photos show the inside of a home | Privacy concern | Notice before the first scan, photos deleted after processing, a provider that does not keep or train on them |
 | Pantry goes stale | Items missing at cooking time | Coarse states; the weekly check asks only about relevant items |
-| AI cost per import and scan | Cost grows with use | Structured data first, cache by URL, cap on imports and scans on a free tier |
+| AI cost per import and scan | Cost grows with use | Structured data first, cache by URL in the Cloudflare cache, per-IP rate limit on imports and scans with Cloudflare rate limiting; a per-user free-tier cap needs login and comes with it |
 | Imported content is copyrighted | Legal exposure if shared | Personal-use storage with source link; no public sharing in v1 |
 
 ## 13. Open questions
 
 Each line states the default this spec assumes.
 
-- [ ] **Platform.** Installable web app or native app first? Sharing a page into the app, camera capture and smooth drag-and-drop on touch are the deciding features. Default: mobile-first, platform undecided.
+- [x] **Platform.** Decided 18 December 2026: installable web app (PWA) first, mobile-first; a native app may follow later. No login: all data stays in browser storage on the device. Sharing a page into the app, camera capture and smooth drag-and-drop on touch must be checked on iOS.
+- [x] **Hosting and backend.** Decided 18 December 2026: the PWA and the backend run on Cloudflare. No database and no login. Sign-in comes only after the app is polished and feature complete.
 - [ ] **Tray and Recipes tab.** Does the favourites tray make the Recipes tab redundant, cutting the app to three tabs? Default: keep both; the tray is a compact view of the same library.
 - [ ] **Scoring or model-planned weeks.** Should a language model arrange the whole week instead of the on-device score? Default: on-device scoring; the model runs only at import and on pantry scans.
 - [ ] **Smart rotation order.** May suggestions pull one of a weekday’s favourites forward, for example the one with the best pantry match? Default: no; the rotation order stays predictable.

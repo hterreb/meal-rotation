@@ -13,6 +13,6 @@
 
 ## Status
 
-- Platform is not decided (installable web app or native). See spec §13.
+- Platform: installable web app (PWA) first, native maybe later. No login; data stays on the device. See spec §13.
 - Suggested build order: spec §3.
 - Bring! deeplink format is not verified against the official developer guide. See spec §13.
