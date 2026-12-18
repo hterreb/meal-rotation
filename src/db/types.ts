@@ -36,6 +36,8 @@ export interface IngredientLine {
   rawText: string
   quantity?: number
   unit?: string
+  /** Parsed item name (parseIngredientLine), the text matched against the catalog. */
+  itemText?: string
   itemId?: string
   /** 0..1 */
   matchConfidence?: number
@@ -76,6 +78,10 @@ export interface PlannedDay {
 export interface WeekPlan {
   weekStart: string
   days: PlannedDay[]
+  /** The days as first proposed from the rotation. closeWeek compares the final plan against it. */
+  proposal?: PlannedDay[]
+  /** True once closeWeek has advanced the rotation pointers for this week. */
+  closed?: boolean
 }
 
 export type SuggestionOutcome = 'accepted' | 'dismissed' | 'replaced'
@@ -117,9 +123,14 @@ export interface PantryScan {
 export type ListLineOrigin = 'auto' | 'manual'
 
 export interface ShoppingListLine {
-  itemId: string
-  quantity?: number
-  unit?: string
+  /** Stable per list: the item id, `raw:` plus text for an unmatched auto line, `manual:` plus a uuid for a typed line. */
+  key: string
+  /** Unset for a line that matched no catalog item. */
+  itemId?: string
+  /** Shown as written when there is no itemId. */
+  text?: string
+  /** Merged amounts; incompatible units sit side by side. */
+  amounts: { quantity?: number; unit?: string }[]
   recipeIds: string[]
   checked: boolean
   origin: ListLineOrigin
