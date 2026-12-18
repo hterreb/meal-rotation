@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import type { Effort, IngredientLine, Recipe, SuggestionFeedback, Weekday, WeekPlan } from '../db/types'
+import { bestDayForRecipe, fillMyWeek, pantryMatch, REASON_KEYS, suggestForFreeDays, type SuggestInput } from './suggest'
+
+const recipe = (id: string, effort: Effort = 'normal', tags: Recipe['tags'] = {}): Recipe => ({
+  id, title: id, steps: [], sourceType: 'manual', tags: { effort, ...tags },
+})
+const line = (recipeId: string, itemId?: string, n = 0): IngredientLine => ({
+  id: `${recipeId}-${n}-${itemId}`, recipeId, rawText: itemId ?? 'x', itemId,
+})
+const emptyPlan = (): WeekPlan => ({
+  weekStart: 'w',
+  days: ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((weekday) => ({ weekday, status: 'planned' as const })),
+})
+const input = (over: Partial<SuggestInput> = {}): SuggestInput => ({
+  recipes: [], lines: [], inStock: new Set(), isPerishable: () => false, dayProfiles: [], plan: emptyPlan(), now: 1e12, ...over,
+})
+
+describe('pantryMatch', () => {
+  it('counts in-stock lines; unmatched lines count as missing', () => {
+    const lines = [line('r', 'a'), line('r', 'b'), line('r', undefined, 1), line('r', 'c')]
+    expect(pantryMatch(lines, new Set(['a', 'c']))).toEqual({ have: 2, total: 4 })
+    expect(pantryMatch([], new Set())).toEqual({ have: 0, total: 0 })
+  })
+})
+
+describe('scoring factors', () => {
+  const busy = [{ weekday: 3 as Weekday, timeBudget: 'quick' as const }]
+  it('prefers a quick recipe on a busy day, with a quick reason key and weekday param', () => {
+    const s = bestDayForRecipe(input({ recipes: [recipe('q', 'quick')], dayProfiles: busy }), 'q')!
+    expect(s.weekday).toBe(3)
+    expect(s.reason).toEqual({ key: 'reason.quickForBusyDay', params: { weekday: 3 } })
+    const slow = bestDayForRecipe(input({ recipes: [recipe('s', 'slow')], dayProfiles: busy }), 's')!
+    expect(slow.weekday).not.toBe(3)
+  })
+  it('avoids the same main ingredient on a neighbouring day', () => {
+    const plan = emptyPlan()
+    plan.days[3] = { weekday: 4, recipeId: 'chicken1', status: 'planned' }
+    const rs = [recipe('chicken1', 'normal', { mainIngredient: 'chicken' }), recipe('chicken2', 'normal', { mainIngredient: 'chicken' })]
+    const s = bestDayForRecipe(input({ recipes: rs, plan }), 'chicken2')!
+    expect([3, 5]).not.toContain(s.weekday)
+  })
+  it('prefers the recipe that needs less shopping', () => {
+    const rs = [recipe('a'), recipe('b')]
+    const lines = [line('a', 'x'), line('a', 'y'), line('b', 'x'), line('b', 'z')]
+    const out = suggestForFreeDays(input({ recipes: rs, lines, inStock: new Set(['x', 'y']), plan: { weekStart: 'w', days: [{ weekday: 1, status: 'planned' }] } }))
+    expect(out[0].recipeId).toBe('a')
+    expect(out[0].reason.key).toBe('reason.mostlyAtHome')
+    expect(out[0].reason.params).toEqual({ have: 2, total: 2 })
+  })
+  it('with no history ignores time since cooked, habit and sharing; with history they count', () => {
+    const rs = [recipe('a'), recipe('b')]
+    const plan: WeekPlan = { weekStart: 'w', days: [{ weekday: 2, status: 'planned' }] }
+    const none = suggestForFreeDays(input({ recipes: rs, plan }))
+    expect(none[0].recipeId).toBe('a') // tie: first wins, nothing else differentiates
+    const withHistory = suggestForFreeDays(input({ recipes: rs, plan, lastCooked: { a: 1e12 - 86_400_000, b: 1e12 - 40 * 86_400_000 } }))
+    expect(withHistory[0].recipeId).toBe('b')
+    expect(withHistory[0].reason.key).toBe('reason.notCookedLately')
+  })
+  it('dismissals lower the recipe-and-weekday pairing, accepts raise it', () => {
+    const fb = (outcome: SuggestionFeedback['outcome'], recipeId: string, weekday: Weekday): SuggestionFeedback => ({
+      id: `${recipeId}${outcome}`, weekStart: 'w', weekday, recipeId, outcome,
+    })
+    const base = input({ recipes: [recipe('a')], feedback: [fb('dismissed', 'a', 2), fb('dismissed', 'a', 2), fb('accepted', 'a', 5)] })
+    const s = bestDayForRecipe(base, 'a')!
+    expect(s.weekday).toBe(5)
+    expect(s.reason.key).toBe('reason.oftenAccepted')
+  })
+  it('rewards sharing a perishable with another planned recipe', () => {
+    const plan = emptyPlan()
+    plan.days[0] = { weekday: 1, recipeId: 'p', status: 'planned' }
+    const rs = [recipe('p'), recipe('c')]
+    const lines = [line('p', 'spinach'), line('c', 'spinach'), line('c', 'rice')]
+    const s = suggestForFreeDays(input({ recipes: rs, lines, plan, isPerishable: (i) => i === 'spinach', feedback: [{ id: 'f', weekStart: 'w', weekday: 6, recipeId: 'zz', outcome: 'accepted' }] }))
+    expect(s[0].reason).toEqual({ key: 'reason.usesUpShared', params: { itemId: 'spinach', weekday: 1 } })
+  })
+  it('only emits known reason keys', () => {
+    const rs = [recipe('a', 'quick'), recipe('b')]
+    for (const s of suggestForFreeDays(input({ recipes: rs }))) expect(REASON_KEYS).toContain(s.reason.key)
+  })
+})
+
+describe('suggestForFreeDays / fillMyWeek', () => {
+  it('never repeats a recipe in a week, nor one already planned; extra days stay free', () => {
+    const plan = emptyPlan()
+    plan.days[0] = { weekday: 1, recipeId: 'a', status: 'planned' }
+    const out = suggestForFreeDays(input({ recipes: [recipe('a'), recipe('b'), recipe('c')], plan }))
+    expect(out.map((s) => s.recipeId).sort()).toEqual(['b', 'c'])
+    expect(out).toHaveLength(2) // 6 free days, 2 spare recipes
+    expect(new Set(out.map((s) => s.weekday)).size).toBe(2)
+  })
+  it('does not treat skipped days as free', () => {
+    const plan = emptyPlan()
+    plan.days = plan.days.map((d) => (d.weekday <= 6 ? { ...d, status: 'skipped' as const } : d))
+    const out = suggestForFreeDays(input({ recipes: [recipe('a'), recipe('b')], plan }))
+    expect(out.map((s) => s.weekday)).toEqual([7])
+  })
+  it('fillMyWeek fills every free day and keeps user-placed days untouched', () => {
+    const plan = emptyPlan()
+    plan.days[2] = { weekday: 3, recipeId: 'mine', status: 'planned' }
+    plan.days[4] = { weekday: 5, status: 'skipped' }
+    const rs = ['mine', 'a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => recipe(id))
+    const { plan: out, added } = fillMyWeek(input({ recipes: rs, plan }))
+    expect(out.days.find((d) => d.weekday === 3)).toEqual(plan.days[2])
+    expect(out.days.find((d) => d.weekday === 5)).toEqual(plan.days[4])
+    expect(out.days.filter((d) => d.recipeId).length).toBe(6)
+    expect(added).toHaveLength(5)
+    const ids = out.days.map((d) => d.recipeId).filter(Boolean)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(plan.days[0].recipeId).toBeUndefined() // input untouched
+  })
+})
+
+describe('performance', () => {
+  it('scores 200 recipes x 7 days well under 200 ms', () => {
+    const efforts: Effort[] = ['quick', 'normal', 'slow']
+    const mains = ['chicken', 'beef', 'tofu', 'fish', 'pasta']
+    const recipes = Array.from({ length: 200 }, (_, i) => recipe(`r${i}`, efforts[i % 3], { mainIngredient: mains[i % 5], dishType: `d${i % 7}` }))
+    const lines = recipes.flatMap((r, i) => Array.from({ length: 9 }, (_, k) => line(r.id, `item${(i * 7 + k) % 80}`, k)))
+    const inStock = new Set(Array.from({ length: 40 }, (_, i) => `item${i}`))
+    const lastCooked = Object.fromEntries(recipes.slice(0, 100).map((r, i) => [r.id, 1e12 - i * 86_400_000]))
+    const args = input({ recipes, lines, inStock, lastCooked, isPerishable: (id) => Number(id.slice(4)) % 3 === 0 })
+    const t0 = performance.now()
+    const out = suggestForFreeDays(args)
+    const ms = performance.now() - t0
+    expect(out).toHaveLength(7)
+    expect(ms).toBeLessThan(200)
+  })
+})
