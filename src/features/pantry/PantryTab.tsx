@@ -5,6 +5,7 @@ import { addItem, seedStaples, setItemState } from '../../db/pantry'
 import { useT } from '../../i18n'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
+import { itemIcon } from '../../domain/itemIcon'
 import { aisleLabel, aisleOrder, hasExactName, searchEntries, type PantryEntry } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
@@ -38,10 +39,37 @@ function Row({ entry, state, onToggle }: RowProps) {
         <span className={`p-check ${!tracked ? 'is-add' : state === 'in stock' ? 'is-on' : 'is-off'}`}>
           {!tracked ? <PlusIcon /> : state === 'in stock' ? <CheckIcon /> : null}
         </span>
+        <span className="p-row-icon" aria-hidden="true">{itemIcon(entry.id, entry.aisle)}</span>
         <span className="p-row-main">
           <span className="p-row-title">{entry.name}</span>
         </span>
         <span className="p-row-end">{!tracked ? t('pantry.notAdded') : t(state === 'out' ? 'pantry.out' : 'pantry.in')}</span>
+      </button>
+    </li>
+  )
+}
+
+function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: boolean }) {
+  const { t } = useT()
+  const out = state === 'out'
+  return (
+    <li>
+      <button
+        type="button"
+        className={out ? 'p-tile is-out' : 'p-tile'}
+        role="switch"
+        aria-checked={state === 'in stock'}
+        aria-label={t('pantry.row', { name: entry.name, state: t(out ? 'pantry.out' : 'pantry.in') })}
+        onClick={onToggle}
+      >
+        <span className="p-tile-icon" aria-hidden="true">{itemIcon(entry.id, entry.aisle)}</span>
+        <span className="p-tile-name">{entry.name}</span>
+        {fromScan && <span className="p-tile-sub" aria-hidden="true">{t('pantry.fromScan')}</span>}
+        {out ? (
+          <span className="p-tile-state" aria-hidden="true">{t('pantry.out')}</span>
+        ) : (
+          <span className="p-check is-on p-tile-tick" aria-hidden="true"><CheckIcon /></span>
+        )}
       </button>
     </li>
   )
@@ -56,6 +84,7 @@ export function PantryTab() {
   const online = useOnline()
 
   const stateById = useMemo(() => new Map((rows ?? []).map((r) => [r.itemId, r.state])), [rows])
+  const scanned = useMemo(() => new Set((rows ?? []).filter((r) => r.source === 'scan').map((r) => r.itemId)), [rows])
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries])
 
   const toggle = (id: string) => {
@@ -138,16 +167,16 @@ export function PantryTab() {
           {out.length > 0 && (
             <section className="p-group" aria-label={t('pantry.group.out')}>
               <h2>{t('pantry.group.out')}</h2>
-              <ul className="p-list">
-                {out.map((e) => <Row key={e.id} entry={e} state="out" onToggle={() => void toggle(e.id)} />)}
+              <ul className="p-grid">
+                {out.map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="out" onToggle={() => void toggle(e.id)} />)}
               </ul>
             </section>
           )}
           {aisles.map((a) => (
             <section className="p-group" key={a} aria-label={aisleLabel(lang, a)}>
               <h2>{aisleLabel(lang, a)}</h2>
-              <ul className="p-list">
-                {(groups.get(a) ?? []).sort(byName).map((e) => <Row key={e.id} entry={e} state="in stock" onToggle={() => void toggle(e.id)} />)}
+              <ul className="p-grid">
+                {(groups.get(a) ?? []).sort(byName).map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="in stock" onToggle={() => void toggle(e.id)} />)}
               </ul>
             </section>
           ))}
