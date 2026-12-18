@@ -54,6 +54,7 @@ Meal Rotation is a lightweight app that pins your favourite recipes to weekdays,
 | Rotation nudges | Proposes a rotation change after repeated swaps or skips: “Move it off Mondays?” | Later |
 | New recipe recommendations | Suggests recipes from outside the library | Later |
 | Two-way Bring! sync | Items ticked in Bring! update the pantry | Later, needs official API access |
+| Premium AI | A stronger model (for example Claude) for picture import and pantry scans, without the daily free limit | Later, with login, paid |
 
 Suggested build order: (1) library, rotation, This week and drag-and-drop; (2) URL and picture import with smart tags; (3) pantry with photo scan, shopping list and pantry match; (4) suggestions and Fill my week; (5) Bring! export and beta.
 
@@ -324,7 +325,7 @@ These targets are proposals to validate in beta, not benchmarks.
 | A pantry scan misses or misreads items | Wrong pantry state, lost trust | Review before saving, scan only adds, uncertain finds unselected, weekly pantry check |
 | Pantry photos show the inside of a home | Privacy concern | Notice before the first scan, photos deleted after processing, a provider that does not keep or train on them |
 | Pantry goes stale | Items missing at cooking time | Coarse states; the weekly check asks only about relevant items |
-| AI cost per import and scan | Cost grows with use | Structured data first, cache by URL in the Cloudflare cache, per-IP rate limit on imports and scans with Cloudflare rate limiting; a per-user free-tier cap needs login and comes with it |
+| AI cost per import and scan | Cost grows with use | Free tier only at launch: Cloudflare Workers AI's daily free allocation, which stops rather than bills on the Workers Free plan. Structured data and the on-device matcher first, cache by URL in the Cloudflare cache, Cloudflare Turnstile and a per-IP rate limit on every AI request. When the day's allocation is used up, the app says so and manual entry still works. Premium AI comes later with login as a paid feature |
 | Imported content is copyrighted | Legal exposure if shared | Personal-use storage with source link; no public sharing in v1 |
 
 ## 13. Open questions
@@ -333,6 +334,7 @@ Each line states the default this spec assumes.
 
 - [x] **Platform.** Decided 18 December 2026: installable web app (PWA) first, mobile-first; a native app may follow later. No login: all data stays in browser storage on the device. Sharing a page into the app, camera capture and smooth drag-and-drop on touch must be checked on iOS.
 - [x] **Hosting and backend.** Decided 18 December 2026: the PWA and the backend run on Cloudflare. No database and no login. Sign-in comes only after the app is polished and feature complete.
+- [x] **AI provider.** Decided 18 December 2026: Cloudflare Workers AI on its free daily allocation, so the launch costs nothing per use. A premium AI tier follows later with login, as a paid feature.
 - [ ] **Tray and Recipes tab.** Does the favourites tray make the Recipes tab redundant, cutting the app to three tabs? Default: keep both; the tray is a compact view of the same library.
 - [ ] **Scoring or model-planned weeks.** Should a language model arrange the whole week instead of the on-device score? Default: on-device scoring; the model runs only at import and on pantry scans.
 - [ ] **Smart rotation order.** May suggestions pull one of a weekday’s favourites forward, for example the one with the best pantry match? Default: no; the rotation order stays predictable.

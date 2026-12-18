@@ -8,6 +8,7 @@ import type {
   Recipe,
   RotationSlot,
   ShoppingList,
+  Settings,
   SuggestionFeedback,
   WeekPlan,
 } from './types'
@@ -23,6 +24,7 @@ export class MealRotationDB extends Dexie {
   pantryItems!: EntityTable<PantryItem, 'itemId'>
   pantryScans!: EntityTable<PantryScan, 'id'>
   shoppingLists!: EntityTable<ShoppingList, 'weekStart'>
+  settings!: EntityTable<Settings, 'id'>
 
   constructor(name = 'meal-rotation') {
     super(name)
@@ -39,6 +41,8 @@ export class MealRotationDB extends Dexie {
       pantryScans: 'id, scannedAt',
       shoppingLists: 'weekStart',
     })
+    // v2: single-row settings table. Existing tables are unchanged.
+    this.version(2).stores({ settings: 'id' })
   }
 }
 

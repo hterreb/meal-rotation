@@ -131,3 +131,23 @@ export interface ShoppingList {
   exportedAt?: number
   lines: ShoppingListLine[]
 }
+
+/** Single-row app settings (key is always SETTINGS_ID). */
+export interface Settings {
+  id: typeof SETTINGS_ID
+  /** undefined = follow the browser language. */
+  language?: 'en' | 'de'
+  /** Day the plan is made, ISO weekday. Default Saturday (spec §4). */
+  planningDay: Weekday
+  suggestionsOn: boolean
+  onboardingDone: boolean
+}
+
+export const SETTINGS_ID = 'app'
+
+export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
+  language: undefined,
+  planningDay: 6,
+  suggestionsOn: true,
+  onboardingDone: false,
+}

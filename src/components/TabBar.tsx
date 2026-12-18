@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useT } from '../i18n'
 
 export type TabId = 'week' | 'recipes' | 'pantry' | 'list'
 
@@ -9,10 +10,9 @@ const svg = (children: ReactNode) => (
   </svg>
 )
 
-const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
+const TABS: { id: TabId; icon: ReactNode }[] = [
   {
     id: 'week',
-    label: 'Week',
     icon: svg(
       <>
         <circle cx="6" cy="7" r="1.9" fill="currentColor" stroke="none" />
@@ -26,7 +26,6 @@ const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
   },
   {
     id: 'recipes',
-    label: 'Recipes',
     icon: svg(
       <>
         <rect x="4.5" y="8" width="15" height="12" rx="2.5" />
@@ -36,7 +35,6 @@ const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
   },
   {
     id: 'pantry',
-    label: 'Pantry',
     icon: svg(
       <>
         <rect x="8" y="3" width="8" height="3.5" rx="1" />
@@ -46,7 +44,6 @@ const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
   },
   {
     id: 'list',
-    label: 'List',
     icon: svg(
       <>
         <path d="M4 7l1.6 1.6L8.5 5.8" />
@@ -61,21 +58,22 @@ const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
 ]
 
 export function TabBar({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) {
+  const { t } = useT()
   return (
-    <nav className="tabs" role="tablist" aria-label="Main">
-      {TABS.map((t) => (
+    <nav className="tabs" role="tablist" aria-label={t('nav.label')}>
+      {TABS.map((tab) => (
         <button
-          key={t.id}
-          id={`tab-${t.id}`}
+          key={tab.id}
+          id={`tab-${tab.id}`}
           role="tab"
           type="button"
-          aria-selected={active === t.id}
-          aria-controls={`panel-${t.id}`}
-          className={active === t.id ? 'tab is-on' : 'tab'}
-          onClick={() => onChange(t.id)}
+          aria-selected={active === tab.id}
+          aria-controls={`panel-${tab.id}`}
+          className={active === tab.id ? 'tab is-on' : 'tab'}
+          onClick={() => onChange(tab.id)}
         >
-          {t.icon}
-          <span>{t.label}</span>
+          {tab.icon}
+          <span>{t(`tab.${tab.id}`)}</span>
         </button>
       ))}
     </nav>

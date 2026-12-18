@@ -20,6 +20,8 @@
 - No login. All user data stays in browser storage on the device (IndexedDB, not localStorage: recipe pictures exceed its ~5 MB limit).
 - Hosting: PWA and backend on Cloudflare. The backend runs as Workers and is stateless.
 - No database and no auth. Do not add D1, KV, Durable Objects or a login without asking. Login comes only after the app is polished and feature complete.
+- AI: Cloudflare Workers AI binding only, on the free daily allocation (no API keys, no other providers). Every AI endpoint sits behind Cloudflare Turnstile and a per-IP rate limit. When the allocation runs out, return a clear error; manual entry always works. Premium AI (paid, with login) is later.
+- Languages: English and German at launch.
 
 ## Stack
 

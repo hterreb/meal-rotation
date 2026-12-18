@@ -1,22 +1,17 @@
 import { useState } from 'react'
 import { TabBar, type TabId } from './components/TabBar'
 import { EmptyState } from './components/EmptyState'
-
-const SCREENS: Record<TabId, { title: string; message: string }> = {
-  week: { title: 'This week', message: 'Drag a favourite onto a day.' },
-  recipes: { title: 'Recipes', message: 'No recipes yet. Paste a link or take a picture.' },
-  pantry: { title: 'Pantry', message: 'Nothing here yet. Scan a shelf or pick your staples.' },
-  list: { title: 'List', message: 'Nothing to buy yet. Plan a day and the missing items show up here.' },
-}
+import { useHtmlLang, useT } from './i18n'
 
 export function App() {
   const [tab, setTab] = useState<TabId>('week')
-  const screen = SCREENS[tab]
+  const { t } = useT()
+  useHtmlLang()
   return (
     <div className="app">
       <main className="screen" id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <h1 className="display">{screen.title}</h1>
-        <EmptyState message={screen.message} />
+        <h1 className="display">{t(`${tab}.title`)}</h1>
+        <EmptyState message={t(`${tab}.empty`)} />
       </main>
       <TabBar active={tab} onChange={setTab} />
     </div>
