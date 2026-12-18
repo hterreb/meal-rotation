@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Effort, IngredientLine, Recipe, SuggestionFeedback, Weekday, WeekPlan } from '../db/types'
+import { DEFAULT_TIME_BUDGETS, type Effort, type IngredientLine, type Recipe, type SuggestionFeedback, type Weekday, type WeekPlan } from '../db/types'
 import { bestDayForRecipe, fillMyWeek, pantryMatch, REASON_KEYS, suggestForFreeDays, type SuggestInput } from './suggest'
 
 const recipe = (id: string, effort: Effort = 'normal', tags: Recipe['tags'] = {}): Recipe => ({
@@ -24,8 +24,18 @@ describe('pantryMatch', () => {
   })
 })
 
+describe('default time budgets', () => {
+  it('without DayProfile rows: Mon-Thu quick, Fri normal, Sat-Sun slow', () => {
+    expect(DEFAULT_TIME_BUDGETS).toEqual({ 1: 'quick', 2: 'quick', 3: 'quick', 4: 'quick', 5: 'normal', 6: 'slow', 7: 'slow' })
+    const slow = bestDayForRecipe(input({ recipes: [recipe('s', 'slow')] }), 's')!
+    expect([6, 7]).toContain(slow.weekday)
+    const quick = bestDayForRecipe(input({ recipes: [recipe('q', 'quick')] }), 'q')!
+    expect([1, 2, 3, 4]).toContain(quick.weekday)
+  })
+})
+
 describe('scoring factors', () => {
-  const busy = [{ weekday: 3 as Weekday, timeBudget: 'quick' as const }]
+  const busy = ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((weekday) => ({ weekday, timeBudget: weekday === 3 ? ('quick' as const) : ('normal' as const) }))
   it('prefers a quick recipe on a busy day, with a quick reason key and weekday param', () => {
     const s = bestDayForRecipe(input({ recipes: [recipe('q', 'quick')], dayProfiles: busy }), 'q')!
     expect(s.weekday).toBe(3)

@@ -201,7 +201,7 @@ Each recipe gets a fit score for each day, computed on the device from six facto
 | Time since cooked | Favourites that have not come round lately | Days since last cooked |
 | Habit | What this household accepts on this weekday | Past accepts, swaps and skips |
 
-- Each weekday has a time budget of quick, normal or slow, set with seven chips in onboarding or settings. The default is normal.
+- Each weekday has a time budget of quick, normal or slow, set with seven chips in onboarding or settings. Defaults (decided 18 December 2026): Monday to Thursday quick, Friday normal, Saturday and Sunday slow.
 - Every suggestion shows one reason taken from its strongest factor: “Quick for a busy Wednesday” or “Uses the rest of Monday’s spinach”.
 - No recipe is suggested twice in one week. If the library holds fewer recipes than there are free days, the remaining days stay free.
 - With no history yet, the score uses effort fit, variety and pantry match only.

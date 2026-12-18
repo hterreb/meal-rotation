@@ -1,6 +1,7 @@
 // Recipe persistence: a recipe and its IngredientLines are written together, and deleting a recipe
 // also removes it from the rotation and from the plans that are still ahead.
 import { db } from './db'
+import { placeInCurrentWeek } from './week'
 import { addRecipe, addDays, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
 import type { IngredientLine, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
 
@@ -57,10 +58,11 @@ export async function deleteRecipe(recipeId: string, today = toDateKey(new Date(
 
 /** Put the recipe on a weekday's rotation slot, or take it off. */
 export async function setRecipeOnWeekday(recipeId: string, weekday: Weekday, on: boolean): Promise<void> {
-  await db.transaction('rw', db.rotationSlots, async () => {
+  await db.transaction('rw', db.rotationSlots, db.weekPlans, async () => {
     const slots = await db.rotationSlots.toArray()
     const next = on ? addRecipe(slots, weekday, recipeId) : removeRecipe(slots, weekday, recipeId)
     const slot = next.find((s) => s.weekday === weekday)
     if (slot) await db.rotationSlots.put(slot)
+    if (on) await placeInCurrentWeek(recipeId, weekday)
   })
 }

@@ -62,6 +62,9 @@ export interface RotationSlot {
 
 export type TimeBudget = 'quick' | 'normal' | 'slow'
 
+/** Default time budget per weekday when no DayProfile row exists (spec §7): Mon-Thu quick, Fri normal, Sat-Sun slow. */
+export const DEFAULT_TIME_BUDGETS: Record<Weekday, TimeBudget> = { 1: 'quick', 2: 'quick', 3: 'quick', 4: 'quick', 5: 'normal', 6: 'slow', 7: 'slow' }
+
 export interface DayProfile {
   weekday: Weekday
   timeBudget: TimeBudget

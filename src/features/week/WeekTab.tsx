@@ -11,7 +11,7 @@ import { MenuSheet } from '../../components/MenuSheet'
 import { Magnet } from '../../components/Magnet'
 import { WandIcon } from '../../components/icons'
 import { db } from '../../db/db'
-import { isPlanningTime, proposeNext, savePlan, saveSlots } from '../../db/week'
+import { isPlanningTime, placeNewRotationEntry, proposeNext, savePlan, savePlanAndSlots } from '../../db/week'
 import type { IngredientLine, Recipe, SuggestionFeedback, Weekday } from '../../db/types'
 import { CATALOG } from '../../domain/catalog'
 import { addDays, firstWeekday, isoWeekday, toDateKey } from '../../domain/rotation'
@@ -198,8 +198,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   // ---------- persistence, undo ----------
   async function persist(next: Board, prev: Board) {
-    if (next.plan !== prev.plan) await savePlan(next.plan)
-    if (next.slots !== prev.slots) await saveSlots(next.slots)
+    await savePlanAndSlots(next.plan !== prev.plan ? next.plan : undefined, next.slots !== prev.slots ? next.slots : undefined)
   }
 
   function showToast(text: string, undo: () => void, opts: { undoLabel?: string; announce?: boolean } = {}) {
@@ -223,7 +222,8 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   /** Run a board change, store it, and show the Undo toast. */
   async function commit(action: Action, opts: { feedback?: Omit<SuggestionFeedback, 'id' | 'weekStart'>[]; announce?: boolean } = {}) {
     const prev = boardRef.current!
-    const next = applyAction(prev, action)
+    let next = applyAction(prev, action)
+    if (action.type === 'rotAdd') next = { ...next, plan: placeNewRotationEntry(next.plan, action.weekday, action.recipeId, toDateKey(data!.now), data!.locale) }
     if (next.plan === prev.plan && next.slots === prev.slots) return
     await persist(next, prev)
     const ids = await addFeedback(opts.feedback ?? [])

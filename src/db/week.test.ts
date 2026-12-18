@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RotationSlot, WeekPlan } from './types'
-import { isPlanningTime, lastCookedFrom, proposeNext, rollWeek } from './week'
+import { isPlanningTime, lastCookedFrom, placeNewRotationEntry, proposeNext, rollWeek } from './week'
 
 const slots: RotationSlot[] = [{ id: 's1', weekday: 1, recipeIds: ['a', 'b', 'c'], nextIndex: 0 }]
 const week1: WeekPlan = {
@@ -53,5 +53,31 @@ describe('time since cooked', () => {
     expect(last.a).toBe(new Date(2026, 11, 14, 12).getTime())
     expect(last.b).toBeUndefined()
     expect(last.c).toBeUndefined() // Friday is still ahead
+  })
+})
+
+describe('placeNewRotationEntry', () => {
+  const plan: WeekPlan = {
+    weekStart: '2026-12-14', // Monday
+    days: [{ weekday: 1, status: 'planned' }, { weekday: 3, status: 'planned' }, { weekday: 4, recipeId: 'x', status: 'planned' }, { weekday: 5, status: 'skipped' }],
+    proposal: [{ weekday: 3, status: 'planned' }, { weekday: 4, recipeId: 'x', status: 'planned' }],
+  }
+  const today = '2026-12-16' // Wednesday
+  it('fills a free day that is today or later, and records it in the proposal', () => {
+    const r = placeNewRotationEntry(plan, 3, 'n', today, 'en-GB')
+    expect(r.days.find((d) => d.weekday === 3)).toEqual({ weekday: 3, recipeId: 'n', status: 'planned' })
+    expect(r.proposal?.find((d) => d.weekday === 3)?.recipeId).toBe('n')
+  })
+  it('replaces a different recipe the proposal held for that free day', () => {
+    const p: WeekPlan = { ...plan, proposal: [{ weekday: 3, recipeId: 'old', status: 'planned' }] }
+    expect(placeNewRotationEntry(p, 3, 'n', today, 'en-GB').proposal?.find((d) => d.weekday === 3)?.recipeId).toBe('n')
+  })
+  it('adds a missing day entry', () => {
+    expect(placeNewRotationEntry(plan, 6, 'n', today, 'en-GB').days.find((d) => d.weekday === 6)?.recipeId).toBe('n')
+  })
+  it('never overwrites a filled or skipped day, and ignores days already past', () => {
+    expect(placeNewRotationEntry(plan, 4, 'n', today, 'en-GB')).toBe(plan)
+    expect(placeNewRotationEntry(plan, 5, 'n', today, 'en-GB')).toBe(plan)
+    expect(placeNewRotationEntry(plan, 1, 'n', today, 'en-GB')).toBe(plan)
   })
 })

@@ -1,6 +1,6 @@
 // Data access for the Week tab: current WeekPlan, rollover, rotation persistence.
 import { db } from './db'
-import type { RotationSlot, WeekPlan } from './types'
+import type { RotationSlot, Weekday, WeekPlan } from './types'
 import { addDays, toDateKey, closeWeek, isoWeekday, firstWeekday, proposeWeek, weekStartFor } from '../domain/rotation'
 
 /** Pure rollover: close every unclosed past week in order, then propose the new week from the advanced slots. */
@@ -68,6 +68,14 @@ export async function savePlan(plan: WeekPlan): Promise<void> {
   await db.weekPlans.put(plan)
 }
 
+/** Save a changed plan and/or changed slots in one transaction (undefined = unchanged). */
+export async function savePlanAndSlots(plan: WeekPlan | undefined, slots: readonly RotationSlot[] | undefined): Promise<void> {
+  await db.transaction('rw', db.rotationSlots, db.weekPlans, async () => {
+    if (plan) await savePlan(plan)
+    if (slots) await saveSlots(slots)
+  })
+}
+
 /** Get or create the plan for the week that contains `now`. Rolls the previous week over on first call. */
 export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
   const weekStart = weekStartFor(now, locale)
@@ -83,5 +91,32 @@ export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
     }
     await db.weekPlans.put(rolled.plan)
     return rolled.plan
+  })
+}
+
+/**
+ * Pure: a recipe was added to a weekday's rotation. When this week's day is still free (no recipe, not skipped)
+ * and is today or later, put the recipe there and record it in the proposal, so closeWeek advances the pointer.
+ * A day the user already filled or skipped is never touched.
+ */
+export function placeNewRotationEntry(plan: WeekPlan, weekday: Weekday, recipeId: string, todayKey: string, locale: string): WeekPlan {
+  const day = plan.days.find((d) => d.weekday === weekday)
+  if (day && (day.recipeId || day.status === 'skipped')) return plan
+  if (addDays(plan.weekStart, (weekday - firstWeekday(locale) + 7) % 7) < todayKey) return plan
+  const put = (days: WeekPlan['days']) => {
+    const entry = { weekday, recipeId, status: 'planned' as const }
+    return days.some((d) => d.weekday === weekday) ? days.map((d) => (d.weekday === weekday ? entry : d)) : [...days, entry].sort((a, b) => a.weekday - b.weekday)
+  }
+  return { ...plan, days: put(plan.days), proposal: put(plan.proposal ?? []) }
+}
+
+/** Apply placeNewRotationEntry to the stored plan of the week that holds `now`. No plan yet: nothing to do. */
+export async function placeInCurrentWeek(recipeId: string, weekday: Weekday, now = new Date(), locale = typeof navigator === 'undefined' ? 'en' : navigator.language): Promise<void> {
+  // Joins an outer transaction (setRecipeOnWeekday) when there is one.
+  await db.transaction('rw', db.weekPlans, async () => {
+    const plan = await db.weekPlans.get(weekStartFor(now, locale))
+    if (!plan) return
+    const next = placeNewRotationEntry(plan, weekday, recipeId, toDateKey(now), locale)
+    if (next !== plan) await db.weekPlans.put(next)
   })
 }

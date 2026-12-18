@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
-import type { DayProfile, Recipe, RotationSlot, Weekday } from '../../db/types'
+import { DEFAULT_TIME_BUDGETS, type DayProfile, type Recipe, type RotationSlot, type Weekday } from '../../db/types'
 import { Magnet } from '../../components/Magnet'
 import { MenuIcon } from '../../components/icons'
 import { nextRecipeId } from '../../domain/rotation'
@@ -77,7 +77,7 @@ function RotationRow({ weekday, slot, budget, recipes, today, star, drag, settle
       <div className="rot-body">
         <div className="rot-head">
           <span className="rot-name">{weekdayName(lang, weekday)}</span>
-          <span className="rot-budget">{t(`week.budget.${budget ?? 'normal'}`)}</span>
+          <span className="rot-budget">{t(`week.budget.${budget ?? DEFAULT_TIME_BUDGETS[weekday]}`)}</span>
         </div>
         <SortableContext items={ids} strategy={rectSortingStrategy}>
           <div className="rot-cards">

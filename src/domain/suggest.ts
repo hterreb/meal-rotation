@@ -1,4 +1,5 @@
 // On-device suggestion scoring (spec §7). Pure; no network, no Dexie, no React.
+import { DEFAULT_TIME_BUDGETS } from '../db/types'
 import type {
   Effort, IngredientLine, PlannedDay, Recipe, SuggestionFeedback, TimeBudget, Weekday, WeekPlan,
 } from '../db/types'
@@ -52,7 +53,7 @@ export interface SuggestInput {
   /** Item ids currently in stock. */
   inStock: ReadonlySet<string>
   isPerishable: (itemId: string) => boolean
-  /** Time budget per weekday; missing days count as 'normal'. */
+  /** Time budget per weekday; missing days use DEFAULT_TIME_BUDGETS. */
   dayProfiles: ReadonlyArray<{ weekday: Weekday; timeBudget: TimeBudget }>
   /** The week being planned. */
   plan: WeekPlan
@@ -196,7 +197,7 @@ function habitFit(p: Prepared, r: Recipe, weekday: Weekday): number {
 // ---------- scoring ----------
 
 function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Suggestion {
-  const budget = p.budget.get(weekday) ?? 'normal'
+  const budget = p.budget.get(weekday) ?? DEFAULT_TIME_BUDGETS[weekday]
   const near = neighbours(p, weekday, plan)
   const pantry = pantryFit(p, r)
   const f: Partial<Record<Factor, number>> = {
