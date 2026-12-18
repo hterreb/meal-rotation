@@ -84,7 +84,7 @@ export interface WeekPlan {
   closed?: boolean
 }
 
-export type SuggestionOutcome = 'accepted' | 'dismissed' | 'replaced'
+export type SuggestionOutcome = 'accepted' | 'dismissed' | 'replaced' | 'skipped' | 'swapped'
 
 export interface SuggestionFeedback {
   id: string
@@ -141,6 +141,8 @@ export interface ShoppingList {
   /** epoch ms, unset until sent to Bring! */
   exportedAt?: number
   lines: ShoppingListLine[]
+  /** Removed auto lines: key -> recipes that needed it at removal. Stays off the list unless a new recipe needs it. */
+  removed?: Record<string, string[]>
 }
 
 /** Single-row app settings (key is always SETTINGS_ID). */
@@ -161,4 +163,11 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   planningDay: 6,
   suggestionsOn: true,
   onboardingDone: false,
+}
+
+/** A remembered ingredient-link correction (spec §6, §7). `key` is the normalised ingredient text; `itemId` null means "not a grocery item". */
+export interface LinkOverride {
+  key: string
+  itemId: string | null
+  updatedAt: number
 }

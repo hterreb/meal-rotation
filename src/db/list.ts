@@ -43,9 +43,15 @@ export async function loadPantryCheck(weekStart: string): Promise<PantryCheckIte
 }
 
 /** Pure merge: fresh auto lines replace the old auto lines (their ticks carry over); typed lines stay as they are. */
-export function mergeLines(existing: readonly ShoppingListLine[], built: readonly ListLine[]): ShoppingListLine[] {
+export function mergeLines(
+  existing: readonly ShoppingListLine[],
+  built: readonly ListLine[],
+  removed: Readonly<Record<string, string[]>> = {},
+): ShoppingListLine[] {
   const checked = new Map(existing.filter((l) => l.origin === 'auto').map((l) => [l.key, l.checked]))
-  const auto: ShoppingListLine[] = built.map((l) => ({
+  // A removed line stays out unless a recipe that was not there at removal needs it now.
+  const wanted = built.filter((l) => !removed[l.key] || l.recipeIds.some((r) => !removed[l.key].includes(r)))
+  const auto: ShoppingListLine[] = wanted.map((l) => ({
     key: l.key,
     itemId: l.itemId,
     text: l.itemId ? undefined : l.names.en,
@@ -70,7 +76,8 @@ export async function refreshShoppingList(weekStart: string): Promise<ShoppingLi
   const list: ShoppingList = {
     weekStart,
     exportedAt: existing?.exportedAt,
-    lines: mergeLines(existing?.lines ?? [], built),
+    lines: mergeLines(existing?.lines ?? [], built, existing?.removed),
+    ...(existing?.removed ? { removed: existing.removed } : {}),
   }
   await db.shoppingLists.put(list)
   return list
@@ -106,7 +113,13 @@ export async function addManualLine(weekStart: string, text: string): Promise<vo
 }
 
 export async function removeLine(weekStart: string, key: string): Promise<void> {
-  await mutate(weekStart, (lines) => lines.filter((l) => l.key !== key))
+  await db.transaction('rw', db.shoppingLists, async () => {
+    const list = await db.shoppingLists.get(weekStart)
+    if (!list) return
+    const gone = list.lines.find((l) => l.key === key)
+    const removed = gone?.origin === 'auto' ? { ...list.removed, [key]: gone.recipeIds } : list.removed
+    await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => l.key !== key), ...(removed ? { removed } : {}) })
+  })
 }
 
 export async function setLineChecked(weekStart: string, key: string, checked: boolean): Promise<void> {

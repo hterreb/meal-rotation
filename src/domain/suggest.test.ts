@@ -66,6 +66,12 @@ describe('scoring factors', () => {
     expect(s.weekday).toBe(5)
     expect(s.reason.key).toBe('reason.oftenAccepted')
   })
+  it('skips and swaps lower the pairing like dismissals do', () => {
+    const fb = (outcome: SuggestionFeedback['outcome'], weekday: Weekday): SuggestionFeedback => ({ id: `${outcome}${weekday}`, weekStart: 'w', weekday, recipeId: 'a', outcome })
+    const plain = bestDayForRecipe(input({ recipes: [recipe('a')] }), 'a')!
+    const penalised = bestDayForRecipe(input({ recipes: [recipe('a')], feedback: [fb('skipped', plain.weekday), fb('swapped', plain.weekday)] }), 'a')!
+    expect(penalised.weekday).not.toBe(plain.weekday)
+  })
   it('rewards sharing a perishable with another planned recipe', () => {
     const plan = emptyPlan()
     plan.days[0] = { weekday: 1, recipeId: 'p', status: 'planned' }

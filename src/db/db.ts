@@ -3,6 +3,7 @@ import type {
   DayProfile,
   IngredientLine,
   Item,
+  LinkOverride,
   PantryItem,
   PantryScan,
   Recipe,
@@ -25,6 +26,7 @@ export class MealRotationDB extends Dexie {
   pantryScans!: EntityTable<PantryScan, 'id'>
   shoppingLists!: EntityTable<ShoppingList, 'weekStart'>
   settings!: EntityTable<Settings, 'id'>
+  linkOverrides!: EntityTable<LinkOverride, 'key'>
 
   // Legacy name kept on purpose: renaming the product must not orphan local data.
   constructor(name = 'meal-rotation') {
@@ -44,6 +46,8 @@ export class MealRotationDB extends Dexie {
     })
     // v2: single-row settings table. Existing tables are unchanged.
     this.version(2).stores({ settings: 'id' })
+    // v3: remembered ingredient-link corrections, keyed by normalised ingredient text.
+    this.version(3).stores({ linkOverrides: 'key' })
   }
 }
 

@@ -134,7 +134,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   )
 
   const input: SuggestInput | undefined = useMemo(
-    () => data && { recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: data.plan, feedback: data.feedback },
+    () => data && { recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: data.plan, feedback: data.feedback, lastCooked: data.lastCooked },
     [data],
   )
 
@@ -247,11 +247,22 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   /** Feedback to record when a card lands on a free day that carried a suggestion. */
   function replacedFeedback(action: Action) {
+    type Row = Omit<SuggestionFeedback, 'id' | 'weekStart'>
+    if (action.type === 'skip') {
+      const rid = dayOf(action.weekday).recipeId
+      return rid ? [{ weekday: action.weekday, recipeId: rid, outcome: 'skipped' as const }] : []
+    }
+    if (action.type === 'swap') {
+      const rows: Row[] = [{ weekday: action.a, recipeId: action.recipeId, outcome: 'swapped' }]
+      const other = dayOf(action.b).recipeId
+      if (other && other !== action.recipeId) rows.push({ weekday: action.b, recipeId: other, outcome: 'swapped' })
+      return rows
+    }
     if (action.type !== 'place') return []
+    const here = dayOf(action.weekday).recipeId
+    if (here) return here !== action.recipeId ? [{ weekday: action.weekday, recipeId: here, outcome: 'replaced' as const }] : []
     const s = suggestions.get(action.weekday)
-    return s && !dayOf(action.weekday).recipeId && s.recipeId !== action.recipeId
-      ? [{ weekday: action.weekday, recipeId: s.recipeId, outcome: 'replaced' as const }]
-      : []
+    return s && s.recipeId !== action.recipeId ? [{ weekday: action.weekday, recipeId: s.recipeId, outcome: 'replaced' as const }] : []
   }
 
   const run = (action: Action) => commit(action, { feedback: replacedFeedback(action) })
@@ -329,13 +340,20 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   function rotMenu(r: Recipe, w: Weekday): MenuSpec {
     const targets = order.filter((x) => x !== w && !(slots.find((s) => s.weekday === x)?.recipeIds ?? []).includes(r.id))
+    const ids = slots.find((s) => s.weekday === w)?.recipeIds ?? []
+    const at = ids.indexOf(r.id)
+    const reorder = (to: number) => () => void run({ type: 'rotReorder', weekday: w, recipeId: r.id, from: at, to })
+    const order_: MenuItem[] = []
+    if (at > 0) order_.push({ key: 'up', label: t('week.menu.moveUp'), onSelect: reorder(at - 1) })
+    if (at >= 0 && at < ids.length - 1) order_.push({ key: 'down', label: t('week.menu.moveDown'), onSelect: reorder(at + 1) })
     return {
       title: r.title,
       items: [
         openItem(r),
+        ...order_,
         {
           key: 'move',
-          label: t('week.menu.moveTo'),
+          label: t('week.menu.moveToWeekday'),
           onSelect: () => ({
             title: t('week.menu.moveTitle', { recipe: r.title }),
             items: targets.map<MenuItem>((x) => ({ key: String(x), weekday: x, label: dayName(x), onSelect: () => void run({ type: 'rotMove', from: w, to: x, recipeId: r.id }) })),

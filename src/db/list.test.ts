@@ -93,6 +93,22 @@ describe('shopping list', () => {
     expect(await keys()).toEqual([])
   })
 
+  it('keeps a removed auto line off on refresh until a new recipe needs it', async () => {
+    const list = await refreshShoppingList(WEEK)
+    const tomato = list.lines.find((l) => l.itemId === 'tomato')!
+    await removeLine(WEEK, tomato.key)
+    expect((await refreshShoppingList(WEEK)).lines.some((l) => l.itemId === 'tomato')).toBe(false)
+    await db.ingredientLines.put(ing('r2', '3 tomatoes', 'tomato'))
+    await db.weekPlans.put({
+      weekStart: WEEK,
+      days: [
+        { weekday: 1, recipeId: 'r1', status: 'planned' },
+        { weekday: 2, recipeId: 'r2', status: 'planned' },
+      ],
+    })
+    expect((await refreshShoppingList(WEEK)).lines.some((l) => l.itemId === 'tomato')).toBe(true)
+  })
+
   it('marking the shop done sets bought items in stock and clears them', async () => {
     await refreshShoppingList(WEEK)
     const lines = (await db.shoppingLists.get(WEEK))!.lines

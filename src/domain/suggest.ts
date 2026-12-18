@@ -88,7 +88,7 @@ interface Prepared {
   now: number
 }
 
-const FEEDBACK_VALUE = { accepted: 1, dismissed: -1, replaced: -0.5 } as const
+const FEEDBACK_VALUE = { accepted: 1, dismissed: -1, replaced: -0.5, skipped: -0.75, swapped: -0.5 } as const
 
 function prepare(input: SuggestInput): Prepared {
   const byId = new Map(input.recipes.map((r) => [r.id, r]))
