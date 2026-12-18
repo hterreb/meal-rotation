@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["worker"]
+  "include": ["worker", "src/api/contract.ts", "src/domain/catalog.ts", "src/domain/match.ts", "src/db/types.ts"]
 }

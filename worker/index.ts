@@ -1,12 +1,289 @@
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+import {
+  LIMITS, TURNSTILE_ACTION, TURNSTILE_HEADER,
+  type BringRequest, type BringResponse, type ImportedRecipe, type ImportPictureResponse, type ImportUrlResponse,
+  type Lang, type LinkResponse, type ScanResponse, type TagsResponse,
+} from '../src/api/contract'
+import * as Sentry from '@sentry/cloudflare'
+import { sentryOptions } from './sentry'
+import { aiExtractFromImages, aiExtractFromText, aiLink, aiScan, aiTags } from './ai'
+import { deeplinkFor, renderBringPage, renderGone, signToken, verifyToken, decodePayload } from './bring'
+import { strings, str, num, withEffortFallback } from './coerce'
+import type { Env } from './env'
+import { extractStructuredRecipe, ogImage, visibleText, type RawRecipe } from './extract'
+import { HttpError, checkFetchUrl, errorResponse, fail, json, readBodyCapped, safeFetch, toBase64 } from './http'
 
-export default {
-  async fetch(request: Request): Promise<Response> {
+const HTML_MAX = 2 * 1024 * 1024
+const HTML_TYPES = /^(text\/html|application\/xhtml\+xml)$/
+
+async function readJson(request: Request, maxBytes = 256 * 1024): Promise<Record<string, unknown>> {
+  // A cross-site form cannot send application/json without a CORS preflight, so this also closes simple-request CSRF.
+  if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) throw fail('bad_request')
+  const bytes = await readBodyCapped(request, maxBytes)
+  try {
+    const v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    if (typeof v === 'object' && v !== null && !Array.isArray(v)) return v as Record<string, unknown>
+  } catch { /* fall through */ }
+  throw fail('bad_request')
+}
+
+const langOf = (v: unknown): Lang => (v === 'de' ? 'de' : 'en')
+
+async function rateLimit(limiter: RateLimit, request: Request): Promise<void> {
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const { success } = await limiter.limit({ key: ip })
+  if (!success) throw fail('rate_limited')
+}
+
+async function verifyTurnstile(env: Env, request: Request): Promise<void> {
+  const token = request.headers.get(TURNSTILE_HEADER)
+  if (!token || token.length > 4096) throw fail('turnstile_failed')
+  const body = new FormData()
+  body.set('secret', env.TURNSTILE_SECRET)
+  body.set('response', token)
+  const ip = request.headers.get('cf-connecting-ip')
+  if (ip) body.set('remoteip', ip)
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(5000) })
+    const data = (await res.json()) as { success?: boolean; hostname?: string; action?: string }
+    // The token must come from our widget (action) on our site (hostname). Local dev (localhost) skips the hostname check.
+    const host = new URL(request.url).hostname
+    const hostOk = host === 'localhost' || host === '127.0.0.1' || data.hostname === host
+    if (data.success === true && hostOk && data.action === TURNSTILE_ACTION) return
+  } catch { /* treat as failed */ }
+  throw fail('turnstile_failed')
+}
+
+async function aiGuard(env: Env, request: Request): Promise<void> {
+  await rateLimit(env.AI_LIMITER, request)
+  await verifyTurnstile(env, request)
+}
+
+/** Reads and validates uploaded images; returns data URLs. Photos are never stored or logged. */
+/** Image type from the first bytes. The declared File.type is never trusted. */
+export function sniffImage(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/webp' | null {
+  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  if (b.length > 12 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return 'image/png'
+  if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp'
+  return null
+}
+
+/** Reads and validates uploaded images; returns data URLs. Photos are never stored or logged. */
+async function readImages(request: Request, max: number): Promise<{ images: string[]; lang: Lang }> {
+  if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('multipart/form-data')) throw fail('bad_request')
+  // Hard cap on the real body size, not only the declared content-length.
+  const bytes = await readBodyCapped(request, LIMITS.uploadBytes + 64 * 1024)
+  let form: FormData
+  try {
+    form = await new Response(bytes, { headers: { 'content-type': request.headers.get('content-type')! } }).formData()
+  } catch {
+    throw fail('bad_request')
+  }
+  const files = form.getAll('images').filter((f): f is File => typeof f !== 'string')
+  if (files.length < 1 || files.length > max) throw fail('bad_request')
+  const images: string[] = []
+  let total = 0
+  for (const f of files) {
+    if (f.size > LIMITS.imageBytes) throw fail('too_large')
+    total += f.size
+    if (total > LIMITS.uploadBytes) throw fail('too_large')
+    const data = new Uint8Array(await f.arrayBuffer())
+    const type = sniffImage(data)
+    if (!type) throw fail('bad_request')
+    images.push(`data:${type};base64,${toBase64(data)}`)
+  }
+  return { images, lang: langOf(form.get('lang')) }
+}
+
+async function fetchRecipeImage(imageRef: string | undefined, base: URL): Promise<ImportedRecipe['image']> {
+  if (!imageRef) return undefined
+  try {
+    const abs = new URL(imageRef, base).href
+    const img = await safeFetch(abs, { maxBytes: LIMITS.recipeImageBytes, timeoutMs: 5000, accept: 'image/*' })
+    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(img.contentType) || img.bytes.length === 0) return undefined
+    return { base64: toBase64(img.bytes), contentType: img.contentType }
+  } catch {
+    return undefined
+  }
+}
+
+async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
+  await aiGuard(env, request)
+  const body = await readJson(request)
+  const lang = langOf(body.lang)
+  if (typeof body.url !== 'string' || body.url.length > 2048) throw fail('bad_request')
+  const target = checkFetchUrl(body.url.trim())
+  target.hash = ''
+
+  const cacheKey = new Request(`https://cache.meal.chaser.page/import?lang=${lang}&u=${encodeURIComponent(target.href)}`)
+  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default
+  const hit = await cache?.match(cacheKey)
+  if (hit) return json(await hit.json())
+
+  const page = await safeFetch(target.href, { maxBytes: HTML_MAX, timeoutMs: 8000, accept: 'text/html,application/xhtml+xml' })
+  if (!HTML_TYPES.test(page.contentType)) throw fail('no_recipe')
+  const html = new TextDecoder(/charset=["']?iso-8859-1/i.test(page.contentType) ? 'iso-8859-1' : 'utf-8').decode(page.bytes)
+
+  const raw: RawRecipe | null = extractStructuredRecipe(html)
+  let recipe: ImportedRecipe
+  if (raw) {
+    recipe = {
+      title: raw.title.slice(0, 160),
+      ingredients: strings(raw.ingredients, 80),
+      steps: strings(raw.steps, 60, 1500),
+      tags: {},
+      sourceUrl: target.href,
+    }
+    const servings = num(raw.servings, 1, 100)
+    if (servings !== undefined) recipe.servings = Math.round(servings)
+    const time = num(raw.totalTime, 1, 60 * 24 * 3)
+    if (time !== undefined) recipe.totalTime = Math.round(time)
+    recipe.image = await fetchRecipeImage(raw.image ?? ogImage(html), page.url)
+    try {
+      recipe.tags = await aiTags(env, recipe.title, recipe.ingredients, lang)
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e
+    }
+  } else {
+    const text = visibleText(html)
+    if (text.length < 200) throw fail('no_recipe')
+    const ai = await aiExtractFromText(env, text, lang)
+    if (!ai) throw fail('no_recipe')
+    recipe = { ...ai, sourceUrl: target.href }
+    recipe.image = await fetchRecipeImage(ogImage(html), page.url)
+  }
+  recipe.tags = withEffortFallback(recipe.tags, recipe.totalTime)
+
+  const result: ImportUrlResponse = { recipe }
+  const response = json(result)
+  if (cache) {
+    const toCache = new Response(JSON.stringify(result), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=86400' } })
+    ctx.waitUntil(cache.put(cacheKey, toCache))
+  }
+  return response
+}
+
+async function importPicture(env: Env, request: Request): Promise<Response> {
+  await aiGuard(env, request)
+  const { images, lang } = await readImages(request, LIMITS.importImages)
+  const out = await aiExtractFromImages(env, images, lang)
+  if (!out) throw fail('no_recipe')
+  out.recipe.tags = withEffortFallback(out.recipe.tags, out.recipe.totalTime)
+  const result: ImportPictureResponse = out
+  return json(result)
+}
+
+async function tags(env: Env, request: Request): Promise<Response> {
+  await aiGuard(env, request)
+  const body = await readJson(request)
+  const title = str(body.title, 160)
+  const ingredients = strings(body.ingredients, 40)
+  if (!title || ingredients.length === 0) throw fail('bad_request')
+  const result: TagsResponse = { tags: await aiTags(env, title, ingredients, langOf(body.lang)) }
+  return json(result)
+}
+
+async function link(env: Env, request: Request): Promise<Response> {
+  await aiGuard(env, request)
+  const body = await readJson(request)
+  const lines: { id: string; text: string }[] = []
+  for (const l of Array.isArray(body.lines) ? body.lines : []) {
+    const id = str((l as { id?: unknown })?.id, 100)
+    const text = str((l as { text?: unknown })?.text, 200)
+    if (id && text) lines.push({ id, text })
+  }
+  if (lines.length === 0 || lines.length > LIMITS.linkLines) throw fail('bad_request')
+  const result: LinkResponse = { links: await aiLink(env, lines, langOf(body.lang)) }
+  return json(result)
+}
+
+async function scan(env: Env, request: Request): Promise<Response> {
+  await aiGuard(env, request)
+  const { images } = await readImages(request, LIMITS.scanImages)
+  const result: ScanResponse = { finds: await aiScan(env, images) }
+  return json(result)
+}
+
+async function bring(env: Env, request: Request): Promise<Response> {
+  await rateLimit(env.BRING_LIMITER, request)
+  const body = (await readJson(request)) as Partial<BringRequest>
+  const title = str(body.title, 120)
+  const lines = strings(body.lines, LIMITS.bringLines, 200)
+  const servings = num(body.servings, 1, 100)
+  if (!title || lines.length === 0 || servings === undefined) throw fail('bad_request')
+  const lang = langOf(body.lang)
+  const token = await signToken(env.BRING_SIGNING_KEY, { t: title, l: lines, s: Math.round(servings), g: lang, i: Date.now() })
+  const pageUrl = `${new URL(request.url).origin}/bring/${token}`
+  const result: BringResponse = { pageUrl, deeplink: deeplinkFor(pageUrl, Math.round(servings)) }
+  return json(result)
+}
+
+async function bringPage(env: Env, token: string): Promise<Response> {
+  const res = await verifyToken(env.BRING_SIGNING_KEY, token)
+  if (res.ok) return renderBringPage(res.payload, 'https://meal.chaser.page')
+  // Expired pages still carry a valid signature: use their language for the message.
+  const dot = token.lastIndexOf('.')
+  const p = res.reason === 'expired' && dot > 0 ? await decodePayload(token.slice(0, dot)) : null
+  return renderGone(p?.g ?? 'en')
+}
+
+const SECURITY_HEADERS: Record<string, string> = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
+  'cross-origin-opener-policy': 'same-origin',
+}
+const BRING_CSP = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+/** Adds the security headers to every Worker response (/api/*, /bring/*). Static assets get theirs from public/_headers. */
+function secure(res: Response, pathname: string): Response {
+  const out = new Response(res.body, res)
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v)
+  if (pathname.startsWith('/bring/')) {
+    out.headers.set('content-security-policy', BRING_CSP)
+    out.headers.set('referrer-policy', 'no-referrer')
+  } else {
+    out.headers.set('content-security-policy', "default-src 'none'; frame-ancestors 'none'")
+  }
+  return out
+}
+
+const POST_ROUTES: Record<string, (env: Env, request: Request, ctx: ExecutionContext) => Promise<Response>> = {
+  '/api/import/url': importUrl,
+  '/api/import/picture': importPicture,
+  '/api/tags': tags,
+  '/api/link': link,
+  '/api/scan': scan,
+  '/api/bring': bring,
+}
+
+async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response> {
+  if (pathname === '/api/health' && request.method === 'GET') return json({ ok: true })
+  if (pathname.startsWith('/bring/') && (request.method === 'GET' || request.method === 'HEAD')) {
+    return await bringPage(env, pathname.slice('/bring/'.length))
+  }
+  const handler = POST_ROUTES[pathname]
+  if (handler) {
+    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
+    return await handler(env, request, ctx)
+  }
+  return json({ error: 'not_found' }, 404)
+}
+
+export default Sentry.withSentry((env: Env) => sentryOptions(env), {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/health' && request.method === 'GET') return json({ ok: true })
-    if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404)
-    // /bring/* lands here later; until then it is a 404 too.
-    return json({ error: 'Not found' }, 404)
+    let res: Response
+    try {
+      res = await route(request, env, ctx, pathname)
+    } catch (e) {
+      if (e instanceof HttpError) res = errorResponse(e.code)
+      else {
+        // Never log request bodies, photos or messages; only the error class. The client sees a generic 500 (it maps to "network").
+        console.error('unhandled', e instanceof Error ? e.name : 'error')
+        Sentry.captureException(e)
+        res = json({ error: 'server_error' }, 500)
+      }
+    }
+    return secure(res, pathname)
   },
-} satisfies ExportedHandler
+} satisfies ExportedHandler<Env>)
