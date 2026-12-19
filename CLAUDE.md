@@ -21,6 +21,7 @@
 - Hosting: PWA and backend on Cloudflare. The backend runs as Workers and is stateless.
 - No database and no auth. Do not add D1, KV, Durable Objects or a login without asking. Login comes only after the app is polished and feature complete.
 - AI: Cloudflare Workers AI binding only, on the free daily allocation (no API keys, no other providers). Every AI endpoint and `/api/bring` sit behind Cloudflare Turnstile and a per-IP rate limit. When the allocation runs out, return a clear error; manual entry always works. Premium AI (paid, with login) is later.
+- Accepted risk (decided 19 December 2026, security finding F3): anyone can use up the shared free daily AI allocation by rotating IPs. Turnstile, the per-minute IP limit and the server-side image caps (1600 px, 2.5 MB) make each call cheaper, but there is no daily budget. A per-user budget comes with login.
 - Languages: English and German at launch.
 
 ## Stack

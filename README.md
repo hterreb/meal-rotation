@@ -29,7 +29,7 @@ English and German. No account. Data stays on the device.
 - The Worker serves the assets. It runs first for `/api/*` and `/bring/*`.
 - `/api/import/url`, `/api/import/picture`, `/api/tags`, `/api/link`, `/api/scan` call Workers AI.
 - Each AI endpoint needs a Turnstile token and passes a per-IP rate limit (`AI_LIMITER`).
-- `/api/bring` signs the list into a token (`BRING_SIGNING_KEY`, rate limit `BRING_LIMITER`).
+- `/api/bring` signs the list into a token (`BRING_SIGNING_KEY`). It needs a Turnstile token and passes a per-IP rate limit (`BRING_LIMITER`).
 - `/bring/<token>` serves a stateless page that Bring! reads as a recipe import. The Worker stores nothing.
 - `/api/health` returns `{ ok: true }`.
 - The request and response types are in `src/api/contract.ts`. The client is `src/api/client.ts`.
