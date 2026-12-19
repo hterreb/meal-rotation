@@ -54,5 +54,5 @@ test('pantry check, list grouped by aisle, copy and Bring! hand-off', async ({ p
   const [call] = api.callsTo('/api/bring')
   expect(call.body).toMatchObject({ lang: 'en', servings: 1 })
   expect((call.body as { lines: string[] }).lines.join('\n')).toMatch(/Spinach/)
-  expect(call.headers['cf-turnstile-response']).toBeUndefined() // Bring! export needs no Turnstile
+  expect(call.headers['cf-turnstile-response']).toBe('e2e-token') // Bring! export needs Turnstile
 })

@@ -236,6 +236,7 @@ async function scan(env: Env, request: Request): Promise<Response> {
 
 async function bring(env: Env, request: Request): Promise<Response> {
   await rateLimit(env.BRING_LIMITER, request)
+  await verifyTurnstile(env, request)
   const body = (await readJson(request)) as Partial<BringRequest>
   const title = str(body.title, 120)
   const lines = strings(body.lines, LIMITS.bringLines, 200)

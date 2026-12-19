@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { sendToBring } from '../../api/client'
+import { ApiError, sendToBring } from '../../api/client'
 import { db } from '../../db/db'
 import { deleteRecipe, setRecipeOnWeekday } from '../../db/recipes'
 import type { Recipe, RecipeTags, Weekday } from '../../db/types'
@@ -49,7 +49,8 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
     try {
       const { deeplink } = await sendToBring(payload, lang)
       window.location.href = deeplink
-    } catch {
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'turnstile_failed') { setMsg(t('recipes.error.turnstile')); return }
       const text = `${recipe!.title}\n${texts.join('\n')}`
       try {
         await navigator.clipboard.writeText(text)

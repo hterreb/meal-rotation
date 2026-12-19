@@ -259,9 +259,23 @@ describe('security hardening', () => {
     expect(big.headers.get('permissions-policy')).toContain('camera=(self)')
     spy.mockRestore()
   })
+  it('requires Turnstile on /api/bring', async () => {
+    const body = { title: 't', lines: ['a'], servings: 2 }
+    const spy = withSiteverify({ success: true, hostname: 'meal.chaser.page', action: 'ai' })
+    const none = await worker.fetch(post('/api/bring', body, { 'cf-turnstile-response': '' }), env(), ctx)
+    expect(none.status).toBe(403)
+    expect(await none.json()).toEqual({ error: 'turnstile_failed' })
+    expect((await worker.fetch(post('/api/bring', body), env(), ctx)).status).toBe(200)
+    spy.mockRestore()
+    const bad = withSiteverify({ success: false })
+    expect((await worker.fetch(post('/api/bring', body), env(), ctx)).status).toBe(403)
+    bad.mockRestore()
+  })
   it('returns a generic body for unexpected errors', async () => {
+    const spy = withSiteverify({ success: true, hostname: 'meal.chaser.page', action: 'ai' })
     const res = await worker.fetch(post('/api/bring', { title: 't', lines: ['a'], servings: 2 }), env({ BRING_SIGNING_KEY: undefined }), ctx)
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'server_error' })
+    spy.mockRestore()
   })
 })

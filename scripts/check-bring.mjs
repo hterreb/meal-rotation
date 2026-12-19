@@ -1,5 +1,7 @@
 // Daily check of the Bring! recipe-import link (spec §12). Plain Node, no deps.
-// Usage: node scripts/check-bring.mjs [baseUrl]
+// Usage: BRING_SIGNING_KEY=... node scripts/check-bring.mjs [baseUrl]
+// POST /api/bring needs Turnstile, which CI cannot pass. The script signs the page token itself with BRING_SIGNING_KEY.
+import { signBringToken } from './bring-sign.mjs'
 const base = (process.argv[2] || process.env.BASE_URL || 'https://meal.chaser.page').replace(/\/$/, '')
 const lines = ['500 g Spaghetti', '2 Zwiebeln', '1 Dose Tomaten', '200 g Hackfleisch', '1 Bund Basilikum']
 
@@ -7,6 +9,8 @@ const fail = (msg) => {
   console.error(`FAIL: ${msg}`)
   process.exit(1)
 }
+const key = process.env.BRING_SIGNING_KEY
+if (!key) fail('BRING_SIGNING_KEY is not set (the check signs its own page address; POST /api/bring needs Turnstile)')
 const t = () => ({ signal: AbortSignal.timeout(20000) })
 
 // Realistic long week: 40 merged German lines, incl. "Item (1 Dose + 400 g)" style from toBringLines.
@@ -20,16 +24,15 @@ const longLines = [
 ]
 if (longLines.length !== 40) throw new Error(`long week has ${longLines.length} lines, want 40`)
 
+// Same address and deeplink the Worker builds in /api/bring.
+const signed = (input) => {
+  const pageUrl = `${base}/bring/${signBringToken(key, input)}`
+  const deeplink = `https://api.getbring.com/rest/bringrecipes/deeplink?url=${encodeURIComponent(pageUrl)}&source=web&baseQuantity=${input.servings}&requestedQuantity=${input.servings}`
+  return { pageUrl, deeplink }
+}
+
 async function longWeek() {
-  const r = await fetch(`${base}/api/bring`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ title: 'Long week check', lines: longLines, servings: 4, lang: 'de' }),
-    ...t(),
-  })
-  if (!r.ok) fail(`long week: POST /api/bring -> ${r.status} ${(await r.text()).slice(0, 200)}`)
-  const { pageUrl } = await r.json()
-  if (!pageUrl) fail('long week: response lacks pageUrl')
+  const { pageUrl } = signed({ title: 'Long week check', lines: longLines, servings: 4, lang: 'de' })
   const pr = await fetch(`https://api.getbring.com/rest/bringrecipes/parser?url=${encodeURIComponent(pageUrl)}`, t())
   if (!pr.ok) fail(`long week: Bring! parser -> ${pr.status} ${(await pr.text()).slice(0, 200)}`)
   const data = await pr.json()
@@ -41,15 +44,7 @@ async function longWeek() {
 }
 
 try {
-  const r = await fetch(`${base}/api/bring`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ title: 'Link check', lines, servings: 2, lang: 'de' }),
-    ...t(),
-  })
-  if (!r.ok) fail(`POST /api/bring -> ${r.status} ${(await r.text()).slice(0, 200)}`)
-  const { pageUrl, deeplink } = await r.json()
-  if (!pageUrl || !deeplink) fail('response lacks pageUrl or deeplink')
+  const { pageUrl, deeplink } = signed({ title: 'Link check', lines, servings: 2, lang: 'de' })
 
   const p = await fetch(pageUrl, t())
   if (!p.ok) fail(`GET pageUrl -> ${p.status}`)

@@ -151,7 +151,7 @@ describe('Send to Bring!', () => {
     expect(body.lang).toBe('en')
     expect(body.title).toMatch(/December/)
     expect([...body.lines].sort()).toEqual(['Olive oil (3 tbsp)', 'Onion (3)'])
-    expect(call.headers['cf-turnstile-response']).toBeUndefined()
+    expect(call.headers['cf-turnstile-response']).toBeTruthy() // Bring! export needs Turnstile
     // exportedAt is recorded
     await waitFor(async () => expect((await db.shoppingLists.toArray())[0].exportedAt).toBeTypeOf('number'))
   })

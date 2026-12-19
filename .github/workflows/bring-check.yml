@@ -21,6 +21,8 @@ jobs:
           node-version: 24
       - name: Run check
         id: check
+        env:
+          BRING_SIGNING_KEY: ${{ secrets.BRING_SIGNING_KEY }}
         run: |
           set +e
           node scripts/check-bring.mjs 2>&1 | tee bring-check.log

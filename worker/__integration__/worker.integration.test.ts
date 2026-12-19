@@ -249,13 +249,13 @@ describe('/api/bring and /bring/<token>', () => {
 
   it('signs a page whose HTML carries the lines as schema.org Recipe JSON-LD, and returns a Bring! deeplink', async () => {
     const { env } = makeEnv()
-    const res = await worker.fetch(post('/api/bring', BRING, { [TURNSTILE_HEADER]: '' }), env, ctx)
+    const res = await worker.fetch(post('/api/bring', BRING), env, ctx)
     expect(res.status).toBe(200)
     const { pageUrl, deeplink } = (await res.json()) as { pageUrl: string; deeplink: string }
     expect(pageUrl.startsWith(`${HOST}/bring/`)).toBe(true)
     expect(deeplink).toContain('api.getbring.com')
     expect(deeplink).toContain(encodeURIComponent(pageUrl))
-    expect(fetchCalls).toEqual([]) // Bring! export needs neither Turnstile nor outbound calls
+    expect(fetchCalls).toHaveLength(1) // the Turnstile siteverify call
 
     const pageRes = await worker.fetch(new Request(pageUrl), env, ctx)
     expect(pageRes.status).toBe(200)
@@ -266,6 +266,15 @@ describe('/api/bring and /bring/<token>', () => {
     expect(ld.name).toBe(BRING.title)
     expect(ld.recipeIngredient).toEqual(BRING.lines)
     expect(ld.recipeYield).toMatch(/1/)
+  })
+
+  it('answers 403 turnstile_failed without a token or with a failing siteverify', async () => {
+    const { env } = makeEnv()
+    const none = await worker.fetch(post('/api/bring', BRING, { [TURNSTILE_HEADER]: '' }), env, ctx)
+    expect(none.status).toBe(403)
+    expect(await none.json()).toEqual({ error: 'turnstile_failed' })
+    siteverify = { success: false }
+    expect((await worker.fetch(post('/api/bring', BRING), env, ctx)).status).toBe(403)
   })
 
   it('answers 410 for a tampered signature, a tampered payload and a token signed with another key', async () => {

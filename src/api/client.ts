@@ -107,5 +107,5 @@ export async function sendToBring(
   input: { title: string; lines: string[]; servings: number },
   lang: Language,
 ): Promise<{ pageUrl: string; deeplink: string }> {
-  return postJson<BringResponse>('/api/bring', { ...input, lang }, false)
+  return postJson<BringResponse>('/api/bring', { ...input, lang })
 }
