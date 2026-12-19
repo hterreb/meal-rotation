@@ -8,7 +8,8 @@
 ## Status on 19 December 2026
 
 - All 15 MVP features of spec §3 are built and deployed to meal.chaser.page.
-- Leftovers and meal prep (`meal-rotation-leftovers-feature.md`) are built and deployed (`f58a065` to `360b5e4`).
+- Leftovers and meal prep (`meal-rotation-leftovers-feature.md`) are built and deployed (`f58a065` to `360b5e4`). The legal review feedback is applied (`0d621f6`, `459d699`, `aae2132`): disclaimer, Strict/Normal/Relaxed fridge profiles with Normal as the default, and the user's own date counts for planning.
+- The legal contact address is hello@meal.chaser.page (`723afda`).
 - Deploys go through CI only: a push to `main` deploys when `check` and `e2e` pass (`bfd7fa0`).
 - Tests: 389 Vitest tests (unit and integration), 94 Playwright tests (with axe WCAG 2.2 AA checks and a 200% text test).
 - Done audits: accessibility audit (fixes in `3d01453`), public-repo audit (no secrets, repo is public), `audit.md` parts 1 and 2 (fixes below), security scans (`security-audit.md`).
@@ -29,6 +30,8 @@ Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (
 | 1.22 | `e26342f` | With no line ticked, the shop-done button reads "Mark all as bought". Spec §6 updated |
 | 1.24 | `508c144` | Spec updated |
 | 0.3 | `978b5c1` | `security-audit.md`: 4 findings fixed or accepted (A1, shared AI allocation), CodeQL triaged |
+| 2.8 | none | Checked against the official Bring! Import developer guide: `url`, `source=web`, `baseQuantity` and `requestedQuantity` match `worker/bring.ts`. The page has the required JSON-LD fields. No change |
+| 2.9 | none | Partly done: no app named Meal Chaser or MealChaser in the App Store or Google Play. The trademark registers (EUIPO/TMview, DPMA, USPTO, WIPO) could not be queried by script and are still to check |
 | 2.10 | `ecbe4ba` | Org token `meal-chaser-ci-sourcemaps` in the GitHub environment `production`. Test error MEAL-CHASER-2 showed source lines (`src/domain/rotation.ts:22`), then resolved |
 
 Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).
@@ -107,6 +110,8 @@ Goal: the app is tested on real devices and the acceptance targets can be measur
 | 2.8 | Verify the Bring! deeplink parameters against the Bring! developer guide | S | Spec §13 item is ticked |
 | 2.9 | Name check: app stores and trademark registers for "Meal Chaser" | S | Spec §13 name item has the result |
 | 2.10 | Optional: Sentry source-map upload (steps in `CLAUDE.md`) | S | Stack traces in Sentry show source lines |
+| 2.12 | Leftovers: rice, thawed and freezer limits per profile (D11). Source each value for Strict (UK), Normal (Germany, Switzerland) and Relaxed (United States); update spec section 6 and `src/domain/leftovers.ts` | M | Each profile shows its own limits and sources; tests cover each |
+| 2.13 | Leftovers: a tab of its own (D11). Leftovers leave the Pantry view switch and stay in the tray | M | Five tabs fit at 375 px and 200% text; e2e journey 12 passes |
 | 2.11 | Weeks ahead and history (`meal-rotation-weeks-and-history-feature.md`): forecast weeks, fixed days, past weeks, week review. A parallel session builds it | L | Shipped before the beta with the decisions of D10 |
 
 ## Phase 3: Beta
@@ -156,6 +161,7 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 8. **"Mark shop done":** add "Mark all as bought". Item 1.22.
 9. **Hairline rows:** replace the lines with space or a quiet fill, after a design-doc update. Item 1.9.
 10. **D10, weeks ahead and history (spec §14):** ship before the beta (item 2.11). Record past weeks from day one. No fixed horizon: the board goes as far ahead as the user wants, so frozen leftovers can be planned on their last good day. A forecast day has a solid Pencil outline and no shadow (a dashed outline stays "suggested"). Unconfirmed days count as not served for suggestions and history; the rotation moves on regardless, so a household that never ticks still gets the next recipe. The week review may ask about them. A shopping list covers 1 to 8 weeks, which the user picks; the default is this week and next week. Export and insights come later; day notes come with per-day servings (4.1).
+11. **D11, leftovers (spec §15):** rice, thawed and freezer limits vary by profile (item 2.12). Leftovers get a tab of their own (item 2.13). No higher-risk profile in v1. Ate 1 covers lunch. The pantry scan does not log labelled containers.
 
 No decision is open. The open questions of spec §13 that the beta answers are in item 3.4.
 

@@ -208,14 +208,14 @@ These targets are proposals to validate, not benchmarks.
 
 Each line states the default this spec assumes.
 
-- [ ] **Phase.** MVP or later? Default: the first release after the MVP, because it builds on cooked-day tracking and suggestions.
+- [x] **Phase.** Built and live since 19 December 2026 (`f58a065` to `360b5e4`).
 - [x] **Default profile.** Decided after the legal review: three profiles (Strict, Normal, Relaxed), Normal by default.
-- [ ] **Full regional profiles.** Should rice, thawing and freezer limits also vary by country? Default: no, one profile plus the fridge setting.
+- [x] **Full regional profiles.** Decided 19 December 2026: yes. Each profile gets its own rice, thawed and freezer limits from its own guidance (Strict: UK, Normal: Germany and Switzerland, Relaxed: United States). The values and their sources are still to be set; until then the rule in section 6 (rice and thawed limits 1 day in every profile) holds.
 - [x] **Legal review.** Done 19 December 2026. Feedback: add a disclaimer, offer a relaxed, a normal and a strict profile, and always let the user change single dates, stricter or more relaxed.
-- [ ] **Higher-risk households.** Should there be a stricter profile for pregnancy, older people or a weak immune system? Default: not in the first version.
-- [ ] **Lunch.** Leftovers are often eaten at lunch. Default: Ate 1 covers it, and lunch slots stay Later.
-- [ ] **Home of the list.** A view switch in the Pantry tab, or a tab of its own? Default: the Pantry tab plus the tray.
-- [ ] **Photo logging.** Could the pantry photo scan spot labelled containers? Default: no.
+- [x] **Higher-risk households.** Decided 19 December 2026: not in the first version.
+- [x] **Lunch.** Decided 19 December 2026: Ate 1 covers it, and lunch slots stay Later.
+- [x] **Home of the list.** Decided 19 December 2026: a tab of its own (not the default). Leftovers stay in the tray for dragging onto a day. The "Where" rule in section 7 changes when the tab is built.
+- [x] **Photo logging.** Decided 19 December 2026: no.
 
 ## Sources
 
