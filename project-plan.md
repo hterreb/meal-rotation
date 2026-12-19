@@ -106,6 +106,7 @@ Goal: the app is tested on real devices and the acceptance targets can be measur
 | 2.8 | Verify the Bring! deeplink parameters against the Bring! developer guide | S | Spec §13 item is ticked |
 | 2.9 | Name check: app stores and trademark registers for "Meal Chaser" | S | Spec §13 name item has the result |
 | 2.10 | Optional: Sentry source-map upload (steps in `CLAUDE.md`) | S | Stack traces in Sentry show source lines |
+| 2.11 | Weeks ahead and history (`meal-rotation-weeks-and-history-feature.md`): forecast weeks, fixed days, past weeks, week review. A parallel session builds it | L | Shipped before the beta with the decisions of D10 |
 
 ## Phase 3: Beta
 
@@ -153,6 +154,7 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 7. **D7, spec conflicts:** update the spec to the code for conflicts 5, 6, 7, 8 and 9. For 9, also fix the network-failure message. Items 1.24 and 1.25.
 8. **"Mark shop done":** add "Mark all as bought". Item 1.22.
 9. **Hairline rows:** replace the lines with space or a quiet fill, after a design-doc update. Item 1.9.
+10. **D10, weeks ahead and history (spec §14):** ship before the beta (item 2.11). Record past weeks from day one. No fixed horizon: the board goes as far ahead as the user wants, so frozen leftovers can be planned on their last good day. A forecast day has a solid Pencil outline and no shadow (a dashed outline stays "suggested"). Unconfirmed days count as not served; the week review may ask about them. A shopping list covers the weeks the user picks; the default is this week and next week. Export and insights come later; day notes come with per-day servings (4.1).
 
 No decision is open. The open questions of spec §13 that the beta answers are in item 3.4.
 
@@ -162,4 +164,5 @@ No decision is open. The open questions of spec §13 that the beta answers are i
 - The design-doc update before 1.9.
 - 2.7 before phase 3: beta data that is not collected cannot be used.
 - 2.1 to 2.3 before 3.1: testers must not find the device bugs first.
+- 2.11 before 3.1: the beta runs on the app with weeks ahead and history (D10).
 - Phase 3 before phase 5: login comes after the app is polished (spec §9, `CLAUDE.md`).
