@@ -10,7 +10,11 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   // Source maps go to Sentry only: 'hidden' leaves no sourceMappingURL, and the upload deletes the .map files.
-  build: { sourcemap: 'hidden' },
+  build: {
+    sourcemap: 'hidden',
+    // Item symbols stay separate hashed files (not data URIs) so the CSS mask loads them and the service worker precaches them.
+    assetsInlineLimit: (file) => (file.includes('/src/assets/symbols/') ? false : undefined),
+  },
   plugins: [
     react(),
     // CI has no Cloudflare token; e2e mocks the AI endpoints, so no remote session there.

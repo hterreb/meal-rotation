@@ -4,10 +4,11 @@ import { db } from '../../db/db'
 import { applyScan } from '../../db/pantry'
 import { scanPantry, ApiError } from '../../api/client'
 import { useSheet } from '../../components/sheetStack'
+import { ItemSymbol } from '../../components/ItemSymbol'
 import { useT, type TextKey } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
 import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
-import { buildReview, hasExactName, searchEntries, type ReviewFind } from './search'
+import { buildReview, hasExactName, searchEntries, SCAN_CONFIDENT, type ReviewFind } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
 import { CameraIcon, CheckIcon, CloseIcon, PlusIcon } from './icons'
@@ -116,6 +117,9 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
       <li key={id}>
         <button type="button" className="p-row" role="checkbox" aria-checked={on} onClick={() => toggle(id)}>
           <span className={`p-check ${on ? 'is-on' : 'is-off'}`}>{on ? <CheckIcon /> : null}</span>
+          <span className={!on && extra && extra.confidence < SCAN_CONFIDENT ? 'p-row-icon is-unsure' : 'p-row-icon'}>
+            <ItemSymbol itemId={id} name={byId.get(id)?.name ?? id} aisle={byId.get(id)?.aisle} />
+          </span>
           <span className="p-row-main">
             <span className="p-row-title">{byId.get(id)?.name ?? id}</span>
             {(sub || extra?.used) && <span className="p-row-sub">{[extra?.used ? t('pantry.scan.review.used') : '', sub].filter(Boolean).join(' · ')}</span>}

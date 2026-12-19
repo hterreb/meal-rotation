@@ -14,6 +14,8 @@
 .p-btn:focus-visible, .p-row:focus-visible, .p-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .p-note { margin: var(--space-2) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.p-suggest { margin-top: var(--space-4); text-align: center; }
+.p-suggest a { display: inline-block; min-height: 44px; padding: 12px 8px; color: inherit; }
 .p-error { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--wash); color: var(--alert); font: var(--type-callout) var(--font-text); }
 
 .p-search { margin: var(--space-4) 0 var(--space-2); }
@@ -85,7 +87,6 @@ label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .4
 }
 .p-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .p-tile-icon { display: grid; place-items: center; height: 44px; color: var(--ink); }
-.p-tile-icon svg { width: 32px; height: 32px; }
 .p-tile-name { display: block; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; }
 .p-tile-state { position: absolute; top: 4px; right: 6px; font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile.is-out { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--pencil); }
@@ -93,7 +94,8 @@ label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .4
 .p-tile.is-out .p-tile-name { color: var(--pencil); text-decoration: line-through; }
 .p-tile.is-out .p-tile-state { color: var(--alert); font-weight: 600; }
 .p-row-icon { flex: none; display: grid; place-items: center; width: 32px; color: var(--ink); }
-.p-row-icon svg { width: 22px; height: 22px; }
+.p-row-icon.is-unsure { color: var(--pencil); }
+.p-row.is-out .p-row-icon { color: var(--pencil); }
 @media (prefers-reduced-motion: no-preference) { .p-tile { transition: background-color 120ms ease; } }
 .p-tile-sub { font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile-tick { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; }

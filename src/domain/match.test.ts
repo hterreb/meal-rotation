@@ -11,9 +11,9 @@ describe('catalog integrity', () => {
     expect(CATALOG.every((c) => aisles.has(c.aisle))).toBe(true)
     expect(INDEX_COLLISIONS).toEqual([])
   })
-  it('has about 300 items and about 30 staples', () => {
+  it('has about 500 items and about 30 staples', () => {
     expect(CATALOG.length).toBeGreaterThanOrEqual(280)
-    expect(CATALOG.length).toBeLessThanOrEqual(360)
+    expect(CATALOG.length).toBeLessThanOrEqual(520)
     const staples = CATALOG.filter((c) => c.staple).length
     expect(staples).toBeGreaterThanOrEqual(25)
     expect(staples).toBeLessThanOrEqual(35)
@@ -40,7 +40,7 @@ describe('matchIngredient: synonyms, languages, plurals', () => {
     expect(id('Suesskartoffel')).toBe('sweet_potato')
     expect(id('Kreuzkümmel')).toBe('cumin')
     expect(id('Zwiebeln')).toBe('onion')
-    expect(id('red onions')).toBe('onion')
+    expect(id('red onions')).toBe('red_onion')
     expect(id('eggs')).toBe('egg')
     expect(id('Eier')).toBe('egg')
   })
@@ -59,9 +59,9 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
     expect(id('coconut milk')).toBe('coconut_milk')
     expect(id('Kokosmilch')).toBe('coconut_milk')
   })
-  it('milk lookalikes that are not in the catalog stay unmatched', () => {
+  it('milk lookalikes stay apart from milk', () => {
     expect(id('rice milk')).toBeUndefined()
-    expect(id('milk chocolate')).toBeUndefined()
+    expect(id('milk chocolate')).toBe('chocolate')
     expect(id('almond milk')).toBe('almond_milk')
   })
   it('Tomatenmark is tomato paste, not tomatoes', () => {
@@ -75,11 +75,17 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
     expect(id('spring onions')).toBe('spring_onion')
   })
   it('a known word inside a longer unknown phrase is never linked', () => {
-    for (const text of ['apple pie filling', 'tomato soup', 'garlic bread', 'lemon curd', 'peanut oil', 'Kartoffelsalat']) {
+    for (const text of ['apple pie filling', 'tomato soup', 'peanut oil']) {
       const r = matchIngredient(text)
       expect(r.itemId, text).toBeUndefined()
       expect(r.confidence, text).toBeLessThan(MATCH_THRESHOLD)
     }
+  })
+  it('foods that are items of their own link to them (garlic bread, lemon curd, potato salad, chocolate milk)', () => {
+    expect(id('garlic bread')).toBe('garlic_bread')
+    expect(id('lemon curd')).toBe('lemon_curd')
+    expect(id('Kartoffelsalat')).toBe('deli_salad')
+    expect(id('chocolate milk')).toBe('milkshake')
   })
   it('stock is not the meat: chicken stock and beef stock link to broth, not to chicken or beef', () => {
     expect(id('chicken stock')).toBe('chicken_broth')
@@ -104,7 +110,7 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
     expect(id('coriander')).toBeUndefined()
   })
   it('a preserved or processed form never links to the fresh item', () => {
-    for (const text of [ 'whole peeled tomatoes', 'frozen tomatoes', 'dried mushrooms', 'tomato soup', 'Tomatensuppe', 'pickled onions', 'chocolate milk']) {
+    for (const text of [ 'whole peeled tomatoes', 'frozen tomatoes', 'dried mushrooms', 'tomato soup', 'Tomatensuppe', 'pickled onions']) {
       expect(id(text), text).toBeUndefined()
     }
     expect(id('Tomaten aus der Dose')).toBe('canned_tomatoes')
@@ -123,7 +129,7 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
     expect(id('self-raising flour')).toBe('self_raising_flour')
     expect(id('Butterschmalz')).toBe('ghee')
     expect(id('Dinkelmehl')).toBe('spelt_flour')
-    expect(id('tortilla chips')).toBeUndefined()
+    expect(id('tortilla chips')).toBe('tortilla_chips')
     expect(id('Kokosnussöl')).toBeUndefined()
   })
   it('a note after a comma may complete a name, never replace it', () => {

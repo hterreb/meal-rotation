@@ -5,8 +5,8 @@ import { addItem, seedStaples, setItemState } from '../../db/pantry'
 import { useT } from '../../i18n'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
-import { iconKind } from '../../domain/itemIcon'
-import { AisleIcon } from '../../components/icons'
+import { ItemSymbol } from '../../components/ItemSymbol'
+import { LEGAL } from '../../config/legal'
 import { aisleLabel, aisleOrder, hasExactName, searchEntries, type PantryEntry } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
@@ -41,7 +41,7 @@ function Row({ entry, state, onToggle }: RowProps) {
         <span className={`p-check ${!tracked ? 'is-add' : state === 'in stock' ? 'is-on' : 'is-off'}`}>
           {!tracked ? <PlusIcon /> : state === 'in stock' ? <CheckIcon /> : null}
         </span>
-        <span className="p-row-icon" aria-hidden="true"><AisleIcon kind={iconKind(entry.id, entry.aisle)} /></span>
+        <span className="p-row-icon"><ItemSymbol itemId={entry.id} name={entry.name} aisle={entry.aisle} /></span>
         <span className="p-row-main">
           <span className="p-row-title">{entry.name}</span>
         </span>
@@ -64,7 +64,7 @@ function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: bool
         aria-label={t('pantry.row', { name: entry.name, state: t(out ? 'pantry.out' : 'pantry.in') })}
         onClick={onToggle}
       >
-        <span className="p-tile-icon" aria-hidden="true"><AisleIcon kind={iconKind(entry.id, entry.aisle)} /></span>
+        <span className="p-tile-icon"><ItemSymbol itemId={entry.id} name={entry.name} aisle={entry.aisle} /></span>
         <span className="p-tile-name">{entry.name}</span>
         {fromScan && <span className="p-tile-sub" aria-hidden="true">{t('pantry.fromScan')}</span>}
         {out ? (
@@ -75,6 +75,13 @@ function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: bool
       </button>
     </li>
   )
+}
+
+// Spec §10 "growing the set": opens the user's mail app; nothing is sent without them.
+function SuggestSymbol({ name }: { name: string }) {
+  const { t } = useT()
+  const subject = encodeURIComponent(t('pantry.suggest.subject', { name }))
+  return <p className="p-note p-suggest"><a href={`mailto:${LEGAL.email}?subject=${subject}`}>{t('pantry.suggest')}</a></p>
 }
 
 export function PantryTab() {
@@ -180,6 +187,7 @@ export function PantryTab() {
               </li>
             )}
           </ul>
+          {!hasExactName(entries, q) && <SuggestSymbol name={q} />}
         </>
       ) : rows === undefined ? null : tracked.length === 0 ? (
         <>
@@ -206,6 +214,7 @@ export function PantryTab() {
               </ul>
             </section>
           ))}
+          <SuggestSymbol name="" />
         </>
       )}
 

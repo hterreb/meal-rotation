@@ -151,7 +151,7 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 
 ## Decisions (made 19 December 2026)
 
-1. **D1, pantry icons:** one-color line SVG icons in Ink, one per aisle. The emoji go. Item 1.2.
+1. **D1, pantry icons:** ~~one-color line SVG icons in Ink, one per aisle~~. Replaced on 19 December 2026: one symbol per item (`meal-rotation-pantry-symbols-spec.md`). Items keep their aisle icon until their symbol is drawn; items without a symbol show their first letter. The symbols go live after batch 2, the onboarding staples. The emoji go. Item 1.2.
 2. **D2, success metrics:** count on the device, and testers send a beta report. No analytics service. Item 2.7.
 3. **D3, business model:** the core app is free on the Workers AI free tier. Premium AI is a paid subscription with login. Pricing is set after the beta. Item 5.3.
 4. **D4, reminders:** wait for login. Reminders move to phase 5 (item 5.5). The backend stays stateless until then.

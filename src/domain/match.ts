@@ -160,7 +160,11 @@ export interface MatchContext {
 const CANNED_UNITS = new Set(['tin', 'jar'])
 const CANNED_WORDS = /\b(canned|tinned|jarred|pickled|passiert\w*|dose|dosen|glas|glaeser|gläser|konserve\w*|eingelegt\w*|tin|tins|can|cans|jar|jars)\b|aus der dose|aus dem glas/i
 /** Fresh item -> its canned or jarred form. A fresh item without an entry stays unmatched in a can. */
-const CANNED_FORM: Record<string, string> = { tomato: 'canned_tomatoes', cherry_tomato: 'canned_tomatoes', cucumber: 'gherkins' }
+const CANNED_FORM: Record<string, string> = {
+  tomato: 'canned_tomatoes', cherry_tomato: 'canned_tomatoes', cucumber: 'gherkins',
+  mackerel: 'tinned_mackerel', peach: 'tinned_fruit', apricot: 'tinned_fruit', pear: 'tinned_fruit', pineapple: 'tinned_fruit', mandarin: 'tinned_fruit',
+  red_cabbage: 'jarred_red_cabbage', beetroot: 'pickled_beetroot',
+}
 const FRESH_AISLES = new Set(['produce', 'meat_fish'])
 const AISLE_OF = new Map(CATALOG.map((c) => [c.id, c.aisle]))
 

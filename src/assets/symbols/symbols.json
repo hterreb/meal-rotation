@@ -1,0 +1,4741 @@
+[
+ {
+  "id": "veg-potato",
+  "group": "veg",
+  "en": "potatoes",
+  "de": "Kartoffeln (AT Erdäpfel)",
+  "form": null,
+  "marks": [],
+  "draw": "Lumpy oval, tilted, with three small eye dots"
+ },
+ {
+  "id": "veg-sweet-potato",
+  "group": "veg",
+  "en": "sweet potatoes",
+  "de": "Süßkartoffeln",
+  "form": null,
+  "marks": [],
+  "draw": "Long tuber pointed at both ends, two short skin dashes"
+ },
+ {
+  "id": "veg-onion",
+  "group": "veg",
+  "en": "onions",
+  "de": "Zwiebeln",
+  "form": null,
+  "marks": [],
+  "draw": "Bulb with a pointed top tuft and root whiskers, two skin curves"
+ },
+ {
+  "id": "veg-red-onion",
+  "group": "veg",
+  "en": "red onions",
+  "de": "rote Zwiebeln",
+  "form": null,
+  "marks": [],
+  "draw": "Onion cut in half, cut face forward, three concentric rings"
+ },
+ {
+  "id": "veg-shallot",
+  "group": "veg",
+  "en": "shallots",
+  "de": "Schalotten",
+  "form": null,
+  "marks": [],
+  "draw": "Two slim elongated bulbs leaning together"
+ },
+ {
+  "id": "veg-spring-onion",
+  "group": "veg",
+  "en": "spring onions (US scallions)",
+  "de": "Frühlingszwiebeln (Lauchzwiebeln, AT Jungzwiebeln)",
+  "form": null,
+  "marks": [],
+  "draw": "Two thin stalks with small bulbs and root hairs, tops split into leaves"
+ },
+ {
+  "id": "veg-leek",
+  "group": "veg",
+  "en": "leeks",
+  "de": "Lauch (Porree)",
+  "form": null,
+  "marks": [],
+  "draw": "One thick straight stalk, root hairs below, three flat leaves fanning on top"
+ },
+ {
+  "id": "veg-garlic",
+  "group": "veg",
+  "en": "garlic",
+  "de": "Knoblauch",
+  "form": null,
+  "marks": [],
+  "draw": "Whole bulb with a pinched stem, two curves marking the cloves"
+ },
+ {
+  "id": "veg-ginger",
+  "group": "veg",
+  "en": "ginger",
+  "de": "Ingwer",
+  "form": null,
+  "marks": [],
+  "draw": "Knobbly root with three rounded branches, two ring dashes"
+ },
+ {
+  "id": "veg-carrot",
+  "group": "veg",
+  "en": "carrots",
+  "de": "Karotten (Möhren, CH Rüebli)",
+  "form": null,
+  "marks": [],
+  "draw": "Tapered root pointing down-left, feathery leaves on top, two skin dashes"
+ },
+ {
+  "id": "veg-parsnip",
+  "group": "veg",
+  "en": "parsnips",
+  "de": "Pastinaken",
+  "form": null,
+  "marks": [],
+  "draw": "Root with wide flat shoulders and a long thin tail, short leaf stubs"
+ },
+ {
+  "id": "veg-celery",
+  "group": "veg",
+  "en": "celery",
+  "de": "Staudensellerie",
+  "form": null,
+  "marks": [],
+  "draw": "Three ribbed stalks joined at the base, small leaves on top"
+ },
+ {
+  "id": "veg-celeriac",
+  "group": "veg",
+  "en": "celeriac",
+  "de": "Knollensellerie",
+  "form": null,
+  "marks": [],
+  "draw": "Rough globe with root stubs below and cut stalk stumps on top"
+ },
+ {
+  "id": "veg-beetroot",
+  "group": "veg",
+  "en": "beetroot (US beets)",
+  "de": "Rote Bete (AT Rote Rübe, CH Randen)",
+  "form": null,
+  "marks": [],
+  "draw": "Round root with a thin tail and two leafy stalks"
+ },
+ {
+  "id": "veg-radish",
+  "group": "veg",
+  "en": "radishes",
+  "de": "Radieschen",
+  "form": null,
+  "marks": [],
+  "draw": "Bunch of three small round roots, leaves above, thin tails below"
+ },
+ {
+  "id": "veg-swede",
+  "group": "veg",
+  "en": "swede (US rutabaga)",
+  "de": "Steckrübe (Kohlrübe)",
+  "form": null,
+  "marks": [],
+  "draw": "Wide top-shaped root with a neck stump and a line across the upper third"
+ },
+ {
+  "id": "veg-tomato",
+  "group": "veg",
+  "en": "tomatoes",
+  "de": "Tomaten (AT Paradeiser)",
+  "form": null,
+  "marks": [],
+  "draw": "Round, slightly wider than tall, star-shaped calyx on top"
+ },
+ {
+  "id": "veg-cherry-tomato",
+  "group": "veg",
+  "en": "cherry tomatoes",
+  "de": "Cherrytomaten (Kirschtomaten)",
+  "form": null,
+  "marks": [],
+  "draw": "Vine stem with four small tomatoes hanging from it"
+ },
+ {
+  "id": "veg-cucumber",
+  "group": "veg",
+  "en": "cucumber",
+  "de": "Salatgurke (Gurke)",
+  "form": null,
+  "marks": [],
+  "draw": "Long, slightly curved cylinder lying diagonally, three small dots"
+ },
+ {
+  "id": "veg-pepper",
+  "group": "veg",
+  "en": "peppers (US bell peppers)",
+  "de": "Paprika",
+  "form": null,
+  "marks": [],
+  "draw": "Blocky three-lobed body with a curved stem"
+ },
+ {
+  "id": "veg-chilli",
+  "group": "veg",
+  "en": "chillies",
+  "de": "Chilischoten (Peperoni)",
+  "form": null,
+  "marks": [],
+  "draw": "Slim curved pod tapering to a point, small cap and hooked stem"
+ },
+ {
+  "id": "veg-courgette",
+  "group": "veg",
+  "en": "courgette (US zucchini)",
+  "de": "Zucchini (CH Zucchetti)",
+  "form": null,
+  "marks": [],
+  "draw": "Straight cylinder, thicker at one end, angular stem stub, two long stripes"
+ },
+ {
+  "id": "veg-aubergine",
+  "group": "veg",
+  "en": "aubergine (US eggplant)",
+  "de": "Aubergine (AT Melanzani)",
+  "form": null,
+  "marks": [],
+  "draw": "Teardrop body, wide at the bottom, leafy pointed cap and stem"
+ },
+ {
+  "id": "veg-broccoli",
+  "group": "veg",
+  "en": "broccoli",
+  "de": "Brokkoli",
+  "form": null,
+  "marks": [],
+  "draw": "Thick stalk branching into a cloud-shaped crown"
+ },
+ {
+  "id": "veg-cauliflower",
+  "group": "veg",
+  "en": "cauliflower",
+  "de": "Blumenkohl (AT Karfiol)",
+  "form": null,
+  "marks": [],
+  "draw": "Bumpy round head sitting in three cupped leaves"
+ },
+ {
+  "id": "veg-white-cabbage",
+  "group": "veg",
+  "en": "white cabbage",
+  "de": "Weißkohl (Weißkraut, CH Kabis)",
+  "form": null,
+  "marks": [],
+  "draw": "Round head with two overlapping leaf lines wrapping from the base"
+ },
+ {
+  "id": "veg-red-cabbage",
+  "group": "veg",
+  "en": "red cabbage",
+  "de": "Rotkohl (Blaukraut, CH Rotkabis)",
+  "form": null,
+  "marks": [],
+  "draw": "Cabbage cut in half, showing the swirl of layers and the core"
+ },
+ {
+  "id": "veg-savoy-cabbage",
+  "group": "veg",
+  "en": "savoy cabbage",
+  "de": "Wirsing (AT Kohl)",
+  "form": null,
+  "marks": [],
+  "draw": "Round head with a crinkled outline and a net of leaf veins"
+ },
+ {
+  "id": "veg-pointed-cabbage",
+  "group": "veg",
+  "en": "pointed cabbage (sweetheart cabbage)",
+  "de": "Spitzkohl",
+  "form": null,
+  "marks": [],
+  "draw": "Cone-shaped head, point up, two wrapping leaf lines"
+ },
+ {
+  "id": "veg-chinese-cabbage",
+  "group": "veg",
+  "en": "Chinese leaf (US napa cabbage)",
+  "de": "Chinakohl",
+  "form": null,
+  "marks": [],
+  "draw": "Tall barrel-shaped head with long vertical ribs and a wavy top"
+ },
+ {
+  "id": "veg-pak-choi",
+  "group": "veg",
+  "en": "pak choi (US bok choy)",
+  "de": "Pak Choi",
+  "form": null,
+  "marks": [],
+  "draw": "Bulbous base of three stems opening into rounded leaves"
+ },
+ {
+  "id": "veg-kale",
+  "group": "veg",
+  "en": "kale",
+  "de": "Grünkohl (CH Federkohl)",
+  "form": null,
+  "marks": [],
+  "draw": "Single leaf with a thick midrib and a tightly frilled edge"
+ },
+ {
+  "id": "veg-brussels-sprouts",
+  "group": "veg",
+  "en": "Brussels sprouts",
+  "de": "Rosenkohl (AT Kohlsprossen)",
+  "form": null,
+  "marks": [],
+  "draw": "Three tiny cabbage heads in a triangle, one leaf line each"
+ },
+ {
+  "id": "veg-kohlrabi",
+  "group": "veg",
+  "en": "kohlrabi",
+  "de": "Kohlrabi",
+  "form": null,
+  "marks": [],
+  "draw": "Globe with four thin leaf stalks rising from its upper sides"
+ },
+ {
+  "id": "veg-spinach",
+  "group": "veg",
+  "en": "spinach",
+  "de": "Spinat",
+  "form": null,
+  "marks": [],
+  "draw": "Two overlapping spade-shaped leaves with centre veins"
+ },
+ {
+  "id": "veg-chard",
+  "group": "veg",
+  "en": "chard",
+  "de": "Mangold (CH Krautstiel)",
+  "form": null,
+  "marks": [],
+  "draw": "One large crinkled leaf on a wide flat stalk drawn as two lines"
+ },
+ {
+  "id": "veg-lettuce",
+  "group": "veg",
+  "en": "lettuce",
+  "de": "Kopfsalat",
+  "form": null,
+  "marks": [],
+  "draw": "Loose round head, outer leaves opening with wavy edges"
+ },
+ {
+  "id": "veg-iceberg",
+  "group": "veg",
+  "en": "iceberg lettuce",
+  "de": "Eisbergsalat",
+  "form": null,
+  "marks": [],
+  "draw": "Tight smooth ball with three crisp overlapping leaf edges"
+ },
+ {
+  "id": "veg-rocket",
+  "group": "veg",
+  "en": "rocket (US arugula)",
+  "de": "Rucola",
+  "form": null,
+  "marks": [],
+  "draw": "Three long lobed leaves fanned from one point"
+ },
+ {
+  "id": "veg-lambs-lettuce",
+  "group": "veg",
+  "en": "lamb’s lettuce",
+  "de": "Feldsalat (AT Vogerlsalat, CH Nüsslisalat)",
+  "form": null,
+  "marks": [],
+  "draw": "Rosette of five small spoon-shaped leaves from a root tip"
+ },
+ {
+  "id": "veg-salad-mix",
+  "group": "veg",
+  "en": "mixed salad leaves",
+  "de": "Salatmischung",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: two overlapping leaves"
+ },
+ {
+  "id": "veg-mushroom",
+  "group": "veg",
+  "en": "mushrooms",
+  "de": "Champignons (Pilze)",
+  "form": null,
+  "marks": [],
+  "draw": "Domed cap on a short stem, a smaller mushroom beside it"
+ },
+ {
+  "id": "veg-green-beans",
+  "group": "veg",
+  "en": "green beans",
+  "de": "grüne Bohnen (AT Fisolen)",
+  "form": null,
+  "marks": [],
+  "draw": "Three long slim pods lying parallel, pointed tips"
+ },
+ {
+  "id": "veg-peas",
+  "group": "veg",
+  "en": "peas",
+  "de": "Erbsen",
+  "form": null,
+  "marks": [],
+  "draw": "Open pod showing four round peas"
+ },
+ {
+  "id": "veg-sugar-snap",
+  "group": "veg",
+  "en": "sugar snap peas (mangetout)",
+  "de": "Zuckerschoten (CH Kefen)",
+  "form": null,
+  "marks": [],
+  "draw": "Two flat closed pods with small bumps and a curled tip"
+ },
+ {
+  "id": "veg-sweetcorn",
+  "group": "veg",
+  "en": "sweetcorn (corn on the cob)",
+  "de": "Maiskolben (Mais)",
+  "form": null,
+  "marks": [],
+  "draw": "Cob with a kernel grid, husk leaves peeled down on both sides"
+ },
+ {
+  "id": "veg-asparagus",
+  "group": "veg",
+  "en": "asparagus",
+  "de": "Spargel",
+  "form": null,
+  "marks": [],
+  "draw": "Three spears tied with a band, scaled tips"
+ },
+ {
+  "id": "veg-fennel",
+  "group": "veg",
+  "en": "fennel",
+  "de": "Fenchel",
+  "form": null,
+  "marks": [],
+  "draw": "Wide layered bulb with three cut stalks and feathery fronds"
+ },
+ {
+  "id": "veg-pumpkin",
+  "group": "veg",
+  "en": "pumpkin (squash)",
+  "de": "Kürbis (Hokkaido)",
+  "form": null,
+  "marks": [],
+  "draw": "Flattened globe with vertical ribs and a thick stem"
+ },
+ {
+  "id": "veg-butternut",
+  "group": "veg",
+  "en": "butternut squash",
+  "de": "Butternut-Kürbis",
+  "form": null,
+  "marks": [],
+  "draw": "Pear shape with a long neck and a small stem"
+ },
+ {
+  "id": "veg-avocado",
+  "group": "veg",
+  "en": "avocado",
+  "de": "Avocado",
+  "form": null,
+  "marks": [],
+  "draw": "Halved pear shape with a large round stone"
+ },
+ {
+  "id": "veg-sprouts",
+  "group": "veg",
+  "en": "bean sprouts",
+  "de": "Sprossen (Mungbohnensprossen)",
+  "form": null,
+  "marks": [],
+  "draw": "Four thin curly shoots, each with a small bean head"
+ },
+ {
+  "id": "veg-chanterelles",
+  "group": "veg",
+  "en": "chanterelles",
+  "de": "Pfifferlinge (AT Eierschwammerl, CH Eierschwämme)",
+  "form": null,
+  "marks": [],
+  "draw": "Two funnel-shaped caps with wavy rims and forked ridges running down thick stems; unlike `veg-mushroom`, no domed cap"
+ },
+ {
+  "id": "veg-soup-greens",
+  "group": "veg",
+  "en": "soup vegetables",
+  "de": "Suppengrün",
+  "form": null,
+  "marks": [],
+  "draw": "Bunch tied with string: one leek, one carrot and one celery stalk with leaves"
+ },
+ {
+  "id": "veg-turnip",
+  "group": "veg",
+  "en": "turnips",
+  "de": "Speiserüben (Mairüben, Navets)",
+  "form": null,
+  "marks": [],
+  "draw": "Round root with a flat top, a thin tail and a short leaf stub, two arcs near the top; round with a tail, unlike the top-shaped `veg-swede`"
+ },
+ {
+  "id": "veg-chicory",
+  "group": "veg",
+  "en": "chicory (US endive)",
+  "de": "Chicorée (CH Endivien)",
+  "form": null,
+  "marks": [],
+  "draw": "Slim spindle of tightly wrapped leaves with flared tips and three vertical veins"
+ },
+ {
+  "id": "veg-artichoke",
+  "group": "veg",
+  "en": "artichokes",
+  "de": "Artischocken",
+  "form": null,
+  "marks": [],
+  "draw": "Round bud of overlapping pointed scales on a short stem"
+ },
+ {
+  "id": "fruit-apple",
+  "group": "fruit",
+  "en": "apples",
+  "de": "Äpfel",
+  "form": null,
+  "marks": [],
+  "draw": "Round with a dip on top, short stem and one leaf"
+ },
+ {
+  "id": "fruit-pear",
+  "group": "fruit",
+  "en": "pears",
+  "de": "Birnen",
+  "form": null,
+  "marks": [],
+  "draw": "Bell shape with a narrow top, tilted stem and one leaf"
+ },
+ {
+  "id": "fruit-banana",
+  "group": "fruit",
+  "en": "bananas",
+  "de": "Bananen",
+  "form": null,
+  "marks": [],
+  "draw": "Two curved bananas joined at the stem"
+ },
+ {
+  "id": "fruit-orange",
+  "group": "fruit",
+  "en": "oranges",
+  "de": "Orangen",
+  "form": null,
+  "marks": [],
+  "draw": "Circle with a navel dot, a stem point and three pore dots"
+ },
+ {
+  "id": "fruit-mandarin",
+  "group": "fruit",
+  "en": "mandarins (clementines, satsumas)",
+  "de": "Mandarinen (Clementinen)",
+  "form": null,
+  "marks": [],
+  "draw": "Flattened round fruit with a leaf, one peeled segment beside it"
+ },
+ {
+  "id": "fruit-lemon",
+  "group": "fruit",
+  "en": "lemons",
+  "de": "Zitronen",
+  "form": null,
+  "marks": [],
+  "draw": "Pointed oval with a nipple at each end, tilted"
+ },
+ {
+  "id": "fruit-lime",
+  "group": "fruit",
+  "en": "limes",
+  "de": "Limetten",
+  "form": null,
+  "marks": [],
+  "draw": "Half fruit face-on, thin rind, six segments"
+ },
+ {
+  "id": "fruit-grapefruit",
+  "group": "fruit",
+  "en": "grapefruit",
+  "de": "Grapefruit",
+  "form": null,
+  "marks": [],
+  "draw": "Large half face-on with a thick double rind and eight segments"
+ },
+ {
+  "id": "fruit-grapes",
+  "group": "fruit",
+  "en": "grapes",
+  "de": "Weintrauben (Trauben)",
+  "form": null,
+  "marks": [],
+  "draw": "Triangular cluster of round grapes with a stem and one leaf"
+ },
+ {
+  "id": "fruit-strawberry",
+  "group": "fruit",
+  "en": "strawberries",
+  "de": "Erdbeeren",
+  "form": null,
+  "marks": [],
+  "draw": "Heart-shaped berry with a leafy cap and seed dots"
+ },
+ {
+  "id": "fruit-raspberry",
+  "group": "fruit",
+  "en": "raspberries",
+  "de": "Himbeeren",
+  "form": null,
+  "marks": [],
+  "draw": "Cone of small round drupelets with a hollow top rim"
+ },
+ {
+  "id": "fruit-blueberry",
+  "group": "fruit",
+  "en": "blueberries",
+  "de": "Heidelbeeren (Blaubeeren)",
+  "form": null,
+  "marks": [],
+  "draw": "Three round berries, each with a small star-shaped crown"
+ },
+ {
+  "id": "fruit-blackberry",
+  "group": "fruit",
+  "en": "blackberries",
+  "de": "Brombeeren",
+  "form": null,
+  "marks": [],
+  "draw": "Oval cluster of drupelets with a leafy cap and stem"
+ },
+ {
+  "id": "fruit-redcurrant",
+  "group": "fruit",
+  "en": "redcurrants",
+  "de": "Johannisbeeren (AT Ribisel)",
+  "form": null,
+  "marks": [],
+  "draw": "Hanging stem with six small berries, a dot at the bottom of each"
+ },
+ {
+  "id": "fruit-cherry",
+  "group": "fruit",
+  "en": "cherries",
+  "de": "Kirschen",
+  "form": null,
+  "marks": [],
+  "draw": "Two cherries on long joined stems with one leaf"
+ },
+ {
+  "id": "fruit-plum",
+  "group": "fruit",
+  "en": "plums",
+  "de": "Pflaumen (Zwetschgen)",
+  "form": null,
+  "marks": [],
+  "draw": "Oval with a cleft line from top to bottom and a short stem"
+ },
+ {
+  "id": "fruit-peach",
+  "group": "fruit",
+  "en": "peaches",
+  "de": "Pfirsiche",
+  "form": null,
+  "marks": [],
+  "draw": "Round with a curved cleft from the top and one leaf"
+ },
+ {
+  "id": "fruit-nectarine",
+  "group": "fruit",
+  "en": "nectarines",
+  "de": "Nektarinen",
+  "form": null,
+  "marks": [],
+  "draw": "Round fruit cut in half, showing the ridged stone"
+ },
+ {
+  "id": "fruit-apricot",
+  "group": "fruit",
+  "en": "apricots",
+  "de": "Aprikosen (AT Marillen)",
+  "form": null,
+  "marks": [],
+  "draw": "Two small fruits, one halved with a smooth almond-shaped stone"
+ },
+ {
+  "id": "fruit-melon",
+  "group": "fruit",
+  "en": "melon",
+  "de": "Honigmelone (Melone)",
+  "form": null,
+  "marks": [],
+  "draw": "Oval melon with a net pattern, a cut wedge in front"
+ },
+ {
+  "id": "fruit-watermelon",
+  "group": "fruit",
+  "en": "watermelon",
+  "de": "Wassermelone",
+  "form": null,
+  "marks": [],
+  "draw": "Triangular slice with a rind band and seed dots"
+ },
+ {
+  "id": "fruit-pineapple",
+  "group": "fruit",
+  "en": "pineapple",
+  "de": "Ananas",
+  "form": null,
+  "marks": [],
+  "draw": "Oval body with a diamond grid and a spiky leaf crown"
+ },
+ {
+  "id": "fruit-mango",
+  "group": "fruit",
+  "en": "mango",
+  "de": "Mango",
+  "form": null,
+  "marks": [],
+  "draw": "Asymmetric kidney-shaped oval with a small stem"
+ },
+ {
+  "id": "fruit-kiwi",
+  "group": "fruit",
+  "en": "kiwi",
+  "de": "Kiwi",
+  "form": null,
+  "marks": [],
+  "draw": "Half fruit face-on: oval, pale core, ring of seed dots"
+ },
+ {
+  "id": "fruit-pomegranate",
+  "group": "fruit",
+  "en": "pomegranate",
+  "de": "Granatapfel",
+  "form": null,
+  "marks": [],
+  "draw": "Round fruit with a flared crown, a cut window showing seeds"
+ },
+ {
+  "id": "fruit-fig",
+  "group": "fruit",
+  "en": "figs",
+  "de": "Feigen",
+  "form": null,
+  "marks": [],
+  "draw": "Teardrop with a short neck, a cut half showing seeds"
+ },
+ {
+  "id": "fruit-persimmon",
+  "group": "fruit",
+  "en": "persimmon (Sharon fruit)",
+  "de": "Kaki (Sharon)",
+  "form": null,
+  "marks": [],
+  "draw": "Squat round fruit with a flat four-lobed calyx"
+ },
+ {
+  "id": "fruit-passion-fruit",
+  "group": "fruit",
+  "en": "passion fruit",
+  "de": "Passionsfrucht (Maracuja)",
+  "form": null,
+  "marks": [],
+  "draw": "Halved round fruit with a thick shell and seed dots in the pulp"
+ },
+ {
+  "id": "fruit-coconut",
+  "group": "fruit",
+  "en": "coconut",
+  "de": "Kokosnuss",
+  "form": null,
+  "marks": [],
+  "draw": "Half shell with a thick wall, three hair dashes outside"
+ },
+ {
+  "id": "fruit-rhubarb",
+  "group": "fruit",
+  "en": "rhubarb",
+  "de": "Rhabarber",
+  "form": null,
+  "marks": [],
+  "draw": "Three long stalks, one with a large crinkled leaf"
+ },
+ {
+  "id": "herb-basil",
+  "group": "herb",
+  "en": "basil",
+  "de": "Basilikum",
+  "form": null,
+  "marks": [],
+  "draw": "Sprig with two pairs of broad, cupped oval leaves"
+ },
+ {
+  "id": "herb-parsley",
+  "group": "herb",
+  "en": "parsley",
+  "de": "Petersilie (CH Peterli)",
+  "form": null,
+  "marks": [],
+  "draw": "Sprig with flat three-lobed leaves on forked stems"
+ },
+ {
+  "id": "herb-coriander",
+  "group": "herb",
+  "en": "coriander (US cilantro)",
+  "de": "Koriander",
+  "form": null,
+  "marks": [],
+  "draw": "Sprig with rounded, scalloped fan leaves on thin stems"
+ },
+ {
+  "id": "herb-chives",
+  "group": "herb",
+  "en": "chives",
+  "de": "Schnittlauch",
+  "form": null,
+  "marks": [],
+  "draw": "Bundle of straight thin stalks tied with a band, cut ends"
+ },
+ {
+  "id": "herb-dill",
+  "group": "herb",
+  "en": "dill",
+  "de": "Dill",
+  "form": null,
+  "marks": [],
+  "draw": "Feathery frond: one stem with fine branching hairs"
+ },
+ {
+  "id": "herb-mint",
+  "group": "herb",
+  "en": "mint",
+  "de": "Minze",
+  "form": null,
+  "marks": [],
+  "draw": "Sprig with paired serrated leaves and visible veins"
+ },
+ {
+  "id": "herb-rosemary",
+  "group": "herb",
+  "en": "rosemary",
+  "de": "Rosmarin",
+  "form": null,
+  "marks": [],
+  "draw": "Straight woody stem with short needle leaves on both sides"
+ },
+ {
+  "id": "herb-thyme",
+  "group": "herb",
+  "en": "thyme",
+  "de": "Thymian",
+  "form": null,
+  "marks": [],
+  "draw": "Thin branching stem with tiny paired round leaves"
+ },
+ {
+  "id": "herb-sage",
+  "group": "herb",
+  "en": "sage",
+  "de": "Salbei",
+  "form": null,
+  "marks": [],
+  "draw": "Two long oval leaves with a pebbled dot texture and a centre vein"
+ },
+ {
+  "id": "herb-lemongrass",
+  "group": "herb",
+  "en": "lemongrass",
+  "de": "Zitronengras",
+  "form": null,
+  "marks": [],
+  "draw": "Two stiff stalks with layered bulb ends and cut tops"
+ },
+ {
+  "id": "herb-curry-leaves",
+  "group": "herb",
+  "en": "curry leaves",
+  "de": "Curryblätter",
+  "form": null,
+  "marks": [],
+  "draw": "Thin curved stem with five pairs of small slim pointed leaves"
+ },
+ {
+  "id": "herb-kaffir-lime-leaves",
+  "group": "herb",
+  "en": "kaffir lime leaves (makrut)",
+  "de": "Kaffirlimettenblätter (Limettenblätter)",
+  "form": null,
+  "marks": [],
+  "draw": "Double leaf: two lobes joined in an hourglass shape with one centre vein"
+ },
+ {
+  "id": "bread-loaf",
+  "group": "bread",
+  "en": "bread",
+  "de": "Brot",
+  "form": null,
+  "marks": [],
+  "draw": "Oval crusty loaf with three diagonal slashes"
+ },
+ {
+  "id": "bread-sliced",
+  "group": "bread",
+  "en": "sliced bread (toast bread)",
+  "de": "Toastbrot",
+  "form": null,
+  "marks": [],
+  "draw": "Square tin loaf with the end slice leaning forward"
+ },
+ {
+  "id": "bread-wholemeal",
+  "group": "bread",
+  "en": "wholemeal bread",
+  "de": "Vollkornbrot",
+  "form": null,
+  "marks": [
+   "wholegrain"
+  ],
+  "draw": "Brick-shaped loaf with one cut slice, mark: wholegrain"
+ },
+ {
+  "id": "bread-rye",
+  "group": "bread",
+  "en": "rye bread",
+  "de": "Roggenbrot (Schwarzbrot, Pumpernickel)",
+  "form": null,
+  "marks": [],
+  "draw": "Round domed loaf with a cross-hatch pattern on top"
+ },
+ {
+  "id": "bread-rolls",
+  "group": "bread",
+  "en": "bread rolls",
+  "de": "Brötchen (AT Semmeln, CH Brötli)",
+  "form": null,
+  "marks": [],
+  "draw": "Round roll with one long slash, a second roll behind"
+ },
+ {
+  "id": "bread-baguette",
+  "group": "bread",
+  "en": "baguette",
+  "de": "Baguette",
+  "form": null,
+  "marks": [],
+  "draw": "Long thin loaf lying diagonally with four slashes"
+ },
+ {
+  "id": "bread-pretzel",
+  "group": "bread",
+  "en": "pretzel",
+  "de": "Brezel (Laugenbrezel)",
+  "form": null,
+  "marks": [],
+  "draw": "Classic knot with three holes and salt dots"
+ },
+ {
+  "id": "bread-croissant",
+  "group": "bread",
+  "en": "croissants",
+  "de": "Croissants (CH Gipfeli)",
+  "form": null,
+  "marks": [],
+  "draw": "Crescent with five rolled segments"
+ },
+ {
+  "id": "bread-wraps",
+  "group": "bread",
+  "en": "wraps (tortillas)",
+  "de": "Tortilla-Wraps",
+  "form": null,
+  "marks": [],
+  "draw": "Stack of three thin discs, the top one with a folded edge"
+ },
+ {
+  "id": "bread-flatbread",
+  "group": "bread",
+  "en": "flatbread (pitta)",
+  "de": "Fladenbrot (Pitabrot)",
+  "form": null,
+  "marks": [],
+  "draw": "Oval flat bread with a diamond pattern and seed dots"
+ },
+ {
+  "id": "bread-naan",
+  "group": "bread",
+  "en": "naan",
+  "de": "Naan-Brot",
+  "form": null,
+  "marks": [],
+  "draw": "Teardrop flat bread with blister circles"
+ },
+ {
+  "id": "bread-burger-buns",
+  "group": "bread",
+  "en": "burger buns",
+  "de": "Burgerbrötchen",
+  "form": null,
+  "marks": [],
+  "draw": "Domed bun split into two halves, sesame dots on top"
+ },
+ {
+  "id": "bread-crispbread",
+  "group": "bread",
+  "en": "crispbread",
+  "de": "Knäckebrot",
+  "form": null,
+  "marks": [],
+  "draw": "Two overlapping rectangles with rows of dimples"
+ },
+ {
+  "id": "bread-bagel",
+  "group": "bread",
+  "en": "bagels",
+  "de": "Bagels",
+  "form": null,
+  "marks": [],
+  "draw": "Ring with a centre hole and seed dots"
+ },
+ {
+  "id": "bread-crumpets",
+  "group": "bread",
+  "en": "crumpets",
+  "de": "Crumpets",
+  "form": null,
+  "marks": [],
+  "draw": "Thick disc seen at an angle, top covered in holes"
+ },
+ {
+  "id": "bread-rusks",
+  "group": "bread",
+  "en": "rusks",
+  "de": "Zwieback",
+  "form": null,
+  "marks": [],
+  "draw": "Two rounded slices standing one behind the other, plain faces"
+ },
+ {
+  "id": "bread-part-baked",
+  "group": "bread",
+  "en": "part-baked rolls",
+  "de": "Aufbackbrötchen",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: bread roll"
+ },
+ {
+  "id": "bread-cake",
+  "group": "bread",
+  "en": "cake",
+  "de": "Kuchen",
+  "form": null,
+  "marks": [],
+  "draw": "Wedge of layer cake with one line of filling"
+ },
+ {
+  "id": "bread-muffin",
+  "group": "bread",
+  "en": "muffins",
+  "de": "Muffins",
+  "form": null,
+  "marks": [],
+  "draw": "Fluted paper case with a domed top spilling over the rim, three crumb dots"
+ },
+ {
+  "id": "bread-doughnut",
+  "group": "bread",
+  "en": "doughnuts",
+  "de": "Donuts (Berliner, Krapfen)",
+  "form": null,
+  "marks": [],
+  "draw": "Ring doughnut seen at a slant with an icing line and three sprinkle dashes"
+ },
+ {
+  "id": "bread-danish",
+  "group": "bread",
+  "en": "Danish pastries",
+  "de": "Plundergebäck (Plunder, Teilchen)",
+  "form": null,
+  "marks": [],
+  "draw": "Square pastry with the corners folded to the centre and one round fruit circle in the middle"
+ },
+ {
+  "id": "bread-pizza-base",
+  "group": "bread",
+  "en": "pizza bases",
+  "de": "Pizzaböden",
+  "form": null,
+  "marks": [],
+  "draw": "Flat round disc with a raised rim, seen at a slant, no toppings; unlike `chill-pizza-dough`, no ball and no board"
+ },
+ {
+  "id": "dairy-milk",
+  "group": "dairy",
+  "en": "milk",
+  "de": "Milch",
+  "form": "carton-gable",
+  "marks": [],
+  "draw": "`carton-gable`, glyph: drop"
+ },
+ {
+  "id": "dairy-oat-drink",
+  "group": "dairy",
+  "en": "oat drink (oat milk)",
+  "de": "Haferdrink (Hafermilch)",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: oat spikelet"
+ },
+ {
+  "id": "dairy-plant-drink",
+  "group": "dairy",
+  "en": "plant-based drink (soya, almond)",
+  "de": "Pflanzendrink (Soja, Mandel)",
+  "form": "carton-brick",
+  "marks": [
+   "plant-based"
+  ],
+  "draw": "`carton-brick`, glyph: drop, mark: plant-based"
+ },
+ {
+  "id": "dairy-butter",
+  "group": "dairy",
+  "en": "butter",
+  "de": "Butter",
+  "form": null,
+  "marks": [],
+  "draw": "Block on a flat butter dish, one rolled curl on top"
+ },
+ {
+  "id": "dairy-margarine",
+  "group": "dairy",
+  "en": "margarine (spread)",
+  "de": "Margarine",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, low and wide, lid lifted at one corner"
+ },
+ {
+  "id": "dairy-cream",
+  "group": "dairy",
+  "en": "cream (single, cooking)",
+  "de": "Sahne (Kochsahne, AT Obers, CH Rahm)",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, glyph: drop"
+ },
+ {
+  "id": "dairy-whipping-cream",
+  "group": "dairy",
+  "en": "double cream (US heavy cream)",
+  "de": "Schlagsahne (AT Schlagobers, CH Vollrahm)",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, glyph: whipped swirl with a peak"
+ },
+ {
+  "id": "dairy-sour-cream",
+  "group": "dairy",
+  "en": "soured cream",
+  "de": "saure Sahne (Schmand, AT Sauerrahm)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: spoon"
+ },
+ {
+  "id": "dairy-creme-fraiche",
+  "group": "dairy",
+  "en": "crème fraîche",
+  "de": "Crème fraîche",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, lid off, a rounded dollop above the rim"
+ },
+ {
+  "id": "dairy-yoghurt",
+  "group": "dairy",
+  "en": "natural yoghurt",
+  "de": "Naturjoghurt (Joghurt)",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, no glyph"
+ },
+ {
+  "id": "dairy-greek-yoghurt",
+  "group": "dairy",
+  "en": "Greek yoghurt",
+  "de": "griechischer Joghurt",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: one square spiral"
+ },
+ {
+  "id": "dairy-fruit-yoghurt",
+  "group": "dairy",
+  "en": "fruit yoghurt",
+  "de": "Fruchtjoghurt",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, glyph: strawberry"
+ },
+ {
+  "id": "dairy-quark",
+  "group": "dairy",
+  "en": "quark",
+  "de": "Quark (AT Topfen)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, lid peeled back, a smooth mound inside"
+ },
+ {
+  "id": "dairy-skyr",
+  "group": "dairy",
+  "en": "skyr",
+  "de": "Skyr",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, glyph: two wave lines"
+ },
+ {
+  "id": "dairy-buttermilk",
+  "group": "dairy",
+  "en": "buttermilk",
+  "de": "Buttermilch",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: small butter block"
+ },
+ {
+  "id": "dairy-kefir",
+  "group": "dairy",
+  "en": "kefir",
+  "de": "Kefir",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: three bubbles"
+ },
+ {
+  "id": "dairy-eggs",
+  "group": "dairy",
+  "en": "eggs",
+  "de": "Eier",
+  "form": null,
+  "marks": [],
+  "draw": "Open egg box with three eggs visible"
+ },
+ {
+  "id": "dairy-custard",
+  "group": "dairy",
+  "en": "custard",
+  "de": "Vanillesauce (Vanillesoße)",
+  "form": null,
+  "marks": [],
+  "draw": "Small jug with a thick drip at the spout"
+ },
+ {
+  "id": "dairy-ghee",
+  "group": "dairy",
+  "en": "ghee (clarified butter)",
+  "de": "Butterschmalz (Ghee)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: one drop above a small butter cube"
+ },
+ {
+  "id": "dairy-dessert",
+  "group": "dairy",
+  "en": "chilled dessert (mousse, pudding)",
+  "de": "Pudding (Dessert, Mousse, Götterspeise)",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, wide, a dollop with one cherry above the rim"
+ },
+ {
+  "id": "dairy-milkshake",
+  "group": "dairy",
+  "en": "flavoured milk (milkshake)",
+  "de": "Milchshake (Milchmischgetränk, Trinkmilch)",
+  "form": "carton-gable",
+  "marks": [],
+  "draw": "`carton-gable`, small, a bent straw in the top, glyph: two bubbles"
+ },
+ {
+  "id": "cheese-cheddar",
+  "group": "cheese",
+  "en": "Cheddar (hard cheese)",
+  "de": "Cheddar (Hartkäse)",
+  "form": null,
+  "marks": [],
+  "draw": "Rectangular block with one slice cut and leaning"
+ },
+ {
+  "id": "cheese-gouda",
+  "group": "cheese",
+  "en": "Gouda",
+  "de": "Gouda",
+  "form": null,
+  "marks": [],
+  "draw": "Round wheel with rounded edges and one wedge cut out"
+ },
+ {
+  "id": "cheese-emmental",
+  "group": "cheese",
+  "en": "Emmental",
+  "de": "Emmentaler",
+  "form": null,
+  "marks": [],
+  "draw": "Wedge with four round holes"
+ },
+ {
+  "id": "cheese-mountain",
+  "group": "cheese",
+  "en": "Gruyère (mountain cheese)",
+  "de": "Bergkäse (Gruyère, Greyerzer)",
+  "form": null,
+  "marks": [],
+  "draw": "Tall wedge with a rind line and two small cracks, no holes"
+ },
+ {
+  "id": "cheese-parmesan",
+  "group": "cheese",
+  "en": "Parmesan",
+  "de": "Parmesan",
+  "form": null,
+  "marks": [],
+  "draw": "Irregular chunk with a rough broken edge and a dotted rind side"
+ },
+ {
+  "id": "cheese-grated",
+  "group": "cheese",
+  "en": "grated cheese",
+  "de": "geriebener Käse (Reibekäse)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: five short curved shreds"
+ },
+ {
+  "id": "cheese-sliced",
+  "group": "cheese",
+  "en": "sliced cheese",
+  "de": "Scheibenkäse",
+  "form": null,
+  "marks": [],
+  "draw": "Three square slices fanned out, one hole in the top slice"
+ },
+ {
+  "id": "cheese-mozzarella",
+  "group": "cheese",
+  "en": "mozzarella",
+  "de": "Mozzarella",
+  "form": null,
+  "marks": [],
+  "draw": "Smooth ball inside a knotted bag of liquid"
+ },
+ {
+  "id": "cheese-feta",
+  "group": "cheese",
+  "en": "feta",
+  "de": "Feta (Hirtenkäse)",
+  "form": null,
+  "marks": [],
+  "draw": "Cube block with a crumbled corner and two crumbs"
+ },
+ {
+  "id": "cheese-halloumi",
+  "group": "cheese",
+  "en": "halloumi",
+  "de": "Halloumi (Grillkäse)",
+  "form": null,
+  "marks": [],
+  "draw": "Thick slab with three diagonal grill lines"
+ },
+ {
+  "id": "cheese-cream-cheese",
+  "group": "cheese",
+  "en": "cream cheese (soft cheese)",
+  "de": "Frischkäse",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: butter knife"
+ },
+ {
+  "id": "cheese-cottage",
+  "group": "cheese",
+  "en": "cottage cheese",
+  "de": "Hüttenkäse (körniger Frischkäse)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, lid off, a heaped surface of small bubbles"
+ },
+ {
+  "id": "cheese-mascarpone",
+  "group": "cheese",
+  "en": "mascarpone",
+  "de": "Mascarpone",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: piped swirl"
+ },
+ {
+  "id": "cheese-ricotta",
+  "group": "cheese",
+  "en": "ricotta",
+  "de": "Ricotta",
+  "form": null,
+  "marks": [],
+  "draw": "Dome with ridged basket lines"
+ },
+ {
+  "id": "cheese-goat",
+  "group": "cheese",
+  "en": "goat’s cheese",
+  "de": "Ziegenkäse",
+  "form": null,
+  "marks": [],
+  "draw": "Log with one round slice cut off"
+ },
+ {
+  "id": "cheese-camembert",
+  "group": "cheese",
+  "en": "Camembert (Brie)",
+  "de": "Camembert (Brie)",
+  "form": null,
+  "marks": [],
+  "draw": "Round flat cheese in an open box, one wedge cut"
+ },
+ {
+  "id": "cheese-blue",
+  "group": "cheese",
+  "en": "blue cheese",
+  "de": "Blauschimmelkäse",
+  "form": null,
+  "marks": [],
+  "draw": "Wedge with irregular veins and dots"
+ },
+ {
+  "id": "cheese-block",
+  "group": "cheese",
+  "en": "cheese (any)",
+  "de": "Käse (Käsestück)",
+  "form": null,
+  "marks": [],
+  "draw": "Plain wedge, no holes, lying on a small board with a cheese knife beside it; the board and knife tell it from the other wedges"
+ },
+ {
+  "id": "meat-chicken-breast",
+  "group": "meat",
+  "en": "chicken breast",
+  "de": "Hähnchenbrust (AT Hühnerbrust, CH Pouletbrust)",
+  "form": null,
+  "marks": [],
+  "draw": "Smooth teardrop fillet, thick at one end, one muscle line"
+ },
+ {
+  "id": "meat-chicken-thighs",
+  "group": "meat",
+  "en": "chicken thighs (drumsticks)",
+  "de": "Hähnchenschenkel",
+  "form": null,
+  "marks": [],
+  "draw": "Drumstick with a knobbed bone end"
+ },
+ {
+  "id": "meat-whole-chicken",
+  "group": "meat",
+  "en": "whole chicken",
+  "de": "ganzes Hähnchen",
+  "form": null,
+  "marks": [],
+  "draw": "Trussed bird from the side: round body, leg and wing tucked in"
+ },
+ {
+  "id": "meat-turkey",
+  "group": "meat",
+  "en": "turkey breast",
+  "de": "Putenbrust (Truthahn)",
+  "form": null,
+  "marks": [],
+  "draw": "Two flat escalope slices overlapping"
+ },
+ {
+  "id": "meat-beef-mince",
+  "group": "meat",
+  "en": "minced beef (US ground beef)",
+  "de": "Rinderhackfleisch (AT Faschiertes)",
+  "form": null,
+  "marks": [],
+  "draw": "Shallow tray with a mound of wavy strands"
+ },
+ {
+  "id": "meat-mixed-mince",
+  "group": "meat",
+  "en": "mixed mince (pork and beef)",
+  "de": "gemischtes Hackfleisch",
+  "form": null,
+  "marks": [],
+  "draw": "Shallow tray, mound half wavy strands and half dots"
+ },
+ {
+  "id": "meat-steak",
+  "group": "meat",
+  "en": "beef steak",
+  "de": "Rindersteak",
+  "form": null,
+  "marks": [],
+  "draw": "Steak with a fat rim along one side and marbling dashes"
+ },
+ {
+  "id": "meat-stewing-beef",
+  "group": "meat",
+  "en": "stewing beef",
+  "de": "Rindergulasch",
+  "form": null,
+  "marks": [],
+  "draw": "Four rough cubes in a pile"
+ },
+ {
+  "id": "meat-roast",
+  "group": "meat",
+  "en": "roasting joint",
+  "de": "Braten (Rinderbraten, Schweinebraten)",
+  "form": null,
+  "marks": [],
+  "draw": "Cylinder joint tied with three strings"
+ },
+ {
+  "id": "meat-pork-chop",
+  "group": "meat",
+  "en": "pork chops",
+  "de": "Schweinekoteletts",
+  "form": null,
+  "marks": [],
+  "draw": "Chop with a curved rib bone along one side"
+ },
+ {
+  "id": "meat-schnitzel",
+  "group": "meat",
+  "en": "escalope (schnitzel)",
+  "de": "Schnitzel",
+  "form": null,
+  "marks": [],
+  "draw": "Wide thin cutlet with a wavy edge and crumb dots"
+ },
+ {
+  "id": "meat-pork-fillet",
+  "group": "meat",
+  "en": "pork fillet (tenderloin)",
+  "de": "Schweinefilet",
+  "form": null,
+  "marks": [],
+  "draw": "Long tapered cylinder with two medallions cut off"
+ },
+ {
+  "id": "meat-lamb",
+  "group": "meat",
+  "en": "lamb chops",
+  "de": "Lammkoteletts (Lamm)",
+  "form": null,
+  "marks": [],
+  "draw": "Small round chop on a long cleaned bone"
+ },
+ {
+  "id": "meat-sausages",
+  "group": "meat",
+  "en": "sausages",
+  "de": "Bratwürste",
+  "form": null,
+  "marks": [],
+  "draw": "Two fat links joined by a twist"
+ },
+ {
+  "id": "meat-frankfurters",
+  "group": "meat",
+  "en": "frankfurters (hot dogs)",
+  "de": "Wiener Würstchen (AT Frankfurter, CH Wienerli)",
+  "form": null,
+  "marks": [],
+  "draw": "Pair of long thin sausages, slightly curved, joined at one end"
+ },
+ {
+  "id": "meat-bacon",
+  "group": "meat",
+  "en": "bacon",
+  "de": "Bacon (Frühstücksspeck)",
+  "form": null,
+  "marks": [],
+  "draw": "Two wavy rashers with a stripe of fat along each"
+ },
+ {
+  "id": "meat-lardons",
+  "group": "meat",
+  "en": "bacon lardons",
+  "de": "Speckwürfel (Schinkenwürfel)",
+  "form": null,
+  "marks": [],
+  "draw": "Small pile of short rectangular strips"
+ },
+ {
+  "id": "meat-ham",
+  "group": "meat",
+  "en": "cooked ham (sliced)",
+  "de": "Kochschinken",
+  "form": null,
+  "marks": [],
+  "draw": "Three round slices fanned, each with a thin fat rim"
+ },
+ {
+  "id": "meat-cured-ham",
+  "group": "meat",
+  "en": "cured ham (prosciutto)",
+  "de": "Rohschinken (Parmaschinken)",
+  "form": null,
+  "marks": [],
+  "draw": "Whole ham leg on the bone, narrow at the hock end"
+ },
+ {
+  "id": "meat-salami",
+  "group": "meat",
+  "en": "salami",
+  "de": "Salami",
+  "form": null,
+  "marks": [],
+  "draw": "Sausage stick with a string tie, two slices cut showing fat dots"
+ },
+ {
+  "id": "meat-chorizo",
+  "group": "meat",
+  "en": "chorizo",
+  "de": "Chorizo",
+  "form": null,
+  "marks": [],
+  "draw": "Horseshoe-shaped sausage tied with string at both ends"
+ },
+ {
+  "id": "meat-cold-cuts",
+  "group": "meat",
+  "en": "sliced sausage (cold cuts)",
+  "de": "Aufschnitt (Lyoner, Fleischwurst)",
+  "form": null,
+  "marks": [],
+  "draw": "Three round slices fanned, speckled, no rim"
+ },
+ {
+  "id": "meat-liver-sausage",
+  "group": "meat",
+  "en": "liver sausage (pâté)",
+  "de": "Leberwurst (Pastete)",
+  "form": null,
+  "marks": [],
+  "draw": "Short fat sausage with clipped ends, a knife at the cut end"
+ },
+ {
+  "id": "meat-burger",
+  "group": "meat",
+  "en": "burger patties",
+  "de": "Burger-Patties",
+  "form": null,
+  "marks": [],
+  "draw": "Two round patties stacked, grill lines on the top one"
+ },
+ {
+  "id": "meat-meatballs",
+  "group": "meat",
+  "en": "meatballs",
+  "de": "Fleischbällchen (Frikadellen)",
+  "form": null,
+  "marks": [],
+  "draw": "Three balls in a triangle with texture dots"
+ },
+ {
+  "id": "meat-pork",
+  "group": "meat",
+  "en": "pork (shoulder, loin)",
+  "de": "Schweinefleisch (Schweinenacken, Schweinelachs)",
+  "form": null,
+  "marks": [],
+  "draw": "Chunky boneless joint with a wavy rind line along the top and one round bone cut on the end face; unlike `meat-roast`, no strings"
+ },
+ {
+  "id": "meat-lamb-mince",
+  "group": "meat",
+  "en": "minced lamb (US ground lamb)",
+  "de": "Lammhack (Lammhackfleisch)",
+  "form": null,
+  "marks": [],
+  "draw": "Shallow tray, mound of wavy strands with one short rib bone leaning on it; the bone tells it from `meat-beef-mince`"
+ },
+ {
+  "id": "meat-poultry-mince",
+  "group": "meat",
+  "en": "minced chicken (minced turkey)",
+  "de": "Hähnchenhack (Putenhack, Geflügelhack)",
+  "form": null,
+  "marks": [],
+  "draw": "Shallow tray, mound of wavy strands with one small feather lying on it; the feather tells it from the other minces. Chicken and turkey mince look the same on the shelf, so both names share this row"
+ },
+ {
+  "id": "meat-pork-belly",
+  "group": "meat",
+  "en": "pork belly",
+  "de": "Schweinebauch (Bauchfleisch)",
+  "form": null,
+  "marks": [],
+  "draw": "Thick rectangular slab with four wavy layers of fat and meat and a scored rind along the top; thick, unlike the thin rashers of `meat-bacon`"
+ },
+ {
+  "id": "meat-veal",
+  "group": "meat",
+  "en": "veal",
+  "de": "Kalbfleisch (Kalbsschnitzel, Kalbsgulasch)",
+  "form": null,
+  "marks": [],
+  "draw": "Thick round shank slice with a bone ring and a marrow dot in the centre, one muscle curve around it"
+ },
+ {
+  "id": "meat-duck-breast",
+  "group": "meat",
+  "en": "duck breast",
+  "de": "Entenbrust (Entenbrustfilet, Magret)",
+  "form": null,
+  "marks": [],
+  "draw": "Wide oval fillet with a fat cap scored in a diamond grid, two lines each way"
+ },
+ {
+  "id": "meat-chicken-wings",
+  "group": "meat",
+  "en": "chicken wings",
+  "de": "Hähnchenflügel (Chicken Wings)",
+  "form": null,
+  "marks": [],
+  "draw": "Wing folded in a V with the tip tucked under, three skin dots; no long bone, unlike `meat-chicken-thighs`"
+ },
+ {
+  "id": "meat-spare-ribs",
+  "group": "meat",
+  "en": "spare ribs",
+  "de": "Spareribs (Rippchen)",
+  "form": null,
+  "marks": [],
+  "draw": "Meaty slab with four short rib bone ends along one edge and a wavy top"
+ },
+ {
+  "id": "fish-salmon",
+  "group": "fish",
+  "en": "salmon fillet",
+  "de": "Lachsfilet",
+  "form": null,
+  "marks": [],
+  "draw": "Fillet portion with a skin line and chevron flake lines"
+ },
+ {
+  "id": "fish-smoked-salmon",
+  "group": "fish",
+  "en": "smoked salmon",
+  "de": "Räucherlachs",
+  "form": null,
+  "marks": [
+   "smoked"
+  ],
+  "draw": "Three thin slices fanned on a board, mark: smoked"
+ },
+ {
+  "id": "fish-white-fish",
+  "group": "fish",
+  "en": "white fish fillet (cod, haddock)",
+  "de": "Weißfischfilet (Kabeljau, Seelachs)",
+  "form": null,
+  "marks": [],
+  "draw": "Long tapering fillet, plain, with two flake curves"
+ },
+ {
+  "id": "fish-whole",
+  "group": "fish",
+  "en": "whole fish (trout, sea bream)",
+  "de": "ganzer Fisch (Forelle, Dorade)",
+  "form": null,
+  "marks": [],
+  "draw": "Fish from the side with eye, gill curve, fins and a forked tail"
+ },
+ {
+  "id": "fish-prawns",
+  "group": "fish",
+  "en": "prawns (US shrimp)",
+  "de": "Garnelen (CH Crevetten)",
+  "form": null,
+  "marks": [],
+  "draw": "Curled prawn with a segmented tail, legs and antennae"
+ },
+ {
+  "id": "fish-mussels",
+  "group": "fish",
+  "en": "mussels",
+  "de": "Miesmuscheln",
+  "form": null,
+  "marks": [],
+  "draw": "Two shells, one open showing the meat"
+ },
+ {
+  "id": "fish-herring",
+  "group": "fish",
+  "en": "pickled herring (rollmops)",
+  "de": "Hering (Matjes, Rollmops)",
+  "form": null,
+  "marks": [],
+  "draw": "Rolled fillet held by a cocktail stick"
+ },
+ {
+  "id": "fish-smoked-mackerel",
+  "group": "fish",
+  "en": "smoked mackerel",
+  "de": "geräucherte Makrele",
+  "form": null,
+  "marks": [
+   "smoked"
+  ],
+  "draw": "Whole fish with wavy back stripes, mark: smoked"
+ },
+ {
+  "id": "fish-squid",
+  "group": "fish",
+  "en": "squid (calamari)",
+  "de": "Tintenfisch (Calamari)",
+  "form": null,
+  "marks": [],
+  "draw": "Tube body with two triangular fins at the tip and a tuft of curly tentacles"
+ },
+ {
+  "id": "fish-crab-sticks",
+  "group": "fish",
+  "en": "crab sticks (surimi)",
+  "de": "Krabbensticks (Surimi)",
+  "form": null,
+  "marks": [],
+  "draw": "Three slim rolled sticks, each with a spiral cut end and one stripe along the side"
+ },
+ {
+  "id": "chill-tofu",
+  "group": "chill",
+  "en": "tofu",
+  "de": "Tofu",
+  "form": null,
+  "marks": [],
+  "draw": "Smooth block with one cube cut off"
+ },
+ {
+  "id": "chill-plant-mince",
+  "group": "chill",
+  "en": "plant-based mince",
+  "de": "veganes Hack",
+  "form": null,
+  "marks": [
+   "plant-based"
+  ],
+  "draw": "Shallow tray with a mound of wavy strands, mark: plant-based"
+ },
+ {
+  "id": "chill-veggie-burger",
+  "group": "chill",
+  "en": "veggie burgers",
+  "de": "vegetarische Burger",
+  "form": null,
+  "marks": [
+   "plant-based"
+  ],
+  "draw": "Round patty with vegetable dots, mark: plant-based"
+ },
+ {
+  "id": "chill-houmous",
+  "group": "chill",
+  "en": "houmous (hummus)",
+  "de": "Hummus",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, round, lid off, swirled surface with one chickpea"
+ },
+ {
+  "id": "chill-fresh-pasta",
+  "group": "chill",
+  "en": "fresh pasta",
+  "de": "frische Pasta",
+  "form": null,
+  "marks": [],
+  "draw": "Nest of coiled ribbon strands"
+ },
+ {
+  "id": "chill-filled-pasta",
+  "group": "chill",
+  "en": "filled pasta (tortellini, ravioli)",
+  "de": "Tortellini (Ravioli, Maultaschen)",
+  "form": null,
+  "marks": [],
+  "draw": "One ring-shaped tortellino and one square ravioli with a crimped edge"
+ },
+ {
+  "id": "chill-gnocchi",
+  "group": "chill",
+  "en": "gnocchi",
+  "de": "Gnocchi",
+  "form": null,
+  "marks": [],
+  "draw": "Three small ridged ovals"
+ },
+ {
+  "id": "chill-spaetzle",
+  "group": "chill",
+  "en": "spaetzle",
+  "de": "Spätzle (CH Knöpfli)",
+  "form": null,
+  "marks": [],
+  "draw": "Pile of short irregular squiggles"
+ },
+ {
+  "id": "chill-puff-pastry",
+  "group": "chill",
+  "en": "puff pastry",
+  "de": "Blätterteig",
+  "form": null,
+  "marks": [],
+  "draw": "Rolled sheet partly unrolled, layered lines at the edge"
+ },
+ {
+  "id": "chill-shortcrust",
+  "group": "chill",
+  "en": "shortcrust pastry",
+  "de": "Mürbeteig",
+  "form": null,
+  "marks": [],
+  "draw": "Flat disc with a rolling pin lying across it"
+ },
+ {
+  "id": "chill-pizza-dough",
+  "group": "chill",
+  "en": "pizza dough",
+  "de": "Pizzateig",
+  "form": null,
+  "marks": [],
+  "draw": "Ball of dough on a board with flour dots"
+ },
+ {
+  "id": "chill-ready-meal",
+  "group": "chill",
+  "en": "ready meal",
+  "de": "Fertiggericht",
+  "form": null,
+  "marks": [],
+  "draw": "Shallow two-compartment tray with a film lid half peeled and one steam curl"
+ },
+ {
+  "id": "chill-sandwich",
+  "group": "chill",
+  "en": "sandwich",
+  "de": "Sandwich (belegtes Brot)",
+  "form": null,
+  "marks": [],
+  "draw": "Sandwich cut diagonally, one half leaning on the other, showing a filling wave and a leaf layer"
+ },
+ {
+  "id": "chill-pie",
+  "group": "chill",
+  "en": "savoury pie (quiche)",
+  "de": "Quiche (Pie, Blätterteigtasche)",
+  "form": null,
+  "marks": [],
+  "draw": "Round pie in a fluted tin, crimped rim, a cross-shaped steam slit in the lid"
+ },
+ {
+  "id": "chill-potato-salad",
+  "group": "chill",
+  "en": "potato salad (coleslaw, deli salad)",
+  "de": "Kartoffelsalat (Krautsalat, Nudelsalat)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, lid off, heaped with small cubes and one chive sprig on top"
+ },
+ {
+  "id": "grain-spaghetti",
+  "group": "grain",
+  "en": "spaghetti",
+  "de": "Spaghetti",
+  "form": null,
+  "marks": [],
+  "draw": "Bundle of straight strands tied in the middle with a band"
+ },
+ {
+  "id": "grain-penne",
+  "group": "grain",
+  "en": "penne (short pasta)",
+  "de": "Penne (Makkaroni)",
+  "form": null,
+  "marks": [],
+  "draw": "Three ridged tubes with diagonal cut ends"
+ },
+ {
+  "id": "grain-fusilli",
+  "group": "grain",
+  "en": "fusilli",
+  "de": "Fusilli (Spirelli)",
+  "form": null,
+  "marks": [],
+  "draw": "Two corkscrew spirals"
+ },
+ {
+  "id": "grain-tagliatelle",
+  "group": "grain",
+  "en": "tagliatelle (ribbon pasta)",
+  "de": "Bandnudeln (Tagliatelle)",
+  "form": null,
+  "marks": [],
+  "draw": "One wide ribbon folded in a zigzag"
+ },
+ {
+  "id": "grain-lasagne",
+  "group": "grain",
+  "en": "lasagne sheets",
+  "de": "Lasagneplatten",
+  "form": null,
+  "marks": [],
+  "draw": "Three stacked rectangles with wavy long edges"
+ },
+ {
+  "id": "grain-egg-noodles",
+  "group": "grain",
+  "en": "egg noodles",
+  "de": "Mie-Nudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Square block of wavy dried noodles"
+ },
+ {
+  "id": "grain-rice-noodles",
+  "group": "grain",
+  "en": "rice noodles",
+  "de": "Reisnudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Skein of thin straight noodles folded into a loop and tied"
+ },
+ {
+  "id": "grain-instant-noodles",
+  "group": "grain",
+  "en": "instant noodles",
+  "de": "Instantnudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Cup with the lid half peeled, wavy noodles showing"
+ },
+ {
+  "id": "grain-rice",
+  "group": "grain",
+  "en": "rice (long-grain, basmati)",
+  "de": "Reis (Langkorn, Basmati)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: three long grains"
+ },
+ {
+  "id": "grain-risotto-rice",
+  "group": "grain",
+  "en": "risotto rice",
+  "de": "Risottoreis",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: three short plump grains and a spoon"
+ },
+ {
+  "id": "grain-brown-rice",
+  "group": "grain",
+  "en": "brown rice",
+  "de": "Vollkornreis (Naturreis)",
+  "form": "bag-pillow",
+  "marks": [
+   "wholegrain"
+  ],
+  "draw": "`bag-pillow`, glyph: three long grains, mark: wholegrain"
+ },
+ {
+  "id": "grain-pudding-rice",
+  "group": "grain",
+  "en": "pudding rice",
+  "de": "Milchreis",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: plump grains and a drop"
+ },
+ {
+  "id": "grain-couscous",
+  "group": "grain",
+  "en": "couscous",
+  "de": "Couscous",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: mound of fine dots"
+ },
+ {
+  "id": "grain-bulgur",
+  "group": "grain",
+  "en": "bulgur",
+  "de": "Bulgur",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: mound of small angular bits"
+ },
+ {
+  "id": "grain-quinoa",
+  "group": "grain",
+  "en": "quinoa",
+  "de": "Quinoa",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: five tiny rings in a cluster"
+ },
+ {
+  "id": "grain-polenta",
+  "group": "grain",
+  "en": "polenta (cornmeal)",
+  "de": "Polenta (Maisgrieß)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: corn cob"
+ },
+ {
+  "id": "grain-semolina",
+  "group": "grain",
+  "en": "semolina",
+  "de": "Grieß",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: wheat ear over a row of dots"
+ },
+ {
+  "id": "grain-barley",
+  "group": "grain",
+  "en": "pearl barley",
+  "de": "Graupen (Rollgerste)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: barley ear with long awns"
+ },
+ {
+  "id": "grain-red-lentils",
+  "group": "grain",
+  "en": "red lentils",
+  "de": "rote Linsen",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: small half-discs"
+ },
+ {
+  "id": "grain-lentils",
+  "group": "grain",
+  "en": "lentils (green, brown)",
+  "de": "Linsen (Tellerlinsen)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: two flat ovals and one seen edge-on"
+ },
+ {
+  "id": "grain-dried-beans",
+  "group": "grain",
+  "en": "dried beans",
+  "de": "getrocknete Bohnen",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: two kidney shapes"
+ },
+ {
+  "id": "grain-dried-chickpeas",
+  "group": "grain",
+  "en": "dried chickpeas",
+  "de": "Kichererbsen (getrocknet)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: two round peas with a small beak"
+ },
+ {
+  "id": "grain-instant-mash",
+  "group": "grain",
+  "en": "instant mash",
+  "de": "Kartoffelpüree (Pulver)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: potato with a swirl"
+ },
+ {
+  "id": "grain-dumpling-mix",
+  "group": "grain",
+  "en": "potato dumpling mix",
+  "de": "Kloßteig (Knödel)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: two round dumplings"
+ },
+ {
+  "id": "grain-pasta",
+  "group": "grain",
+  "en": "pasta (dried)",
+  "de": "Nudeln (Teigwaren)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: two bow-tie pasta"
+ },
+ {
+  "id": "grain-wholewheat-pasta",
+  "group": "grain",
+  "en": "wholewheat pasta",
+  "de": "Vollkornnudeln",
+  "form": "box",
+  "marks": [
+   "wholegrain"
+  ],
+  "draw": "`box`, glyph: two bow-tie pasta, mark: wholegrain; the dots tell it from `grain-pasta`"
+ },
+ {
+  "id": "grain-udon",
+  "group": "grain",
+  "en": "udon noodles",
+  "de": "Udon-Nudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Three thick straight noodles side by side, ends cut flat, loosely tied with a band; fewer and thicker than the strands of `grain-spaghetti`"
+ },
+ {
+  "id": "grain-soba",
+  "group": "grain",
+  "en": "soba noodles",
+  "de": "Soba-Nudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Flat bundle of thin straight noodles lying on a slatted rectangular mat, a band around one end"
+ },
+ {
+  "id": "grain-ramen",
+  "group": "grain",
+  "en": "ramen noodles",
+  "de": "Ramen-Nudeln",
+  "form": null,
+  "marks": [],
+  "draw": "Deep bowl with a wavy noodle mound over the rim and two chopsticks laid across; no lid, unlike `grain-instant-noodles`"
+ },
+ {
+  "id": "grain-wild-rice",
+  "group": "grain",
+  "en": "wild rice",
+  "de": "Wildreis",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: three very long slim grains crossed like straws; crossed, unlike the parallel grains of `grain-rice`"
+ },
+ {
+  "id": "grain-millet",
+  "group": "grain",
+  "en": "millet",
+  "de": "Hirse",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: arched stalk with a drooping ear of small dots"
+ },
+ {
+  "id": "grain-rice-paper",
+  "group": "grain",
+  "en": "rice paper",
+  "de": "Reispapier",
+  "form": null,
+  "marks": [],
+  "draw": "Two stacked round sheets, the top one with a fine grid and one curled edge"
+ },
+ {
+  "id": "grain-black-beans",
+  "group": "grain",
+  "en": "black beans",
+  "de": "Schwarze Bohnen",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: three small plump ovals, each with a short dash; rounder than the kidney shapes of `grain-dried-beans`"
+ },
+ {
+  "id": "grain-microwave-rice",
+  "group": "grain",
+  "en": "microwave rice (pouch)",
+  "de": "Express-Reis (Mikrowellenreis)",
+  "form": null,
+  "marks": [],
+  "draw": "Flat pouch with crimped top and bottom edges, a small round steam vent and one steam curl above"
+ },
+ {
+  "id": "bake-flour",
+  "group": "bake",
+  "en": "plain flour (US all-purpose flour)",
+  "de": "Weizenmehl (Type 405)",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: wheat ear"
+ },
+ {
+  "id": "bake-self-raising-flour",
+  "group": "bake",
+  "en": "self-raising flour",
+  "de": "Mehl mit Backpulver",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: wheat ear with an upward arrow"
+ },
+ {
+  "id": "bake-bread-flour",
+  "group": "bake",
+  "en": "strong bread flour",
+  "de": "Brotmehl (Type 550)",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: small loaf"
+ },
+ {
+  "id": "bake-wholemeal-flour",
+  "group": "bake",
+  "en": "wholemeal flour",
+  "de": "Vollkornmehl",
+  "form": "bag-paper",
+  "marks": [
+   "wholegrain"
+  ],
+  "draw": "`bag-paper`, glyph: wheat ear, mark: wholegrain"
+ },
+ {
+  "id": "bake-spelt-flour",
+  "group": "bake",
+  "en": "spelt flour",
+  "de": "Dinkelmehl",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: slim ear with long upright awns"
+ },
+ {
+  "id": "bake-rye-flour",
+  "group": "bake",
+  "en": "rye flour",
+  "de": "Roggenmehl",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: drooping bearded ear"
+ },
+ {
+  "id": "bake-cornflour",
+  "group": "bake",
+  "en": "cornflour (US cornstarch)",
+  "de": "Speisestärke (Maisstärke)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: corn kernel with dots"
+ },
+ {
+  "id": "bake-sugar",
+  "group": "bake",
+  "en": "sugar (granulated, caster)",
+  "de": "Zucker",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: two sugar cubes"
+ },
+ {
+  "id": "bake-brown-sugar",
+  "group": "bake",
+  "en": "brown sugar",
+  "de": "brauner Zucker (Rohrzucker)",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: segment of sugar cane"
+ },
+ {
+  "id": "bake-icing-sugar",
+  "group": "bake",
+  "en": "icing sugar (US powdered sugar)",
+  "de": "Puderzucker (AT Staubzucker)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: cloud of dots"
+ },
+ {
+  "id": "bake-vanilla-sugar",
+  "group": "bake",
+  "en": "vanilla sugar",
+  "de": "Vanillezucker",
+  "form": "sachet",
+  "marks": [],
+  "draw": "`sachet`, glyph: two vanilla pods"
+ },
+ {
+  "id": "bake-baking-powder",
+  "group": "bake",
+  "en": "baking powder",
+  "de": "Backpulver",
+  "form": "sachet",
+  "marks": [],
+  "draw": "`sachet`, glyph: risen muffin"
+ },
+ {
+  "id": "bake-bicarbonate",
+  "group": "bake",
+  "en": "bicarbonate of soda (US baking soda)",
+  "de": "Natron",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: three rising bubbles"
+ },
+ {
+  "id": "bake-dried-yeast",
+  "group": "bake",
+  "en": "dried yeast",
+  "de": "Trockenhefe",
+  "form": "sachet",
+  "marks": [],
+  "draw": "`sachet`, glyph: dough ball with an upward arrow"
+ },
+ {
+  "id": "bake-fresh-yeast",
+  "group": "bake",
+  "en": "fresh yeast",
+  "de": "frische Hefe (AT Germ)",
+  "form": null,
+  "marks": [],
+  "draw": "Small wrapped cube with one crumbled corner"
+ },
+ {
+  "id": "bake-vanilla-extract",
+  "group": "bake",
+  "en": "vanilla extract",
+  "de": "Vanilleextrakt",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, small, glyph: two crossed vanilla pods"
+ },
+ {
+  "id": "bake-cocoa",
+  "group": "bake",
+  "en": "cocoa powder",
+  "de": "Kakaopulver (Backkakao)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: cocoa pod"
+ },
+ {
+  "id": "bake-cooking-chocolate",
+  "group": "bake",
+  "en": "cooking chocolate",
+  "de": "Zartbitterschokolade (Kuvertüre)",
+  "form": null,
+  "marks": [],
+  "draw": "Bar broken diagonally in two, grid of squares"
+ },
+ {
+  "id": "bake-chocolate-chips",
+  "group": "bake",
+  "en": "chocolate chips",
+  "de": "Schokotropfen",
+  "form": null,
+  "marks": [],
+  "draw": "Three teardrop chips with curled tips"
+ },
+ {
+  "id": "bake-ground-almonds",
+  "group": "bake",
+  "en": "ground almonds",
+  "de": "gemahlene Mandeln",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: almond with dots"
+ },
+ {
+  "id": "bake-desiccated-coconut",
+  "group": "bake",
+  "en": "desiccated coconut",
+  "de": "Kokosraspel",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: coconut half with shreds"
+ },
+ {
+  "id": "bake-gelatine",
+  "group": "bake",
+  "en": "gelatine",
+  "de": "Gelatine",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: wobbly jelly dome"
+ },
+ {
+  "id": "bake-breadcrumbs",
+  "group": "bake",
+  "en": "breadcrumbs",
+  "de": "Semmelbrösel (Paniermehl)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: bread slice with crumbs"
+ },
+ {
+  "id": "bake-custard-powder",
+  "group": "bake",
+  "en": "custard powder",
+  "de": "Puddingpulver",
+  "form": "sachet",
+  "marks": [],
+  "draw": "`sachet`, glyph: fluted pudding mould"
+ },
+ {
+  "id": "bake-marzipan",
+  "group": "bake",
+  "en": "marzipan",
+  "de": "Marzipan",
+  "form": null,
+  "marks": [],
+  "draw": "Log with one slice cut off, an almond beside it"
+ },
+ {
+  "id": "bake-jam-sugar",
+  "group": "bake",
+  "en": "jam sugar",
+  "de": "Gelierzucker",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: small jar"
+ },
+ {
+  "id": "bake-yeast",
+  "group": "bake",
+  "en": "yeast",
+  "de": "Hefe",
+  "form": null,
+  "marks": [],
+  "draw": "Small bowl of granules with a spoon and three bubble rings rising; for the generic item, unlike the sachet of `bake-dried-yeast` and the cube of `bake-fresh-yeast`"
+ },
+ {
+  "id": "bake-vanilla",
+  "group": "bake",
+  "en": "vanilla (pods)",
+  "de": "Vanille (Vanilleschote)",
+  "form": null,
+  "marks": [],
+  "draw": "Two vanilla pods tied with string, one split open showing seed dots"
+ },
+ {
+  "id": "bake-sprinkles",
+  "group": "bake",
+  "en": "sprinkles (cake decorations)",
+  "de": "Zuckerstreusel (Streudekor)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: five short dashes and two dots"
+ },
+ {
+  "id": "bake-cake-mix",
+  "group": "bake",
+  "en": "cake mix",
+  "de": "Backmischung (Kuchenmischung)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: cupcake case"
+ },
+ {
+  "id": "bake-sweetener",
+  "group": "bake",
+  "en": "sweetener",
+  "de": "Süßstoff (Süßstofftabletten)",
+  "form": null,
+  "marks": [],
+  "draw": "Small round tablet dispenser with a hole in the lid and three round tablets falling"
+ },
+ {
+  "id": "bake-sugar-cubes",
+  "group": "bake",
+  "en": "sugar cubes",
+  "de": "Würfelzucker (Zuckerwürfel)",
+  "form": null,
+  "marks": [],
+  "draw": "Open box with a row of three cubes inside and a pair of sugar tongs lifting a fourth; the box tells it from `frozen-ice-cubes`"
+ },
+ {
+  "id": "tin-chopped-tomatoes",
+  "group": "tin",
+  "en": "chopped tomatoes (tinned)",
+  "de": "gehackte Tomaten (Dose)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: tomato"
+ },
+ {
+  "id": "tin-passata",
+  "group": "tin",
+  "en": "passata",
+  "de": "passierte Tomaten",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: tomato"
+ },
+ {
+  "id": "tin-tomato-puree",
+  "group": "tin",
+  "en": "tomato purée (US tomato paste)",
+  "de": "Tomatenmark",
+  "form": "tube",
+  "marks": [],
+  "draw": "`tube`, glyph: tomato"
+ },
+ {
+  "id": "tin-baked-beans",
+  "group": "tin",
+  "en": "baked beans",
+  "de": "Baked Beans",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: two beans over a wavy line"
+ },
+ {
+  "id": "tin-kidney-beans",
+  "group": "tin",
+  "en": "kidney beans",
+  "de": "Kidneybohnen",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: two kidney shapes"
+ },
+ {
+  "id": "tin-chickpeas",
+  "group": "tin",
+  "en": "chickpeas (tinned)",
+  "de": "Kichererbsen (Dose)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: two round peas with a small beak"
+ },
+ {
+  "id": "tin-white-beans",
+  "group": "tin",
+  "en": "white beans (cannellini, butter beans)",
+  "de": "weiße Bohnen",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: two plain ovals"
+ },
+ {
+  "id": "tin-sweetcorn",
+  "group": "tin",
+  "en": "sweetcorn (tinned)",
+  "de": "Mais (Dose)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: corn cob"
+ },
+ {
+  "id": "tin-tuna",
+  "group": "tin",
+  "en": "tuna",
+  "de": "Thunfisch (Dose)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, half height, glyph: fish"
+ },
+ {
+  "id": "tin-sardines",
+  "group": "tin",
+  "en": "sardines",
+  "de": "Sardinen (Ölsardinen)",
+  "form": "tin-flat",
+  "marks": [],
+  "draw": "`tin-flat`, glyph: one small fish"
+ },
+ {
+  "id": "tin-anchovies",
+  "group": "tin",
+  "en": "anchovies",
+  "de": "Sardellen",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: two curled fillets"
+ },
+ {
+  "id": "tin-coconut-milk",
+  "group": "tin",
+  "en": "coconut milk",
+  "de": "Kokosmilch",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: coconut half with a drop"
+ },
+ {
+  "id": "tin-olives",
+  "group": "tin",
+  "en": "olives",
+  "de": "Oliven",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: two olives, one with a centre dot"
+ },
+ {
+  "id": "tin-gherkins",
+  "group": "tin",
+  "en": "gherkins (pickles)",
+  "de": "Gewürzgurken (Essiggurken, Cornichons)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: one bumpy gherkin"
+ },
+ {
+  "id": "tin-sauerkraut",
+  "group": "tin",
+  "en": "sauerkraut",
+  "de": "Sauerkraut",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: tangle of fine shreds"
+ },
+ {
+  "id": "tin-red-cabbage",
+  "group": "tin",
+  "en": "red cabbage (jar)",
+  "de": "Rotkohl (Glas)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: half cabbage swirl"
+ },
+ {
+  "id": "tin-beetroot",
+  "group": "tin",
+  "en": "pickled beetroot",
+  "de": "Rote Bete (Glas)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: one slice with rings"
+ },
+ {
+  "id": "tin-capers",
+  "group": "tin",
+  "en": "capers",
+  "de": "Kapern",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: three small buds"
+ },
+ {
+  "id": "tin-sun-dried-tomatoes",
+  "group": "tin",
+  "en": "sun-dried tomatoes",
+  "de": "getrocknete Tomaten",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: wrinkled tomato half"
+ },
+ {
+  "id": "tin-fruit",
+  "group": "tin",
+  "en": "tinned fruit (peaches, pineapple)",
+  "de": "Obstkonserve (Pfirsiche, Ananas)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: peach half with its stone"
+ },
+ {
+  "id": "tin-apple-sauce",
+  "group": "tin",
+  "en": "apple sauce",
+  "de": "Apfelmus",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: apple"
+ },
+ {
+  "id": "tin-soup",
+  "group": "tin",
+  "en": "tinned soup",
+  "de": "Dosensuppe (Eintopf)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: steaming bowl"
+ },
+ {
+  "id": "tin-pesto",
+  "group": "tin",
+  "en": "pesto",
+  "de": "Pesto",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: basil leaf"
+ },
+ {
+  "id": "tin-pasta-sauce",
+  "group": "tin",
+  "en": "pasta sauce",
+  "de": "Tomatensauce (Glas)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: tomato with a basil leaf"
+ },
+ {
+  "id": "tin-curry-paste",
+  "group": "tin",
+  "en": "curry paste",
+  "de": "Currypaste",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: chilli"
+ },
+ {
+  "id": "tin-condensed-milk",
+  "group": "tin",
+  "en": "condensed milk (evaporated milk)",
+  "de": "Kondensmilch",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, half height, glyph: drop"
+ },
+ {
+  "id": "tin-artichoke-hearts",
+  "group": "tin",
+  "en": "artichoke hearts",
+  "de": "Artischockenherzen",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: one halved artichoke heart with layered scale lines"
+ },
+ {
+  "id": "tin-vegetables",
+  "group": "tin",
+  "en": "tinned vegetables (peas, carrots)",
+  "de": "Gemüsekonserve (Erbsen und Karotten, Dosengemüse)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: one carrot disc and two peas"
+ },
+ {
+  "id": "tin-mackerel",
+  "group": "tin",
+  "en": "tinned mackerel",
+  "de": "Makrelenfilets (Dose)",
+  "form": "tin-flat",
+  "marks": [],
+  "draw": "`tin-flat`, glyph: fish with three wavy stripes on its back, unlike the plain fish of `tin-sardines`"
+ },
+ {
+  "id": "tin-sour-cherries",
+  "group": "tin",
+  "en": "sour cherries (jar)",
+  "de": "Schattenmorellen (Sauerkirschen, Glas)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: two cherries on joined stems"
+ },
+ {
+  "id": "tin-roasted-peppers",
+  "group": "tin",
+  "en": "roasted peppers (jar)",
+  "de": "gegrillte Paprika (Antipasti, Paprika im Glas)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: folded pepper strip with two grill lines"
+ },
+ {
+  "id": "tin-salsa",
+  "group": "tin",
+  "en": "salsa",
+  "de": "Salsa (Dip)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: triangular tortilla chip dipping into a dollop"
+ },
+ {
+  "id": "tin-baby-food",
+  "group": "tin",
+  "en": "baby food (pouch, jar)",
+  "de": "Babynahrung (Quetschbeutel, Gläschen, Babybrei)",
+  "form": null,
+  "marks": [],
+  "draw": "Upright pouch with a screw spout at the top and a small spoon in front"
+ },
+ {
+  "id": "sauce-olive-oil",
+  "group": "sauce",
+  "en": "olive oil",
+  "de": "Olivenöl",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: olive on a twig"
+ },
+ {
+  "id": "sauce-sunflower-oil",
+  "group": "sauce",
+  "en": "sunflower oil (vegetable oil)",
+  "de": "Sonnenblumenöl (Pflanzenöl)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: sunflower head"
+ },
+ {
+  "id": "sauce-rapeseed-oil",
+  "group": "sauce",
+  "en": "rapeseed oil (US canola oil)",
+  "de": "Rapsöl",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: four-petal flower"
+ },
+ {
+  "id": "sauce-sesame-oil",
+  "group": "sauce",
+  "en": "sesame oil",
+  "de": "Sesamöl",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, small, glyph: three seeds"
+ },
+ {
+  "id": "sauce-coconut-oil",
+  "group": "sauce",
+  "en": "coconut oil",
+  "de": "Kokosöl",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: coconut half"
+ },
+ {
+  "id": "sauce-vinegar",
+  "group": "sauce",
+  "en": "vinegar (white wine, malt)",
+  "de": "Essig (Weißweinessig, Branntweinessig)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: drop with a zigzag beside it"
+ },
+ {
+  "id": "sauce-balsamic",
+  "group": "sauce",
+  "en": "balsamic vinegar",
+  "de": "Balsamico-Essig",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, squat with a cork, glyph: small barrel"
+ },
+ {
+  "id": "sauce-cider-vinegar",
+  "group": "sauce",
+  "en": "cider vinegar",
+  "de": "Apfelessig",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: apple"
+ },
+ {
+  "id": "sauce-soy",
+  "group": "sauce",
+  "en": "soy sauce",
+  "de": "Sojasauce",
+  "form": null,
+  "marks": [],
+  "draw": "Small waisted bottle with a flat two-spout cap"
+ },
+ {
+  "id": "sauce-fish-sauce",
+  "group": "sauce",
+  "en": "fish sauce",
+  "de": "Fischsauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: small fish"
+ },
+ {
+  "id": "sauce-oyster",
+  "group": "sauce",
+  "en": "oyster sauce",
+  "de": "Austernsauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: oyster shell"
+ },
+ {
+  "id": "sauce-worcestershire",
+  "group": "sauce",
+  "en": "Worcestershire sauce",
+  "de": "Worcestersauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, slim, with a paper wrap tied at the neck"
+ },
+ {
+  "id": "sauce-ketchup",
+  "group": "sauce",
+  "en": "ketchup",
+  "de": "Ketchup",
+  "form": "bottle-squeeze",
+  "marks": [],
+  "draw": "`bottle-squeeze`, glyph: tomato"
+ },
+ {
+  "id": "sauce-mustard",
+  "group": "sauce",
+  "en": "mustard",
+  "de": "Senf",
+  "form": "tube",
+  "marks": [],
+  "draw": "`tube`, glyph: three seeds"
+ },
+ {
+  "id": "sauce-mayonnaise",
+  "group": "sauce",
+  "en": "mayonnaise",
+  "de": "Mayonnaise",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: egg"
+ },
+ {
+  "id": "sauce-tartare",
+  "group": "sauce",
+  "en": "tartare sauce",
+  "de": "Remoulade",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: egg and a gherkin"
+ },
+ {
+  "id": "sauce-hot",
+  "group": "sauce",
+  "en": "hot sauce (sriracha)",
+  "de": "scharfe Sauce (Sriracha)",
+  "form": "bottle-squeeze",
+  "marks": [],
+  "draw": "`bottle-squeeze`, glyph: flame"
+ },
+ {
+  "id": "sauce-bbq",
+  "group": "sauce",
+  "en": "barbecue sauce",
+  "de": "Barbecuesauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: grill grate"
+ },
+ {
+  "id": "sauce-sweet-chilli",
+  "group": "sauce",
+  "en": "sweet chilli sauce",
+  "de": "Sweet-Chili-Sauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: chilli with seed dots"
+ },
+ {
+  "id": "sauce-dressing",
+  "group": "sauce",
+  "en": "salad dressing",
+  "de": "Salatdressing",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: salad leaf"
+ },
+ {
+  "id": "sauce-tahini",
+  "group": "sauce",
+  "en": "tahini",
+  "de": "Tahini (Sesammus)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: three seeds and a drop"
+ },
+ {
+  "id": "sauce-horseradish",
+  "group": "sauce",
+  "en": "horseradish sauce",
+  "de": "Meerrettich (AT Kren)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: tapered root"
+ },
+ {
+  "id": "sauce-liquid-seasoning",
+  "group": "sauce",
+  "en": "liquid seasoning",
+  "de": "Würze (Flüssigwürze)",
+  "form": null,
+  "marks": [],
+  "draw": "Small square bottle with a long neck and a dropper cap"
+ },
+ {
+  "id": "sauce-lemon-juice",
+  "group": "sauce",
+  "en": "lemon juice",
+  "de": "Zitronensaft",
+  "form": null,
+  "marks": [],
+  "draw": "Lemon-shaped squeeze bottle with a screw cap"
+ },
+ {
+  "id": "sauce-hoisin",
+  "group": "sauce",
+  "en": "hoisin sauce",
+  "de": "Hoisinsauce",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: pastry brush with one drip"
+ },
+ {
+  "id": "sauce-teriyaki",
+  "group": "sauce",
+  "en": "teriyaki sauce",
+  "de": "Teriyakisauce",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: skewer with two glazed chunks"
+ },
+ {
+  "id": "sauce-mirin",
+  "group": "sauce",
+  "en": "mirin",
+  "de": "Mirin (Reiswein)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, slim, glyph: one rice grain and a drop"
+ },
+ {
+  "id": "sauce-miso",
+  "group": "sauce",
+  "en": "miso paste",
+  "de": "Misopaste (Miso)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: small bowl with two steam wisps"
+ },
+ {
+  "id": "sauce-gochujang",
+  "group": "sauce",
+  "en": "gochujang",
+  "de": "Gochujang (koreanische Chilipaste)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: chilli beside one soybean"
+ },
+ {
+  "id": "sauce-harissa",
+  "group": "sauce",
+  "en": "harissa",
+  "de": "Harissa (Harissapaste)",
+  "form": "tube",
+  "marks": [],
+  "draw": "`tube`, glyph: chilli; the tube tells it from `tin-curry-paste`"
+ },
+ {
+  "id": "sauce-lime-juice",
+  "group": "sauce",
+  "en": "lime juice",
+  "de": "Limettensaft",
+  "form": null,
+  "marks": [],
+  "draw": "Round lime-shaped squeeze bottle with a screw cap and one leaf; round, unlike the pointed `sauce-lemon-juice`"
+ },
+ {
+  "id": "sauce-oil-spray",
+  "group": "sauce",
+  "en": "oil spray",
+  "de": "Sprühöl (Öl-Spray)",
+  "form": null,
+  "marks": [],
+  "draw": "Slim can with a button nozzle and three mist dots"
+ },
+ {
+  "id": "sauce-cooking-sauce",
+  "group": "sauce",
+  "en": "cooking sauce (stir-in sauce)",
+  "de": "Fertigsauce (Kochsauce, Rahmsauce)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: ladle with one drip"
+ },
+ {
+  "id": "spice-salt",
+  "group": "spice",
+  "en": "salt",
+  "de": "Salz",
+  "form": null,
+  "marks": [],
+  "draw": "Shaker with a domed perforated top, three grains falling"
+ },
+ {
+  "id": "spice-pepper",
+  "group": "spice",
+  "en": "black pepper",
+  "de": "schwarzer Pfeffer",
+  "form": null,
+  "marks": [],
+  "draw": "Pepper mill with a turned knob"
+ },
+ {
+  "id": "spice-paprika",
+  "group": "spice",
+  "en": "paprika",
+  "de": "Paprikapulver (edelsüß)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: pepper pod"
+ },
+ {
+  "id": "spice-chilli-flakes",
+  "group": "spice",
+  "en": "chilli flakes",
+  "de": "Chiliflocken",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: chilli with flake dots"
+ },
+ {
+  "id": "spice-cayenne",
+  "group": "spice",
+  "en": "chilli powder (cayenne)",
+  "de": "Cayennepfeffer (Chilipulver)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: flame"
+ },
+ {
+  "id": "spice-curry",
+  "group": "spice",
+  "en": "curry powder",
+  "de": "Currypulver",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: small mound with one leaf"
+ },
+ {
+  "id": "spice-cumin",
+  "group": "spice",
+  "en": "ground cumin",
+  "de": "Kreuzkümmel (Cumin)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: two straight ridged seeds"
+ },
+ {
+  "id": "spice-caraway",
+  "group": "spice",
+  "en": "caraway",
+  "de": "Kümmel",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: two crescent seeds"
+ },
+ {
+  "id": "spice-coriander",
+  "group": "spice",
+  "en": "ground coriander",
+  "de": "Koriander (gemahlen)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: three round ridged seeds"
+ },
+ {
+  "id": "spice-turmeric",
+  "group": "spice",
+  "en": "turmeric",
+  "de": "Kurkuma",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: short knobbly root with rings"
+ },
+ {
+  "id": "spice-ginger",
+  "group": "spice",
+  "en": "ground ginger",
+  "de": "Ingwer (gemahlen)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: branched root"
+ },
+ {
+  "id": "spice-cinnamon",
+  "group": "spice",
+  "en": "cinnamon",
+  "de": "Zimt",
+  "form": null,
+  "marks": [],
+  "draw": "Two rolled sticks tied with string"
+ },
+ {
+  "id": "spice-nutmeg",
+  "group": "spice",
+  "en": "nutmeg",
+  "de": "Muskatnuss",
+  "form": null,
+  "marks": [],
+  "draw": "Whole oval nut with net lines beside a small grater"
+ },
+ {
+  "id": "spice-cloves",
+  "group": "spice",
+  "en": "cloves",
+  "de": "Nelken (Gewürznelken)",
+  "form": null,
+  "marks": [],
+  "draw": "Two cloves: a nail shape with a four-pointed head"
+ },
+ {
+  "id": "spice-cardamom",
+  "group": "spice",
+  "en": "cardamom",
+  "de": "Kardamom",
+  "form": null,
+  "marks": [],
+  "draw": "Two ridged pods, one split open with seeds"
+ },
+ {
+  "id": "spice-oregano",
+  "group": "spice",
+  "en": "oregano",
+  "de": "Oregano",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: sprig with small paired oval leaves"
+ },
+ {
+  "id": "spice-marjoram",
+  "group": "spice",
+  "en": "marjoram",
+  "de": "Majoran",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: sprig ending in a round bud"
+ },
+ {
+  "id": "spice-mixed-herbs",
+  "group": "spice",
+  "en": "mixed herbs (Italian, herbes de Provence)",
+  "de": "Kräuter der Provence (italienische Kräuter)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: two different leaves"
+ },
+ {
+  "id": "spice-bay",
+  "group": "spice",
+  "en": "bay leaves",
+  "de": "Lorbeerblätter",
+  "form": null,
+  "marks": [],
+  "draw": "Two long pointed leaves with centre veins, crossed"
+ },
+ {
+  "id": "spice-garlic-granules",
+  "group": "spice",
+  "en": "garlic granules",
+  "de": "Knoblauchpulver",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: garlic bulb"
+ },
+ {
+  "id": "spice-garam-masala",
+  "group": "spice",
+  "en": "garam masala",
+  "de": "Garam Masala",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: star anise"
+ },
+ {
+  "id": "spice-stock-cubes",
+  "group": "spice",
+  "en": "stock cubes",
+  "de": "Brühwürfel (CH Bouillonwürfel, AT Suppenwürfel)",
+  "form": null,
+  "marks": [],
+  "draw": "Wrapped cube with one corner unwrapped, a second cube behind"
+ },
+ {
+  "id": "spice-stock-powder",
+  "group": "spice",
+  "en": "vegetable stock powder (bouillon)",
+  "de": "Gemüsebrühe (Pulver)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: carrot"
+ },
+ {
+  "id": "spice-liquid-stock",
+  "group": "spice",
+  "en": "liquid stock",
+  "de": "Fond (flüssige Brühe)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: steaming pot"
+ },
+ {
+  "id": "spice-gravy",
+  "group": "spice",
+  "en": "gravy granules",
+  "de": "Bratensauce (Bratensoße, Pulver)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, tall, glyph: gravy boat"
+ },
+ {
+  "id": "spice-seasoning-mix",
+  "group": "spice",
+  "en": "seasoning mix (sachet)",
+  "de": "Gewürzmischung (Würzmischung, Tüte)",
+  "form": "sachet",
+  "marks": [],
+  "draw": "`sachet`, glyph: frying pan"
+ },
+ {
+  "id": "spice-chicken-broth",
+  "group": "spice",
+  "en": "chicken broth (stock)",
+  "de": "Hühnerbrühe (Hühnerfond, Hühnerbrühwürfel)",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: drumstick"
+ },
+ {
+  "id": "spice-beef-broth",
+  "group": "spice",
+  "en": "beef broth (stock)",
+  "de": "Rinderbrühe (Rinderfond, Rinderbrühwürfel)",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: straight bone with two knobs at each end"
+ },
+ {
+  "id": "spice-star-anise",
+  "group": "spice",
+  "en": "star anise",
+  "de": "Sternanis",
+  "form": null,
+  "marks": [],
+  "draw": "Eight-pointed star pod with a small ring in the centre and a short curved stem"
+ },
+ {
+  "id": "spice-saffron",
+  "group": "spice",
+  "en": "saffron",
+  "de": "Safran (Safranfäden)",
+  "form": null,
+  "marks": [],
+  "draw": "Small three-petal crocus bloom with three long curled threads reaching up"
+ },
+ {
+  "id": "spice-fennel-seeds",
+  "group": "spice",
+  "en": "fennel seeds",
+  "de": "Fenchelsamen (Fenchelsaat)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: two slim ridged oval seeds"
+ },
+ {
+  "id": "spice-mustard-seeds",
+  "group": "spice",
+  "en": "mustard seeds",
+  "de": "Senfkörner (Senfsaat)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: cluster of five dots"
+ },
+ {
+  "id": "spice-allspice",
+  "group": "spice",
+  "en": "allspice",
+  "de": "Piment (Nelkenpfeffer, Neugewürz)",
+  "form": null,
+  "marks": [],
+  "draw": "Three round berries, each with a small crown ring, and a stem bit"
+ },
+ {
+  "id": "spice-sumac",
+  "group": "spice",
+  "en": "sumac",
+  "de": "Sumach (Sumak)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: upright cone of berry dots on a stem"
+ },
+ {
+  "id": "spice-zaatar",
+  "group": "spice",
+  "en": "za’atar",
+  "de": "Za’atar (Zatar)",
+  "form": "jar-spice",
+  "marks": [],
+  "draw": "`jar-spice`, glyph: thyme sprig over three dots"
+ },
+ {
+  "id": "brek-oats",
+  "group": "brek",
+  "en": "porridge oats",
+  "de": "Haferflocken",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: oat spikelet"
+ },
+ {
+  "id": "brek-muesli",
+  "group": "brek",
+  "en": "muesli",
+  "de": "Müsli",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: bowl with flakes"
+ },
+ {
+  "id": "brek-granola",
+  "group": "brek",
+  "en": "granola",
+  "de": "Knuspermüsli (Granola)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: three bumpy clusters"
+ },
+ {
+  "id": "brek-cornflakes",
+  "group": "brek",
+  "en": "cornflakes (cereal)",
+  "de": "Cornflakes (Cerealien)",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: bowl with a spoon"
+ },
+ {
+  "id": "brek-wheat-biscuits",
+  "group": "brek",
+  "en": "wheat biscuit cereal",
+  "de": "Weizen-Vollkorn-Biskuits",
+  "form": null,
+  "marks": [],
+  "draw": "Two oblong biscuits with rounded ends and a woven hatch"
+ },
+ {
+  "id": "brek-jam",
+  "group": "brek",
+  "en": "jam",
+  "de": "Marmelade (Konfitüre)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar` with a cloth cover tied over the lid, glyph: strawberry"
+ },
+ {
+  "id": "brek-marmalade",
+  "group": "brek",
+  "en": "marmalade",
+  "de": "Orangenmarmelade",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: orange slice"
+ },
+ {
+  "id": "brek-honey",
+  "group": "brek",
+  "en": "honey",
+  "de": "Honig",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: three honeycomb cells"
+ },
+ {
+  "id": "brek-chocolate-spread",
+  "group": "brek",
+  "en": "chocolate spread",
+  "de": "Nuss-Nougat-Creme",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: hazelnut"
+ },
+ {
+  "id": "brek-peanut-butter",
+  "group": "brek",
+  "en": "peanut butter",
+  "de": "Erdnussbutter (Erdnussmus)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: peanut in its shell"
+ },
+ {
+  "id": "brek-maple-syrup",
+  "group": "brek",
+  "en": "maple syrup",
+  "de": "Ahornsirup",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle` with a small loop handle at the neck, glyph: maple leaf"
+ },
+ {
+  "id": "brek-golden-syrup",
+  "group": "brek",
+  "en": "golden syrup",
+  "de": "Zuckerrübensirup (Rübenkraut)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, lever lid, one drip running down the side"
+ },
+ {
+  "id": "brek-yeast-extract",
+  "group": "brek",
+  "en": "yeast extract",
+  "de": "Hefeextrakt",
+  "form": null,
+  "marks": [],
+  "draw": "Small bulbous jar with a wide lid"
+ },
+ {
+  "id": "brek-agave-syrup",
+  "group": "brek",
+  "en": "agave syrup",
+  "de": "Agavendicksaft (Agavensirup)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: three pointed leaves fanned from a base"
+ },
+ {
+  "id": "brek-lemon-curd",
+  "group": "brek",
+  "en": "lemon curd",
+  "de": "Lemon Curd (Zitronencreme)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, small, glyph: lemon slice with a spoon"
+ },
+ {
+  "id": "nut-almonds",
+  "group": "nut",
+  "en": "almonds",
+  "de": "Mandeln",
+  "form": null,
+  "marks": [],
+  "draw": "Two teardrop nuts with fine grooves"
+ },
+ {
+  "id": "nut-walnuts",
+  "group": "nut",
+  "en": "walnuts",
+  "de": "Walnüsse",
+  "form": null,
+  "marks": [],
+  "draw": "Whole shell with a seam, and a half showing the lobed kernel"
+ },
+ {
+  "id": "nut-hazelnuts",
+  "group": "nut",
+  "en": "hazelnuts",
+  "de": "Haselnüsse",
+  "form": null,
+  "marks": [],
+  "draw": "Round nut with a pale cap and a pointed tip, a second one in its frilly husk"
+ },
+ {
+  "id": "nut-cashews",
+  "group": "nut",
+  "en": "cashews",
+  "de": "Cashewkerne",
+  "form": null,
+  "marks": [],
+  "draw": "Two kidney-curved nuts"
+ },
+ {
+  "id": "nut-peanuts",
+  "group": "nut",
+  "en": "peanuts",
+  "de": "Erdnüsse",
+  "form": null,
+  "marks": [],
+  "draw": "Waisted shell with a net texture, one opened showing two nuts"
+ },
+ {
+  "id": "nut-pistachios",
+  "group": "nut",
+  "en": "pistachios",
+  "de": "Pistazien",
+  "form": null,
+  "marks": [],
+  "draw": "Two half-open shells with the kernel showing"
+ },
+ {
+  "id": "nut-pine-nuts",
+  "group": "nut",
+  "en": "pine nuts",
+  "de": "Pinienkerne",
+  "form": null,
+  "marks": [],
+  "draw": "Small pine cone with three slim seeds beside it"
+ },
+ {
+  "id": "nut-mixed",
+  "group": "nut",
+  "en": "mixed nuts",
+  "de": "Nussmischung",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: almond and hazelnut"
+ },
+ {
+  "id": "nut-sunflower-seeds",
+  "group": "nut",
+  "en": "sunflower seeds",
+  "de": "Sonnenblumenkerne",
+  "form": null,
+  "marks": [],
+  "draw": "Three striped teardrop seeds"
+ },
+ {
+  "id": "nut-pumpkin-seeds",
+  "group": "nut",
+  "en": "pumpkin seeds",
+  "de": "Kürbiskerne",
+  "form": null,
+  "marks": [],
+  "draw": "Three flat pointed ovals with a rim line"
+ },
+ {
+  "id": "nut-sesame",
+  "group": "nut",
+  "en": "sesame seeds",
+  "de": "Sesam",
+  "form": null,
+  "marks": [],
+  "draw": "Scatter of seven tiny teardrops"
+ },
+ {
+  "id": "nut-chia",
+  "group": "nut",
+  "en": "chia seeds",
+  "de": "Chiasamen",
+  "form": null,
+  "marks": [],
+  "draw": "Spoon heaped with tiny dots"
+ },
+ {
+  "id": "nut-linseed",
+  "group": "nut",
+  "en": "linseed (flaxseed)",
+  "de": "Leinsamen",
+  "form": null,
+  "marks": [],
+  "draw": "Five-petal flower above three flat pointed seeds"
+ },
+ {
+  "id": "nut-raisins",
+  "group": "nut",
+  "en": "raisins (sultanas)",
+  "de": "Rosinen (Sultaninen)",
+  "form": null,
+  "marks": [],
+  "draw": "Three wrinkled ovals, one with a stem bit"
+ },
+ {
+  "id": "nut-dried-apricots",
+  "group": "nut",
+  "en": "dried apricots",
+  "de": "getrocknete Aprikosen",
+  "form": null,
+  "marks": [],
+  "draw": "Two flat wrinkled discs with a centre dimple"
+ },
+ {
+  "id": "nut-dates",
+  "group": "nut",
+  "en": "dates",
+  "de": "Datteln",
+  "form": null,
+  "marks": [],
+  "draw": "Two long ovals with wrinkle lines, one on a stem"
+ },
+ {
+  "id": "nut-dried-cranberries",
+  "group": "nut",
+  "en": "dried cranberries",
+  "de": "getrocknete Cranberrys",
+  "form": null,
+  "marks": [],
+  "draw": "Two wrinkled rounds and one smooth berry on a stem"
+ },
+ {
+  "id": "nut-prunes",
+  "group": "nut",
+  "en": "prunes",
+  "de": "Trockenpflaumen",
+  "form": null,
+  "marks": [],
+  "draw": "One large wrinkled oval with a stone outline inside"
+ },
+ {
+  "id": "nut-pecans",
+  "group": "nut",
+  "en": "pecans",
+  "de": "Pekannüsse (Pecannüsse)",
+  "form": null,
+  "marks": [],
+  "draw": "Smooth oblong nut with a pointed tip and one long groove, beside a shelled half with a wavy lobed edge"
+ },
+ {
+  "id": "nut-poppy-seeds",
+  "group": "nut",
+  "en": "poppy seeds",
+  "de": "Mohn (Mohnsamen, Backmohn)",
+  "form": null,
+  "marks": [],
+  "draw": "Round seed pod with a flat crown on a short stalk and five dots spilling out"
+ },
+ {
+  "id": "nut-chestnuts",
+  "group": "nut",
+  "en": "chestnuts",
+  "de": "Maronen (Esskastanien, CH Marroni)",
+  "form": null,
+  "marks": [],
+  "draw": "One spiky open husk with a glossy nut showing and one loose nut with a tip tuft"
+ },
+ {
+  "id": "nut-dried-figs",
+  "group": "nut",
+  "en": "dried figs",
+  "de": "getrocknete Feigen",
+  "form": null,
+  "marks": [],
+  "draw": "Two flat pear-shaped figs, one with a short stem and a small cross scoring on top"
+ },
+ {
+  "id": "snack-crisps",
+  "group": "snack",
+  "en": "crisps (US chips)",
+  "de": "Chips (Kartoffelchips)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, torn open at the top, two wavy crisps above"
+ },
+ {
+  "id": "snack-tortilla-chips",
+  "group": "snack",
+  "en": "tortilla chips",
+  "de": "Tortilla-Chips (Nachos)",
+  "form": null,
+  "marks": [],
+  "draw": "Three triangles with dots and a small dip bowl"
+ },
+ {
+  "id": "snack-popcorn",
+  "group": "snack",
+  "en": "popcorn",
+  "de": "Popcorn",
+  "form": null,
+  "marks": [],
+  "draw": "Striped tub overflowing with popped kernels"
+ },
+ {
+  "id": "snack-pretzel-sticks",
+  "group": "snack",
+  "en": "pretzel sticks",
+  "de": "Salzstangen",
+  "form": null,
+  "marks": [],
+  "draw": "Bundle of thin sticks with salt dots, tied in the middle"
+ },
+ {
+  "id": "snack-crackers",
+  "group": "snack",
+  "en": "crackers",
+  "de": "Cracker",
+  "form": null,
+  "marks": [],
+  "draw": "Two squares with scalloped edges and docking holes"
+ },
+ {
+  "id": "snack-rice-cakes",
+  "group": "snack",
+  "en": "rice cakes",
+  "de": "Reiswaffeln",
+  "form": null,
+  "marks": [],
+  "draw": "Stack of three thick discs with a bubbly texture"
+ },
+ {
+  "id": "snack-biscuits",
+  "group": "snack",
+  "en": "biscuits (US cookies)",
+  "de": "Kekse (CH Guetzli)",
+  "form": null,
+  "marks": [],
+  "draw": "Round biscuit with a bite out and chip dots, a fluted biscuit behind"
+ },
+ {
+  "id": "snack-chocolate",
+  "group": "snack",
+  "en": "chocolate bar",
+  "de": "Schokolade (Tafel)",
+  "form": null,
+  "marks": [],
+  "draw": "Bar half unwrapped, foil folded back, grid of squares"
+ },
+ {
+  "id": "snack-sweets",
+  "group": "snack",
+  "en": "sweets (gummies)",
+  "de": "Fruchtgummi (Gummibärchen)",
+  "form": null,
+  "marks": [],
+  "draw": "Gummy bear with a wrapped sweet beside it"
+ },
+ {
+  "id": "snack-cereal-bars",
+  "group": "snack",
+  "en": "cereal bars",
+  "de": "Müsliriegel",
+  "form": null,
+  "marks": [],
+  "draw": "Rectangular bar with an oat texture, wrapper half open"
+ },
+ {
+  "id": "snack-chewing-gum",
+  "group": "snack",
+  "en": "chewing gum",
+  "de": "Kaugummi",
+  "form": null,
+  "marks": [],
+  "draw": "Slim flat pack with one stick pulled half out and one small bubble"
+ },
+ {
+  "id": "snack-pralines",
+  "group": "snack",
+  "en": "chocolates (pralines)",
+  "de": "Pralinen (Konfekt)",
+  "form": null,
+  "marks": [],
+  "draw": "Open flat box with a row of three round chocolates in cases, one with a swirl"
+ },
+ {
+  "id": "snack-liquorice",
+  "group": "snack",
+  "en": "liquorice",
+  "de": "Lakritz",
+  "form": null,
+  "marks": [],
+  "draw": "Flat spiral wheel with a short loose end and one small diamond"
+ },
+ {
+  "id": "snack-peanut-puffs",
+  "group": "snack",
+  "en": "peanut puffs",
+  "de": "Erdnussflips",
+  "form": null,
+  "marks": [],
+  "draw": "Torn-open bag with three thick C-shaped puffs above; thick and curved, unlike the wavy crisps of `snack-crisps`"
+ },
+ {
+  "id": "frozen-peas",
+  "group": "frozen",
+  "en": "frozen peas",
+  "de": "TK-Erbsen",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: three peas in a row, mark: frozen"
+ },
+ {
+  "id": "frozen-spinach",
+  "group": "frozen",
+  "en": "frozen spinach",
+  "de": "TK-Spinat (Rahmspinat)",
+  "form": "box",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`box`, glyph: spinach leaf, mark: frozen"
+ },
+ {
+  "id": "frozen-veg-mix",
+  "group": "frozen",
+  "en": "frozen mixed vegetables",
+  "de": "TK-Gemüsemischung",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: carrot and two peas, mark: frozen"
+ },
+ {
+  "id": "frozen-berries",
+  "group": "frozen",
+  "en": "frozen berries",
+  "de": "TK-Beeren",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: two berries, one with a crown, mark: frozen"
+ },
+ {
+  "id": "frozen-chips",
+  "group": "frozen",
+  "en": "oven chips (US fries)",
+  "de": "Pommes frites (TK)",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: three chips, mark: frozen"
+ },
+ {
+  "id": "frozen-roesti",
+  "group": "frozen",
+  "en": "hash browns (rösti)",
+  "de": "Rösti (Kartoffelpuffer)",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Two ovals with a shredded texture, mark: frozen"
+ },
+ {
+  "id": "frozen-pizza",
+  "group": "frozen",
+  "en": "frozen pizza",
+  "de": "Tiefkühlpizza",
+  "form": "box-flat",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`box-flat`, glyph: pizza with one slice line, mark: frozen"
+ },
+ {
+  "id": "frozen-fish-fingers",
+  "group": "frozen",
+  "en": "fish fingers (US fish sticks)",
+  "de": "Fischstäbchen",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Three crumbed bars side by side, mark: frozen"
+ },
+ {
+  "id": "frozen-fish",
+  "group": "frozen",
+  "en": "frozen fish fillets",
+  "de": "TK-Fischfilet",
+  "form": "box",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`box`, glyph: fillet, mark: frozen"
+ },
+ {
+  "id": "frozen-prawns",
+  "group": "frozen",
+  "en": "frozen prawns",
+  "de": "TK-Garnelen",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: prawn, mark: frozen"
+ },
+ {
+  "id": "frozen-chicken-nuggets",
+  "group": "frozen",
+  "en": "chicken nuggets",
+  "de": "Chicken Nuggets",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Three irregular lumps with crumb dots, mark: frozen"
+ },
+ {
+  "id": "frozen-herbs",
+  "group": "frozen",
+  "en": "frozen herbs",
+  "de": "TK-Kräuter",
+  "form": "box",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`box`, small, glyph: herb sprig, mark: frozen"
+ },
+ {
+  "id": "frozen-ice-cream",
+  "group": "frozen",
+  "en": "ice cream",
+  "de": "Eis (Speiseeis, CH Glace)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, lid off, one scoop above the rim"
+ },
+ {
+  "id": "frozen-ice-lollies",
+  "group": "frozen",
+  "en": "ice lollies",
+  "de": "Eis am Stiel",
+  "form": null,
+  "marks": [],
+  "draw": "Lolly on a stick with a bite out of one corner"
+ },
+ {
+  "id": "frozen-ice-cubes",
+  "group": "frozen",
+  "en": "ice cubes",
+  "de": "Eiswürfel",
+  "form": null,
+  "marks": [],
+  "draw": "Three cubes with highlight lines"
+ },
+ {
+  "id": "frozen-garlic-bread",
+  "group": "frozen",
+  "en": "garlic bread",
+  "de": "Knoblauchbrot (Kräuterbaguette)",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Half baguette with diagonal slashes and one garlic clove beside it, mark: frozen"
+ },
+ {
+  "id": "frozen-ready-meal",
+  "group": "frozen",
+  "en": "frozen ready meal",
+  "de": "Tiefkühl-Fertiggericht",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Shallow two-compartment tray with a lid, mark: frozen; the snowflake tells it from `chill-ready-meal`"
+ },
+ {
+  "id": "frozen-edamame",
+  "group": "frozen",
+  "en": "edamame",
+  "de": "Edamame (TK)",
+  "form": "bag-pillow",
+  "marks": [
+   "frozen"
+  ],
+  "draw": "`bag-pillow`, glyph: slim pod with three round beans and a fuzz dash, mark: frozen"
+ },
+ {
+  "id": "drink-water",
+  "group": "drink",
+  "en": "still water",
+  "de": "stilles Wasser",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: one wave line"
+ },
+ {
+  "id": "drink-sparkling-water",
+  "group": "drink",
+  "en": "sparkling water",
+  "de": "Mineralwasser (Sprudel)",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: three rising bubbles"
+ },
+ {
+  "id": "drink-orange-juice",
+  "group": "drink",
+  "en": "orange juice",
+  "de": "Orangensaft",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: orange slice"
+ },
+ {
+  "id": "drink-apple-juice",
+  "group": "drink",
+  "en": "apple juice",
+  "de": "Apfelsaft",
+  "form": "carton-brick",
+  "marks": [],
+  "draw": "`carton-brick`, glyph: apple"
+ },
+ {
+  "id": "drink-apple-spritzer",
+  "group": "drink",
+  "en": "apple spritzer",
+  "de": "Apfelschorle",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: apple with bubbles"
+ },
+ {
+  "id": "drink-squash",
+  "group": "drink",
+  "en": "squash (cordial)",
+  "de": "Sirup (Fruchtsirup)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, wide body, glyph: berry with a drop"
+ },
+ {
+  "id": "drink-smoothie",
+  "group": "drink",
+  "en": "smoothie",
+  "de": "Smoothie",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, small with a wide cap, glyph: banana"
+ },
+ {
+  "id": "drink-cola",
+  "group": "drink",
+  "en": "cola",
+  "de": "Cola",
+  "form": "can",
+  "marks": [],
+  "draw": "`can`, glyph: slanted band with two bubbles"
+ },
+ {
+  "id": "drink-lemonade",
+  "group": "drink",
+  "en": "lemonade (fizzy drinks)",
+  "de": "Limonade",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: lemon slice with bubbles"
+ },
+ {
+  "id": "drink-energy",
+  "group": "drink",
+  "en": "energy drink",
+  "de": "Energydrink",
+  "form": "can",
+  "marks": [],
+  "draw": "`can`, slim, glyph: lightning bolt"
+ },
+ {
+  "id": "drink-coffee",
+  "group": "drink",
+  "en": "coffee (ground, beans)",
+  "de": "Kaffee (gemahlen, Bohnen)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: coffee bean"
+ },
+ {
+  "id": "drink-instant-coffee",
+  "group": "drink",
+  "en": "instant coffee",
+  "de": "löslicher Kaffee (Instantkaffee)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: coffee bean with granule dots"
+ },
+ {
+  "id": "drink-coffee-pods",
+  "group": "drink",
+  "en": "coffee capsules (pods)",
+  "de": "Kaffeekapseln (Pads)",
+  "form": null,
+  "marks": [],
+  "draw": "Three capsules: short truncated cones with flat tops"
+ },
+ {
+  "id": "drink-tea",
+  "group": "drink",
+  "en": "tea (black)",
+  "de": "schwarzer Tee",
+  "form": null,
+  "marks": [],
+  "draw": "Tea bag with a string and a plain tag"
+ },
+ {
+  "id": "drink-herbal-tea",
+  "group": "drink",
+  "en": "herbal tea (fruit tea)",
+  "de": "Kräutertee (Früchtetee)",
+  "form": null,
+  "marks": [],
+  "draw": "Tea bag with a string, a camomile flower beside it"
+ },
+ {
+  "id": "drink-green-tea",
+  "group": "drink",
+  "en": "green tea",
+  "de": "grüner Tee",
+  "form": "box",
+  "marks": [],
+  "draw": "`box`, glyph: two tea leaves and a bud"
+ },
+ {
+  "id": "drink-hot-chocolate",
+  "group": "drink",
+  "en": "hot chocolate",
+  "de": "Trinkschokolade (Kakaopulver)",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, lever lid, glyph: steaming mug"
+ },
+ {
+  "id": "drink-beer",
+  "group": "drink",
+  "en": "beer (lager, alcohol-free beer)",
+  "de": "Bier (alkoholfreies Bier)",
+  "form": null,
+  "marks": [],
+  "draw": "Long-neck bottle with a crown cap and a plain label band"
+ },
+ {
+  "id": "drink-red-wine",
+  "group": "drink",
+  "en": "red wine",
+  "de": "Rotwein",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, high square shoulders, glyph: grape bunch"
+ },
+ {
+  "id": "drink-white-wine",
+  "group": "drink",
+  "en": "white wine",
+  "de": "Weißwein",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, long sloping shoulders, glyph: grape leaf"
+ },
+ {
+  "id": "drink-sparkling-wine",
+  "group": "drink",
+  "en": "sparkling wine (prosecco, champagne)",
+  "de": "Sekt (Prosecco, Champagner)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, sloping shoulders, mushroom cork and wire cage"
+ },
+ {
+  "id": "drink-cider",
+  "group": "drink",
+  "en": "cider",
+  "de": "Cidre (Apfelwein)",
+  "form": "can",
+  "marks": [],
+  "draw": "`can`, glyph: apple"
+ },
+ {
+  "id": "drink-spirits",
+  "group": "drink",
+  "en": "spirits (gin, vodka, whisky)",
+  "de": "Spirituosen (Gin, Wodka, Whisky)",
+  "form": null,
+  "marks": [],
+  "draw": "Short square-shouldered bottle with a stopper"
+ },
+ {
+  "id": "drink-iced-tea",
+  "group": "drink",
+  "en": "iced tea",
+  "de": "Eistee",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, glyph: lemon slice and one ice cube"
+ },
+ {
+  "id": "drink-tonic",
+  "group": "drink",
+  "en": "tonic water (mixers)",
+  "de": "Tonic Water (Bitter Lemon, Ginger Ale)",
+  "form": "can",
+  "marks": [],
+  "draw": "`can`, slim, glyph: lime wheel and three bubbles"
+ },
+ {
+  "id": "drink-rose-wine",
+  "group": "drink",
+  "en": "rosé wine",
+  "de": "Roséwein (Rosé)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, gently sloping shoulders, glyph: one open rose; the shoulders tell it from red and white"
+ },
+ {
+  "id": "drink-liqueur",
+  "group": "drink",
+  "en": "liqueur",
+  "de": "Likör",
+  "form": null,
+  "marks": [],
+  "draw": "Round-bodied bottle with a short neck and a cork, a small stemmed glass beside it"
+ },
+ {
+  "id": "drink-fortified-wine",
+  "group": "drink",
+  "en": "sherry (port)",
+  "de": "Sherry (Portwein, Likörwein)",
+  "form": null,
+  "marks": [],
+  "draw": "Heavy bottle with round shoulders, a thick T-shaped cork and a band line on the neck"
+ },
+ {
+  "id": "drink-sports",
+  "group": "drink",
+  "en": "sports drink",
+  "de": "Sportgetränk (Isotonisches Getränk)",
+  "form": "bottle-pet",
+  "marks": [],
+  "draw": "`bottle-pet`, pull-up sports cap, glyph: lightning bolt"
+ },
+ {
+  "id": "home-kitchen-roll",
+  "group": "home",
+  "en": "kitchen roll (US paper towels)",
+  "de": "Küchenrolle (CH Haushaltspapier)",
+  "form": null,
+  "marks": [],
+  "draw": "Upright roll with one sheet hanging, perforation dashes"
+ },
+ {
+  "id": "home-toilet-roll",
+  "group": "home",
+  "en": "toilet roll",
+  "de": "Toilettenpapier",
+  "form": null,
+  "marks": [],
+  "draw": "Roll seen at an angle with the tube visible, one sheet hanging"
+ },
+ {
+  "id": "home-tissues",
+  "group": "home",
+  "en": "tissues",
+  "de": "Taschentücher",
+  "form": null,
+  "marks": [],
+  "draw": "Box with a tissue pulled up through the slot"
+ },
+ {
+  "id": "home-napkins",
+  "group": "home",
+  "en": "napkins",
+  "de": "Servietten",
+  "form": null,
+  "marks": [],
+  "draw": "Stack of folded triangles"
+ },
+ {
+  "id": "home-washing-up-liquid",
+  "group": "home",
+  "en": "washing-up liquid (US dish soap)",
+  "de": "Spülmittel (CH Abwaschmittel)",
+  "form": "bottle-squeeze",
+  "marks": [],
+  "draw": "`bottle-squeeze`, glyph: plate with bubbles"
+ },
+ {
+  "id": "home-dishwasher-tablets",
+  "group": "home",
+  "en": "dishwasher tablets",
+  "de": "Spülmaschinentabs",
+  "form": null,
+  "marks": [],
+  "draw": "Rectangular tablet with a centre ball and a sparkle"
+ },
+ {
+  "id": "home-sponges",
+  "group": "home",
+  "en": "sponges",
+  "de": "Schwämme",
+  "form": null,
+  "marks": [],
+  "draw": "Rectangular sponge with a scourer layer and holes"
+ },
+ {
+  "id": "home-bin-bags",
+  "group": "home",
+  "en": "bin bags",
+  "de": "Müllbeutel (AT Müllsack, CH Abfallsack)",
+  "form": null,
+  "marks": [],
+  "draw": "Tied bag with two drawstring ears"
+ },
+ {
+  "id": "home-cling-film",
+  "group": "home",
+  "en": "cling film (US plastic wrap)",
+  "de": "Frischhaltefolie",
+  "form": "box-flat",
+  "marks": [],
+  "draw": "`box-flat`, a sheet pulled out with a wavy edge"
+ },
+ {
+  "id": "home-foil",
+  "group": "home",
+  "en": "aluminium foil",
+  "de": "Alufolie",
+  "form": "box-flat",
+  "marks": [],
+  "draw": "`box-flat`, a crinkled sheet pulled out with a sparkle"
+ },
+ {
+  "id": "home-baking-paper",
+  "group": "home",
+  "en": "baking paper (US parchment paper)",
+  "de": "Backpapier",
+  "form": null,
+  "marks": [],
+  "draw": "Roll partly unrolled with one biscuit on the sheet"
+ },
+ {
+  "id": "home-freezer-bags",
+  "group": "home",
+  "en": "freezer bags",
+  "de": "Gefrierbeutel",
+  "form": null,
+  "marks": [
+   "frozen"
+  ],
+  "draw": "Zip bag with a seal line, mark: frozen"
+ },
+ {
+  "id": "home-coffee-filters",
+  "group": "home",
+  "en": "coffee filters",
+  "de": "Kaffeefilter",
+  "form": null,
+  "marks": [],
+  "draw": "Cone-shaped filter paper with a crimped seam"
+ },
+ {
+  "id": "home-laundry-detergent",
+  "group": "home",
+  "en": "laundry detergent",
+  "de": "Waschmittel",
+  "form": null,
+  "marks": [],
+  "draw": "Jug bottle with a handle and dosing cap, glyph: shirt"
+ },
+ {
+  "id": "home-cleaner",
+  "group": "home",
+  "en": "all-purpose cleaner",
+  "de": "Allzweckreiniger",
+  "form": null,
+  "marks": [],
+  "draw": "Trigger spray bottle"
+ },
+ {
+  "id": "home-hand-soap",
+  "group": "home",
+  "en": "hand soap",
+  "de": "Handseife",
+  "form": null,
+  "marks": [],
+  "draw": "Pump dispenser bottle"
+ },
+ {
+  "id": "home-cat-food",
+  "group": "home",
+  "en": "cat food",
+  "de": "Katzenfutter",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, half height, glyph: cat head"
+ },
+ {
+  "id": "home-dog-food",
+  "group": "home",
+  "en": "dog food",
+  "de": "Hundefutter",
+  "form": "tin",
+  "marks": [],
+  "draw": "`tin`, glyph: bone"
+ },
+ {
+  "id": "home-toilet-cleaner",
+  "group": "home",
+  "en": "toilet cleaner",
+  "de": "WC-Reiniger",
+  "form": null,
+  "marks": [],
+  "draw": "Bottle with a bent angled neck and a nozzle, glyph: drop"
+ },
+ {
+  "id": "home-fabric-softener",
+  "group": "home",
+  "en": "fabric softener",
+  "de": "Weichspüler",
+  "form": null,
+  "marks": [],
+  "draw": "Jug bottle with a handle and a dosing cap, glyph: flower; the flower tells it from `home-laundry-detergent`"
+ },
+ {
+  "id": "home-cleaning-cloths",
+  "group": "home",
+  "en": "cleaning cloths",
+  "de": "Putztücher (Spültücher, Mikrofasertücher)",
+  "form": null,
+  "marks": [],
+  "draw": "Two stacked folded cloths with a stitched edge and a wavy corner"
+ },
+ {
+  "id": "home-cat-litter",
+  "group": "home",
+  "en": "cat litter",
+  "de": "Katzenstreu (Klumpstreu)",
+  "form": "bag-paper",
+  "marks": [],
+  "draw": "`bag-paper`, glyph: three granules and a paw print"
+ },
+ {
+  "id": "atch-butterzopf",
+  "group": "atch",
+  "en": "braided bread (Butterzopf)",
+  "de": "Butterzopf (Zopf, Sonntagszopf)",
+  "form": null,
+  "marks": [],
+  "draw": "Oval loaf with a three-strand plait twisting along the top and one glaze dash"
+ },
+ {
+  "id": "atch-nussgipfel",
+  "group": "atch",
+  "en": "nut crescent pastry",
+  "de": "Nussgipfel",
+  "form": null,
+  "marks": [],
+  "draw": "Smooth crescent with no segments, a nut kernel on top, glaze dots and one curled end; no segments, unlike `bread-croissant`"
+ },
+ {
+  "id": "atch-birnbrot",
+  "group": "atch",
+  "en": "pear bread",
+  "de": "Birnbrot (Birnenbrot, Früchtebrot)",
+  "form": null,
+  "marks": [],
+  "draw": "Round-ended crusty loaf with a score pattern and one slice cut off showing fruit dots"
+ },
+ {
+  "id": "atch-landjaeger",
+  "group": "atch",
+  "en": "Landjäger",
+  "de": "Landjäger",
+  "form": null,
+  "marks": [],
+  "draw": "Two flat-pressed rectangular sausages joined by a string loop, each with two crosswise dashes"
+ },
+ {
+  "id": "atch-cervelat",
+  "group": "atch",
+  "en": "cervelat",
+  "de": "Cervelat (Klöpfer)",
+  "form": null,
+  "marks": [],
+  "draw": "Short thick sausage with both ends cut crosswise into four tips and a thin string loop"
+ },
+ {
+  "id": "atch-kaesekrainer",
+  "group": "atch",
+  "en": "cheese sausage (Käsekrainer)",
+  "de": "Käsekrainer",
+  "form": null,
+  "marks": [],
+  "draw": "Curved fat sausage with a diagonal cut showing round cheese dots"
+ },
+ {
+  "id": "atch-buendnerfleisch",
+  "group": "atch",
+  "en": "air-dried beef (Bündnerfleisch)",
+  "de": "Bündnerfleisch",
+  "form": null,
+  "marks": [],
+  "draw": "Four very thin rectangular slices fanned, each with a marbling dash; rectangular, unlike the round slices of `meat-ham`"
+ },
+ {
+  "id": "atch-tete-de-moine",
+  "group": "atch",
+  "en": "Tête de Moine",
+  "de": "Tête de Moine (Mönchskopf)",
+  "form": null,
+  "marks": [],
+  "draw": "Small drum of cheese with a lace rosette of curled shavings on top"
+ },
+ {
+  "id": "atch-appenzeller",
+  "group": "atch",
+  "en": "Appenzeller",
+  "de": "Appenzeller",
+  "form": null,
+  "marks": [],
+  "draw": "Whole wheel with a rind band and one small herb sprig leaning on it, no wedge cut"
+ },
+ {
+  "id": "atch-raclette",
+  "group": "atch",
+  "en": "raclette cheese",
+  "de": "Raclette-Käse (Raclette, Schweizer Raclette)",
+  "form": null,
+  "marks": [],
+  "draw": "Half wheel with the cut face to the front, one drop melting from its edge onto a small pan"
+ },
+ {
+  "id": "atch-fondue-mix",
+  "group": "atch",
+  "en": "cheese fondue mix",
+  "de": "Käsefondue (Fertigfondue, Fondue-Mischung)",
+  "form": "bag-pillow",
+  "marks": [],
+  "draw": "`bag-pillow`, glyph: fondue pot with a long fork holding a bread cube"
+ },
+ {
+  "id": "atch-liptauer",
+  "group": "atch",
+  "en": "Liptauer",
+  "de": "Liptauer (Liptauer Aufstrich)",
+  "form": "tub",
+  "marks": [],
+  "draw": "`tub`, glyph: pepper pod with three dots"
+ },
+ {
+  "id": "atch-pumpkin-seed-oil",
+  "group": "atch",
+  "en": "pumpkin seed oil",
+  "de": "Kürbiskernöl (Steirisches Kürbiskernöl)",
+  "form": "bottle",
+  "marks": [],
+  "draw": "`bottle`, glyph: one pumpkin seed above a drop"
+ },
+ {
+  "id": "atch-birchermuesli",
+  "group": "atch",
+  "en": "Bircher muesli",
+  "de": "Birchermüesli (Bircher Müesli)",
+  "form": "pot",
+  "marks": [],
+  "draw": "`pot`, wide, glyph: apple half with two oat flakes"
+ },
+ {
+  "id": "atch-powidl",
+  "group": "atch",
+  "en": "plum spread (Powidl)",
+  "de": "Powidl (Pflaumenmus, Zwetschgenmus)",
+  "form": "jar",
+  "marks": [],
+  "draw": "`jar`, glyph: one plum with a leaf"
+ },
+ {
+  "id": "atch-mozartkugeln",
+  "group": "atch",
+  "en": "Mozart balls",
+  "de": "Mozartkugeln",
+  "form": null,
+  "marks": [],
+  "draw": "Two round chocolates, one in a foil twist with fringed ends, one cut open showing three ring layers"
+ }
+]
