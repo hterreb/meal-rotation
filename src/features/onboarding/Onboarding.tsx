@@ -2,17 +2,20 @@ import { useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { seedStaples } from '../../db/pantry'
+import { seedStarters } from '../../db/recipes'
 import { SETTINGS_ID } from '../../db/types'
 import { updateSettings } from '../../db/settings'
 import { CATALOG } from '../../domain/catalog'
-import { useT } from '../../i18n'
+import { STARTERS } from '../../domain/starters'
+import { useT, weekdayName } from '../../i18n'
+import { RECIPE_SOURCES } from '../recipes/sources'
 import { PantryScanSheet } from '../pantry/PantryScanSheet'
 import { TimeBudgetChips } from '../settings/TimeBudgetChips'
 import '../settings/settings.css'
 import './onboarding.css'
 
 const STAPLES = CATALOG.filter((i) => i.staple)
-const TOTAL = 3
+const TOTAL = 4
 
 /** Shows children once settings are loaded and onboarding is done; otherwise the onboarding. */
 export function OnboardingGate({ children }: { children: ReactNode }) {
@@ -26,6 +29,7 @@ function Onboarding() {
   const { t, lang } = useT()
   const [step, setStep] = useState(0)
   const [ticked, setTicked] = useState<Set<string>>(() => new Set(STAPLES.map((i) => i.id)))
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(STARTERS.map((s) => s.key)))
   const [scanning, setScanning] = useState(false)
 
   const finish = () => void updateSettings({ onboardingDone: true })
@@ -34,12 +38,17 @@ function Onboarding() {
     await seedStaples([...ticked])
     next()
   }
-  const toggle = (id: string) =>
-    setTicked((prev) => {
-      const n = new Set(prev)
-      if (!n.delete(id)) n.add(id)
-      return n
-    })
+  const nextStarters = async () => {
+    await seedStarters([...picked], lang)
+    next()
+  }
+  const flip = (prev: Set<string>, id: string) => {
+    const n = new Set(prev)
+    if (!n.delete(id)) n.add(id)
+    return n
+  }
+  const toggle = (id: string) => setTicked((prev) => flip(prev, id))
+  const source = RECIPE_SOURCES[lang]
 
   return (
     <div className="onb">
@@ -77,12 +86,34 @@ function Onboarding() {
             <TimeBudgetChips />
           </>
         )}
+        {step === 3 && (
+          <>
+            <h1 className="display">{t('onboarding.starters.title')}</h1>
+            <p>{t('onboarding.starters.body')}</p>
+            <ul className="onb-starters">
+              {STARTERS.map((s) => (
+                <li key={s.key}>
+                  <label>
+                    <input type="checkbox" checked={picked.has(s.key)} onChange={() => setPicked((prev) => flip(prev, s.key))} />
+                    <span>
+                      {s[lang].title}
+                      <small>{weekdayName(lang, s.weekday)} · {t(`recipes.device.${s.device}`)}</small>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p>
+              {t('onboarding.starters.more')} <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>
+            </p>
+          </>
+        )}
       </div>
       <footer className="onb-foot">
         {step === 1 && (
           <button type="button" className="btn btn-quiet" onClick={() => setScanning(true)}>{t('onboarding.pantry.scan')}</button>
         )}
-        <button type="button" className="btn" onClick={() => (step === 1 ? void nextPantry() : next())}>
+        <button type="button" className="btn" onClick={() => (step === 1 ? void nextPantry() : step === 3 ? void nextStarters() : next())}>
           {step === TOTAL - 1 ? t('onboarding.done') : t('onboarding.next')}
         </button>
       </footer>

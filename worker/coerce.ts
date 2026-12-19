@@ -1,6 +1,6 @@
 // Defensive coercion of model output. Never trust the model: coerce or drop bad fields.
 import type { ImportedRecipe, LinkResult, RecipeTags, ScanFind } from '../src/api/contract'
-import type { Effort } from '../src/db/types'
+import { DEVICES, type Effort } from '../src/db/types'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -47,6 +47,10 @@ export function coerceTags(v: unknown): RecipeTags {
   if (cuisine) tags.cuisine = cuisine
   const effort = str(o.effort, 10)?.toLowerCase()
   if (effort && (EFFORTS as readonly string[]).includes(effort)) tags.effort = effort as Effort
+  // "air fryer", "air-fryer" and "airFryer" are one device.
+  const key = str(o.device, 20)?.toLowerCase().replace(/[\s_-]/g, '')
+  const device = DEVICES.find((d) => d.toLowerCase() === key)
+  if (device) tags.device = device
   return tags
 }
 

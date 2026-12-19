@@ -1,30 +1,34 @@
-// Journey 1: first run. Onboarding steps, then an empty Week tab with the tray up and the drag hint.
+// Journey 1: first run. Onboarding steps with the starter recipes, then the Week tab with the week filled.
 import { expect, test } from './fixtures'
 
-test('onboarding leads to an empty board with the tray open and the drag hint', async ({ page }) => {
+test('onboarding seeds the staples and the starter recipes, and the week is filled', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByText('Step 1 of 3')).toBeVisible()
+  await expect(page.getByText('Step 1 of 4')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Welcome to Meal Chaser' })).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
 
-  await expect(page.getByText('Step 2 of 3')).toBeVisible()
+  await expect(page.getByText('Step 2 of 4')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What do you keep at home?' })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Salt' })).toBeChecked()
   await page.getByRole('checkbox', { name: 'Salt' }).uncheck()
   await page.getByRole('button', { name: 'Next' }).click()
 
-  await expect(page.getByText('Step 3 of 3')).toBeVisible()
+  await expect(page.getByText('Step 3 of 4')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'How long do you cook?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  await expect(page.getByText('Step 4 of 4')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your first week' })).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(7)
+  await expect(page.getByRole('link', { name: 'BBC Good Food' })).toHaveAttribute('href', /bbcgoodfood\.com/)
+  await page.getByRole('checkbox', { name: /^Sausage and potato tray bake/ }).uncheck()
   await page.getByRole('button', { name: 'Start planning' }).click()
 
-  // Week tab, empty board
-  await expect(page.getByText('Drag a favourite onto a day.')).toBeVisible()
+  // Week tab: the six ticked starters sit on their days, Friday stays free.
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Week' })).toHaveAttribute('aria-current', 'page')
-  const tray = page.getByRole('region', { name: 'Favourites' })
-  await expect(tray.getByRole('button', { name: /^Favourites/ })).toHaveAttribute('aria-expanded', 'true')
-  await expect(tray.getByText('No favourites yet')).toBeVisible()
-  await expect(page.getByRole('group', { name: /^Monday\b.*Free day/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: /^Monday\b.*Chickpea and spinach curry/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: /^Friday\b.*Free day/ })).toBeVisible()
 
   // The pantry carries the staples that stayed ticked, not the one that was unticked.
   await page.getByRole('navigation').getByRole('button', { name: 'Pantry' }).click()

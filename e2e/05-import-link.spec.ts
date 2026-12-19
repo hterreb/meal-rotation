@@ -44,3 +44,16 @@ test('a failing import explains itself and offers typing it in', async ({ page, 
   await sheet.getByRole('button', { name: 'Type it in instead' }).click()
   await expect(page.getByRole('dialog', { name: 'Check the recipe' })).toBeVisible()
 })
+
+test('a copied link is offered as "From this link" and imports in one tap', async ({ page, api, openSeeded, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openSeeded({ recipes: [], suggestionsOn: false })
+  await page.evaluate(() => navigator.clipboard.writeText('Look: https://example.test/pad-thai'))
+  await page.getByRole('navigation').getByRole('button', { name: 'Recipes' }).click()
+  await page.getByRole('button', { name: 'Add recipe' }).click()
+  await page.getByRole('button', { name: /^From this link/ }).click()
+
+  await expect(page.getByRole('dialog', { name: 'Check the recipe' }).getByLabel('Title')).toHaveValue('Mocked Pad Thai')
+  const [call] = api.callsTo('/api/import/url')
+  expect(call.body).toMatchObject({ url: 'https://example.test/pad-thai' })
+})

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
-import type { Recipe } from '../../db/types'
+import { seedStarters } from '../../db/recipes'
+import { DEVICES, type Recipe } from '../../db/types'
+import { STARTERS } from '../../domain/starters'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
@@ -11,17 +13,27 @@ import { emptyDraft, type RecipeDraft } from './draft'
 import { ImportLinkSheet, ImportPictureSheet } from './ImportSheets'
 import { RecipeDetail } from './RecipeDetail'
 import { ReviewScreen } from './ReviewScreen'
-import { clearSharedUrl, consumeSharedUrl } from './share'
+import { clearSharedUrl, consumeSharedUrl, firstUrl } from './share'
+import { RECIPE_SOURCES } from './sources'
 import { icons, Sheet } from './ui'
 import './recipes.css'
 
 type View =
   | { kind: 'none' }
-  | { kind: 'add' }
+  | { kind: 'add'; clip?: string }
+  | { kind: 'ideas' }
   | { kind: 'link'; url?: string }
   | { kind: 'pictures' }
   | { kind: 'review'; draft: RecipeDraft }
   | { kind: 'detail'; id: string }
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
 
 function RecipeCard({ recipe, match, onOpen }: { recipe: Recipe; match?: { have: number; total: number }; onOpen: () => void }) {
   return (
@@ -38,7 +50,7 @@ function RecipeCard({ recipe, match, onOpen }: { recipe: Recipe; match?: { have:
 }
 
 export function RecipesTab() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const recipes = useLiveQuery(() => db.recipes.orderBy('title').toArray(), [])
   const lines = useLiveQuery(() => db.ingredientLines.toArray(), [])
   const inStock = useLiveQuery(async () => new Set((await db.pantryItems.where('state').equals('in stock').toArray()).map((p) => p.itemId)), [])
@@ -56,20 +68,49 @@ export function RecipesTab() {
     clearSharedUrl()
     setView({ kind: 'review', draft })
   }
+  // A copied link becomes "From this link". Read inside the tap: iOS then shows its Paste button, Chrome asks once.
+  // A refused or empty read keeps the plain "From a link".
+  const openAdd = () => {
+    setView({ kind: 'add' })
+    if (typeof navigator.clipboard?.readText !== 'function') return
+    navigator.clipboard.readText().then(
+      (text) => {
+        const clip = firstUrl(text)
+        // A link that is already in the library is not offered again.
+        if (clip && !recipes?.some((r) => r.sourceUrl === clip)) setView((v) => (v.kind === 'add' ? { kind: 'add', clip } : v))
+      },
+      () => undefined,
+    )
+  }
+  const [seeding, setSeeding] = useState(false)
+  const addStarters = async () => {
+    setSeeding(true)
+    try {
+      await seedStarters(STARTERS.map((s) => s.key), lang)
+    } finally {
+      setSeeding(false)
+    }
+  }
+  const source = RECIPE_SOURCES[lang]
 
   return (
     <>
       <AppHeader
         title={t('recipes.title')}
         action={
-          <button type="button" className="r-btn r-btn--sm" onClick={() => setView({ kind: 'add' })}>
+          <button type="button" className="r-btn r-btn--sm" onClick={openAdd}>
             {icons.plus}
             <span>{t('recipes.add')}</span>
           </button>
         }
       />
 
-      {recipes && recipes.length === 0 ? <EmptyState message={t('recipes.empty')} /> : null}
+      {recipes && recipes.length === 0 ? (
+        <>
+          <EmptyState message={t('recipes.empty')} />
+          <button type="button" className="r-btn r-btn--block" disabled={seeding} onClick={() => void addStarters()}>{t('recipes.starters.add')}</button>
+        </>
+      ) : null}
       <ul className="r-grid">
         {(recipes ?? []).map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
       </ul>
@@ -77,10 +118,33 @@ export function RecipesTab() {
       {view.kind === 'add' ? (
         <Sheet title={t('recipes.add')} onClose={close} compact>
           <ul className="r-choices">
-            <li><button type="button" className="r-choice" onClick={() => setView({ kind: 'link' })}>{icons.link}<span>{t('recipes.add.link')}</span></button></li>
+            <li>
+              {view.clip ? (
+                <button type="button" className="r-choice" onClick={() => setView({ kind: 'link', url: view.clip })}>
+                  {icons.link}
+                  <span>{t('recipes.add.thisLink')}<small className="r-choice-sub">{hostOf(view.clip)}</small></span>
+                </button>
+              ) : (
+                <button type="button" className="r-choice" onClick={() => setView({ kind: 'link' })}>{icons.link}<span>{t('recipes.add.link')}</span></button>
+              )}
+            </li>
             <li><button type="button" className="r-choice" onClick={() => setView({ kind: 'pictures' })}>{icons.camera}<span>{t('recipes.add.picture')}</span></button></li>
             <li><button type="button" className="r-choice" onClick={typeIt}>{icons.pencil}<span>{t('recipes.add.type')}</span></button></li>
+            <li><button type="button" className="r-choice" onClick={() => setView({ kind: 'ideas' })}>{icons.search}<span>{t('recipes.add.ideas')}</span></button></li>
           </ul>
+        </Sheet>
+      ) : null}
+      {view.kind === 'ideas' ? (
+        <Sheet title={t('recipes.ideas.title')} onClose={close}>
+          <h3 className="r-section">{t('recipes.ideas.pick', { name: source.name })}</h3>
+          <a className="r-btn r-btn--block" href={source.url} target="_blank" rel="noopener noreferrer">{t('recipes.ideas.open', { name: source.name })}</a>
+          <h3 className="r-section">{t('recipes.ideas.byDevice')}</h3>
+          <ul className="r-ideas">
+            {DEVICES.map((d) => (
+              <li key={d}><a className="r-link" href={source.byDevice[d]} target="_blank" rel="noopener noreferrer">{t(`recipes.device.${d}`)}</a></li>
+            ))}
+          </ul>
+          <p className="r-note">{t('recipes.ideas.hint')}</p>
         </Sheet>
       ) : null}
       {view.kind === 'link' ? <ImportLinkSheet initialUrl={view.url} onClose={close} onDraft={draftToReview} onTypeIt={typeIt} /> : null}

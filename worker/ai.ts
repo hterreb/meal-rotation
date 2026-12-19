@@ -1,6 +1,7 @@
 // Workers AI calls. One model for everything (tested: see README of the task report): Mistral Small 3.1 24B, text + vision, JSON schema output.
 import type { Lang, LinkResult, ScanFind, ImportedRecipe, RecipeTags } from '../src/api/contract'
 import { CATALOG } from '../src/domain/catalog'
+import { DEVICES } from '../src/db/types'
 import { matchIngredient } from '../src/domain/match'
 import type { Env } from './env'
 import { fail } from './http'
@@ -60,6 +61,7 @@ const tagsSchema = {
     mainIngredient: { type: 'string' },
     cuisine: { type: 'string' },
     effort: { type: 'string', enum: ['quick', 'normal', 'slow'] },
+    device: { type: 'string', enum: DEVICES },
   },
 }
 const recipeProps = {
@@ -72,7 +74,7 @@ const recipeProps = {
 }
 
 const TAG_RULES =
-  'tags: dishType (e.g. soup, pasta, salad, curry, bake), mainIngredient (one main food), cuisine (e.g. italian), effort (quick = up to 30 min, normal = up to 60 min, slow = longer).'
+  'tags: dishType (e.g. soup, pasta, salad, curry, bake), mainIngredient (one main food), cuisine (e.g. italian), effort (quick = up to 30 min, normal = up to 60 min, slow = longer), device (the main appliance: stove, oven, airFryer, slowCooker, pressureCooker, grill or noCook).'
 
 export async function aiTags(env: Env, title: string, ingredients: string[], lang: Lang): Promise<RecipeTags> {
   const data = await runJson(

@@ -1,6 +1,9 @@
 // Android Web Share Target: the manifest sends title, text and url as query parameters on start.
 const URL_RE = /https?:\/\/[^\s"<>]+/i
 
+/** First http(s) link in a text, such as the clipboard; undefined when none. */
+export const firstUrl = (text: string): string | undefined => text.match(URL_RE)?.[0]
+
 /** First http(s) link among the share, url and text parameters; undefined when none. */
 export function sharedUrl(search: string): string | undefined {
   const p = new URLSearchParams(search)

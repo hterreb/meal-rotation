@@ -177,6 +177,9 @@ describe('output coercion', () => {
   })
   it('tags and confidence helpers', () => {
     expect(coerceTags({ effort: 'quick', dishType: 5 })).toEqual({ effort: 'quick', dishType: '5' })
+    expect(coerceTags({ device: 'Air fryer' })).toEqual({ device: 'airFryer' })
+    expect(coerceTags({ device: 'slow-cooker' })).toEqual({ device: 'slowCooker' })
+    expect(coerceTags({ device: 'microwave' })).toEqual({})
     expect(confidence('x')).toBe(0)
     expect(heuristicTags(20)).toEqual({ effort: 'quick' })
     expect(heuristicTags(90)).toEqual({ effort: 'slow' })

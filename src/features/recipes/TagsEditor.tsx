@@ -1,9 +1,9 @@
-import type { Effort, RecipeTags } from '../../db/types'
+import { DEVICES, type Device, type Effort, type RecipeTags } from '../../db/types'
 import { useT } from '../../i18n'
 
 const EFFORTS: Effort[] = ['quick', 'normal', 'slow']
 
-/** Smart tags: three free-text tags and the effort. Used in review and in the detail sheet. */
+/** Smart tags: three free-text tags, the effort and the appliance. Used in review and in the detail sheet. */
 export function TagsEditor({ tags, onChange }: { tags: RecipeTags; onChange: (tags: RecipeTags) => void }) {
   const { t } = useT()
   const text = (k: 'dishType' | 'mainIngredient' | 'cuisine', label: string) => (
@@ -24,6 +24,13 @@ export function TagsEditor({ tags, onChange }: { tags: RecipeTags; onChange: (ta
           ))}
         </div>
       </div>
+      <label className="r-field">
+        <span className="r-label">{t('recipes.tag.device')}</span>
+        <select className="r-input" value={tags.device ?? ''} onChange={(e) => onChange({ ...tags, device: (e.target.value || undefined) as Device | undefined })}>
+          <option value="">{t('recipes.device.none')}</option>
+          {DEVICES.map((d) => <option key={d} value={d}>{t(`recipes.device.${d}`)}</option>)}
+        </select>
+      </label>
       {text('dishType', t('recipes.tag.dishType'))}
       {text('mainIngredient', t('recipes.tag.mainIngredient'))}
       {text('cuisine', t('recipes.tag.cuisine'))}

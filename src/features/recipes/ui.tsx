@@ -21,6 +21,7 @@ export const icons = {
   trash: svg(<><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></>),
   send: svg(<><path d="M4 12l16-8-6 16-2.5-6.5z" /></>),
   close: svg(<path d="M6 6l12 12M18 6L6 18" />),
+  search: svg(<><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>),
 }
 
 export const WEEKDAY_COLOR: Record<Weekday, string> = {

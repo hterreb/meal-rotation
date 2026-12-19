@@ -41,7 +41,9 @@ Meal Chaser is a lightweight app that pins your favourite recipes to weekdays, s
 | Drag-and-drop recipe cards | Cards are dragged from a favourites tray onto days, between days and into a new order | MVP |
 | Pantry | Tracks what is at home as in stock or out | MVP |
 | Pantry photo scan | Turns photos of shelves, cupboards or the fridge into pantry items | MVP |
-| Smart tags | AI labels each recipe at import with dish type, main ingredient, cuisine and effort | MVP |
+| Smart tags | AI labels each recipe at import with dish type, main ingredient, cuisine, effort and appliance | MVP |
+| Starter recipes | Onboarding offers seven ready dinners, one for each weekday, so the first week is planned at once | MVP |
+| Recipe ideas | Links to one recommended recipe site per language, with a collection page for each appliance | MVP |
 | Day and recipe suggestions | Suggests the best-fitting weekday for a recipe and the best-fitting recipes for a free day, each with a reason | MVP |
 | Fill my week | Fills every free day in one tap | MVP |
 | Pantry match | Shows how much of each recipe is already at home | MVP |
@@ -111,6 +113,7 @@ Both import paths end on the same review screen, where every field can be correc
 **From a URL**
 
 - Entry points: paste a link in the app, or share a page to the app from the browser. Sharing into a web app works on Android only. On iOS the user pastes the link.
+- When Add recipe opens with a link on the clipboard, the first choice reads “From this link” with the site name, and one tap imports it. The browser may ask for clipboard access (iOS shows its Paste button). A refused read, or a link already in the library, keeps “From a link”.
 - The app reads the page’s schema.org Recipe data (JSON-LD or microdata) first and falls back to AI extraction of the page text when none exists.
 - Captured fields: title, picture, servings, ingredients, steps, total time and the source link.
 
@@ -126,6 +129,12 @@ Both import paths end on the same review screen, where every field can be correc
 - A line that cannot be parsed is kept as raw text, never dropped.
 - Changing servings on the review screen scales the amounts.
 - Imported recipes are stored for personal use with their source link.
+
+**Starter recipes and recipe ideas**
+
+- The last onboarding step lists seven starter dinners in the app language, one for each weekday, sized to the default time budgets and spread over stove, oven, air fryer and slow cooker. All are ticked; the user unticks what they do not want. The ticked ones are saved and put on their weekday in the rotation. Skip saves none; an empty Recipes tab offers them later.
+- Every starter ingredient links to a catalog item on the device, so the shopping list works without an AI call.
+- Add recipe offers “Find recipe ideas”: one recommended site per language (BBC Good Food in English, Chefkoch in German), both with schema.org recipe data, and a collection page for each appliance.
 
 **Acceptance (starting targets):** 85% of URL imports and 70% of picture imports save with no edits to the ingredient list; median processing time under 10 seconds.
 
@@ -182,7 +191,7 @@ The app suggests which recipe fits which day and shows how much of each recipe i
 
 | Feature | Where | What it does |
 | --- | --- | --- |
-| Smart tags | Recipe card and detail screen | Labels each recipe at import with dish type, main ingredient, cuisine and effort (quick, normal, slow). Tags can be edited. |
+| Smart tags | Recipe card and detail screen | Labels each recipe at import with dish type, main ingredient, cuisine, effort (quick, normal, slow) and appliance (stove, oven, air fryer, slow cooker, pressure cooker, grill, no cooking). Tags can be edited. |
 | Suggested day | Save confirmation; board during a drag | Names the weekday a recipe fits best, with one reason. While a card is dragged, the best-fitting day carries a small star. |
 | Suggested recipe | Free days in This week; top of the tray | Puts a ghost card on each free day and marks the three best fits in the tray. A tap accepts; dropping any other card overrides. |
 | Fill my week | Week tab, when a day is free | Fills every free day in one tap. Cards the user placed are never moved, and Undo all restores the board. |
@@ -283,7 +292,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 
 | Object | Purpose | Key fields |
 | --- | --- | --- |
-| Recipe | A saved favourite | title, image, servings, steps, totalTime, sourceUrl, sourceType (url, picture, manual), tags (dishType, mainIngredient, cuisine, effort) |
+| Recipe | A saved favourite | title, image, servings, steps, totalTime, sourceUrl, sourceType (url, picture, manual), tags (dishType, mainIngredient, cuisine, effort, device) |
 | IngredientLine | One ingredient of a recipe | recipeId, rawText (always kept), quantity, unit, itemId, matchConfidence, note |
 | Item | Canonical grocery item shared by ingredients, pantry and list | name, aisle, synonyms |
 | RotationSlot | One weekday’s ordered favourites | weekday, recipeIds, pointer to the next recipe |

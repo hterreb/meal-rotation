@@ -180,6 +180,7 @@ export function toRecipe(draft: RecipeDraft, id: string): Recipe {
     if (v) tags[k] = v
   }
   if (draft.tags.effort) tags.effort = draft.tags.effort
+  if (draft.tags.device) tags.device = draft.tags.device
   const r: Recipe = { id, title: draft.title.trim(), steps: splitSteps(draft.steps), sourceType: draft.sourceType, tags }
   if (draft.image) r.image = draft.image
   if (servings) r.servings = servings

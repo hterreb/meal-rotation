@@ -10,6 +10,9 @@ export const onboardingEn = {
   'onboarding.pantry.scan': 'Scan my shelves instead',
   'onboarding.budget.title': 'How long do you cook?',
   'onboarding.budget.body': 'Tap a day to switch between quick, normal and slow.',
+  'onboarding.starters.title': 'Your first week',
+  'onboarding.starters.body': 'Seven easy dinners, one for each day. Untick what you don’t fancy. You can change everything later.',
+  'onboarding.starters.more': 'More ideas:',
 } as const
 
 export const onboardingDe = {
@@ -24,4 +27,7 @@ export const onboardingDe = {
   'onboarding.pantry.scan': 'Lieber meine Regale scannen',
   'onboarding.budget.title': 'Wie lange kochst du?',
   'onboarding.budget.body': 'Tipp auf einen Tag, um zwischen schnell, normal und gemütlich zu wechseln.',
+  'onboarding.starters.title': 'Deine erste Woche',
+  'onboarding.starters.body': 'Sieben einfache Abendessen, eins für jeden Tag. Nimm den Haken raus bei allem, worauf du keine Lust hast. Du kannst alles später ändern.',
+  'onboarding.starters.more': 'Mehr Ideen:',
 } as const

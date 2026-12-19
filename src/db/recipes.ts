@@ -1,8 +1,11 @@
 // Recipe persistence: a recipe and its IngredientLines are written together, and deleting a recipe
 // also removes it from the rotation and from the plans that are still ahead.
 import { db } from './db'
+import { linkLine, loadOverrides } from './links'
 import { placeInCurrentWeek } from './week'
 import { addRecipe, addDays, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
+import { parseIngredientLine } from '../domain/ingredients'
+import { STARTERS } from '../domain/starters'
 import type { IngredientLine, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
 
 /** Insert or replace a recipe and all its lines in one transaction. */
@@ -64,5 +67,41 @@ export async function setRecipeOnWeekday(recipeId: string, weekday: Weekday, on:
     const slot = next.find((s) => s.weekday === weekday)
     if (slot) await db.rotationSlots.put(slot)
     if (on) await placeInCurrentWeek(recipeId, weekday)
+  })
+}
+
+/** Save the picked starter recipes in one language and put each on its weekday (onboarding, empty library). */
+export async function seedStarters(keys: readonly string[], lang: 'en' | 'de'): Promise<void> {
+  const overrides = await loadOverrides()
+  await db.transaction('rw', [db.recipes, db.ingredientLines, db.rotationSlots, db.weekPlans], async () => {
+    for (const s of STARTERS.filter((x) => keys.includes(x.key))) {
+      const text = s[lang]
+      const id = crypto.randomUUID()
+      const recipe: Recipe = {
+        id,
+        title: text.title,
+        servings: s.servings,
+        totalTime: s.totalTime,
+        steps: text.steps,
+        sourceType: 'manual',
+        tags: { dishType: text.dishType, mainIngredient: text.mainIngredient, cuisine: text.cuisine, effort: s.effort, device: s.device },
+      }
+      // Same local matching as a typed recipe (save.ts), without the AI pass: every starter line is in the catalog.
+      const lines = text.ingredients.map((raw, i) => {
+        const p = parseIngredientLine(raw)
+        const m = linkLine(p.item, { unit: p.unit, note: p.note }, overrides)
+        const line: IngredientLine = { id: `${id}-${String(i).padStart(3, '0')}`, recipeId: id, rawText: raw, itemText: p.item }
+        if (p.quantity !== undefined) line.quantity = p.quantity
+        if (p.unit) line.unit = p.unit
+        if (p.note) line.note = p.note
+        if (m.itemId) {
+          line.itemId = m.itemId
+          line.matchConfidence = m.confidence
+        }
+        return line
+      })
+      await saveRecipe(recipe, lines)
+      await setRecipeOnWeekday(id, s.weekday, true)
+    }
   })
 }

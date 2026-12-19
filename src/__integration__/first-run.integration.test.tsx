@@ -1,5 +1,5 @@
-// First run: onboarding, staples seeded into the pantry, Week tab with the tray hint.
-import { screen, within } from '@testing-library/react'
+// First run: onboarding, staples seeded into the pantry, starter recipes on the rotation, Week tab with the tray hint.
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { db } from '../db/db'
 import { renderApp, tab } from './helpers'
@@ -8,7 +8,7 @@ describe('first run', () => {
   it('walks through onboarding, seeds the ticked staples and lands on an empty Week board', async () => {
     const { user } = renderApp()
 
-    expect(await screen.findByText('Step 1 of 3')).toBeTruthy()
+    expect(await screen.findByText('Step 1 of 4')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(await screen.findByRole('heading', { name: 'What do you keep at home?' })).toBeTruthy()
@@ -18,14 +18,25 @@ describe('first run', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(await screen.findByRole('heading', { name: 'How long do you cook?' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    // Starter recipes: all seven ticked; untick Friday's tray bake.
+    expect(await screen.findByRole('heading', { name: 'Your first week' })).toBeTruthy()
+    const traybake = screen.getByRole('checkbox', { name: /^Sausage and potato tray bake/ }) as HTMLInputElement
+    expect(traybake.checked).toBe(true)
+    await user.click(traybake)
     await user.click(screen.getByRole('button', { name: 'Start planning' }))
 
-    // Week tab with the tray hint
-    expect(await screen.findByText('Drag a favourite onto a day.')).toBeTruthy()
+    // Week tab: Monday has its starter, Friday stays free.
+    expect(await screen.findByRole('group', { name: /^Monday\b.*Chickpea and spinach curry/ })).toBeTruthy()
     expect(tab('Week').getAttribute('aria-current')).toBe('page')
-    const tray = screen.getByRole('region', { name: 'Favourites' })
-    expect(await within(tray).findByText(/No favourites yet/)).toBeTruthy()
-    expect(screen.getByRole('group', { name: /^Monday\b.*Free day/ })).toBeTruthy()
+    expect(screen.getByRole('group', { name: /^Friday\b.*Free day/ })).toBeTruthy()
+    const recipes = await db.recipes.toArray()
+    expect(recipes.map((r) => r.title).sort()).toHaveLength(6)
+    expect(recipes.find((r) => r.title === 'Air-fryer lemon salmon with couscous')?.tags).toMatchObject({ device: 'airFryer', effort: 'quick' })
+    const slots = await db.rotationSlots.toArray()
+    expect(slots.filter((s) => s.recipeIds.length).map((s) => s.weekday).sort()).toEqual([1, 2, 3, 4, 6, 7])
+    expect((await db.ingredientLines.toArray()).every((l) => l.itemId)).toBe(true)
 
     // The DB holds the staples that stayed ticked, not the unticked one.
     const rows = await db.pantryItems.toArray()

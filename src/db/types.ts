@@ -8,11 +8,16 @@ export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
 export type SourceType = 'url' | 'picture' | 'manual'
 export type Effort = 'quick' | 'normal' | 'slow'
 
+/** The main appliance a recipe is cooked with. */
+export const DEVICES = ['stove', 'oven', 'airFryer', 'slowCooker', 'pressureCooker', 'grill', 'noCook'] as const
+export type Device = (typeof DEVICES)[number]
+
 export interface RecipeTags {
   dishType?: string
   mainIngredient?: string
   cuisine?: string
   effort?: Effort
+  device?: Device
 }
 
 export interface Recipe {

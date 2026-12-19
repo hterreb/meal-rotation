@@ -40,6 +40,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
   const setTags = (tags: RecipeTags) => {
     const clean = { ...tags }
     if (!clean.effort) delete clean.effort
+    if (!clean.device) delete clean.device
     void db.recipes.update(recipe.id, { tags: clean } as Partial<Recipe>)
   }
 
@@ -67,6 +68,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
       <p className="r-meta">
         {recipe.totalTime ? <span>{t('recipes.minutes', { n: recipe.totalTime })}</span> : null}
         <span className={`r-tag r-tag--${effort}`}>{effortText}</span>
+        {recipe.tags.device ? <span>{t(`recipes.device.${recipe.tags.device}`)}</span> : null}
       </p>
 
       <h3 className="r-section" id="r-days">{t('recipes.days')}</h3>
