@@ -43,6 +43,12 @@ describe('scoring factors', () => {
     const slow = bestDayForRecipe(input({ recipes: [recipe('s', 'slow')], dayProfiles: busy }), 's')!
     expect(slow.weekday).not.toBe(3)
   })
+  it('lets a slow-cooker recipe fit a busy day, with a hands-off reason', () => {
+    const chili = recipe('c', 'slow', { device: 'slowCooker' })
+    const s = bestDayForRecipe(input({ recipes: [chili], dayProfiles: busy }), 'c')!
+    expect(s.weekday).toBe(3)
+    expect(s.reason).toEqual({ key: 'reason.handsOffBusyDay', params: { weekday: 3 } })
+  })
   it('avoids the same main ingredient on a neighbouring day', () => {
     const plan = emptyPlan()
     plan.days[3] = { weekday: 4, recipeId: 'chicken1', status: 'planned' }

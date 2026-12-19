@@ -30,6 +30,16 @@ test('onboarding seeds the staples and the starter recipes, and the week is fill
   await expect(page.getByRole('group', { name: /^Monday\b.*Chickpea and spinach curry/ })).toBeVisible()
   await expect(page.getByRole('group', { name: /^Friday\b.*Free day/ })).toBeVisible()
 
+  // Recipes tab: the appliance filter narrows the grid to the air-fryer salmon.
+  await page.getByRole('navigation').getByRole('button', { name: 'Recipes' }).click()
+  const filter = page.getByRole('group', { name: 'Appliance' })
+  await filter.getByRole('button', { name: 'Air fryer' }).click()
+  await expect(filter.getByRole('button', { name: 'Air fryer' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.r-card')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /Air-fryer lemon salmon/ })).toBeVisible()
+  await filter.getByRole('button', { name: 'All' }).click()
+  await expect(page.locator('.r-card')).toHaveCount(6)
+
   // The pantry carries the staples that stayed ticked, not the one that was unticked.
   await page.getByRole('navigation').getByRole('button', { name: 'Pantry' }).click()
   await expect(page.getByRole('switch', { name: /^Olive oil: In stock/ })).toBeVisible()

@@ -22,6 +22,7 @@ export type Factor = keyof typeof WEIGHTS
 /** Every i18n key a suggestion reason can carry. */
 export const REASON_KEYS = [
   'reason.quickForBusyDay', // params: { weekday }
+  'reason.handsOffBusyDay', // params: { weekday } (slow cooker on a busy day)
   'reason.fitsTimeBudget', // params: { weekday }
   'reason.mostlyAtHome', // params: { have, total }
   'reason.usesUpShared', // params: { itemId, weekday } (weekday of the other planned recipe)
@@ -132,7 +133,11 @@ export function effortOf(r: Recipe): Effort {
   return r.totalTime <= 30 ? 'quick' : r.totalTime >= 60 ? 'slow' : 'normal'
 }
 
+/** A slow cooker cooks unattended: its long total time fits any day, and it helps most on a busy one. */
+const handsOff = (r: Recipe) => r.tags.device === 'slowCooker'
+
 function effortFit(r: Recipe, budget: TimeBudget): number {
+  if (handsOff(r)) return budget === 'quick' ? 1 : 0.9
   const diff = RANK[effortOf(r)] - RANK[budget]
   if (diff > 0) return 1 - 0.5 * diff // too long for the day
   return 1 + 0.1 * diff // easier than needed is fine, slightly less ideal
@@ -224,8 +229,8 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
     sum += WEIGHTS[k] * v
     weights += WEIGHTS[k]
     // The strongest factor adds most to the score above neutral (0.5). Factors that say nothing do not compete:
-    // effort only on a busy day with a quick recipe, variety only when a neighbour exists.
-    if (k === 'effort' && !(budget === 'quick' && effortOf(r) === 'quick')) continue
+    // effort only on a busy day with a quick or hands-off recipe, variety only when a neighbour exists.
+    if (k === 'effort' && !(budget === 'quick' && (effortOf(r) === 'quick' || handsOff(r)))) continue
     if (k === 'variety' && near.length === 0) continue
     if (k === 'time' && time!.days === 0) continue // never cooked: no "not cooked lately" claim
     const contribution = WEIGHTS[k] * (v - 0.5)
@@ -240,7 +245,10 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
   if (bestVal > 0) {
     switch (best) {
       case 'effort':
-        reason = { key: budget === 'quick' && effortOf(r) === 'quick' ? 'reason.quickForBusyDay' : 'reason.fitsTimeBudget', params: { weekday } }
+        reason = {
+          key: budget !== 'quick' ? 'reason.fitsTimeBudget' : handsOff(r) ? 'reason.handsOffBusyDay' : effortOf(r) === 'quick' ? 'reason.quickForBusyDay' : 'reason.fitsTimeBudget',
+          params: { weekday },
+        }
         break
       case 'pantry':
         reason = { key: 'reason.mostlyAtHome', params: { have: pantry.have, total: pantry.total } }

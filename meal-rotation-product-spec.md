@@ -134,6 +134,7 @@ Both import paths end on the same review screen, where every field can be correc
 
 - The last onboarding step lists seven starter dinners in the app language, one for each weekday, sized to the default time budgets and spread over stove, oven, air fryer and slow cooker. All are ticked; the user unticks what they do not want. The ticked ones are saved and put on their weekday in the rotation. Skip saves none; an empty Recipes tab offers them later.
 - Every starter ingredient links to a catalog item on the device, so the shopping list works without an AI call.
+- When the library uses two or more appliances, the Recipes tab shows a filter by appliance above the grid.
 - Add recipe offers “Find recipe ideas”: one recommended site per language (BBC Good Food in English, Chefkoch in German), both with schema.org recipe data, and a collection page for each appliance.
 
 **Acceptance (starting targets):** 85% of URL imports and 70% of picture imports save with no edits to the ingredient list; median processing time under 10 seconds.
@@ -203,7 +204,7 @@ Each recipe gets a fit score for each day, computed on the device from six facto
 
 | Factor | Rewards | Signal |
 | --- | --- | --- |
-| Effort fit | Quick recipes on busy days | Recipe effort against the day’s time budget |
+| Effort fit | Quick recipes on busy days | Recipe effort against the day’s time budget. A slow-cooker recipe cooks unattended: it fits every day and best a busy one |
 | Variety | No repeat of main ingredient or dish type on neighbouring days | Tags of the recipes planned around it |
 | Pantry match | Recipes that need little shopping | Share of ingredients in stock |
 | Shared fresh ingredients | Using up what another planned recipe leaves over | Overlap of perishable items within the week |

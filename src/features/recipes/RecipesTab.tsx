@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { seedStarters } from '../../db/recipes'
-import { DEVICES, type Recipe } from '../../db/types'
+import { DEVICES, type Device, type Recipe } from '../../db/types'
 import { STARTERS } from '../../domain/starters'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
@@ -92,6 +92,11 @@ export function RecipesTab() {
     }
   }
   const source = RECIPE_SOURCES[lang]
+  // Appliance filter: only the appliances the library uses, and only when there are two or more.
+  const [device, setDevice] = useState<Device>()
+  const present = DEVICES.filter((d) => recipes?.some((r) => r.tags.device === d))
+  const active = device && present.includes(device) ? device : undefined
+  const shown = (recipes ?? []).filter((r) => !active || r.tags.device === active)
 
   return (
     <>
@@ -111,8 +116,18 @@ export function RecipesTab() {
           <button type="button" className="r-btn r-btn--block" disabled={seeding} onClick={() => void addStarters()}>{t('recipes.starters.add')}</button>
         </>
       ) : null}
+      {present.length > 1 ? (
+        <div className="r-seg r-filter" role="group" aria-label={t('recipes.tag.device')}>
+          <button type="button" aria-pressed={!active} className={active ? '' : 'is-on'} onClick={() => setDevice(undefined)}>{t('recipes.filter.all')}</button>
+          {present.map((d) => (
+            <button key={d} type="button" aria-pressed={active === d} className={active === d ? 'is-on' : ''} onClick={() => setDevice(active === d ? undefined : d)}>
+              {t(`recipes.device.${d}`)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <ul className="r-grid">
-        {(recipes ?? []).map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
+        {shown.map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
       </ul>
 
       {view.kind === 'add' ? (
