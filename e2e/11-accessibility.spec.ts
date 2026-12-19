@@ -1,4 +1,4 @@
-// Journey 11: axe-core finds no WCAG 2.2 A/AA violations on onboarding and on the four tabs, in light and dark mode.
+// Journey 11: axe-core finds no WCAG 2.2 A/AA violations on onboarding and on the five tabs, in light and dark mode.
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { BOARD_SEED, dayCard, expect, test } from './fixtures'
@@ -21,7 +21,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page)
     })
 
-    for (const tab of ['Week', 'Recipes', 'Pantry', 'List']) {
+    for (const tab of ['Week', 'Recipes', 'Pantry', 'Leftovers', 'List']) {
       test(`${tab} tab`, async ({ page, openSeeded }) => {
         await openSeeded(BOARD_SEED)
         await page.getByRole('navigation').getByRole('button', { name: tab }).click()
@@ -38,12 +38,15 @@ test('text follows the text-size setting up to 200%', async ({ page, openSeeded 
     recipes: [{ title: long, time: 50, effort: 'normal', servings: 4, days: [1], lines: [['salt', 'salt']] }, ...(BOARD_SEED.recipes ?? []).slice(1)],
   })
   await page.addStyleTag({ content: 'html { font-size: 212.5% !important }' })
-  for (const tab of ['Week', 'Recipes', 'Pantry', 'List']) {
+  for (const tab of ['Week', 'Recipes', 'Pantry', 'Leftovers', 'List']) {
     await page.getByRole('navigation').getByRole('button', { name: tab }).click()
     const size = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize))
     expect(size, `${tab} body text`).toBeCloseTo(34, 0)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(overflow, `${tab} horizontal scroll`).toBeLessThanOrEqual(0)
+    // All five tab buttons sit inside the viewport and no label is cut off.
+    const fit = await page.locator('nav.tabs .tab').evaluateAll((els) => els.every((el) => { const r = el.getBoundingClientRect(); const s = el.querySelector('span')!; return r.left >= 0 && r.right <= innerWidth + 0.5 && s.scrollWidth <= r.width + 0.5 }))
+    expect(fit, `${tab} tab bar fits`).toBe(true)
   }
   // List (still open): the pinned footer holds Send to Bring! only, so it leaves the list readable.
   const footer = await page.locator('.ls-actions').evaluate((el) => el.getBoundingClientRect().height / innerHeight)

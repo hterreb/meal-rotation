@@ -11,8 +11,7 @@ const SEED = {
 
 const nav = (page: Page, tab: string) => page.getByRole('navigation').getByRole('button', { name: tab })
 const leftoversView = async (page: Page) => {
-  await nav(page, 'Pantry').click()
-  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Leftovers' }).click()
+  await nav(page, 'Leftovers').click()
 }
 const lasagneRow = (page: Page) => page.getByRole('listitem').filter({ hasText: 'Spinach lasagne' })
 const leftoverTrayCard = (page: Page) => page.getByRole('region', { name: 'Favourites' }).locator('.tray-card-main').filter({ hasText: 'Leftovers' })
@@ -38,6 +37,16 @@ test('cooked tick logs 2 portions; Leftovers view shows Fridge and Eat by Saturd
   await expect(row).toContainText('2 portions')
   await expect(row).toContainText('Fridge')
   await expect(row).toContainText('Eat by Sat')
+})
+
+test('Leftovers is a tab after Pantry; Pantry has no view switch', async ({ page }) => {
+  const tabs = await page.getByRole('navigation').getByRole('button').allInnerTexts()
+  expect(tabs).toEqual(['Week', 'Recipes', 'Pantry', 'Leftovers', 'List'])
+  await nav(page, 'Pantry').click()
+  await expect(page.getByRole('group', { name: 'View' })).toHaveCount(0)
+  await nav(page, 'Leftovers').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Leftovers' })).toBeVisible()
+  await expect(nav(page, 'Leftovers')).toHaveAttribute('aria-current', 'page')
 })
 
 test('tray card menu offers days up to Saturday; planning on Thursday adds nothing to the list', async ({ page }) => {

@@ -104,7 +104,7 @@ The freezer months are stored on the leftover when it goes in; the rice flag is 
 
 One list answers “what should we eat next?”.
 
-- **Where.** The Pantry tab gets a view switch, Pantry and Leftovers. The same leftovers appear as cards at the top of the favourites tray on the Week tab, so they can be dragged onto days.
+- **Where.** Leftovers have a tab of their own, right after Pantry (decided 19 December 2026, §15). The Pantry tab has no view switch. The same leftovers appear as cards at the top of the favourites tray on the Week tab, so they can be dragged onto days.
 - **Order.** Fridge and kitchen leftovers come first, soonest eat-by date first, and the older batch first on a tie. Freezer leftovers follow, oldest first.
 - **Row.** Recipe name, portions left, place, the eat-by date as a weekday (“Eat by Wed”) and the days left.
 - **Actions.** Ate 1, Move to another place, Plan on a day, Throw away.

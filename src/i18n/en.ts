@@ -20,6 +20,7 @@ export const en = {
   'tab.week': 'Week',
   'tab.recipes': 'Recipes',
   'tab.pantry': 'Pantry',
+  'tab.leftovers': 'Leftovers',
   'tab.list': 'List',
   'week.title': 'This week',
   'week.empty': 'Drag a favourite onto a day.',

@@ -16,7 +16,7 @@ English and German. No account. Data stays on the device.
 
 ## Tech stack
 
-- Vite 8, React 19, TypeScript (strict), npm. No router: four tabs in React state.
+- Vite 8, React 19, TypeScript (strict), npm. No router: five tabs in React state.
 - Dexie 4 on IndexedDB. `@dnd-kit` for drag and drop. Plain CSS tokens (light and dark).
 - PWA: `vite-plugin-pwa` (generateSW, registerType `prompt`: an update toast asks before reloading; /api/ and /bring/ are outside the SW).
 - Backend: one Cloudflare Worker (`worker/index.ts`, plain `fetch`) with static assets, through `@cloudflare/vite-plugin` v1 and `wrangler.jsonc`.

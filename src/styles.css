@@ -150,7 +150,7 @@ body {
 .tabs {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   min-height: 64px;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--paper);
@@ -168,6 +168,10 @@ body {
   background: none;
   color: var(--pencil);
   font: var(--type-tab) var(--font-text);
+  /* Five tabs: the label grows with text size but stops at 14px, so "Leftovers" fits a fifth of 375 px at 200%. */
+  font-size: min(calc(12rem / 17), 14px);
+  min-width: 0;
+  padding: 0;
   cursor: pointer;
 }
 

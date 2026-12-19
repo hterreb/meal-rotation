@@ -21,6 +21,7 @@ export const de: Record<TextKey, string> = {
   'tab.week': 'Woche',
   'tab.recipes': 'Rezepte',
   'tab.pantry': 'Vorrat',
+  'tab.leftovers': 'Reste',
   'tab.list': 'Liste',
   'week.title': 'Diese Woche',
   'week.empty': 'Zieh ein Lieblingsgericht auf einen Tag.',

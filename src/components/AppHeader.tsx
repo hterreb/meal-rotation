@@ -4,7 +4,7 @@ import { SettingsButton } from '../features/settings'
 /** App sets this to the function that opens Settings, so every tab header can show the gear. */
 export const OpenSettingsContext = createContext<() => void>(() => {})
 
-/** The one header for all four tabs: title, optional sub line, optional primary action, then the settings gear. */
+/** The one header for all five tabs: title, optional sub line, optional primary action, then the settings gear. */
 export function AppHeader({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
   const openSettings = useContext(OpenSettingsContext)
   return (

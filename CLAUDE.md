@@ -29,7 +29,7 @@
 
 ## Stack
 
-- Vite + React + TypeScript (strict), npm. No router: four tabs in React state; detail screens open as full-screen sheets.
+- Vite + React + TypeScript (strict), npm. No router: five tabs in React state; detail screens open as full-screen sheets.
 - Cloudflare: `@cloudflare/vite-plugin` v1 (reads `wrangler.jsonc`; v2 needs `cloudflare.config.ts`, so keep `^1`). One project: static assets plus `worker/index.ts` (plain `fetch`, no framework). The Worker runs first for `/api/*` and `/bring/*`.
 - PWA: `vite-plugin-pwa` (generateSW, registerType `prompt`: an update toast asks before reloading; /api/ and /bring/ are outside the SW). Icons are in `public/` (made by `scripts/gen-icons.mjs`).
 - Data: IndexedDB through Dexie. Types for spec §10 are in `src/db/types.ts`, the schema in `src/db/db.ts`.

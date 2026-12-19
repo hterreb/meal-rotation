@@ -1,5 +1,6 @@
 export { LogLeftoverSheet, type LogLeftoverSheetProps } from './LogLeftoverSheet'
 export { LeftoverDetail } from './LeftoverDetail'
 export { LeftoversView } from './LeftoversView'
+export { LeftoversTab } from './LeftoversTab'
 export { PlaceTag, PortionStepper } from './parts'
 export { leftoversEn, leftoversDe } from './i18n'

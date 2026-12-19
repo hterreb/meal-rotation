@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 
-export type TabId = 'week' | 'recipes' | 'pantry' | 'list'
+export type TabId = 'week' | 'recipes' | 'pantry' | 'leftovers' | 'list'
 
 // Icons are taken from the design document's tab bar component.
 const svg = (children: ReactNode) => (
@@ -39,6 +39,17 @@ const TABS: { id: TabId; icon: ReactNode }[] = [
       <>
         <rect x="8" y="3" width="8" height="3.5" rx="1" />
         <rect x="6" y="6.5" width="12" height="14" rx="3" />
+      </>,
+    ),
+  },
+  {
+    id: 'leftovers',
+    icon: svg(
+      <>
+        <path d="M4 11h16" />
+        <path d="M5 11a7 7 0 0 0 14 0" />
+        <path d="M9 5.5c0-1 1-1 1-2" />
+        <path d="M14 5.5c0-1 1-1 1-2" />
       </>,
     ),
   },

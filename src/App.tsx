@@ -8,6 +8,7 @@ import { OnboardingGate } from './features/onboarding'
 import { SettingsSheet } from './features/settings'
 import { OpenSettingsContext } from './components/AppHeader'
 import { PantryTab } from './features/pantry'
+import { LeftoversTab } from './features/leftovers'
 import { RecipesTab, hasSharedUrl } from './features/recipes'
 import { WeekTab } from './features/week'
 
@@ -21,7 +22,7 @@ export function App() {
     <OpenSettingsContext.Provider value={() => setSettingsOpen(true)}>
     <div className="app">
       <main className={tab === 'week' ? 'screen screen--board' : 'screen'}>
-        {tab === 'week' ? <WeekTab onShowList={() => setTab('list')} /> : tab === 'list' ? <ListScreen /> : tab === 'recipes' ? <RecipesTab /> : tab === 'pantry' ? <PantryTab /> : (<><AppHeader title={t(`${tab}.title`)} />
+        {tab === 'week' ? <WeekTab onShowList={() => setTab('list')} /> : tab === 'list' ? <ListScreen /> : tab === 'recipes' ? <RecipesTab /> : tab === 'pantry' ? <PantryTab /> : tab === 'leftovers' ? <LeftoversTab /> : (<><AppHeader title={t(`${tab}.title`)} />
         <EmptyState message={t(`${tab}.empty`)} /></>)}
       </main>
       <TabBar active={tab} onChange={setTab} />

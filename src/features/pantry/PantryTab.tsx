@@ -12,7 +12,6 @@ import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
 import { CameraIcon, CheckIcon, PlusIcon } from './icons'
 import { PantryScanSheet } from './PantryScanSheet'
-import { LeftoversView } from '../leftovers'
 import type { PantryState } from '../../db/types'
 import './pantry.css'
 
@@ -90,7 +89,6 @@ export function PantryTab() {
   const rows = useLiveQuery(() => db.pantryItems.toArray(), [])
   const [query, setQuery] = useState('')
   const [scanning, setScanning] = useState(false)
-  const [view, setView] = useState<'pantry' | 'leftovers'>('pantry')
   const online = useOnline()
 
   const stateById = useMemo(() => new Map((rows ?? []).map((r) => [r.itemId, r.state])), [rows])
@@ -116,28 +114,6 @@ export function PantryTab() {
   }
   const aisles = [...groups.keys()].sort((a, b) => aisleOrder(a) - aisleOrder(b))
 
-  const switcher = (
-    <div className="p-view">
-      <div className="seg" role="group" aria-label={t('pantry.view.label')}>
-        {(['pantry', 'leftovers'] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)}>
-            {t(`pantry.view.${v}`)}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-
-  if (view === 'leftovers') {
-    return (
-      <>
-        <AppHeader title={t('pantry.title')} />
-        {switcher}
-        <LeftoversView />
-      </>
-    )
-  }
-
   return (
     <>
       <AppHeader
@@ -149,7 +125,6 @@ export function PantryTab() {
           </button>
         }
       />
-      {switcher}
       {!online && <p className="p-note">{t('pantry.offline')}</p>}
 
       <div className="p-search">
