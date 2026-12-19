@@ -56,5 +56,5 @@ Use Node 24 for every command: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`
 - `npm run preview`: serve the build locally (Worker included)
 - `npm test`: Vitest, one run
 - `npm run typecheck`: `tsc -b`
-- `npm run deploy`: build, then `wrangler deploy` (needs a Cloudflare login)
+- Deploy only through CI: a push to `main` deploys when `check` and `e2e` pass (job `deploy` in `.github/workflows/ci.yml`, GitHub environment `production`: secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, variable `VITE_SENTRY_DSN`). Do not run `npm run deploy` locally: it ships the local working tree, committed or not.
 - Sentry is on: project `ainabler/meal-chaser` (EU, de.sentry.io; IP and data scrubbing on). The public DSN is in `VITE_SENTRY_DSN` in `.env.production` (gitignored, read by `npm run build`; a build without it has Sentry off) and in `SENTRY_DSN` in `wrangler.jsonc` `vars` (Worker). CLI: `npx -y sentry` (local DNS blocks sentry.io; run it with `NODE_OPTIONS="--require <dns-preload>"` that resolves *.sentry.io via 1.1.1.1). Source-map upload is not set up. To add it later: `npm i -D @sentry/vite-plugin`, add `sentryVitePlugin({ org, project, authToken: process.env.SENTRY_AUTH_TOKEN, release: { name: version } })` last in `vite.config.ts` plugins, set `build.sourcemap: 'hidden'`, and keep the auth token in the shell or CI only.
