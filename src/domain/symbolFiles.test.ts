@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest'
 import spec from '../../meal-rotation-pantry-symbols-spec.md?raw'
 import manifestRaw from '../assets/symbols/symbols.json?raw'
 
-// ponytail: flip to true when every catalogue symbol is drawn; then "every ID has a file" is enforced.
-const ALL_DRAWN = false
+const ALL_DRAWN = true
 
 interface Entry { id: string; form: string | null; marks: string[]; draw: string }
 const manifest: Entry[] = JSON.parse(manifestRaw)

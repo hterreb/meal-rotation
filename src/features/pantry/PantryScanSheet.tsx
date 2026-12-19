@@ -118,7 +118,7 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
         <button type="button" className="p-row" role="checkbox" aria-checked={on} onClick={() => toggle(id)}>
           <span className={`p-check ${on ? 'is-on' : 'is-off'}`}>{on ? <CheckIcon /> : null}</span>
           <span className={!on && extra && extra.confidence < SCAN_CONFIDENT ? 'p-row-icon is-unsure' : 'p-row-icon'}>
-            <ItemSymbol itemId={id} name={byId.get(id)?.name ?? id} aisle={byId.get(id)?.aisle} />
+            <ItemSymbol itemId={id} name={byId.get(id)?.name ?? id} />
           </span>
           <span className="p-row-main">
             <span className="p-row-title">{byId.get(id)?.name ?? id}</span>

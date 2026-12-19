@@ -830,7 +830,7 @@ All symbols are drawn for both markets. The app can hide a symbol’s item from 
 3. **Onboarding staples.** The remaining symbols from the list in section 8. The new symbols go live in the app after this batch.
 4. **All other groups** in catalogue order, household included.
 
-Each batch after the pilot is shown on a contact sheet per group and approved before the next starts.
+Batch 2 was shown on a contact sheet and approved. On 20 December 2026 the product owner dropped the per-group approval: the remaining groups are drawn in one parallel run and ship when every script check passes. The drawing agents still render their own contact sheets and apply the neighbour test.
 
 **Delivery**
 
@@ -874,7 +874,7 @@ All decided in the pilot review of 19 December 2026.
 - [x] **Pot form.** The lifted tab read as a straw, so the form has none (§4).
 - [x] **Letter fallback.** One large letter in the text colour, no circle (§2).
 - [x] **Generic items.** Generic app items such as pasta and cheese get rows of their own.
-- [x] **Until a symbol is drawn.** The item keeps its aisle icon.
+- [x] **Until a symbol is drawn.** The item kept its aisle icon. Moot since 20 December 2026: every symbol is drawn and the aisle icons are removed.
 
 ## Sources
 

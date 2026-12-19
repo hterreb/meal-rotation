@@ -41,7 +41,7 @@ function Row({ entry, state, onToggle }: RowProps) {
         <span className={`p-check ${!tracked ? 'is-add' : state === 'in stock' ? 'is-on' : 'is-off'}`}>
           {!tracked ? <PlusIcon /> : state === 'in stock' ? <CheckIcon /> : null}
         </span>
-        <span className="p-row-icon"><ItemSymbol itemId={entry.id} name={entry.name} aisle={entry.aisle} /></span>
+        <span className="p-row-icon"><ItemSymbol itemId={entry.id} name={entry.name} /></span>
         <span className="p-row-main">
           <span className="p-row-title">{entry.name}</span>
         </span>
@@ -64,7 +64,7 @@ function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: bool
         aria-label={t('pantry.row', { name: entry.name, state: t(out ? 'pantry.out' : 'pantry.in') })}
         onClick={onToggle}
       >
-        <span className="p-tile-icon"><ItemSymbol itemId={entry.id} name={entry.name} aisle={entry.aisle} /></span>
+        <span className="p-tile-icon"><ItemSymbol itemId={entry.id} name={entry.name} /></span>
         <span className="p-tile-name">{entry.name}</span>
         {fromScan && <span className="p-tile-sub" aria-hidden="true">{t('pantry.fromScan')}</span>}
         {out ? (
