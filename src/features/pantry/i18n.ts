@@ -47,6 +47,9 @@ export const pantryEn = {
   'pantry.error.image': 'This photo can’t be read. Try a JPEG or PNG.',
   'pantry.error.network': 'No connection. Check your network and try again.',
   'pantry.error.generic': 'The scan didn’t work. Try again, or add items by hand.',
+  'pantry.view.label': 'View',
+  'pantry.view.pantry': 'Pantry',
+  'pantry.view.leftovers': 'Leftovers',
 } as const
 
 export const pantryDe: Record<keyof typeof pantryEn, string> = {
@@ -97,4 +100,7 @@ export const pantryDe: Record<keyof typeof pantryEn, string> = {
   'pantry.error.image': 'Dieses Foto kann nicht gelesen werden. Versuch es mit JPEG oder PNG.',
   'pantry.error.network': 'Keine Verbindung. Prüf dein Netz und versuch es noch mal.',
   'pantry.error.generic': 'Der Scan hat nicht geklappt. Versuch es noch mal oder ergänze von Hand.',
+  'pantry.view.label': 'Ansicht',
+  'pantry.view.pantry': 'Vorrat',
+  'pantry.view.leftovers': 'Reste',
 }

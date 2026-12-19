@@ -3,8 +3,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { getSettings } from './settings'
-import type { CookedBatch, DateKey, Leftover, Place, Weekday, WeekPlan } from './types'
-import { addDays, firstWeekday, toDateKey } from '../domain/rotation'
+import { ensureWeek } from './week'
+import type { CookedBatch, DateKey, Leftover, Place, Recipe, Weekday, WeekPlan } from './types'
+import { addDays, firstWeekday, isoWeekday, toDateKey, weekStartFor } from '../domain/rotation'
 import { canPlanOn, canStore, guidanceEatBy, isRiceDish, moveLeftover, profileFor, userEatBy } from '../domain/leftovers'
 
 const TABLES = [db.leftovers, db.weekPlans]
@@ -20,6 +21,31 @@ export function useLeftovers(): Leftover[] | undefined {
 }
 
 export const getLeftover = (id: string) => db.leftovers.get(id)
+
+/** Live leftover by id, closed ones included. undefined while loading or when missing. */
+export function useLeftover(id: string): Leftover | undefined {
+  return useLiveQuery(() => db.leftovers.get(id), [id])
+}
+
+/** The storage traits of a recipe, as the leftover UI needs them. */
+export type RecipeTraits = Pick<Recipe, 'id' | 'title' | 'freezable' | 'keepsAtRoomTemp' | 'roomTempDays' | 'containsCookedRice'>
+
+/** Live traits of all recipes. undefined while loading. */
+export function useRecipeTraits(): RecipeTraits[] | undefined {
+  return useLiveQuery(async () => (await db.recipes.toArray()).map(({ id, title, freezable, keepsAtRoomTemp, roomTempDays, containsCookedRice }) => ({ id, title, freezable, keepsAtRoomTemp, roomTempDays, containsCookedRice })), [])
+}
+
+/** Live week plan, undefined while loading or when none exists. */
+export function usePlan(weekStart: string): WeekPlan | undefined {
+  return useLiveQuery(() => db.weekPlans.get(weekStart), [weekStart])
+}
+
+/** The guidance eat-by date a log would get (no write). Unset in the freezer. Used to warn before Save. */
+export async function previewEatBy(recipeId: string | undefined, place: Place, cookedOn: DateKey): Promise<DateKey | undefined> {
+  const [settings, recipe] = await Promise.all([getSettings(), recipeId ? db.recipes.get(recipeId) : undefined])
+  const lines = recipeId ? await db.ingredientLines.where('recipeId').equals(recipeId).toArray() : []
+  return guidanceEatBy(place, cookedOn, { rice: isRiceDish(recipe, lines), recipe, profile: profileFor(settings.fridgeDays) }).eatBy
+}
 
 // ---------- log ----------
 
@@ -109,6 +135,11 @@ export async function throwAway(id: string): Promise<void> {
   await db.transaction('rw', TABLES, async () => close(await open(id)))
 }
 
+/** Undo throwAway or ateOne: put the leftover back as it was (a snapshot taken before). Days freed meanwhile stay free. */
+export async function restoreLeftover(snapshot: Leftover): Promise<void> {
+  await db.leftovers.put({ ...snapshot, closedAt: undefined })
+}
+
 /** Clear all past eat-by. Returns how many were cleared. */
 export async function clearPast(today: DateKey): Promise<number> {
   return db.transaction('rw', TABLES, async () => {
@@ -166,6 +197,16 @@ export async function planLeftover(
     if (!canPlanOn(l, addDays(weekStart, (weekday - firstWeekday(locale) + 7) % 7), today)) throw new Error('Too late for this one')
     await db.weekPlans.put(withDay(plan, { weekday, leftoverId, portionsPlanned: portions, status: 'planned' }))
   })
+}
+
+/** Plan a leftover on a calendar date (this week or later). Creates the current week's plan first when it does not exist yet. */
+export async function planLeftoverOnDate(
+  leftoverId: string, date: DateKey, portions: number, today: DateKey = toDateKey(new Date()), locale = defaultLocale(),
+): Promise<void> {
+  const d = new Date(`${date}T00:00:00`)
+  const weekStart = weekStartFor(d, locale)
+  if (weekStart === weekStartFor(new Date(`${today}T00:00:00`), locale)) await ensureWeek(new Date(), locale)
+  await planLeftover(weekStart, isoWeekday(d), leftoverId, portions, today, locale)
 }
 
 export async function unplanLeftover(weekStart: string, weekday: Weekday): Promise<void> {
