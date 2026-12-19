@@ -3,6 +3,7 @@
 export const listEn = {
   'list.shop': 'Shop this week',
   'list.mark.done': 'Mark shop as done',
+  'list.mark.all': 'Mark all as bought',
   'list.done.toast': 'Shop done. What you bought is back in your pantry.',
   'list.send': 'Send to Bring!',
   'list.sending': 'Sending…',
@@ -50,6 +51,7 @@ export const listEn = {
 export const listDe: Record<keyof typeof listEn, string> = {
   'list.shop': 'Diese Woche einkaufen',
   'list.mark.done': 'Einkauf abschließen',
+  'list.mark.all': 'Alles als gekauft markieren',
   'list.done.toast': 'Einkauf erledigt. Das Gekaufte ist wieder im Vorrat.',
   'list.send': 'An Bring! senden',
   'list.sending': 'Sende…',

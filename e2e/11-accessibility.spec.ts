@@ -45,6 +45,9 @@ test('text follows the text-size setting up to 200%', async ({ page, openSeeded 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(overflow, `${tab} horizontal scroll`).toBeLessThanOrEqual(0)
   }
+  // List (still open): the pinned footer holds Send to Bring! only, so it leaves the list readable.
+  const footer = await page.locator('.ls-actions').evaluate((el) => el.getBoundingClientRect().height / innerHeight)
+  expect(footer, 'List pinned footer share of the screen').toBeLessThan(0.25)
   await page.getByRole('navigation').getByRole('button', { name: 'Week' }).click()
   const title = dayCard(page, 'Monday').locator('.card-title')
   await expect(title).toContainText('Slow-roasted')

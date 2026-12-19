@@ -120,6 +120,14 @@ describe('shopping list', () => {
     expect((await keys()).includes('spaghetti')).toBe(false)
   })
 
+  it('marking all as bought restocks and clears every line, ticked or not', async () => {
+    const { lines } = await refreshShoppingList(WEEK)
+    expect(await markShopDone(WEEK, true)).toBe(lines.length)
+    expect((await db.pantryItems.get('spaghetti'))?.state).toBe('in stock')
+    expect((await db.pantryItems.get('tomato'))?.state).toBe('in stock')
+    expect(await keys()).toEqual([])
+  })
+
   it('pantry check lists only in-stock matches', async () => {
     await db.pantryItems.bulkPut([
       { itemId: 'tomato', state: 'in stock', isStaple: false, source: 'manual', updatedAt: 1 },

@@ -66,6 +66,7 @@
   margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) var(--space-4);
   background: var(--enamel); border-top: 1px solid var(--rule);
 }
+.ls-more { display: grid; gap: var(--space-2); }
 .ls-actions-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); }
 .ls-msg { margin: 0; color: var(--pencil); font: var(--type-callout) var(--font-text); }
 .ls-msg.is-alert { color: var(--alert); }

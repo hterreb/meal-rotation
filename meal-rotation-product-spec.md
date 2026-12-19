@@ -162,7 +162,7 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 - The same item across recipes merges into one line. Quantities add up when units are compatible (200 g + 300 g = 500 g) and stay side by side when not (1 tin + 400 g).
 - Lines are grouped by aisle and show which recipes need them.
 - Items can be added, removed and ticked in the app, so the list works without Bring!.
-- Marking the shop as done sets bought pantry items back to in stock.
+- Marking the shop as done sets bought pantry items back to in stock. When no line is ticked (the shop was ticked off in Bring!), the same button reads "Mark all as bought" and does this for every line.
 
 ### Pantry photo scan
 

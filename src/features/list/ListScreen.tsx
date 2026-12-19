@@ -92,8 +92,9 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
     }
   }
 
+  // Nothing ticked (the shop was ticked off in Bring!): the button marks every line as bought.
   const shopDone = async () => {
-    await markShopDone(week)
+    await markShopDone(week, done === 0)
     setToast(t('list.done.toast'))
   }
 
@@ -177,28 +178,33 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
       ))}
 
       {lines.length > 0 && (
-        <div className="ls-actions">
-          {message && (
-            <p className={message.alert ? 'ls-msg is-alert' : 'ls-msg'} role={message.alert ? 'alert' : 'status'}>
-              {message.text}
-            </p>
-          )}
-          {!online && <p className="ls-msg">{t('list.offline')}</p>}
-          <button type="button" className="ls-btn" disabled={sending || !online || open === 0} onClick={send}>
-            {sending ? t('list.sending') : t('list.send')}
-          </button>
-          <div className="ls-actions-row">
-            <button type="button" className="ls-ghost" disabled={open === 0} onClick={copy}>
-              {t('list.copy')}
-            </button>
-            <button type="button" className="ls-ghost" disabled={done === 0} onClick={shopDone}>
-              {t('list.mark.done')}
+        <>
+          {/* Only the primary action is pinned: at 200% text a pinned footer with every action covers half the screen. */}
+          <div className="ls-actions">
+            {message && (
+              <p className={message.alert ? 'ls-msg is-alert' : 'ls-msg'} role={message.alert ? 'alert' : 'status'}>
+                {message.text}
+              </p>
+            )}
+            {!online && <p className="ls-msg">{t('list.offline')}</p>}
+            <button type="button" className="ls-btn" disabled={sending || !online || open === 0} onClick={send}>
+              {sending ? t('list.sending') : t('list.send')}
             </button>
           </div>
-          <button type="button" className="ls-link" onClick={() => setChecking(true)}>
-            {t('list.shop')}
-          </button>
-        </div>
+          <div className="ls-more">
+            <div className="ls-actions-row">
+              <button type="button" className="ls-ghost" disabled={open === 0} onClick={copy}>
+                {t('list.copy')}
+              </button>
+              <button type="button" className="ls-ghost" onClick={shopDone}>
+                {t(done === 0 ? 'list.mark.all' : 'list.mark.done')}
+              </button>
+            </div>
+            <button type="button" className="ls-link" onClick={() => setChecking(true)}>
+              {t('list.shop')}
+            </button>
+          </div>
+        </>
       )}
 
       {toast && (

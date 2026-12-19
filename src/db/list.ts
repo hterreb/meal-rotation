@@ -130,14 +130,14 @@ export async function setLineChecked(weekStart: string, key: string, checked: bo
   await mutate(weekStart, (lines) => lines.map((l) => (l.key === key ? { ...l, checked } : l)))
 }
 
-/** The shop is done: ticked items are in stock again and leave the list. Returns how many lines were cleared. */
-export async function markShopDone(weekStart: string): Promise<number> {
+/** The shop is done: ticked items (or, with `all`, every line) are in stock again and leave the list. Returns how many lines were cleared. */
+export async function markShopDone(weekStart: string, all = false): Promise<number> {
   const list = await db.shoppingLists.get(weekStart)
   if (!list) return 0
-  const bought = list.lines.filter((l) => l.checked)
+  const bought = list.lines.filter((l) => all || l.checked)
   const itemIds = [...new Set(bought.flatMap((l) => (l.itemId ? [l.itemId] : [])))]
   if (itemIds.length) await markBought(itemIds)
-  await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => !l.checked) })
+  await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => !bought.includes(l)) })
   return bought.length
 }
 
