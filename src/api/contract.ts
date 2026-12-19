@@ -71,8 +71,8 @@ export const TURNSTILE_ACTION = 'ai'
 export const LIMITS = {
   importImages: 4,
   scanImages: 6,
-  /** Per uploaded image, bytes. */
-  imageBytes: 4 * 1024 * 1024,
+  /** Per uploaded image, bytes. The client sends JPEG at quality 0.82-0.85 with a long edge of at most 1600 px: pure noise at that size is about 1.8 MB, a real photo under 1 MB. */
+  imageBytes: 2.5 * 1024 * 1024,
   /** Whole multipart body, bytes. */
   uploadBytes: 12 * 1024 * 1024,
   bringLines: 200,

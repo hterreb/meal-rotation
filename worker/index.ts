@@ -67,6 +67,42 @@ export function sniffImage(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/w
   return null
 }
 
+/** Longest accepted side of an uploaded photo, px. Equals MAX_SIDE in src/features/pantry/image.ts and the 1600 that ImportSheets passes to downscale; keep them in step. */
+const MAX_IMAGE_EDGE = 1600
+
+/** Width and height from the header bytes of a JPEG, PNG or WEBP (already sniffed). null when they cannot be read. */
+export function imageSize(b: Uint8Array, type: 'image/jpeg' | 'image/png' | 'image/webp'): { w: number; h: number } | null {
+  const u16 = (i: number) => (b[i] << 8) | b[i + 1]
+  const u32 = (i: number) => u16(i) * 65536 + u16(i + 2)
+  const l16 = (i: number) => b[i] | (b[i + 1] << 8)
+  const l24 = (i: number) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16)
+  const tag = (i: number) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3])
+  if (type === 'image/png') {
+    return b.length >= 24 && tag(12) === 'IHDR' ? { w: u32(16), h: u32(20) } : null
+  }
+  if (type === 'image/webp') {
+    if (b.length < 25) return null
+    const kind = tag(12)
+    if (kind !== 'VP8L' && b.length < 30) return null
+    if (kind === 'VP8 ') return b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a ? { w: l16(26) & 0x3fff, h: l16(28) & 0x3fff } : null
+    if (kind === 'VP8L') return b[20] === 0x2f ? { w: 1 + (l16(21) & 0x3fff), h: 1 + (((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10)) & 0x3fff) } : null
+    if (kind === 'VP8X') return { w: 1 + l24(24), h: 1 + l24(27) }
+    return null
+  }
+  // JPEG: walk the marker segments up to the first start-of-frame (SOF0-SOF15 except DHT, JPG, DAC; progressive is SOF2).
+  let i = 2
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null
+    const m = b[i + 1]
+    if (m === 0xff) { i++; continue }
+    if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue }
+    if (m === 0xd9 || m === 0xda) return null
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return i + 9 <= b.length ? { w: u16(i + 7), h: u16(i + 5) } : null
+    i += 2 + u16(i + 2)
+  }
+  return null
+}
+
 /** Like sniffImage, plus GIF and AVIF: page pictures only (uploads stay JPEG/PNG/WEBP). */
 function sniffPageImage(b: Uint8Array): string | null {
   const t = sniffImage(b)
@@ -99,6 +135,9 @@ async function readImages(request: Request, max: number): Promise<{ images: stri
     const data = new Uint8Array(await f.arrayBuffer())
     const type = sniffImage(data)
     if (!type) throw fail('bad_request')
+    // Cost control: the client downsizes to MAX_IMAGE_EDGE; refuse anything bigger, or anything whose size cannot be read.
+    const size = imageSize(data, type)
+    if (!size || size.w < 1 || size.h < 1 || Math.max(size.w, size.h) > MAX_IMAGE_EDGE) throw fail('too_large')
     images.push(`data:${type};base64,${toBase64(data)}`)
   }
   return { images, lang: langOf(form.get('lang')) }

@@ -5,6 +5,7 @@ import worker from '../index'
 import type { Env } from '../env'
 import { signToken } from '../bring'
 import { TURNSTILE_HEADER, type ImportedRecipe } from '../../src/api/contract'
+import { jpegHeader, pngHeader, webpHeader } from '../imageFixtures'
 
 const HOST = 'https://meal.chaser.page'
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext
@@ -242,6 +243,36 @@ describe('guards', () => {
     expect(res.status).toBe(413)
     expect(ai.run).not.toHaveBeenCalled()
   })
+})
+
+describe('upload pixel cap (client MAX_SIDE 1600)', () => {
+  const upload = (path: string, bytes: Uint8Array, type = 'image/jpeg') => {
+    const fd = new FormData()
+    fd.append('images', new File([bytes], 'a', { type }))
+    return new Request(`${HOST}${path}`, { method: 'POST', headers: { [TURNSTILE_HEADER]: 'tok' }, body: fd })
+  }
+  const pad = (h: Uint8Array) => Uint8Array.from([...h, ...new Uint8Array(64)])
+  for (const path of ['/api/scan', '/api/import/picture']) {
+    it(`${path} accepts a 1600 px image and rejects 1601 px with too_large`, async () => {
+      const { env, ai } = makeEnv()
+      const ok = await worker.fetch(upload(path, pad(jpegHeader(1600, 1200))), env, ctx)
+      expect(await ok.json()).not.toEqual({ error: 'too_large' })
+      expect(ai.run).toHaveBeenCalled()
+      ai.run.mockClear()
+      for (const [bytes, type] of [[jpegHeader(1601, 100), 'image/jpeg'], [jpegHeader(100, 1601, 0xc2), 'image/jpeg'], [pngHeader(1601, 10), 'image/png'], [webpHeader('VP8X', 10, 1601), 'image/webp']] as const) {
+        const res = await worker.fetch(upload(path, pad(bytes), type), env, ctx)
+        expect(res.status).toBe(413)
+        expect(await res.json()).toEqual({ error: 'too_large' })
+      }
+      expect(ai.run).not.toHaveBeenCalled()
+    })
+    it(`${path} rejects an image whose size cannot be read (fail closed)`, async () => {
+      const { env, ai } = makeEnv()
+      const res = await worker.fetch(upload(path, Uint8Array.from([0xff, 0xd8, 0xff, ...new Uint8Array(40)])), env, ctx)
+      expect(await res.json()).toEqual({ error: 'too_large' })
+      expect(ai.run).not.toHaveBeenCalled()
+    })
+  }
 })
 
 describe('/api/bring and /bring/<token>', () => {

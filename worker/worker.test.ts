@@ -4,7 +4,8 @@ import { coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags
 import { extractStructuredRecipe, ogImages, parseDurationMinutes, visibleText } from './extract'
 import { checkFetchUrl, isBlockedHost, readBodyCapped, safeFetch } from './http'
 import { mapAiError, parseModelJson } from './ai'
-import worker, { sniffImage } from './index'
+import worker, { imageSize, sniffImage } from './index'
+import { ascii, jpegHeader, pngHeader, riff, webpHeader } from './imageFixtures'
 
 const ld = (o: unknown) => `<html><head><script type="application/ld+json">${JSON.stringify(o)}</script></head><body></body></html>`
 
@@ -277,5 +278,29 @@ describe('security hardening', () => {
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'server_error' })
     spy.mockRestore()
+  })
+})
+
+describe('imageSize', () => {
+  it('reads baseline and progressive JPEG', () => {
+    expect(imageSize(jpegHeader(1600, 900), 'image/jpeg')).toEqual({ w: 1600, h: 900 })
+    expect(imageSize(jpegHeader(1201, 1600, 0xc2), 'image/jpeg')).toEqual({ w: 1201, h: 1600 })
+  })
+  it('reads PNG', () => {
+    expect(imageSize(pngHeader(1600, 1200), 'image/png')).toEqual({ w: 1600, h: 1200 })
+    expect(imageSize(pngHeader(70000, 3), 'image/png')).toEqual({ w: 70000, h: 3 })
+  })
+  it('reads WEBP VP8, VP8L and VP8X', () => {
+    expect(imageSize(webpHeader('VP8 ', 1600, 1000), 'image/webp')).toEqual({ w: 1600, h: 1000 })
+    expect(imageSize(webpHeader('VP8L', 1600, 1000), 'image/webp')).toEqual({ w: 1600, h: 1000 })
+    expect(imageSize(webpHeader('VP8X', 1601, 2000), 'image/webp')).toEqual({ w: 1601, h: 2000 })
+  })
+  it('returns null for truncated and garbage headers', () => {
+    expect(imageSize(jpegHeader(10, 10).subarray(0, 24), 'image/jpeg')).toBeNull()
+    expect(imageSize(Uint8Array.from([0xff, 0xd8, 0xff, ...new Uint8Array(20)]), 'image/jpeg')).toBeNull()
+    expect(imageSize(pngHeader(10, 10).subarray(0, 20), 'image/png')).toBeNull()
+    expect(imageSize(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Uint8Array(20)]), 'image/png')).toBeNull()
+    expect(imageSize(webpHeader('VP8L', 10, 10).subarray(0, 22), 'image/webp')).toBeNull()
+    expect(imageSize(riff([...ascii('JUNK'), ...new Uint8Array(20)]), 'image/webp')).toBeNull()
   })
 })
