@@ -28,6 +28,11 @@ const cases: Record<string, string> = {
   'no-recipe page of "<" characters': rep('<'),
   'no-recipe page of unclosed blocks': rep('<header><form><svg>'),
   '"<title" starts, no ">"': rep('<title'),
+  // parseMicrodata's per-token work must not grow with the depth of unclosed elements.
+  'unclosed "<b>" with text': MICRO + rep('<b>x'),
+  'deep stack, then void tags': MICRO + '<a>'.repeat(200_000) + '<br>'.repeat(199_000),
+  'deep stack, then unmatched closing tags': MICRO + '<a>'.repeat(200_000) + '</b>'.repeat(199_000),
+  'nested itemprops around 1 MB of text': MICRO + '<b itemprop="x">'.repeat(50_000) + 'y'.repeat(1_000_000) + '</b>'.repeat(50_000),
 }
 
 describe('extraction is linear on hostile input', () => {
