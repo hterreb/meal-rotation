@@ -8,11 +8,13 @@ import { pantryDe } from '../features/pantry/i18n'
 import { settingsDe } from '../features/settings/i18n'
 import { legalDe } from '../features/legal/i18n'
 import { listDe } from '../features/list/i18n'
+import { leftoversDe } from '../features/leftovers/i18n'
 import type { TextKey } from './en'
 
 // German UI text (du-Form). Typed so it must have every English key.
 export const de: Record<TextKey, string> = {
   ...weekDe,
+  ...leftoversDe,
   'nav.label': '{appName} Navigation',
   'tab.week': 'Woche',
   'tab.recipes': 'Rezepte',
