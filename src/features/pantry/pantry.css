@@ -11,7 +11,7 @@
 .p-btn--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .p-btn--small { padding: 0 var(--space-4); }
 .p-btn:disabled { opacity: .45; cursor: not-allowed; }
-.p-btn:focus-visible, .p-row:focus-visible, .p-icon:focus-visible, .p-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.p-btn:focus-visible, .p-row:focus-visible, .p-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .p-note { margin: var(--space-2) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
 .p-error { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--wash); color: var(--alert); font: var(--type-callout) var(--font-text); }
@@ -54,10 +54,6 @@
   background: var(--enamel); color: var(--ink);
 }
 .p-sheet-inner { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 640px; margin: 0 auto; }
-.p-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-2); }
-.p-sheet-top h2 { margin: 0; font: var(--type-title) var(--font-display); }
-.p-icon { display: grid; place-items: center; width: var(--tap-min); height: var(--tap-min); border: 0; border-radius: 50%; background: var(--wash); color: var(--ink); cursor: pointer; }
-.p-icon svg { width: 22px; height: 22px; }
 .p-sheet-body { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-4); }
 .p-sheet-foot { flex: none; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--paper); }
 .p-card { padding: var(--space-4); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-pinned); }

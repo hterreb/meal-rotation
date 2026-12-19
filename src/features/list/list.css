@@ -81,8 +81,6 @@
   position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
   max-width: 640px; margin: 0 auto; background: var(--enamel);
 }
-.ls-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-2) 0 var(--space-4); }
-.ls-sheet-head h2 { margin: 0; font: var(--type-title) var(--font-display); }
 .ls-sheet-body { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-4); }
 .ls-sheet-foot { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
 .ls-seg { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--radius-round); background: var(--wash); }

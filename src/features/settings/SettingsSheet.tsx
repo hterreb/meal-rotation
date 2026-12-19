@@ -3,6 +3,7 @@ import { updateSettings, useSettings } from '../../db/settings'
 import type { Weekday } from '../../db/types'
 import { useSheet } from '../../components/sheetStack'
 import { useT, weekdayName } from '../../i18n'
+import { SheetHeader } from '../../components/SheetHeader'
 import { TimeBudgetChips } from './TimeBudgetChips'
 import { LegalSheet, type LegalPage } from '../legal'
 import { imprintReady } from '../../config/legal'
@@ -61,10 +62,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   ) : null
   return (
     <div className="sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <header className="sheet-head">
-        <h2 id="settings-title" className="sheet-title">{t('settings.title')}</h2>
-        <button type="button" className="sheet-close" onClick={onClose}>{t('settings.close')}</button>
-      </header>
+      <SheetHeader title={t('settings.title')} titleId="settings-title" onClose={onClose} />
       {s.loaded && (
       <div className="sheet-body">
         <label className="field">

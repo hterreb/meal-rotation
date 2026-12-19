@@ -102,6 +102,14 @@ body {
   letter-spacing: -.015em;
 }
 
+/* Header of every full-screen sheet: leading Close, title, optional trailing action. */
+.sheet-header { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2) var(--space-2); }
+.sheet-header-close { display: grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.sheet-header-close svg { width: 22px; height: 22px; }
+.sheet-header-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sheet-header-title { flex: 1; min-width: 0; margin: 0; font: var(--type-title) var(--font-display); outline: none; overflow-wrap: anywhere; }
+.sheet-header-action { flex: none; }
+
 /* One header for all four tabs: title (and sub line) left, action and settings gear right. */
 .app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); margin-bottom: var(--space-3); }
 .app-head-main { min-width: 0; }

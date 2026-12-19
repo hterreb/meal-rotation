@@ -35,7 +35,7 @@ test('typed recipe reaches the grid, Thursday chip pins it, This week shows it',
   await expect(thursday).toHaveAttribute('aria-pressed', 'false')
   await thursday.click()
   await expect(thursday).toHaveAttribute('aria-pressed', 'true')
-  await detail.getByRole('button', { name: 'Back' }).click()
+  await detail.getByRole('button', { name: 'Close' }).click()
 
   // The rotation holds it on Thursday ...
   await page.getByRole('navigation').getByRole('button', { name: 'Week' }).click()

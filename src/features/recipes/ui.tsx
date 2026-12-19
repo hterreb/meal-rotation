@@ -4,6 +4,7 @@ import { useT } from '../../i18n'
 import { ApiError } from '../../api/client'
 import { ImageDecodeError } from './images'
 import { useSheet } from '../../components/sheetStack'
+import { SheetHeader } from '../../components/SheetHeader'
 
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -12,7 +13,6 @@ const svg = (children: ReactNode) => (
 )
 
 export const icons = {
-  back: svg(<path d="M15 5l-7 7 7 7" />),
   plus: svg(<path d="M12 5v14M5 12h14" />),
   minus: svg(<path d="M5 12h14" />),
   link: svg(<><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>),
@@ -29,7 +29,6 @@ export const WEEKDAY_COLOR: Record<Weekday, string> = {
 
 /** Full-screen sheet over the current tab. Escape and the back button close it. */
 export function Sheet({ title, onClose, children, footer, compact }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; compact?: boolean }) {
-  const { t } = useT()
   const head = useRef<HTMLHeadingElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -38,14 +37,7 @@ export function Sheet({ title, onClose, children, footer, compact }: { title: st
   useSheet(dialogRef, onClose)
   return (
     <div className={compact ? 'r-sheet r-sheet--compact' : 'r-sheet'} ref={dialogRef} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="r-sheet-bar">
-        <button type="button" className="r-iconbtn" onClick={onClose} aria-label={t('recipes.close')}>
-          {icons.back}
-        </button>
-        <h2 className="r-sheet-title" ref={head} tabIndex={-1}>
-          {title}
-        </h2>
-      </div>
+      <SheetHeader title={title} onClose={onClose} titleRef={head} />
       <div className="r-sheet-body">{children}</div>
       {footer ? <div className="r-sheet-foot">{footer}</div> : null}
     </div>

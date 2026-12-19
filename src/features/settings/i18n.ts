@@ -1,7 +1,6 @@
 export const settingsEn = {
   'settings.title': 'Settings',
   'settings.open': 'Settings',
-  'settings.close': 'Close',
   'settings.language': 'Language',
   'settings.language.auto': 'Auto',
   'settings.language.en': 'English',
@@ -28,7 +27,6 @@ export const settingsEn = {
 export const settingsDe = {
   'settings.title': 'Einstellungen',
   'settings.open': 'Einstellungen',
-  'settings.close': 'Schließen',
   'settings.language': 'Sprache',
   'settings.language.auto': 'Automatisch',
   'settings.language.en': 'English',

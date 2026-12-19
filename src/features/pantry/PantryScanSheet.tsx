@@ -5,6 +5,7 @@ import { applyScan } from '../../db/pantry'
 import { scanPantry, ApiError } from '../../api/client'
 import { useSheet } from '../../components/sheetStack'
 import { useT, type TextKey } from '../../i18n'
+import { SheetHeader } from '../../components/SheetHeader'
 import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
 import { buildReview, hasExactName, searchEntries, type ReviewFind } from './search'
 import { useItemEntries } from './useItemEntries'
@@ -134,10 +135,7 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
   return (
     <div className="p-sheet" role="dialog" aria-modal="true" aria-label={title} ref={dialogRef} tabIndex={-1}>
       <div className="p-sheet-inner">
-        <div className="p-sheet-top">
-          <h2>{title}</h2>
-          <button type="button" className="p-icon" onClick={onClose} aria-label={t('pantry.scan.close')}><CloseIcon /></button>
-        </div>
+        <SheetHeader title={title} onClose={onClose} />
 
         {step === 'privacy' && (
           <>

@@ -28,8 +28,6 @@
 
 /* Sheets */
 .r-sheet { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--enamel); color: var(--ink); }
-.r-sheet-bar { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2) var(--space-2); }
-.r-sheet-title { margin: 0; font: var(--type-title) var(--font-display); outline: none; overflow-wrap: anywhere; }
 .r-sheet-body { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-6); }
 .r-sheet-foot { flex: none; display: grid; padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
 .r-sheet--compact { inset: auto 0 0 0; max-height: 85%; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-tray); background: var(--paper); }

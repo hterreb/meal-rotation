@@ -110,7 +110,7 @@ describe('import from a link', () => {
     expect(await db.linkOverrides.toArray()).toMatchObject([{ key: 'fish sauce', itemId: null }])
 
     // The remembered correction decides the next import as well.
-    await user.click(within(detail).getByRole('button', { name: 'Back' }))
+    await user.click(within(detail).getByRole('button', { name: 'Close' }))
     await importFromLink(user, 'https://example.test/pad-thai')
     await user.click(within(await screen.findByRole('dialog', { name: 'Check the recipe' })).getByRole('button', { name: 'Save recipe' }))
     await screen.findByRole('dialog', { name: 'Recipe saved' })

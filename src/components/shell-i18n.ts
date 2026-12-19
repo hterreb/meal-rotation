@@ -2,8 +2,10 @@
 export const shellEn = {
   'shell.openRecipe': 'Open recipe',
   'shell.recipeGone': 'Deleted recipe',
+  'shell.close': 'Close',
 } as const
 export const shellDe = {
   'shell.openRecipe': 'Rezept öffnen',
   'shell.recipeGone': 'Gelöschtes Rezept',
+  'shell.close': 'Schließen',
 } as const

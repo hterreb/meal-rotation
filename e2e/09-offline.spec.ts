@@ -26,7 +26,7 @@ test('app loads offline; import, scan and Bring! explain they need a connection'
   await sheet.getByRole('button', { name: 'Import recipe' }).click()
   await expect(sheet.getByRole('alert')).toContainText('Import needs a connection')
   await expect(sheet.getByRole('button', { name: 'Type it in instead' })).toBeVisible()
-  await sheet.getByRole('button', { name: 'Back' }).click()
+  await sheet.getByRole('button', { name: 'Close' }).click()
 
   // Pantry scan is disabled with a note.
   await page.getByRole('navigation').getByRole('button', { name: 'Pantry' }).click()

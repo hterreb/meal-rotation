@@ -59,7 +59,7 @@ describe('recipes and rotation', () => {
     const slots = (await db.rotationSlots.toArray()).sort((a, b) => a.weekday - b.weekday)
     expect(slots.map((s) => [s.weekday, s.recipeIds.length])).toEqual([[1, 1], [4, 1]])
 
-    await user.click(within(detail).getByRole('button', { name: 'Back' }))
+    await user.click(within(detail).getByRole('button', { name: 'Close' }))
     await goTab(user, 'Week')
     expect(await screen.findByRole('group', { name: /^Thursday\b.*Weeknight chilli/ })).toBeTruthy()
     // Monday already passed: the rotation holds it for next week, This week does not get it back-dated.

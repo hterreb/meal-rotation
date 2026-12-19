@@ -9,7 +9,7 @@ import { weekStartFor } from '../../domain/rotation'
 import type { PantryCheckItem } from '../../domain/shoppingList'
 import { keepHistoryOnClose, useSheet } from '../../components/sheetStack'
 import { formatDate, useT } from '../../i18n'
-import { CloseIcon } from '../../components/icons'
+import { SheetHeader } from '../../components/SheetHeader'
 import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
 import { sendWeekToBring } from './send'
 import { errorKey, recipeNames, useOnline } from './util'
@@ -123,12 +123,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
 
   return (
     <div className="ls-sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
-      <div className="ls-sheet-head">
-        <h2>{t('list.check.title')}</h2>
-        <button type="button" className="ls-icon" onClick={onClose} aria-label={t('list.close')}>
-          <CloseIcon />
-        </button>
-      </div>
+      <SheetHeader title={t('list.check.title')} onClose={onClose} />
       <div className="ls-sheet-body">
         <p className="ls-msg">{t(items.length ? 'list.check.intro' : 'list.check.none')}</p>
         <ul className="ls-rows">
