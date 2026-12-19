@@ -303,6 +303,10 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 | PantryItem | What is at home | itemId, state (in stock, out), isStaple, source (staple, manual, scan), updatedAt |
 | PantryScan | One photo scan and its result; photos are not stored | scannedAt, photoCount; per find: itemId, confidence, confirmed |
 | ShoppingList | The missing items for one week | weekStart, exportedAt; per line: itemId, quantity, unit, recipeIds, checked, origin (auto, manual) |
+| CookedBatch | One cooking session of one recipe | recipeId, title, cookedOn, portionsCooked, weekStart, weekday |
+| Leftover | The portions of a batch in one place | batchId, recipeId, title, place (fridge, freezer, kitchen), portionsLeft, cookedOn, storedOn, thawedOn, eatBy, guidanceEatBy, eatByOrigin (guidance, recipe, user), closedAt, closedBy (eaten, thrown) |
+
+CookedBatch and Leftover come from the leftovers feature (`meal-rotation-leftovers-feature.md` §11). It also adds storage traits to Recipe (freezable, keepsAtRoomTemp, roomTempDays, containsCookedRice, storageNote) and leftoverId, portionsPlanned, portionsTaken and batchMultiplier to a WeekPlan day. A day holds a leftover when leftoverId is set. There is no stored kind field.
 
 A small backend covers three jobs: fetching and parsing recipe pages, running the AI model for recipe pictures, pantry scans, tags and ingredient links, and hosting the temporary Bring! export page. Everything else, including suggestion scoring, runs on the device. The PWA and the backend are deployed on Cloudflare, and the backend runs as Workers. The backend is stateless: no database, no user accounts, no stored user data.
 

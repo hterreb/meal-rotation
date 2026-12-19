@@ -6,6 +6,7 @@
 ## Sources of truth
 
 - `meal-rotation-product-spec.md`: what the app does. Section numbers (§1–§13) are stable references.
+- `meal-rotation-leftovers-feature.md`: leftovers and meal prep. It extends the product spec. Section numbers (§1–§15) are stable references.
 - `meal-rotation-design-document.html`: how it looks. CSS tokens are in its `:root` (light) and `prefers-color-scheme: dark` blocks. Read it with a script, not whole (about 147 KB).
 - If the spec and the design doc disagree, flag the conflict. Do not pick one silently.
 
