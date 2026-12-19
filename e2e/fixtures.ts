@@ -230,7 +230,19 @@ export async function dragWithMouse(page: Page, source: Locator, target: Locator
     c = n
     await page.mouse.move(c.x, c.y, { steps: 3 })
   }
-  if (opts.drop !== false) await page.mouse.up()
+  if (opts.drop !== false) {
+    await page.mouse.up()
+    // dnd-kit stops every click on the document until 50 ms after the drop (a timer that runs late on a busy machine),
+    // so an Undo click right after the toast shows can be swallowed. Wait until a click reaches the window again.
+    await page.waitForFunction(() => {
+      let through = false
+      const mark = () => (through = true)
+      window.addEventListener('click', mark)
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      window.removeEventListener('click', mark)
+      return through
+    })
+  }
 }
 
 /** The toast that carries the Undo button (the dnd-kit live region is also role=status, so filter by text). */
