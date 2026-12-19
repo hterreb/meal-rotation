@@ -220,8 +220,16 @@ export async function dragWithMouse(page: Page, source: Locator, target: Locator
   await page.mouse.move(s.x + 12, s.y - 12, { steps: 3 })
   const t = typeof target === 'function' ? target() : target
   await expect(t).toBeVisible()
-  const c = await centre(t)
+  let c = await centre(t)
   await page.mouse.move(c.x, c.y, { steps: 15 })
+  // A target near the bottom edge starts dnd-kit's auto-scroll; follow the target until the page stops moving.
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(100)
+    const n = await centre(t)
+    if (Math.abs(n.x - c.x) < 1 && Math.abs(n.y - c.y) < 1) break
+    c = n
+    await page.mouse.move(c.x, c.y, { steps: 3 })
+  }
   if (opts.drop !== false) await page.mouse.up()
 }
 
