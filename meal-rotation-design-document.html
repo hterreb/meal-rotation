@@ -756,8 +756,13 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
   function ink(p) {
     p.classList.remove('is-pencil');
     p.querySelector('.a-card-title').textContent = titleOf(p);
-    p.querySelector('.a-card-meta').innerHTML =
-      '<span>' + p.getAttribute('data-time') + '</span><span>' + p.getAttribute('data-pantry') + '</span>';
+    var meta = p.querySelector('.a-card-meta');
+    meta.replaceChildren();
+    ['data-time', 'data-pantry'].forEach(function (k) {
+      var s = document.createElement('span');
+      s.textContent = p.getAttribute(k);
+      meta.appendChild(s);
+    });
     p.removeAttribute('aria-label');
     p.setAttribute('aria-pressed', 'false');
     last = { kind: 'ink', card: p };
@@ -766,7 +771,11 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
   function unink(p) {
     p.classList.add('is-pencil');
     p.querySelector('.a-card-title').textContent = titleOf(p) + '?';
-    p.querySelector('.a-card-meta').innerHTML = '<span>' + p.getAttribute('data-reason') + '</span>';
+    var rmeta = p.querySelector('.a-card-meta');
+    rmeta.replaceChildren();
+    var rs = document.createElement('span');
+    rs.textContent = p.getAttribute('data-reason');
+    rmeta.appendChild(rs);
     p.removeAttribute('aria-pressed');
     p.setAttribute('aria-label', 'Suggestion: ' + titleOf(p) + '. Tap to add it.');
   }
