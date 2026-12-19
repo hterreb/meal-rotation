@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError } from '../../api/client'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
+import { ItemSymbol } from '../../components/ItemSymbol'
 import { db } from '../../db/db'
 import {
   addManualLine,
@@ -182,6 +183,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
                   </button>
                   <div className="ls-main">
                     <span className="ls-title">
+                      <span className="ls-item-icon"><ItemSymbol itemId={l.itemId ?? l.key} name={name} size={24} /></span>
                       {amount && <span className="ls-amount">{amount}</span>}
                       {name}
                     </span>

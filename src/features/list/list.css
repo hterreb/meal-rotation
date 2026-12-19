@@ -40,6 +40,7 @@
 .ls-title { display: block; font: var(--type-body) var(--font-text); overflow-wrap: anywhere; }
 .ls-note { display: block; color: var(--pencil); font: var(--type-caption) var(--font-text); }
 .ls-item-icon { display: inline-grid; vertical-align: -3px; margin-right: 6px; color: var(--ink); }
+.ls-row.is-done .ls-item-icon { color: var(--pencil); }
 .ls-amount { font-weight: 600; margin-right: 4px; }
 
 .ls-check {

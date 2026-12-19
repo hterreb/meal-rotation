@@ -1,9 +1,9 @@
 // Workers AI calls. One model for everything (tested: see README of the task report): Mistral Small 3.1 24B, text + vision, JSON schema output.
 import type { Lang, LinkResult, ScanFind, ImportedRecipe, RecipeTags } from '../src/api/contract'
-import { CATALOG } from '../src/domain/catalog'
 import { DEVICES } from '../src/db/types'
 import { matchIngredient } from '../src/domain/match'
 import type { Env } from './env'
+import { candidateItems } from './candidates'
 import { fail } from './http'
 import { coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags } from './coerce'
 
@@ -13,7 +13,6 @@ export const MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct'
  * the dashboard, is the one cap that holds across all IPs. No logs: prompts hold users' recipes and photos.
  */
 const AI_GATEWAY = { gateway: { id: 'default', collectLog: false } }
-const CATALOG_IDS: ReadonlySet<string> = new Set(CATALOG.map((c) => c.id))
 
 type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
 
@@ -151,13 +150,16 @@ export async function aiScan(env: Env, images: string[]): Promise<ScanFind[]> {
   return coerceFinds(data, (name) => matchIngredient(name).itemId)
 }
 
-const CATALOG_LIST = CATALOG.map((c) => `${c.id}: ${c.name.en} / ${c.name.de}`).join('\n')
-
+/** Links lines to catalog items. The prompt lists only the items that could match these lines (candidateItems); with none, there is no AI call. */
 export async function aiLink(env: Env, lines: { id: string; text: string }[], lang: Lang): Promise<LinkResult[]> {
+  const candidates = candidateItems(lines)
+  const ids = lines.map((l) => l.id)
+  if (candidates.length === 0) return coerceLinks(undefined, ids, new Set())
+  const catalogList = candidates.map((c) => `${c.id}: ${c.name.en} / ${c.name.de}`).join('\n')
   const data = await runJson(
     env,
     JSON.stringify(lines),
-    `You link recipe ingredient lines to a fixed grocery catalog. Input: JSON array of {id, text} (${LANG_NAME[lang]} or English). For each line pick the catalog itemId that is the same grocery item, across synonyms, plurals, brands and languages ("passierte Tomaten" and "strained tomatoes" are the same item). Precision comes first: if no catalog item is clearly the same product, answer itemId null. A modified product is a different item ("coconut milk" is not "milk"). Never invent an itemId. confidence is 0 to 1. Answer JSON {"links":[{"id","itemId","confidence"}]} with one entry per input line.\nCatalog (itemId: English / German):\n${CATALOG_LIST}`,
+    `You link recipe ingredient lines to a fixed grocery catalog (a short list of likely items). Input: JSON array of {id, text} (${LANG_NAME[lang]} or English). For each line pick the catalog itemId that is the same grocery item, across synonyms, plurals, brands and languages ("passierte Tomaten" and "strained tomatoes" are the same item). Precision comes first: if no catalog item is clearly the same product, answer itemId null. A modified product is a different item ("coconut milk" is not "milk"). Never invent an itemId. confidence is 0 to 1. Answer JSON {"links":[{"id","itemId","confidence"}]} with one entry per input line.\nCatalog (itemId: English / German):\n${catalogList}`,
     {
       type: 'object',
       properties: {
@@ -174,5 +176,5 @@ export async function aiLink(env: Env, lines: { id: string; text: string }[], la
     },
     Math.min(4000, 60 * lines.length + 200),
   )
-  return coerceLinks(data, lines.map((l) => l.id), CATALOG_IDS)
+  return coerceLinks(data, ids, new Set(candidates.map((c) => c.id)))
 }

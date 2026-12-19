@@ -13,7 +13,7 @@ describe('catalog integrity', () => {
   })
   it('has about 500 items and about 30 staples', () => {
     expect(CATALOG.length).toBeGreaterThanOrEqual(280)
-    expect(CATALOG.length).toBeLessThanOrEqual(520)
+    expect(CATALOG.length).toBeLessThanOrEqual(560)
     const staples = CATALOG.filter((c) => c.staple).length
     expect(staples).toBeGreaterThanOrEqual(25)
     expect(staples).toBeLessThanOrEqual(35)

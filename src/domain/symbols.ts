@@ -4,7 +4,7 @@
 // dairy-plant-drink, rice and basmati in grain-rice) or one is a variant without a row of its own, which falls
 // back to its base item (smoked_paprika, dried_thyme, and sea_bass and mackerel as whole fish). Generic
 // catalog items (pasta, cheese, pork, yeast, vanilla, chocolate, broths ...) have a row of their own.
-// Every food and drink catalog item is mapped. The home-* symbols have no catalog item yet (household items are undecided).
+// Every food and drink catalog item is mapped. The home-* symbols map to the household items of the `other` aisle.
 export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   // fruit and vegetables
   tomato: 'veg-tomato', cherry_tomato: 'veg-cherry-tomato', cucumber: 'veg-cucumber', bell_pepper: 'veg-pepper',
@@ -185,6 +185,14 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   appenzeller: 'atch-appenzeller', raclette_cheese: 'atch-raclette', fondue_mix: 'atch-fondue-mix',
   liptauer: 'atch-liptauer', pumpkin_seed_oil: 'atch-pumpkin-seed-oil', birchermuesli: 'atch-birchermuesli',
   powidl: 'atch-powidl', mozartkugeln: 'atch-mozartkugeln',
+  // household items (other aisle)
+  kitchen_roll: 'home-kitchen-roll', toilet_roll: 'home-toilet-roll', tissues: 'home-tissues', napkins: 'home-napkins',
+  washing_up_liquid: 'home-washing-up-liquid', dishwasher_tablets: 'home-dishwasher-tablets', sponges: 'home-sponges',
+  bin_bags: 'home-bin-bags', cling_film: 'home-cling-film', foil: 'home-foil', baking_paper: 'home-baking-paper',
+  freezer_bags: 'home-freezer-bags', coffee_filters: 'home-coffee-filters', laundry_detergent: 'home-laundry-detergent',
+  cleaner: 'home-cleaner', hand_soap: 'home-hand-soap', cat_food: 'home-cat-food', dog_food: 'home-dog-food',
+  toilet_cleaner: 'home-toilet-cleaner', fabric_softener: 'home-fabric-softener', cleaning_cloths: 'home-cleaning-cloths',
+  cat_litter: 'home-cat-litter',
 }
 
 /** The symbol id for a catalog item, or undefined (custom items and items without a row of their own). */
