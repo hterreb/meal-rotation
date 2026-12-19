@@ -117,6 +117,8 @@ export function sentenceCase(s: string): string {
 
 /** One label for a tag chip: an effort word becomes the translated effort label, anything else is sentence case. */
 export function tagLabel(tag: string, t: (key: 'recipes.effort.quick' | 'recipes.effort.normal' | 'recipes.effort.slow') => string): string {
-  const effort = EFFORT_WORDS[tag.trim().toLowerCase()]
+  const word = tag.trim().toLowerCase()
+  // Own keys only: a tag such as 'constructor' or '__proto__' must not resolve to an Object.prototype member.
+  const effort = Object.hasOwn(EFFORT_WORDS, word) ? EFFORT_WORDS[word] : undefined
   return effort ? t(`recipes.effort.${effort}`) : sentenceCase(tag)
 }
