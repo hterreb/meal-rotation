@@ -8,26 +8,31 @@
 ## Status on 19 December 2026
 
 - All 15 MVP features of spec §3 are built and deployed to meal.chaser.page.
-- Tests: 299 Vitest tests, 55 integration tests, 76 Playwright tests (with axe WCAG 2.2 AA checks and a 200% text test).
-- Done audits: accessibility audit (fixes in `3d01453`), public-repo audit (no secrets, repo is public), `audit.md` parts 1 and 2 (fixes below).
+- Leftovers and meal prep (`meal-rotation-leftovers-feature.md`) are built and deployed (`f58a065` to `360b5e4`).
+- Deploys go through CI only: a push to `main` deploys when `check` and `e2e` pass (`bfd7fa0`).
+- Tests: 389 Vitest tests (unit and integration), 94 Playwright tests (with axe WCAG 2.2 AA checks and a 200% text test).
+- Done audits: accessibility audit (fixes in `3d01453`), public-repo audit (no secrets, repo is public), `audit.md` parts 1 and 2 (fixes below), security scans (`security-audit.md`).
 - Spec v0.6 and design doc 0.2 follow the decisions of 19 December 2026 (`508c144`).
 
 ## Progress on 19 December 2026
 
-Done: 0.1, 0.2, 1.1 to 1.20, 1.24, 1.25.
+Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (optional).
 
 | Item | Commit | Note |
 | --- | --- | --- |
 | 1.1, 1.3 to 1.7, 1.9, 1.12, 1.14 to 1.16, 1.19, 1.20 | `b1f83e2` | 1.1 covers form fields only. Pantry tiles and empty-day outlines keep `--rule`: text identifies them, and in the design doc a dashed Pencil outline means "suggested" |
 | 1.13, 1.17, 1.18, 1.25 | `e8bcf0f` | Back closes the topmost sheet; new error code `ai_busy` |
 | 1.2 | `823859a`, `739318e` | 12 aisle icons and a fish icon; meat is a drumstick |
-| 1.10 | `fd4d353` | rem type relative to a 17px root, iOS `-apple-system-body`; magnets, icons and `--tap-min` stay px. Open: List footer takes about half the screen at 200% text; long single words in tray cards break mid-word |
+| 1.10 | `fd4d353`, `e26342f`, `6f0cdd4` | rem type relative to a 17px root, iOS `-apple-system-body`; magnets, icons and `--tap-min` stay px. Follow-up: only Send to Bring! stays pinned on the List (10% of the screen at 200% text, checked in e2e); card titles hyphenate long words |
 | 1.11 | `1e2f69f` | Shared `SheetHeader` with a leading Close. No sheet needs a trailing Done (all save in their footer). The menu action sheet keeps Cancel at the bottom |
+| 1.21 | `e4b956f` | `prefers-contrast: more` sets Pencil to 7:1 or more and stronger Wash fills. `--rule` stays: it is also a fill behind Ink text. In the design doc too |
+| 1.22 | `e26342f` | With no line ticked, the shop-done button reads "Mark all as bought". Spec §6 updated |
 | 1.24 | `508c144` | Spec updated |
+| 0.3 | `978b5c1` | `security-audit.md`: 4 findings fixed or accepted (A1, shared AI allocation), CodeQL triaged |
 
-Open in phase 1: 1.21 (`prefers-contrast`), 1.22 ("Mark all as bought"), 1.23 (live magnet on onboarding step 1).
+Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).
 
-Conflict to decide: `--pencil` is `#5A6474` in the code and `#5E6878` in the design doc.
+Dependabot PRs #3 to #6 (checkout v7, setup-node v7, upload-artifact v7, cache v6) are merged.
 
 ## Phase 0: Stabilize
 
@@ -37,7 +42,7 @@ Goal: CI is green and the working tree is clean.
 | --- | --- | --- | --- |
 | 0.1 | Done (`cc9c86a`). Commit the tray button change (`Tray.tsx`, `week/i18n.ts`) and the e2e specs that use the new name. Then remove the old name from the test selector (`8811142`) | S | CI stays green |
 | 0.2 | Done (`9494923`, `cc9c86a`). Commit the CI hardening and the axe-core e2e test | S | The `security` job and journey 11 pass in CI |
-| 0.3 | Finish the security scans. Record the result in a `security-audit.md` with a greppable summary | M | Each finding is fixed or accepted in writing |
+| 0.3 | Done (`978b5c1`). Finish the security scans. Record the result in a `security-audit.md` with a greppable summary | M | Each finding is fixed or accepted in writing |
 
 ## Phase 1: UI/UX audit fixes (`audit.md`)
 
