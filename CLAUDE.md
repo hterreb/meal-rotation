@@ -32,7 +32,7 @@
 - Data: IndexedDB through Dexie. Types for spec §10 are in `src/db/types.ts`, the schema in `src/db/db.ts`.
 - Drag and drop: `@dnd-kit/core` + `@dnd-kit/sortable`.
 - Styling: plain CSS in `src/styles.css`; the design tokens are CSS custom properties (light and dark). The display font is self-hosted from `src/assets/`.
-- Workers AI model: `@cf/mistralai/mistral-small-3.1-24b-instruct` (`worker/ai.ts`). Turnstile guards AI endpoints. Rate limits are bindings `AI_LIMITER` and `BRING_LIMITER` in `wrangler.jsonc`.
+- Workers AI model: `@cf/mistralai/mistral-small-3.1-24b-instruct` (`worker/ai.ts`). Turnstile guards AI endpoints. Rate limits are bindings `AI_LIMITER` and `BRING_LIMITER` in `wrangler.jsonc`. Every AI call goes through the account's `default` AI Gateway (logs off per request); its rate limit, set in the Cloudflare dashboard, is the only cap across all IPs.
 - Bring! export: `/api/bring` signs the list (`BRING_SIGNING_KEY`). `/bring/<token>` is a stateless page. Nothing is stored.
 - API contract: `src/api/contract.ts` (shared types), `src/api/client.ts` (client).
 - Feature folders: `src/features/<tab>/` (week, recipes, pantry, list, settings, onboarding, legal).
