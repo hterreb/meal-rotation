@@ -92,6 +92,17 @@ describe('boardWeeks', () => {
     expect(b).toHaveLength(4 + 1 + 8)
     expect(b.at(-1)!.stage).toBe('upcoming')
   })
+  it('shows every past row, also ones off the grid after a week-start change, and gaps only where nothing overlaps', () => {
+    const mon = (w: string) => past(w) // Monday-start rows
+    // current week now starts on Sunday 13 Dec; the old Monday rows 30 Nov and 7 Dec stay, a Sunday row 6 Dec is also there
+    const b = boardWeeks({ slots: MON, plans: [mon('2026-11-30'), mon('2026-12-07')], currentWeekStart: '2026-12-13', horizon: 1 })
+    expect(b.map((w) => w.weekStart)).toEqual(['2026-11-30', '2026-12-07', '2026-12-13', '2026-12-20'])
+    const c = boardWeeks({ slots: MON, plans: [mon('2026-11-16'), mon('2026-12-06')], currentWeekStart: '2026-12-13', horizon: 0 })
+    expect(c.map((w) => [w.weekStart, !!w.noRecord])).toEqual([['2026-11-16', false], ['2026-11-23', true], ['2026-12-06', false], ['2026-12-13', false]])
+    // Sunday rows read under a Monday-start current week
+    const d = boardWeeks({ slots: MON, plans: [mon('2026-11-29'), mon('2026-12-06')], currentWeekStart: '2026-12-14', horizon: 0 })
+    expect(d.map((w) => w.weekStart)).toEqual(['2026-11-29', '2026-12-06', '2026-12-14'])
+  })
   it('a noRecord week does not advance the rotation', () => {
     // the app was not opened for a week: the rollover wrote a noRecord row; the slots stay, so the forecast is unchanged by it
     const noRec = { weekStart: '2026-12-07', days: [], stage: 'past' as const, closed: true, noRecord: true }

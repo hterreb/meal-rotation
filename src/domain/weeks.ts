@@ -76,13 +76,14 @@ export function boardWeeks(input: { slots: readonly RotationSlot[]; plans: reado
     ? byStart.get(cur)!
     : { ...proposeWeek(input.slots, cur), stage: 'current' as const, ...(byStart.get(cur) && { days: byStart.get(cur)!.days }) }
   const past = input.plans.filter((p) => p.weekStart < cur).sort((a, b) => a.weekStart.localeCompare(b.weekStart))
-  const out: BoardWeek[] = []
+  const out: BoardWeek[] = past.map((stored) => ({ weekStart: stored.weekStart, stage: 'past' as const, stored, plan: stored, ...(stored.noRecord && { noRecord: true }) }))
   if (past.length > 0) {
-    for (let w = past[0].weekStart; w < cur; w = addDays(w, 7)) {
-      const stored = byStart.get(w)
-      if (!stored) out.push({ weekStart: w, stage: 'past', noRecord: true, plan: { weekStart: w, days: [], stage: 'past', closed: true, noRecord: true } })
-      else out.push({ weekStart: w, stage: 'past', stored, plan: stored, ...(stored.noRecord && { noRecord: true }) })
+    // every stored row shows, also one off the 7-day grid (written under another week start); a gap week shows only where no stored row overlaps it
+    const covered = (w: string) => past.some((r) => r.weekStart <= addDays(w, 6) && addDays(r.weekStart, 6) >= w)
+    for (let w = past[0].weekStart; addDays(w, 6) < cur; w = addDays(w, 7)) {
+      if (!covered(w)) out.push({ weekStart: w, stage: 'past', noRecord: true, plan: { weekStart: w, days: [], stage: 'past', closed: true, noRecord: true } })
     }
+    out.sort((a, b) => a.weekStart.localeCompare(b.weekStart))
   }
   out.push({ weekStart: cur, stage: 'current', plan: current, stored: byStart.get(cur) })
   const upcoming = input.plans.filter((p) => p.weekStart > cur)

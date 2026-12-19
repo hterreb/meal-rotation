@@ -225,8 +225,8 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
         recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: shown, feedback: data.feedback, lastCooked: data.lastCooked,
         firstWeekday: firstWeekday(data.locale), edges, cookedOnWeekday: data.cookedOnWeekday,
         ...(off >= 2 && { farWeek: true }),
-        // Use-it-up leftovers belong to the current week only.
-        ...(off === 0 && { leftovers: { locale: data.locale, today: toDateKey(data.now), leftovers: openLeftovers, planned: plannedLeftovers } }),
+        // Use-it-up leftovers: the current and the next week (spec §5).
+        ...(off <= 1 && { leftovers: { locale: data.locale, today: toDateKey(data.now), leftovers: openLeftovers, planned: plannedLeftovers } }),
       },
     [data, shown, edges, off, openLeftovers, plannedLeftovers],
   )

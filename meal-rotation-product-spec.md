@@ -362,10 +362,10 @@ Each line states the default this spec assumes.
 - [ ] **Recognition on the device.** Could item recognition run on the device, so pantry photos never leave it? Default: server-side model; revisit for privacy and cost.
 - [ ] **Sharing.** Single user or household in v1? Default: single user; the household shares the Bring! list.
 - [ ] **Bring! access.** Does Bring! Labs offer a partner API for writing to lists, and do its terms allow the import link for generated weekly lists? Default: import link only.
-- [ ] **Deeplink parameters.** Verify them against Bring!’s developer guide before build. The guide could not be opened while drafting; the format in section 8 comes from Mealie’s docs and a community implementation.
+- [x] **Deeplink parameters.** Checked 19 December 2026 against the official Bring! Import developer guide (web-to-app integration page): `url` (required, encoded), `source=web` (required), `baseQuantity` and `requestedQuantity` (optional, default 4) match `worker/bring.ts`. No change.
 - [ ] **Languages at launch.** Bring!’s item matching depends on the list language. Default: English and German.
 - [ ] **Business model.** Free, one-off purchase or subscription? AI imports and pantry scans carry a per-use cost.
-- [x] **Name.** Decided 18 December 2026: “Meal Chaser”, at meal.chaser.page. Web searches on 18 December 2026 found no app with this name; app stores, trademark registers still to check.
+- [x] **Name.** Decided 18 December 2026: “Meal Chaser”, at meal.chaser.page. Web searches on 18 December 2026 found no app with this name. App Store and Google Play searches on 19 December 2026 found no app named Meal Chaser or MealChaser. Trademark registers (EUIPO/TMview, DPMA, USPTO, WIPO) are still to check by hand.
 
 ## Sources
 

@@ -80,6 +80,21 @@ describe('ensureWeek rollover', () => {
     expect(cur.proposal!.find((d) => d.weekday === 4)?.recipeId).toBeUndefined() // proposal stays pure
     expect(cur.days[0].recipeId).toBe('pie') // W0 served lasagne; W1 did not count
   })
+  it('a current row that starts after the new current week start is re-cut into fixed days', async () => {
+    await ensureWeek(NOW, L) // Monday-start current row 14 Dec, with a proposal
+    await ensureWeek(NOW, 'en-US') // weeks now start on Sunday 13 Dec
+    expect(await db.weekPlans.get(W0)).toBeUndefined()
+    const cur = (await db.weekPlans.get('2026-12-13'))!
+    expect(cur.stage).toBe('current')
+    expect(cur.days.find((d) => d.weekday === 1)?.recipeId).toBe('lasagne') // kept its date as a fixed day
+    expect(cur.proposal!.find((d) => d.weekday === 1)?.recipeId).toBe('lasagne')
+  })
+  it('a current row that starts before the new current week start closes as usual', async () => {
+    await ensureWeek(NOW, 'en-US') // Sunday-start current row 13 Dec
+    const cur = await ensureWeek(new Date(2026, 11, 21), L) // Monday-start: current is 21 Dec
+    expect(cur.weekStart).toBe(W1)
+    expect(await db.weekPlans.get('2026-12-13')).toMatchObject({ stage: 'past', closed: true })
+  })
   it('re-cuts upcoming fixed days when the week start changes', async () => {
     await ensureWeek(NOW, L)
     await putUpcoming(W1, [{ weekday: 7, recipeId: 'x', status: 'planned' }]) // Sunday 27 Dec

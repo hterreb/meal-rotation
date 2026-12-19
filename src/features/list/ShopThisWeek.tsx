@@ -26,8 +26,8 @@ export interface ShopThisWeekProps {
   onShowList?: () => void
 }
 
-const MAX_WEEKS = 8
 type Answer = 'yes' | 'no'
+const MAX_WEEKS = 8
 
 /** Same rule as the Week tab: the week that holds today, first day by the browser locale. */
 export function useCurrentWeekStart(): string {
@@ -124,6 +124,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
   return (
     <div className="ls-sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
       <SheetHeader title={t('list.check.title')} onClose={onClose} />
+      <div className="ls-sheet-body">
         <div className="ls-seg" role="group" aria-label={t('list.weeks.label')}>
           <button type="button" aria-label={t('list.weeks.fewer')} disabled={busy || weeks <= 1} onClick={() => setWeeks(weeks - 1)}>
             −
@@ -133,7 +134,6 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
             +
           </button>
         </div>
-      <div className="ls-sheet-body">
         <p className="ls-msg">{t(items.length ? 'list.check.intro' : 'list.check.none')}</p>
         <ul className="ls-rows">
           {items.map((i) => {

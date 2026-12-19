@@ -47,8 +47,8 @@ export function WeeksOverview(p: WeeksOverviewProps) {
       <SheetHeader title={t('history.overview.title')} titleId={`${id}-t`} onClose={p.onClose} action={<button type="button" className="btn btn-quiet" onClick={() => setAway(true)}>{t('history.overview.away')}</button>} />
       <div className="sheet-body">
         <p role="status" className={note?.error ? 'h-error' : 'fine'}>{note?.text ?? ''}</p>
-        {!hasPast && <p className="fine">{t('history.overview.empty')}</p>}
         <ul className="h-weeks">
+          {!hasPast && <li className="fine">{t('history.empty')}</li>}
           {p.weeks.map((w) => {
             const current = w.weekStart === p.currentWeekStart
             const days = new Map(w.plan.days.map((d) => [d.weekday, d]))

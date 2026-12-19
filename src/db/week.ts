@@ -177,6 +177,12 @@ export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
   const weekStart = weekStartFor(now, locale)
   return db.transaction('rw', db.weekPlans, db.rotationSlots, db.recipes, async () => {
     let plans = await db.weekPlans.toArray()
+    // a current row that starts after the new current week start (week start changed) is upcoming now: its days become fixed days
+    const demoted = plans.filter((p) => stageOf(p) === 'current' && p.weekStart > weekStart).map(({ proposal: _, ...p }) => ({ ...p, stage: 'upcoming' as const }))
+    if (demoted.length > 0) {
+      await db.weekPlans.bulkPut(demoted)
+      plans = await db.weekPlans.toArray()
+    }
     const recut = recutUpcoming(plans, locale)
     if (recut.remove.length > 0) {
       await db.weekPlans.bulkDelete(recut.remove)

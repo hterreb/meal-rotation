@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../db/db'
 import type { PlannedDay, WeekPlan } from '../db/types'
-import { PastWeekView, RecipeHistory } from '../features/history'
+import { PastWeekView, RecipeHistory, WeeksOverview } from '../features/history'
 import { formatDate } from '../i18n'
 
 const recipes = new Map([
@@ -107,8 +107,23 @@ describe('recipe history', () => {
     expect(screen.getByText('Also cooked')).toBeTruthy()
   })
 
-  it('says Not cooked yet', async () => {
+  it('shows the first-week copy when no week has ended yet', async () => {
+    render(<RecipeHistory recipeId="r2" />)
+    expect(await screen.findByText('Your first week will show up here when it ends.')).toBeTruthy()
+    expect(screen.queryByText('Not cooked yet.')).toBeNull()
+  })
+
+  it('keeps Not cooked yet when other weeks exist', async () => {
+    await db.weekPlans.put(past('2026-12-07', [{ weekday: 1, recipeId: 'r1', status: 'cooked' }]))
     render(<RecipeHistory recipeId="r2" />)
     expect(await screen.findByText('Not cooked yet.')).toBeTruthy()
+  })
+})
+
+describe('weeks overview', () => {
+  it('shows the first-week copy where past weeks would be', async () => {
+    const cur = { weekStart: '2026-12-14', stage: 'current' as const, plan: { weekStart: '2026-12-14', days: [], stage: 'current' as const } }
+    render(<WeeksOverview weeks={[cur]} currentWeekStart="2026-12-14" todayKey="2026-12-16" locale="en-GB" recipes={recipes} leftovers={new Map()} onOpenWeek={() => {}} onClose={() => {}} />)
+    expect(await screen.findByText('Your first week will show up here when it ends.')).toBeTruthy()
   })
 })
