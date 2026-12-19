@@ -104,6 +104,7 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
 
             <p className="lo-fixed">{t('leftovers.reheat')}</p>
             <p className="lo-fixed">{t('leftovers.doubt')}</p>
+            <p className="lo-note">{t('leftovers.disclaimer')}</p>
 
             <div className="lo-actions lo-actions--detail">
               <button type="button" className="lo-btn" onClick={() => void ateOne(l.id).then(() => (l.portionsLeft <= 1 ? onClose() : undefined))}>{t('leftovers.ateOne')}</button>

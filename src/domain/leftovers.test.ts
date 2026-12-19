@@ -80,11 +80,13 @@ describe('user eat-by date', () => {
     expect(userEatBy('2026-12-16', '2026-12-15')).toEqual({ eatBy: '2026-12-15', origin: 'user', needsConfirm: false })
     expect(userEatBy('2026-12-16', '2026-12-17')).toEqual({ eatBy: '2026-12-17', origin: 'user', needsConfirm: true })
   })
-  it('a later user date does not move the guidance date used for planning', () => {
-    const l = leftover({ eatBy: '2026-12-19', eatByOrigin: 'user' })
-    expect(canPlanOn(l, '2026-12-16', MON)).toBe(true)
-    expect(canPlanOn(l, '2026-12-17', MON)).toBe(false)
-    expect(l.guidanceEatBy).toBe('2026-12-16')
+  it("planning follows the user's date, later or earlier than the guidance", () => {
+    const later = leftover({ eatBy: '2026-12-19', eatByOrigin: 'user' })
+    expect(canPlanOn(later, '2026-12-19', MON)).toBe(true)
+    expect(canPlanOn(later, '2026-12-20', MON)).toBe(false)
+    expect(later.guidanceEatBy).toBe('2026-12-16')
+    const earlier = leftover({ eatBy: '2026-12-15', eatByOrigin: 'user' })
+    expect(canPlanOn(earlier, '2026-12-16', MON)).toBe(false)
   })
 })
 

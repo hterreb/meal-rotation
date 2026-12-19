@@ -102,7 +102,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <section className="field">
           <span id="fridge-label">{t('settings.fridge')}</span>
           <FridgeChips value={s.fridgeDays} labelledBy="fridge-label" />
-          <small>{t('settings.fridge.note')}</small>
+          <small>{t('settings.fridge.note')} {t('leftovers.disclaimer')}</small>
         </section>
         {install && (
           <section className="field">

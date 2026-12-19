@@ -2,7 +2,7 @@
 // resolveDrop maps (what is dragged, where it lands) to one Action; applyAction runs it on the board.
 import type { DateKey, Leftover, RotationSlot, Weekday, WeekPlan } from '../../db/types'
 import type { TextKey } from '../../i18n'
-import { canPlanOn } from '../../domain/leftovers'
+import { canPlanOn, limitOf } from '../../domain/leftovers'
 import {
   addRecipe, hasContent, moveToWeekday, nextRecipeId, placeRecipe, removeRecipe, reorderRecipe, skipDay, swapDays, unskipDay,
 } from '../../domain/rotation'
@@ -47,11 +47,8 @@ export interface DropCtx {
   dateOf: (w: Weekday) => DateKey
 }
 
-/** The last day the guidance allows; unset in the freezer. Planning never uses a later user date. */
-export function eatByLimit(l: Pick<Leftover, 'eatBy' | 'guidanceEatBy'>): DateKey | undefined {
-  const dates = [l.eatBy, l.guidanceEatBy].filter((d): d is DateKey => !!d)
-  return dates.length ? dates.reduce((a, b) => (a < b ? a : b)) : undefined
-}
+/** The last day to eat it (the user's own date when set); unset in the freezer. */
+export const eatByLimit = limitOf
 
 /** Leftovers a drop would put on a day, with the date: the dragged one and, in a swap, the one on the other day. */
 function movedLeftovers(board: Board, active: DragData, over: DropData, ctx: DropCtx): { leftover: Leftover; date: DateKey }[] {

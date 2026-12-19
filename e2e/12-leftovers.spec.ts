@@ -93,11 +93,13 @@ test('Ate 1 lowers the portions; Throw away removes the row and Undo brings it b
   await expect(lasagneRow(page)).toContainText('1 portion')
 })
 
-test('a fridge limit of 3 days gives Eat by Saturday', async ({ page }) => {
+test('Normal (3 days in the fridge) gives Eat by Saturday', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click()
   const settings = page.getByRole('dialog', { name: 'Settings' })
-  await settings.getByRole('radio', { name: /^3 days/ }).click()
-  await expect(settings.getByRole('radio', { name: /^3 days/ })).toBeChecked()
+  await expect(settings.getByRole('radio', { name: /^Strict/ })).toBeChecked()
+  await expect(settings.getByText('not a guarantee that food is safe')).toBeVisible()
+  await settings.getByRole('radio', { name: /^Normal/ }).click()
+  await expect(settings.getByRole('radio', { name: /^Normal/ })).toBeChecked()
   await page.keyboard.press('Escape')
   await expect(settings).toHaveCount(0)
 

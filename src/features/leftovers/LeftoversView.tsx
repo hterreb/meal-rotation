@@ -124,7 +124,7 @@ export function LeftoversView() {
     <div className="lo-view">
       {settings.loaded && !settings.leftoversIntroSeen && (
         <div className="lo-intro" role="note">
-          <p>{t('leftovers.intro')}</p>
+          <p>{t('leftovers.intro')} {t('leftovers.disclaimer')}</p>
           <button type="button" className="lo-link" onClick={() => void updateSettings({ leftoversIntroSeen: true })}>{t('leftovers.intro.dismiss')}</button>
         </div>
       )}

@@ -73,10 +73,8 @@ export function canStore(place: Place, recipe: Pick<Recipe, 'keepsAtRoomTemp' | 
 
 // ---------- moves (§5) ----------
 
-export const limitOf = (l: Pick<Leftover, 'eatBy' | 'guidanceEatBy'>): DateKey | undefined => {
-  const dates = [l.eatBy, l.guidanceEatBy].filter((d): d is DateKey => !!d)
-  return dates.length ? dates.reduce((a, b) => (a < b ? a : b)) : undefined
-}
+/** The date that counts: the user's own when set, earlier or later than the guidance (legal review, 19 December 2026). */
+export const limitOf = (l: Pick<Leftover, 'eatBy'>): DateKey | undefined => l.eatBy
 
 /** Places a leftover can move to today. A thawed leftover never goes back to the freezer; a fridge leftover freezes until its eat-by date. */
 export function allowedMoves(l: Leftover, today: DateKey, recipe?: Pick<Recipe, 'freezable'>): Place[] {
@@ -125,14 +123,14 @@ export function sortEatNext(leftovers: readonly Leftover[]): Leftover[] {
 
 // ---------- the user's own date (§6) ----------
 
-/** An earlier date is free; a later one needs a confirmation. Planning and suggestions keep using guidanceEatBy. */
+/** An earlier date is free; a later one needs a confirmation. Planning and suggestions then use the user's date. */
 export function userEatBy(guidance: DateKey, chosen: DateKey): { eatBy: DateKey; origin: Leftover['eatByOrigin']; needsConfirm: boolean } {
   return { eatBy: chosen, origin: chosen === guidance ? 'guidance' : 'user', needsConfirm: chosen > guidance }
 }
 
 // ---------- planning (§8) ----------
 
-/** Frozen: any date from today. Fridge and kitchen: today up to the eat-by date; never past the guidance date, even if the user set a later one. */
+/** Frozen: any date from today. Fridge and kitchen: today up to the eat-by date, the user's own date included. */
 export function canPlanOn(l: Leftover, dateKey: DateKey, today: DateKey): boolean {
   if (dateKey < today) return false
   if (l.place === 'freezer') return true
