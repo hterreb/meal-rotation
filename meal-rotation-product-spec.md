@@ -365,7 +365,7 @@ Each line states the default this spec assumes.
 - [x] **Deeplink parameters.** Checked 19 December 2026 against the official Bring! Import developer guide (web-to-app integration page): `url` (required, encoded), `source=web` (required), `baseQuantity` and `requestedQuantity` (optional, default 4) match `worker/bring.ts`. No change.
 - [ ] **Languages at launch.** Bring!’s item matching depends on the list language. Default: English and German.
 - [ ] **Business model.** Free, one-off purchase or subscription? AI imports and pantry scans carry a per-use cost.
-- [x] **Name.** Decided 18 December 2026: “Meal Chaser”, at meal.chaser.page. Web searches on 18 December 2026 found no app with this name. App Store and Google Play searches on 19 December 2026 found no app named Meal Chaser or MealChaser. Trademark registers (EUIPO/TMview, DPMA, USPTO, WIPO) are still to check by hand.
+- [x] **Name.** Decided 18 December 2026: “Meal Chaser”, at meal.chaser.page. Web searches on 18 December 2026 found no app with this name. App Store and Google Play searches on 19 December 2026 found no app named Meal Chaser or MealChaser. A TMview search by hand on 19 December 2026 found no trademark for the name.
 
 ## Sources
 
