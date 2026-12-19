@@ -10,7 +10,7 @@ export const LEGAL = {
   postalCode: '',
   city: '',
   country: '',
-  email: 'lutz.berreth@gmail.com',
+  email: 'hello@meal.chaser.page',
 }
 
 export type LegalField = keyof typeof LEGAL
@@ -23,4 +23,4 @@ export const missingLegalFields = (): LegalField[] => REQUIRED_LEGAL_FIELDS.filt
 export const imprintReady = (): boolean => missingLegalFields().length === 0
 
 /** Last update of both legal texts. */
-export const LEGAL_UPDATED = { en: '18 December 2026', de: '18. Dezember 2026' }
+export const LEGAL_UPDATED = { en: '19 December 2026', de: '19. Dezember 2026' }
