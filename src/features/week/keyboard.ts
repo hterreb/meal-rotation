@@ -5,8 +5,9 @@ const ARROWS = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
 /**
  * Arrow keys jump the lifted card to the nearest drop target in that direction.
  * Returns the top-left the card should take, centred on the target, so collision detection picks it.
+ * The target the card is already over is skipped: with tall cards its centre can sit below the card's.
  */
-export const jumpToNextTarget: KeyboardCoordinateGetter = (event, { context: { active, droppableRects, droppableContainers, collisionRect } }) => {
+export const jumpToNextTarget: KeyboardCoordinateGetter = (event, { context: { active, over, droppableRects, droppableContainers, collisionRect } }) => {
   if (!ARROWS.includes(event.code)) return undefined
   event.preventDefault()
   if (!active || !collisionRect) return undefined
@@ -14,6 +15,7 @@ export const jumpToNextTarget: KeyboardCoordinateGetter = (event, { context: { a
   const cy = collisionRect.top + collisionRect.height / 2
   let best: { x: number; y: number; score: number } | undefined
   for (const c of droppableContainers.getEnabled()) {
+    if (c.id === over?.id) continue
     const r = droppableRects.get(c.id)
     if (!r) continue
     const tx = r.left + r.width / 2
