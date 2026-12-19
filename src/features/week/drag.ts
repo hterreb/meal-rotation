@@ -3,7 +3,7 @@
 import type { RotationSlot, Weekday, WeekPlan } from '../../db/types'
 import type { TextKey } from '../../i18n'
 import {
-  addRecipe, moveToWeekday, nextRecipeId, placeRecipe, removeRecipe, reorderRecipe, skipDay, swapDays, unskipDay,
+  addRecipe, hasContent, moveToWeekday, nextRecipeId, placeRecipe, removeRecipe, reorderRecipe, skipDay, swapDays, unskipDay,
 } from '../../domain/rotation'
 
 export type DragData =
@@ -38,7 +38,7 @@ const listOf = (slots: readonly RotationSlot[], weekday: Weekday) => slots.find(
 /** The drag table. Returns null when the drop changes nothing (outside any target, onto itself, or invalid). */
 export function resolveDrop(board: Board, active: DragData, over: DropData | null): Action | null {
   if (!over) return null
-  const free = (w: Weekday) => !board.plan.days.find((d) => d.weekday === w)?.recipeId
+  const free = (w: Weekday) => !hasContent(board.plan.days.find((d) => d.weekday === w))
 
   if (active.kind === 'tray') {
     if (over.kind === 'day') return { type: 'place', weekday: over.weekday, recipeId: active.recipeId }

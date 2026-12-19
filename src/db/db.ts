@@ -1,8 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
+  CookedBatch,
   DayProfile,
   IngredientLine,
   Item,
+  Leftover,
   LinkOverride,
   PantryItem,
   PantryScan,
@@ -27,6 +29,8 @@ export class MealRotationDB extends Dexie {
   shoppingLists!: EntityTable<ShoppingList, 'weekStart'>
   settings!: EntityTable<Settings, 'id'>
   linkOverrides!: EntityTable<LinkOverride, 'key'>
+  cookedBatches!: EntityTable<CookedBatch, 'id'>
+  leftovers!: EntityTable<Leftover, 'id'>
 
   // Legacy name kept on purpose: renaming the product must not orphan local data.
   constructor(name = 'meal-rotation') {
@@ -48,6 +52,8 @@ export class MealRotationDB extends Dexie {
     this.version(2).stores({ settings: 'id' })
     // v3: remembered ingredient-link corrections, keyed by normalised ingredient text.
     this.version(3).stores({ linkOverrides: 'key' })
+    // v4: leftovers and meal prep. Existing tables are unchanged.
+    this.version(4).stores({ cookedBatches: 'id, recipeId, cookedOn', leftovers: 'id, batchId, place, recipeId' })
   }
 }
 

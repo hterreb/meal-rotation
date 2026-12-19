@@ -1,0 +1,218 @@
+// Data access for leftovers (leftovers spec §4-§8). One Dexie transaction per operation.
+// A closed leftover (eaten to 0 or thrown away) keeps its row with closedAt; every getter and hook returns open ones only.
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from './db'
+import { getSettings } from './settings'
+import type { CookedBatch, DateKey, Leftover, Place, Weekday, WeekPlan } from './types'
+import { addDays, firstWeekday, toDateKey } from '../domain/rotation'
+import { canPlanOn, canStore, guidanceEatBy, isRiceDish, moveLeftover, profileFor, userEatBy } from '../domain/leftovers'
+
+const TABLES = [db.leftovers, db.weekPlans]
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const defaultLocale = () => (typeof navigator === 'undefined' ? 'en' : navigator.language)
+const isPortions = (n: number) => Number.isInteger(n) && n >= 1 && n <= 20
+
+export const getLeftovers = async (): Promise<Leftover[]> => (await db.leftovers.toArray()).filter((l) => !l.closedAt)
+
+/** Live open leftovers. undefined while loading. */
+export function useLeftovers(): Leftover[] | undefined {
+  return useLiveQuery(getLeftovers, [])
+}
+
+export const getLeftover = (id: string) => db.leftovers.get(id)
+
+// ---------- log ----------
+
+export interface LogInput {
+  recipeId?: string
+  title: string
+  cookedOn: DateKey
+  portionsCooked?: number
+  weekStart?: string
+  weekday?: Weekday
+  /** Splits with 0 portions are dropped. */
+  splits: { place: Place; portions: number }[]
+}
+
+/** One CookedBatch and one Leftover per split. Throws on bad input. */
+export async function logLeftovers(input: LogInput, today: DateKey = toDateKey(new Date())): Promise<Leftover[]> {
+  const splits = input.splits.filter((s) => s.portions !== 0)
+  if (splits.length === 0) throw new Error('Nothing to log')
+  if (splits.some((s) => !isPortions(s.portions))) throw new Error('Portions must be a whole number from 1 to 20')
+  if (!input.title.trim()) throw new Error('Title is empty')
+  if (!DATE.test(input.cookedOn) || input.cookedOn > today || input.cookedOn < addDays(today, -7)) throw new Error('Cooked date must be within the last 7 days')
+  const cooked = input.portionsCooked ?? splits.reduce((n, s) => n + s.portions, 0)
+  if (!isPortions(cooked)) throw new Error('Portions must be a whole number from 1 to 20')
+
+  return db.transaction('rw', [db.settings, db.recipes, db.ingredientLines, db.cookedBatches, db.leftovers], async () => {
+    const [settings, recipe] = await Promise.all([getSettings(), input.recipeId ? db.recipes.get(input.recipeId) : undefined])
+    const lines = input.recipeId ? await db.ingredientLines.where('recipeId').equals(input.recipeId).toArray() : []
+    const profile = profileFor(settings.fridgeDays)
+    const rice = isRiceDish(recipe, lines)
+    const batch: CookedBatch = {
+      id: crypto.randomUUID(), recipeId: input.recipeId, title: input.title.trim(), cookedOn: input.cookedOn,
+      portionsCooked: cooked, weekStart: input.weekStart, weekday: input.weekday,
+    }
+    const out = splits.map<Leftover>((s) => {
+      if (!canStore(s.place, recipe)) throw new Error(`This dish cannot go to the ${s.place}`)
+      const g = guidanceEatBy(s.place, input.cookedOn, { rice, recipe, profile })
+      return {
+        id: crypto.randomUUID(), batchId: batch.id, recipeId: input.recipeId, title: batch.title, place: s.place,
+        portionsLeft: s.portions, cookedOn: input.cookedOn, storedOn: today,
+        frozenOn: s.place === 'freezer' ? today : undefined,
+        eatBy: g.eatBy, guidanceEatBy: g.eatBy,
+        eatByOrigin: s.place === 'kitchen' && recipe?.roomTempDays !== undefined ? 'recipe' : 'guidance',
+      }
+    })
+    await db.cookedBatches.add(batch)
+    await db.leftovers.bulkAdd(out)
+    return out
+  })
+}
+
+// ---------- change ----------
+
+async function open(id: string): Promise<Leftover> {
+  const l = await db.leftovers.get(id)
+  if (!l || l.closedAt) throw new Error('Leftover not found')
+  return l
+}
+
+/** Close a leftover and free the days that still plan it (§8 Changes). Days already cooked keep it. */
+async function close(l: Leftover): Promise<void> {
+  await db.leftovers.put({ ...l, portionsLeft: 0, closedAt: Date.now() })
+  for (const p of await db.weekPlans.toArray()) {
+    if (!p.days.some((d) => d.leftoverId === l.id && d.status === 'planned')) continue
+    await db.weekPlans.put({ ...p, days: p.days.map((d) => (d.leftoverId === l.id && d.status === 'planned' ? { weekday: d.weekday, status: 'planned' as const } : d)) })
+  }
+}
+
+export async function setPortions(id: string, portions: number): Promise<void> {
+  if (!Number.isInteger(portions) || portions < 0 || portions > 20) throw new Error('Portions must be a whole number from 0 to 20')
+  await db.transaction('rw', TABLES, async () => {
+    const l = await open(id)
+    if (portions === 0) await close(l)
+    else await db.leftovers.put({ ...l, portionsLeft: portions })
+  })
+}
+
+export async function ateOne(id: string): Promise<void> {
+  await db.transaction('rw', TABLES, async () => {
+    const l = await open(id)
+    await setPortionsIn(l, l.portionsLeft - 1)
+  })
+}
+
+const setPortionsIn = (l: Leftover, n: number) => (n <= 0 ? close(l) : db.leftovers.put({ ...l, portionsLeft: n }).then(() => undefined))
+
+export async function throwAway(id: string): Promise<void> {
+  await db.transaction('rw', TABLES, async () => close(await open(id)))
+}
+
+/** Clear all past eat-by. Returns how many were cleared. */
+export async function clearPast(today: DateKey): Promise<number> {
+  return db.transaction('rw', TABLES, async () => {
+    const past = (await getLeftovers()).filter((l) => l.place !== 'freezer' && l.eatBy !== undefined && l.eatBy < today)
+    for (const l of past) await close(l)
+    return past.length
+  })
+}
+
+export async function moveTo(id: string, place: Place, today: DateKey = toDateKey(new Date())): Promise<void> {
+  await db.transaction('rw', [db.settings, db.recipes, db.ingredientLines, db.leftovers], async () => {
+    const l = await open(id)
+    const recipe = l.recipeId ? await db.recipes.get(l.recipeId) : undefined
+    const lines = l.recipeId ? await db.ingredientLines.where('recipeId').equals(l.recipeId).toArray() : []
+    const profile = profileFor((await getSettings()).fridgeDays)
+    await db.leftovers.put(moveLeftover(l, place, today, { profile, rice: isRiceDish(recipe, lines), recipe }))
+  })
+}
+
+/** A later date than the guidance date needs `confirmed`. */
+export async function setUserEatBy(id: string, date: DateKey, confirmed = false): Promise<void> {
+  if (!DATE.test(date)) throw new Error('Bad date')
+  await db.transaction('rw', db.leftovers, async () => {
+    const l = await open(id)
+    if (l.place === 'freezer' || !l.guidanceEatBy) throw new Error('No eat-by date in the freezer')
+    const u = userEatBy(l.guidanceEatBy, date)
+    if (u.needsConfirm && !confirmed) throw new Error('A later date needs a confirmation')
+    await db.leftovers.put({ ...l, eatBy: u.eatBy, eatByOrigin: u.origin })
+  })
+}
+
+// ---------- plan ----------
+
+const blank = (weekday: Weekday) => ({ weekday, status: 'planned' as const })
+
+async function planOf(weekStart: string): Promise<WeekPlan> {
+  const plan = await db.weekPlans.get(weekStart)
+  if (!plan) throw new Error('No plan for this week')
+  return plan
+}
+
+const withDay = (plan: WeekPlan, day: WeekPlan['days'][number]): WeekPlan => ({
+  ...plan,
+  days: plan.days.some((d) => d.weekday === day.weekday) ? plan.days.map((d) => (d.weekday === day.weekday ? day : d)) : [...plan.days, day].sort((a, b) => a.weekday - b.weekday),
+})
+
+/** Put a leftover on a day: leftoverId and portions, no recipeId. Throws when the day is too late or in the past. */
+export async function planLeftover(
+  weekStart: string, weekday: Weekday, leftoverId: string, portions: number,
+  today: DateKey = toDateKey(new Date()), locale = defaultLocale(),
+): Promise<void> {
+  await db.transaction('rw', TABLES, async () => {
+    const [l, plan] = await Promise.all([open(leftoverId), planOf(weekStart)])
+    if (!isPortions(portions) || portions > l.portionsLeft) throw new Error('Portions must be a whole number from 1 up to what is left')
+    if (!canPlanOn(l, addDays(weekStart, (weekday - firstWeekday(locale) + 7) % 7), today)) throw new Error('Too late for this one')
+    await db.weekPlans.put(withDay(plan, { weekday, leftoverId, portionsPlanned: portions, status: 'planned' }))
+  })
+}
+
+export async function unplanLeftover(weekStart: string, weekday: Weekday): Promise<void> {
+  await db.transaction('rw', db.weekPlans, async () => {
+    const plan = await planOf(weekStart)
+    if (plan.days.find((d) => d.weekday === weekday)?.leftoverId) await db.weekPlans.put(withDay(plan, blank(weekday)))
+  })
+}
+
+/**
+ * Mark a planned day as eaten or cooked. A leftover day also takes its planned portions off the leftover (closed at 0).
+ * A recipe day only changes status; the UI then opens "Any left over?".
+ */
+export async function markDayDone(weekStart: string, weekday: Weekday): Promise<void> {
+  await db.transaction('rw', TABLES, async () => {
+    const plan = await planOf(weekStart)
+    const day = plan.days.find((d) => d.weekday === weekday)
+    if (!day || day.status !== 'planned') return
+    if (day.leftoverId) {
+      const l = await db.leftovers.get(day.leftoverId)
+      if (l && !l.closedAt) await setPortionsIn(l, l.portionsLeft - (day.portionsPlanned ?? l.portionsLeft))
+    }
+    await db.weekPlans.put(withDay(plan, { ...day, status: 'cooked' }))
+  })
+}
+
+/** Undo markDayDone. A leftover day gives its portions back, and reopens the leftover if it was closed. */
+export async function unmarkDayDone(weekStart: string, weekday: Weekday): Promise<void> {
+  await db.transaction('rw', TABLES, async () => {
+    const plan = await planOf(weekStart)
+    const day = plan.days.find((d) => d.weekday === weekday)
+    if (!day || day.status !== 'cooked') return
+    if (day.leftoverId) {
+      const l = await db.leftovers.get(day.leftoverId)
+      if (l) await db.leftovers.put({ ...l, portionsLeft: l.portionsLeft + (day.portionsPlanned ?? 0), closedAt: undefined })
+    }
+    await db.weekPlans.put(withDay(plan, { ...day, status: 'planned' }))
+  })
+}
+
+/** Cook a recipe day double or triple (undefined = single). The shopping list scales by it. */
+export async function setBatchMultiplier(weekStart: string, weekday: Weekday, multiplier: 2 | 3 | undefined): Promise<void> {
+  await db.transaction('rw', db.weekPlans, async () => {
+    const plan = await planOf(weekStart)
+    const day = plan.days.find((d) => d.weekday === weekday)
+    if (!day?.recipeId) throw new Error('No recipe on this day')
+    const { batchMultiplier: _, ...rest } = day
+    await db.weekPlans.put(withDay(plan, multiplier ? { ...rest, batchMultiplier: multiplier } : rest))
+  })
+}

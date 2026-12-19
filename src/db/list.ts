@@ -16,7 +16,7 @@ import {
 import type { Lang } from '../domain/units'
 import type { Item, ShoppingList, ShoppingListLine } from './types'
 
-/** Planned days only (skipped and cooked days are left out). A recipe planned on two days appears twice. */
+/** Planned recipe days only (skipped, cooked and leftover days are left out). A recipe planned on two days appears twice. */
 export async function plannedRecipesFor(weekStart: string): Promise<PlannedRecipe[]> {
   const plan = await db.weekPlans.get(weekStart)
   if (!plan) return []
@@ -27,7 +27,8 @@ export async function plannedRecipesFor(weekStart: string): Promise<PlannedRecip
     const recipe = await db.recipes.get(recipeId)
     if (!recipe) continue
     const lines = await db.ingredientLines.where('recipeId').equals(recipeId).toArray()
-    out.push({ recipeId, baseServings: recipe.servings, lines })
+    // A recipe without servings cannot scale, so a batch multiplier changes nothing for it.
+    out.push({ recipeId, baseServings: recipe.servings, servings: recipe.servings && d.batchMultiplier ? recipe.servings * d.batchMultiplier : undefined, lines })
   }
   return out
 }

@@ -1,7 +1,7 @@
 // Data access for the Week tab: current WeekPlan, rollover, rotation persistence.
 import { db } from './db'
 import type { RotationSlot, Weekday, WeekPlan } from './types'
-import { addDays, toDateKey, closeWeek, isoWeekday, firstWeekday, proposeWeek, weekStartFor } from '../domain/rotation'
+import { addDays, isFreeDay, toDateKey, closeWeek, isoWeekday, firstWeekday, proposeWeek, weekStartFor } from '../domain/rotation'
 
 /** Pure rollover: close every unclosed past week in order, then propose the new week from the advanced slots. */
 export function rollWeek(
@@ -32,7 +32,7 @@ export function lastCookedFrom(plans: readonly WeekPlan[], now: Date, locale: st
   const out: Record<string, number> = {}
   for (const p of plans) {
     for (const d of p.days) {
-      if (!d.recipeId || d.status === 'skipped') continue
+      if (!d.recipeId || d.status === 'skipped') continue // a leftover day has no recipeId, so it never counts
       const key = addDays(p.weekStart, (d.weekday - first + 7) % 7)
       if (d.status !== 'cooked' && key >= today) continue
       const [y, m, day] = key.split('-').map(Number)
@@ -101,7 +101,7 @@ export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
  */
 export function placeNewRotationEntry(plan: WeekPlan, weekday: Weekday, recipeId: string, todayKey: string, locale: string): WeekPlan {
   const day = plan.days.find((d) => d.weekday === weekday)
-  if (day && (day.recipeId || day.status === 'skipped')) return plan
+  if (!isFreeDay(day)) return plan
   if (addDays(plan.weekStart, (weekday - firstWeekday(locale) + 7) % 7) < todayKey) return plan
   const put = (days: WeekPlan['days']) => {
     const entry = { weekday, recipeId, status: 'planned' as const }

@@ -1,5 +1,7 @@
 // On-device suggestion scoring (spec §7). Pure; no network, no Dexie, no React.
 import { DEFAULT_TIME_BUDGETS } from '../db/types'
+import { isFreeDay } from './rotation'
+import { useItUp, type LeftoverSuggestion, type UseItUpInput } from './leftovers'
 import type {
   Effort, IngredientLine, PlannedDay, Recipe, SuggestionFeedback, TimeBudget, Weekday, WeekPlan,
 } from '../db/types'
@@ -63,6 +65,8 @@ export interface SuggestInput {
   feedback?: readonly SuggestionFeedback[]
   /** Epoch ms; injectable for tests. */
   now?: number
+  /** Open leftovers for Fill my week. Without it no leftovers are placed. */
+  leftovers?: Omit<UseItUpInput, 'plan'>
 }
 
 // ---------- pantry match ----------
@@ -276,8 +280,6 @@ function dayAt(plan: WeekPlan, weekday: Weekday): PlannedDay | undefined {
   return plan.days.find((d) => d.weekday === weekday)
 }
 
-const isFree = (d: PlannedDay | undefined) => !d || (!d.recipeId && d.status !== 'skipped')
-
 function withRecipe(plan: WeekPlan, weekday: Weekday, recipeId: string): WeekPlan {
   const day: PlannedDay = { weekday, recipeId, status: 'planned' }
   return plan.days.some((d) => d.weekday === weekday)
@@ -294,7 +296,7 @@ export function suggestForFreeDays(input: SuggestInput): Suggestion[] {
   const p = prepare(input)
   let plan = input.plan
   const used = new Set(plan.days.filter((d) => d.recipeId && d.status !== 'skipped').map((d) => d.recipeId!))
-  const open = WEEKDAYS.filter((w) => isFree(dayAt(plan, w)))
+  const open = WEEKDAYS.filter((w) => isFreeDay(dayAt(plan, w)))
   const pool = input.recipes.filter((r) => !used.has(r.id))
   const out: Suggestion[] = []
   while (open.length > 0 && pool.length > 0) {
@@ -332,10 +334,18 @@ export function bestDayForRecipe(input: SuggestInput, recipeId: string, weekdays
   return best
 }
 
-/** Fill every free day. Days the user placed (or skipped) are never changed. Returns the new plan and what was added. */
-export function fillMyWeek(input: SuggestInput): { plan: WeekPlan; added: Suggestion[] } {
-  const added = suggestForFreeDays(input)
+/**
+ * Fill every free day: leftovers first (use-it-up suggestions that fit a free day, placed with all their portions), then recipes.
+ * Days the user placed (or skipped) are never changed. Returns the new plan and what was added.
+ */
+export function fillMyWeek(input: SuggestInput): { plan: WeekPlan; added: Suggestion[]; addedLeftovers: LeftoverSuggestion[] } {
   let plan = input.plan
+  const addedLeftovers = input.leftovers ? useItUp({ ...input.leftovers, plan }).filter((s) => s.kind === 'free') : []
+  for (const s of addedLeftovers) {
+    const day: PlannedDay = { weekday: s.weekday, leftoverId: s.leftoverId, portionsPlanned: s.portions, status: 'planned' }
+    plan = { ...plan, days: plan.days.some((d) => d.weekday === s.weekday) ? plan.days.map((d) => (d.weekday === s.weekday ? day : d)) : [...plan.days, day] }
+  }
+  const added = suggestForFreeDays({ ...input, plan })
   for (const s of added) plan = withRecipe(plan, s.weekday, s.recipeId)
-  return { plan, added }
+  return { plan, added, addedLeftovers }
 }

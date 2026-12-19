@@ -32,6 +32,12 @@ export interface Recipe {
   sourceUrl?: string
   sourceType: SourceType
   tags: RecipeTags
+  /** Storage traits (leftovers spec §5, §6). Unset = unknown. */
+  freezable?: 'yes' | 'no' | 'unknown'
+  keepsAtRoomTemp?: boolean
+  roomTempDays?: number
+  containsCookedRice?: boolean
+  storageNote?: string
 }
 
 export interface IngredientLine {
@@ -77,10 +83,15 @@ export interface DayProfile {
 
 export type DayStatus = 'planned' | 'skipped' | 'cooked'
 
+// A day's kind is derived, not stored: leftoverId set = leftover day (it has no recipeId); recipeId set = recipe day; neither = free.
 export interface PlannedDay {
   weekday: Weekday
   recipeId?: string
   status: DayStatus
+  leftoverId?: string
+  portionsPlanned?: number
+  /** Cook a recipe day double or triple; the shopping list scales by it. */
+  batchMultiplier?: 2 | 3
 }
 
 export interface WeekPlan {
@@ -162,6 +173,9 @@ export interface Settings {
   planningDay: Weekday
   suggestionsOn: boolean
   onboardingDone: boolean
+  /** Fridge limit in days (leftovers spec §6): 2 UK, 3 DE/CH, 4 US. */
+  fridgeDays: 2 | 3 | 4
+  leftoversIntroSeen: boolean
 }
 
 export const SETTINGS_ID = 'app'
@@ -171,6 +185,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   planningDay: 6,
   suggestionsOn: true,
   onboardingDone: false,
+  fridgeDays: 2,
+  leftoversIntroSeen: false,
 }
 
 /** A remembered ingredient-link correction (spec §6, §7). `key` is the normalised ingredient text; `itemId` null means "not a grocery item". */
@@ -178,4 +194,40 @@ export interface LinkOverride {
   key: string
   itemId: string | null
   updatedAt: number
+}
+
+/** 'YYYY-MM-DD', local calendar date. */
+export type DateKey = string
+export type Place = 'fridge' | 'freezer' | 'kitchen'
+
+/** One cooking session of one recipe (leftovers spec §11). */
+export interface CookedBatch {
+  id: string
+  recipeId?: string
+  title: string
+  cookedOn: DateKey
+  portionsCooked: number
+  weekStart?: string
+  weekday?: Weekday
+}
+
+/** The portions of a batch in one place. Title and recipeId are copied so a deleted recipe leaves it intact (§12). A closed leftover (eaten to 0, or thrown away) stays as a row with closedAt, so that undoing a done day can bring it back. */
+export interface Leftover {
+  id: string
+  batchId: string
+  recipeId?: string
+  title: string
+  place: Place
+  portionsLeft: number
+  cookedOn: DateKey
+  storedOn: DateKey
+  thawedOn?: DateKey
+  frozenOn?: DateKey
+  /** Unset in the freezer. */
+  eatBy?: DateKey
+  /** The limit the rules gave; suggestions and planning always use this, never a later user date. */
+  guidanceEatBy?: DateKey
+  eatByOrigin: 'guidance' | 'recipe' | 'user'
+  /** epoch ms. Set = closed; every list shows open leftovers only. */
+  closedAt?: number
 }

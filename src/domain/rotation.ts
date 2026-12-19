@@ -163,15 +163,18 @@ function withDay(plan: WeekPlan, day: PlannedDay): WeekPlan {
   return { ...plan, days }
 }
 
-const clean = (weekday: Weekday, recipeId: string | undefined, status: PlannedDay['status']): PlannedDay =>
-  recipeId ? { weekday, recipeId, status } : { weekday, status }
+/** A day holds a recipe or a leftover. A skipped day can still hold one. */
+export const hasContent = (d: PlannedDay | undefined): boolean => !!d && (!!d.recipeId || !!d.leftoverId)
 
-/** Swap two days' content (recipe and status). A free day simply takes the card. */
+/** Free = nothing on it and not skipped. A leftover day is taken (leftovers spec §8). */
+export const isFreeDay = (d: PlannedDay | undefined): boolean => !hasContent(d) && d?.status !== 'skipped'
+
+/** Swap two days' content (recipe or leftover, and status). A free day simply takes the card. */
 export function swapDays(plan: WeekPlan, a: Weekday, b: Weekday): WeekPlan {
   if (a === b) return plan
   const da = dayOf(plan, a)
   const db = dayOf(plan, b)
-  return withDay(withDay(plan, clean(a, db.recipeId, db.status)), clean(b, da.recipeId, da.status))
+  return withDay(withDay(plan, { ...db, weekday: a }), { ...da, weekday: b })
 }
 
 /** Put a recipe on a day, replacing what was there. Un-skips the day. */
@@ -179,12 +182,12 @@ export function placeRecipe(plan: WeekPlan, weekday: Weekday, recipeId: string):
   return withDay(plan, { weekday, recipeId, status: 'planned' })
 }
 
-/** Skip a day: no cooking, off the shopping list. The recipe stays on the day so Undo and unskip restore it. */
+/** Skip a day: no cooking, off the shopping list. The recipe or leftover stays on the day so Undo and unskip restore it. */
 export function skipDay(plan: WeekPlan, weekday: Weekday): WeekPlan {
-  return withDay(plan, clean(weekday, dayOf(plan, weekday).recipeId, 'skipped'))
+  return withDay(plan, { ...dayOf(plan, weekday), status: 'skipped' })
 }
 
 export function unskipDay(plan: WeekPlan, weekday: Weekday): WeekPlan {
   const d = dayOf(plan, weekday)
-  return d.status === 'skipped' ? withDay(plan, clean(weekday, d.recipeId, 'planned')) : plan
+  return d.status === 'skipped' ? withDay(plan, { ...d, status: 'planned' }) : plan
 }
