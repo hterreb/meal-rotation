@@ -71,6 +71,15 @@
   }
 }
 
+/* Increase Contrast: secondary text and field edges (Pencil) reach 7:1, fills get darker.
+   ponytail: --rule stays; it is also a fill behind Ink text (magnet fallback, letter thumbs). */
+@media (prefers-contrast: more) {
+  :root { --pencil: #3D4656; --wash: rgba(23, 34, 77, .12); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --pencil: #C9D0DE; --wash: rgba(238, 241, 247, .16); }
+}
+
 * { box-sizing: border-box; }
 
 /* ponytail: 106.25% = 17 px at the default; rem units follow the browser text-size setting. */
