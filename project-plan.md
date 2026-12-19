@@ -8,12 +8,26 @@
 ## Status on 19 December 2026
 
 - All 15 MVP features of spec §3 are built and deployed to meal.chaser.page.
-- Tests: about 270 Vitest tests, 52 Playwright tests, integration suites. CodeQL is green.
-- CI is green on `8811142`.
-- Done audits: accessibility audit (fixes in commit `3d01453`), public-repo audit (no secrets, repo is public).
-- Open audit: `audit.md` (commits `64082b6`, `e1c9103`). Part 1 (ui-ux-pro-max, Taste Skill): 9 findings. Part 2 (Apple HIG review, journey map): 14 findings and 9 conflicts with the spec or the design doc. See phase 1, item 2.1 and decisions D6 and D7 (all decisions are made, see below).
-- Committed: pantry tile grid with emoji icons (`3541eb1`). D1 replaces them with line icons per aisle (item 1.2).
-- In progress, not committed: tray button name (`Tray.tsx`, `week/i18n.ts`; the tests accept the old and the new name), CI hardening (pinned actions, osv-scanner, zizmor, Dependabot cooldown), axe-core e2e test (`e2e/11-accessibility.spec.ts`), security scans (gitleaks, ZAP baseline, MDN Observatory).
+- Tests: 299 Vitest tests, 55 integration tests, 76 Playwright tests (with axe WCAG 2.2 AA checks and a 200% text test).
+- Done audits: accessibility audit (fixes in `3d01453`), public-repo audit (no secrets, repo is public), `audit.md` parts 1 and 2 (fixes below).
+- Spec v0.6 and design doc 0.2 follow the decisions of 19 December 2026 (`508c144`).
+
+## Progress on 19 December 2026
+
+Done: 0.1, 0.2, 1.1 to 1.20, 1.24, 1.25.
+
+| Item | Commit | Note |
+| --- | --- | --- |
+| 1.1, 1.3 to 1.7, 1.9, 1.12, 1.14 to 1.16, 1.19, 1.20 | `b1f83e2` | 1.1 covers form fields only. Pantry tiles and empty-day outlines keep `--rule`: text identifies them, and in the design doc a dashed Pencil outline means "suggested" |
+| 1.13, 1.17, 1.18, 1.25 | `e8bcf0f` | Back closes the topmost sheet; new error code `ai_busy` |
+| 1.2 | `823859a`, `739318e` | 12 aisle icons and a fish icon; meat is a drumstick |
+| 1.10 | `fd4d353` | rem type relative to a 17px root, iOS `-apple-system-body`; magnets, icons and `--tap-min` stay px. Open: List footer takes about half the screen at 200% text; long single words in tray cards break mid-word |
+| 1.11 | `1e2f69f` | Shared `SheetHeader` with a leading Close. No sheet needs a trailing Done (all save in their footer). The menu action sheet keeps Cancel at the bottom |
+| 1.24 | `508c144` | Spec updated |
+
+Open in phase 1: 1.21 (`prefers-contrast`), 1.22 ("Mark all as bought"), 1.23 (live magnet on onboarding step 1).
+
+Conflict to decide: `--pencil` is `#5A6474` in the code and `#5E6878` in the design doc.
 
 ## Phase 0: Stabilize
 
@@ -21,8 +35,8 @@ Goal: CI is green and the working tree is clean.
 
 | # | Work package | Size | Done when |
 | --- | --- | --- | --- |
-| 0.1 | Commit the tray button change (`Tray.tsx`, `week/i18n.ts`) and the e2e specs that use the new name. Then remove the old name from the test selector (`8811142`) | S | CI stays green |
-| 0.2 | Commit the CI hardening and the axe-core e2e test | S | The `security` job and journey 11 pass in CI |
+| 0.1 | Done (`cc9c86a`). Commit the tray button change (`Tray.tsx`, `week/i18n.ts`) and the e2e specs that use the new name. Then remove the old name from the test selector (`8811142`) | S | CI stays green |
+| 0.2 | Done (`9494923`, `cc9c86a`). Commit the CI hardening and the axe-core e2e test | S | The `security` job and journey 11 pass in CI |
 | 0.3 | Finish the security scans. Record the result in a `security-audit.md` with a greppable summary | M | Each finding is fixed or accepted in writing |
 
 ## Phase 1: UI/UX audit fixes (`audit.md`)
