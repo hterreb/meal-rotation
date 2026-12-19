@@ -3,12 +3,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { getSettings } from './settings'
-import { ensureWeek } from './week'
+import { ensureWeek, loadWeek, putUpcoming } from './week'
 import type { CookedBatch, DateKey, Leftover, Place, Recipe, Weekday, WeekPlan } from './types'
 import { addDays, firstWeekday, hasContent, isoWeekday, toDateKey, weekStartFor } from '../domain/rotation'
+import { fixChanged } from '../domain/weeks'
 import { canPlanOn, canStore, guidanceEatBy, isRiceDish, moveLeftover, profileFor, userEatBy } from '../domain/leftovers'
 
-const TABLES = [db.leftovers, db.weekPlans]
+const TABLES = [db.leftovers, db.weekPlans, db.rotationSlots, db.recipes]
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const defaultLocale = () => (typeof navigator === 'undefined' ? 'en' : navigator.language)
 const isPortions = (n: number) => Number.isInteger(n) && n >= 1 && n <= 20
@@ -116,8 +117,14 @@ async function freeDays(leftoverId: string, when: (date: DateKey, weekStart: str
   for (const p of await db.weekPlans.toArray()) {
     const hit = (d: WeekPlan['days'][number]) => d.leftoverId === leftoverId && d.status !== 'cooked' && when(addDays(p.weekStart, (d.weekday - firstWeekday(locale) + 7) % 7), p.weekStart)
     if (!p.days.some(hit)) continue
-    await db.weekPlans.put({ ...p, days: p.days.map((d) => (hit(d) ? { weekday: d.weekday, status: 'planned' as const } : d)) })
+    await putFreed(p, hit)
   }
+}
+
+/** Free the days of a stored plan that match. An upcoming row drops them (they go back to the forecast, and an empty row goes); any other row keeps a free day. */
+async function putFreed(p: WeekPlan, hit: (d: WeekPlan['days'][number]) => boolean): Promise<void> {
+  if (p.stage === 'upcoming') await putUpcoming(p.weekStart, p.days.filter((d) => !hit(d)))
+  else await db.weekPlans.put({ ...p, days: p.days.map((d) => (hit(d) ? { weekday: d.weekday, status: 'planned' as const } : d)) })
 }
 
 export async function setPortions(id: string, portions: number): Promise<void> {
@@ -171,7 +178,7 @@ export async function moveTo(id: string, place: Place, today: DateKey = toDateKe
         const date = addDays(p.weekStart, (d.weekday - firstWeekday(locale) + 7) % 7)
         return date >= today && !canPlanOn(moved, date, today)
       }
-      if (p.days.some(late)) await db.weekPlans.put({ ...p, days: p.days.map((d) => (late(d) ? { weekday: d.weekday, status: 'planned' as const } : d)) })
+      if (p.days.some(late)) await putFreed(p, late)
     }
   })
 }
@@ -203,18 +210,35 @@ const withDay = (plan: WeekPlan, day: WeekPlan['days'][number]): WeekPlan => ({
   days: plan.days.some((d) => d.weekday === day.weekday) ? plan.days.map((d) => (d.weekday === day.weekday ? day : d)) : [...plan.days, day].sort((a, b) => a.weekday - b.weekday),
 })
 
+/**
+ * The plan to edit and how to save it. A current or past week is its stored row. An upcoming week is its computed days (forecast and fixed),
+ * saved as the fixed days that changed. Throws when the week has no plan (current week not created yet, a week with no record).
+ */
+async function editable(weekStart: string, today: DateKey, locale: string): Promise<{ plan: WeekPlan; save: (next: WeekPlan) => Promise<void> }> {
+  const stored = await db.weekPlans.get(weekStart)
+  if (weekStart <= weekStartFor(new Date(`${today}T00:00:00`), locale)) {
+    if (!stored) throw new Error('No plan for this week')
+    return { plan: stored, save: (next) => db.weekPlans.put(next).then(() => undefined) }
+  }
+  const w = await loadWeek(weekStart, new Date(`${today}T12:00:00`), locale)
+  return { plan: w.plan, save: (next) => putUpcoming(weekStart, fixChanged(w.plan, next, w.stored)) }
+}
+
 /** Put a leftover on a day: leftoverId and portions, no recipeId. Throws when the day is too late or in the past. */
 export async function planLeftover(
   weekStart: string, weekday: Weekday, leftoverId: string, portions: number,
   today: DateKey = toDateKey(new Date()), locale = defaultLocale(),
 ): Promise<void> {
   await db.transaction('rw', TABLES, async () => {
-    const [l, plan] = await Promise.all([open(leftoverId), planOf(weekStart)])
+    const l = await open(leftoverId)
+    const { plan, save } = await editable(weekStart, today, locale)
     if (!isPortions(portions) || portions > l.portionsLeft) throw new Error('Portions must be a whole number from 1 up to what is left')
     if (!canPlanOn(l, addDays(weekStart, (weekday - firstWeekday(locale) + 7) % 7), today)) throw new Error('Too late for this one')
-    if (hasContent(plan.days.find((d) => d.weekday === weekday))) throw new Error('This day is taken')
+    const there = plan.days.find((d) => d.weekday === weekday)
+    // a forecast day is only pencilled in: a leftover may take it. A fixed day (or a day of the current week) holding something is taken.
+    if (hasContent(there) && there?.origin !== 'forecast') throw new Error('This day is taken')
     if ((await db.weekPlans.toArray()).some((p) => p.days.some((d) => d.leftoverId === leftoverId && d.status === 'planned'))) throw new Error('Already planned on another day')
-    await db.weekPlans.put(withDay(plan, { weekday, leftoverId, portionsPlanned: portions, status: 'planned' }))
+    await save(withDay(plan, { weekday, leftoverId, portionsPlanned: portions, status: 'planned' }))
   })
 }
 
@@ -231,7 +255,9 @@ export async function planLeftoverOnDate(
 export async function unplanLeftover(weekStart: string, weekday: Weekday): Promise<void> {
   await db.transaction('rw', db.weekPlans, async () => {
     const plan = await planOf(weekStart)
-    if (plan.days.find((d) => d.weekday === weekday)?.leftoverId) await db.weekPlans.put(withDay(plan, blank(weekday)))
+    if (!plan.days.find((d) => d.weekday === weekday)?.leftoverId) return
+    if (plan.stage === 'upcoming') await putFreed(plan, (d) => d.weekday === weekday)
+    else await db.weekPlans.put(withDay(plan, blank(weekday)))
   })
 }
 
@@ -282,12 +308,14 @@ export async function unmarkDayDone(weekStart: string, weekday: Weekday): Promis
 }
 
 /** Cook a recipe day double or triple (undefined = single). The shopping list scales by it. */
-export async function setBatchMultiplier(weekStart: string, weekday: Weekday, multiplier: 2 | 3 | undefined): Promise<void> {
-  await db.transaction('rw', db.weekPlans, async () => {
-    const plan = await planOf(weekStart)
+export async function setBatchMultiplier(weekStart: string, weekday: Weekday, multiplier: 2 | 3 | undefined, today: DateKey = toDateKey(new Date()), locale = defaultLocale()): Promise<void> {
+  await db.transaction('rw', TABLES, async () => {
+    const stored = await db.weekPlans.get(weekStart)
+    // a stored day edits in place (current, past, or a fixed day); a forecast day is computed, then fixed
+    const { plan, save } = stored?.days.find((d) => d.weekday === weekday)?.recipeId ? { plan: stored, save: (n: WeekPlan) => db.weekPlans.put(n).then(() => undefined) } : await editable(weekStart, today, locale)
     const day = plan.days.find((d) => d.weekday === weekday)
     if (!day?.recipeId) throw new Error('No recipe on this day')
     const { batchMultiplier: _, ...rest } = day
-    await db.weekPlans.put(withDay(plan, multiplier ? { ...rest, batchMultiplier: multiplier } : rest))
+    await save(withDay(plan, multiplier ? { ...rest, batchMultiplier: multiplier } : rest))
   })
 }

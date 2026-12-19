@@ -1,0 +1,124 @@
+// Journey 13: weeks ahead and history (weeks spec §4-§7). Fixed clock: Wednesday 16 Dec 2026, week starts Monday.
+// Next week = Monday 21 Dec: lasagne (Mon), tacos (Tue), chicken (Thu) come from the rotation; Wed, Fri, Sat, Sun are free days.
+import type { Page } from '@playwright/test'
+import { BOARD_SEED, dayCard, expect, test } from './fixtures'
+
+const next = (page: Page) => page.getByRole('button', { name: 'Go to the next week' })
+const prev = (page: Page) => page.getByRole('button', { name: 'Go to the previous week' })
+const title = (page: Page, text: string) => expect(page.getByRole('heading', { level: 1 })).toContainText(text)
+const toastText = (page: Page, text: string | RegExp) => page.getByRole('status').filter({ hasText: text })
+
+/** Put a closed past week (7 Dec) into the database, then reload. */
+async function seedPastWeek(page: Page) {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open('meal-rotation')
+      r.onsuccess = () => res(r.result)
+      r.onerror = () => rej(r.error)
+    })
+    await new Promise<void>((res, rej) => {
+      const tx = db.transaction(['weekPlans'], 'readwrite')
+      tx.objectStore('weekPlans').put({
+        weekStart: '2026-12-07', stage: 'past', closed: true,
+        days: [{ weekday: 1, recipeId: 'r1', status: 'planned' }, { weekday: 2, recipeId: 'r2', status: 'planned' }],
+      })
+      tx.oncomplete = () => res()
+      tx.onerror = () => rej(tx.error)
+    })
+    db.close()
+  })
+  await page.reload()
+  await expect(page.getByRole('navigation')).toBeVisible()
+}
+
+test.beforeEach(async ({ openSeeded, page }) => {
+  await openSeeded(BOARD_SEED)
+  await expect(dayCard(page, 'Monday', 'Spinach lasagne')).toBeVisible()
+})
+
+test('next week opens filled from the rotation, without a connection', async ({ page, api }) => {
+  api.offline = true
+  await title(page, 'This week')
+  await next(page).click()
+  await title(page, 'Next week')
+  const monday = dayCard(page, 'Monday', 'Spinach lasagne')
+  await expect(monday).toBeVisible()
+  await expect(monday).toContainText('From your rotation. It may still move.')
+  await expect(dayCard(page, 'Tuesday', 'Fish tacos')).toBeVisible()
+  await expect(dayCard(page, 'Thursday', 'Lemon chicken')).toBeVisible()
+  await expect(dayCard(page, 'Wednesday', 'Free day')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Shop next week' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cooked, Spinach lasagne' })).toHaveCount(0)
+  // Back to now in one tap.
+  await page.getByRole('button', { name: 'This week', exact: true }).click()
+  await title(page, 'This week')
+})
+
+test('fix a forecast day through its menu, then release it', async ({ page }) => {
+  await next(page).click()
+  await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
+  await page.getByRole('button', { name: 'Fix this day' }).click()
+  await expect(toastText(page, 'Monday is fixed')).toBeVisible()
+  await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
+  await expect(page.getByRole('button', { name: 'Fix this day' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to rotation' }).click()
+  await expect(toastText(page, 'Monday is back in the rotation')).toBeVisible()
+  await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
+  await expect(page.getByRole('button', { name: 'Fix this day' })).toBeVisible()
+})
+
+test('move a card to another week through its menu', async ({ page }) => {
+  await page.getByRole('button', { name: 'Menu for Lemon chicken' }).click()
+  await page.getByRole('button', { name: 'Move to another week…' }).click()
+  await page.getByRole('button', { name: 'Next week', exact: true }).click()
+  await page.getByRole('button', { name: /^Wednesday/ }).click()
+  await expect(toastText(page, /Lemon chicken moved to Wednesday, Next week/)).toBeVisible()
+  await expect(dayCard(page, 'Thursday', 'Lemon chicken')).toHaveCount(0)
+  await next(page).click()
+  await expect(dayCard(page, 'Wednesday', 'Lemon chicken')).toBeVisible()
+})
+
+test('mark a date as away: the day is skipped', async ({ page }) => {
+  await next(page).click()
+  await page.getByRole('button', { name: 'Week menu' }).click()
+  await page.getByRole('button', { name: 'Away…' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Away' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(toastText(page, 'Marked 1 day as away')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Monday, No cooking' })).toBeVisible()
+  await page.getByRole('button', { name: 'This week', exact: true }).click()
+  await title(page, 'This week')
+})
+
+test('a past week: the week review says Yes, last week is flat and has no tray', async ({ page }) => {
+  await seedPastWeek(page)
+  await expect(page.getByText('Last week: all cooked?')).toBeVisible()
+  await page.getByRole('button', { name: 'Yes', exact: true }).click()
+  await expect(page.getByText('Last week: all cooked?')).toHaveCount(0)
+  await prev(page).click()
+  await title(page, 'Last week')
+  await expect(page.getByRole('button', { name: 'Shop this week' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Favourites' })).toBeHidden()
+  await expect(prev(page)).toBeDisabled()
+  await page.getByRole('button', { name: 'This week', exact: true }).click()
+  await title(page, 'This week')
+})
+
+test('holding a dragged card at the right edge flips to next week; dropping moves it there', async ({ page }) => {
+  const card = dayCard(page, 'Thursday', 'Lemon chicken')
+  const b = (await card.boundingBox())!
+  const vw = page.viewportSize()!.width
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width / 2 + 10, b.y + b.height / 2 - 10, { steps: 4 })
+  await page.mouse.move(vw - 6, b.y + b.height / 2, { steps: 10 })
+  await page.mouse.move(vw - 5, b.y + b.height / 2, { steps: 2 })
+  await title(page, 'Next week')
+  const wed = page.locator('.day[data-weekday="3"]')
+  const w = (await wed.boundingBox())!
+  await page.mouse.move(w.x + w.width / 2, w.y + w.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await expect(toastText(page, /Lemon chicken moved to Wednesday, Next week/)).toBeVisible()
+  await expect(dayCard(page, 'Wednesday', 'Lemon chicken')).toBeVisible()
+})

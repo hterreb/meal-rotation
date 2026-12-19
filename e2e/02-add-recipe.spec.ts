@@ -41,7 +41,7 @@ test('typed recipe reaches the grid, Thursday chip pins it, This week shows it',
   await page.getByRole('navigation').getByRole('button', { name: 'Week' }).click()
   await page.getByRole('button', { name: 'Rotation' }).click()
   await expect(page.getByRole('group', { name: /^Weeknight chilli/ })).toBeVisible()
-  await page.getByRole('button', { name: 'This week', exact: true }).click()
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Week' }).click()
 
   // ... and This week shows it on Thursday (spec section 4 and 2: the chip puts it on Thursday's rotation).
   await expect(page.getByRole('group', { name: /^Thursday\b.*Weeknight chilli/ })).toBeVisible()

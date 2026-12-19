@@ -33,6 +33,12 @@ export interface DayRowProps {
   settling: boolean
   star: boolean
   drag: DragData | null
+  /** The drag started on a card of this week (a lifted card shows its hollow origin here only). */
+  originHere?: boolean
+  /** Upcoming weeks: a forecast day is pencilled in; a fixed day is an ordinary card. Unset in the current week. */
+  origin?: 'forecast' | 'fixed'
+  /** Status 'other': what was cooked instead. */
+  instead?: string
   onShuffle: () => void
   /** Tap on the card: open the recipe. */
   onOpen: () => void
@@ -50,7 +56,10 @@ export interface DayRowProps {
 export function DayRow(p: DayRowProps) {
   const { t, lang, plural } = useT()
   const skipped = p.day.status === 'skipped'
-  const done = p.day.status === 'cooked'
+  const cooked = p.day.status === 'cooked'
+  const other = p.day.status === 'other'
+  const done = cooked || other
+  const forecast = p.origin === 'forecast'
   const isLeftover = !!p.leftover && !p.recipe
   const planned = (!!p.recipe || isLeftover) && !skipped
   const dayName = weekdayName(lang, p.weekday)
@@ -58,6 +67,7 @@ export function DayRow(p: DayRowProps) {
   const drop = useDroppable({ id: `day:${p.weekday}`, data: { kind: 'day', weekday: p.weekday } })
   const dragData: DragData = { kind: 'day', weekday: p.weekday, recipeId: p.recipe?.id ?? '', ...(isLeftover && { leftoverId: p.leftover!.id }) }
   const dr = useDraggable({ id: `daycard:${p.weekday}`, data: dragData, disabled: !planned || done })
+  const lifted = dr.isDragging && p.originHere !== false
 
   const valid = !!p.drag && p.validDrop
   const target = valid && drop.isOver
@@ -74,7 +84,7 @@ export function DayRow(p: DayRowProps) {
     <button
       type="button"
       className="icon-btn icon-btn--tick"
-      aria-pressed={done}
+      aria-pressed={cooked}
       aria-label={`${t(isLeftover ? 'week.done.eaten' : 'week.done.cooked')}, ${title}`}
       title={t(isLeftover ? 'week.done.eaten' : 'week.done.cooked')}
       onClick={p.onTick}
@@ -86,12 +96,12 @@ export function DayRow(p: DayRowProps) {
     dr.setNodeRef(n)
     dr.setActivatorNodeRef(n)
   }
-  const cardCls = ['card', 'card--draggable', done && 'card--done', dr.isDragging && 'is-origin', p.flipping && 'is-flip'].filter(Boolean).join(' ')
+  const cardCls = ['card', 'card--draggable', done && 'card--done', forecast && 'card--forecast', lifted && 'is-origin', p.flipping && 'is-flip'].filter(Boolean).join(' ')
 
   let card
   if (planned && p.recipe) {
     const mult = p.day.batchMultiplier
-    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), p.recipe.title, mult && t('week.batch.aria', { n: mult }), time, matchText, done && t('week.done.cooked')].filter(Boolean).join(', ')
+    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), p.recipe.title, mult && t('week.batch.aria', { n: mult }), time, matchText, forecast && t('week.forecast.note'), cooked && t('week.done.cooked'), p.instead && t('week.instead', { title: p.instead })].filter(Boolean).join(', ')
     card = (
       <div
         ref={cardRef}
@@ -104,8 +114,8 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <DayCardBody recipe={p.recipe} match={p.match} tonight={p.today} multiplier={mult} />
-        {p.canTick && tick(p.recipe.title)}
+        <DayCardBody recipe={p.recipe} match={p.match} tonight={p.today} multiplier={mult} note={forecast ? t('week.forecast.note') : p.instead ? t('week.instead', { title: p.instead }) : undefined} />
+        {p.canTick && !other && tick(p.recipe.title)}
         {!done && (
           <button
             type="button"
@@ -210,7 +220,7 @@ export function DayRow(p: DayRowProps) {
 }
 
 /** Card content, shared by the row and the lifted copy. */
-export function DayCardBody({ recipe, match, tonight, multiplier }: { recipe: Recipe; match?: { have: number; total: number }; tonight?: boolean; multiplier?: 2 | 3 }) {
+export function DayCardBody({ recipe, match, tonight, multiplier, note }: { recipe: Recipe; match?: { have: number; total: number }; tonight?: boolean; multiplier?: 2 | 3; note?: string }) {
   const { t } = useT()
   return (
     <>
@@ -226,6 +236,7 @@ export function DayCardBody({ recipe, match, tonight, multiplier }: { recipe: Re
             }
           />
         </span>
+        {note && <span className="card-note">{note}</span>}
       </span>
     </>
   )

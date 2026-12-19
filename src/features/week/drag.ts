@@ -81,7 +81,10 @@ const listOf = (slots: readonly RotationSlot[], weekday: Weekday) => slots.find(
 export function resolveDrop(board: Board, active: DragData, over: DropData | null, ctx?: DropCtx): Action | null {
   if (!over) return null
   const free = (w: Weekday) => !hasContent(board.plan.days.find((d) => d.weekday === w))
-  const done = (w: Weekday) => board.plan.days.find((d) => d.weekday === w)?.status === 'cooked'
+  const done = (w: Weekday) => {
+    const st = board.plan.days.find((d) => d.weekday === w)?.status
+    return st === 'cooked' || st === 'other'
+  }
 
   // A done day is neither dragged nor dropped on: what was eaten or cooked stays on its day.
   if (over.kind === 'day' && done(over.weekday)) return null

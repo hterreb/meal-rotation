@@ -4,6 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { markBought, setItemState } from './pantry'
 import { CATALOG } from '../domain/catalog'
+import { addDays, weekStartFor } from '../domain/rotation'
+import { fixWeek, loadWeek } from './week'
 import { matchIngredient } from '../domain/match'
 import {
   buildShoppingList,
@@ -16,9 +18,20 @@ import {
 import type { Lang } from '../domain/units'
 import type { Item, ShoppingList, ShoppingListLine } from './types'
 
-/** Planned recipe days only (skipped, cooked and leftover days are left out). A recipe planned on two days appears twice. */
+const currentWeekStart = () => weekStartFor(new Date(), typeof navigator === 'undefined' ? 'en' : navigator.language)
+
+/** After the current week and not stored as a current or past week. */
+async function isUpcoming(weekStart: string): Promise<boolean> {
+  const stored = await db.weekPlans.get(weekStart)
+  return weekStart > currentWeekStart() && (!stored || stored.stage === 'upcoming')
+}
+
+/** The weeks a list covers, first week first. */
+const coveredWeeks = (weekStart: string, weeks = 1): string[] => Array.from({ length: weeks }, (_, i) => addDays(weekStart, 7 * i))
+
+/** Planned recipe days only (skipped, cooked and leftover days are left out). A recipe planned on two days appears twice. An upcoming week uses its computed days (forecast and fixed). */
 export async function plannedRecipesFor(weekStart: string): Promise<PlannedRecipe[]> {
-  const plan = await db.weekPlans.get(weekStart)
+  const plan = (await isUpcoming(weekStart)) ? (await loadWeek(weekStart)).plan : await db.weekPlans.get(weekStart)
   if (!plan) return []
   const days = plan.days.filter((d) => d.status === 'planned' && d.recipeId)
   const out: PlannedRecipe[] = []
@@ -33,10 +46,17 @@ export async function plannedRecipesFor(weekStart: string): Promise<PlannedRecip
   return out
 }
 
-/** The week's ingredients that match pantry items ("Still got these?"). */
-export async function loadPantryCheck(weekStart: string): Promise<PantryCheckItem[]> {
+/** The planned recipes of n weeks. Weeks that began before the current week are over: their unticked dinners are not shopped for. */
+async function plannedRecipesOf(weekStart: string, weeks: number): Promise<PlannedRecipe[]> {
+  const now = currentWeekStart()
+  const covered = coveredWeeks(weekStart, weeks).filter((w) => w >= now || weeks === 1)
+  return (await Promise.all(covered.map(plannedRecipesFor))).flat()
+}
+
+/** The ingredients of n weeks that match pantry items ("Still got these?"). */
+export async function loadPantryCheck(weekStart: string, weeks = 1): Promise<PantryCheckItem[]> {
   const [planned, pantry, extraItems] = await Promise.all([
-    plannedRecipesFor(weekStart),
+    plannedRecipesOf(weekStart, weeks),
     db.pantryItems.toArray(),
     db.items.toArray(),
   ])
@@ -65,10 +85,12 @@ export function mergeLines(
   return [...auto, ...manual]
 }
 
-/** Build or refresh the list for a week. Keeps typed lines, ticks and exportedAt. */
-export async function refreshShoppingList(weekStart: string): Promise<ShoppingList> {
+/** Build or refresh the list for a week, or for it and the weeks after it (`weeks`; a stored multi-week list keeps its span). Keeps typed lines, ticks and exportedAt. */
+export async function refreshShoppingList(weekStart: string, weeks?: number): Promise<ShoppingList> {
+  const stored = await db.shoppingLists.get(weekStart)
+  const span = weeks ?? stored?.weeks ?? 1
   const [planned, pantry, extraItems] = await Promise.all([
-    plannedRecipesFor(weekStart),
+    plannedRecipesOf(weekStart, span),
     db.pantryItems.toArray(),
     db.items.toArray(),
   ])
@@ -79,6 +101,7 @@ export async function refreshShoppingList(weekStart: string): Promise<ShoppingLi
     const list: ShoppingList = {
       weekStart,
       exportedAt: existing?.exportedAt,
+      ...(span >= 2 ? { weeks: span } : {}),
       lines: mergeLines(existing?.lines ?? [], built, existing?.removed),
       ...(existing?.removed ? { removed: existing.removed } : {}),
     }
@@ -147,9 +170,15 @@ export async function markExported(weekStart: string): Promise<void> {
 }
 
 /** Pantry check answers: "no" marks the item out, so it lands on the list. Anything else stays as it is. */
-export async function applyPantryAnswers(weekStart: string, outItemIds: readonly string[]): Promise<void> {
+export async function applyPantryAnswers(weekStart: string, outItemIds: readonly string[], weeks = 1): Promise<void> {
   for (const id of outItemIds) await setItemState(id, 'out')
-  await refreshShoppingList(weekStart)
+  await buildList(weekStart, weeks)
+}
+
+/** Building a list fixes its upcoming weeks, so the plan cannot shift under food already bought. The current week needs no fixing. */
+export async function buildList(weekStart: string, weeks = 1): Promise<ShoppingList> {
+  for (const w of coveredWeeks(weekStart, weeks)) if (await isUpcoming(w)) await fixWeek(w)
+  return refreshShoppingList(weekStart, weeks)
 }
 
 // ---- Display helpers ----
@@ -177,6 +206,14 @@ export function toListLines(lines: readonly ShoppingListLine[], extraItems: read
 /** Lines still to buy as Bring! strings, or as plain text for copying. */
 export function openBringLines(lines: readonly ShoppingListLine[], extraItems: readonly Item[], lang: Lang): string[] {
   return toBringLines(toListLines(lines.filter((l) => !l.checked), extraItems), lang)
+}
+
+/** The week whose list the List tab shows: an earlier multi-week list that still covers the current week, while this week has no list of its own. */
+export async function listWeekToShow(current: string): Promise<string> {
+  const lists = await db.shoppingLists.toArray()
+  if (lists.find((l) => l.weekStart === current)?.lines.length) return current
+  const covering = lists.filter((l) => l.weekStart < current && addDays(l.weekStart, 7 * (l.weeks ?? 1)) > current)
+  return covering.sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0]?.weekStart ?? current
 }
 
 /** Live list for a week; undefined while loading. */

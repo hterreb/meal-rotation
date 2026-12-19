@@ -6,6 +6,7 @@ import { useT, weekdayName } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
 import { FridgeChips } from './FridgeChips'
 import { TimeBudgetChips } from './TimeBudgetChips'
+import { ClearHistory } from '../history'
 import { LegalSheet, type LegalPage } from '../legal'
 import { imprintReady } from '../../config/legal'
 import './settings.css'
@@ -104,6 +105,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <FridgeChips value={s.fridgeDays} labelledBy="fridge-label" />
           <small>{t('settings.fridge.note')} {t('leftovers.disclaimer')}</small>
         </section>
+        <ClearHistory />
         {install && (
           <section className="field">
             <span>{t('settings.install')}</span>

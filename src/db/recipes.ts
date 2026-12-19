@@ -3,7 +3,7 @@
 import { db } from './db'
 import { linkLine, loadOverrides } from './links'
 import { placeInCurrentWeek } from './week'
-import { addRecipe, addDays, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
+import { addRecipe, addDays, firstWeekday, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
 import { parseIngredientLine } from '../domain/ingredients'
 import { STARTERS } from '../domain/starters'
 import type { IngredientLine, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
@@ -39,14 +39,26 @@ export function slotsWithoutRecipe(slots: readonly RotationSlot[], recipeId: str
   return WEEKDAYS.reduce((acc, w) => removeRecipe(acc, w, recipeId), [...slots])
 }
 
-/** Plans that are not over yet (their week ends today or later), with the recipe cleared from their days. A skipped day stays skipped. */
-export function plansWithoutRecipe(plans: readonly WeekPlan[], recipeId: string, today: string): WeekPlan[] {
+/**
+ * The plans that hold the recipe, changed for its deletion (weeks spec §11). A day before today keeps its recipeId and gets titleAtTheTime, so history
+ * stays readable. From today on, the recipe leaves the day (a skipped day stays skipped). On an upcoming row (week start after today) the day is dropped,
+ * so it returns to the forecast; a row left with no days has `days: []` and the caller deletes it.
+ */
+export function plansWithoutRecipe(plans: readonly WeekPlan[], recipeId: string, today: string, title?: string, locale = 'en'): WeekPlan[] {
+  const first = firstWeekday(locale)
   return plans
-    .filter((p) => addDays(p.weekStart, 6) >= today && p.days.some((d) => d.recipeId === recipeId))
-    .map((p) => ({
-      ...p,
-      days: p.days.map((d) => (d.recipeId === recipeId ? { weekday: d.weekday, status: d.status } : d)),
-    }))
+    .filter((p) => p.days.some((d) => d.recipeId === recipeId))
+    .map((p) => {
+      const upcoming = p.weekStart > today
+      const days = p.days.flatMap<WeekPlan['days'][number]>((d) => {
+        if (d.recipeId !== recipeId) return [d]
+        // a day before today, or one already cooked or replaced, keeps the recipe and its title
+        if (d.status === 'cooked' || d.status === 'other' || (!upcoming && addDays(p.weekStart, (d.weekday - first + 7) % 7) < today)) return [{ ...d, ...(title && !d.titleAtTheTime && { titleAtTheTime: title }) }]
+        if (upcoming && d.status !== 'skipped') return []
+        return [{ weekday: d.weekday, status: d.status }]
+      })
+      return { ...p, days }
+    })
 }
 
 /** Shopping lists without the recipe: its id leaves every line, and an auto line that came only from it goes. Typed lines stay. */
@@ -61,16 +73,18 @@ export function listsWithoutRecipe(lists: readonly ShoppingList[], recipeId: str
     }))
 }
 
-export async function deleteRecipe(recipeId: string, today = toDateKey(new Date())): Promise<void> {
+export async function deleteRecipe(recipeId: string, today = toDateKey(new Date()), locale = typeof navigator === 'undefined' ? 'en' : navigator.language): Promise<void> {
   await db.transaction('rw', [db.recipes, db.ingredientLines, db.rotationSlots, db.weekPlans, db.shoppingLists], async () => {
+    const title = (await db.recipes.get(recipeId))?.title
     await db.recipes.delete(recipeId)
     await db.ingredientLines.where('recipeId').equals(recipeId).delete()
     const slots = await db.rotationSlots.toArray()
     const next = slotsWithoutRecipe(slots, recipeId)
     const changed = next.filter((s, i) => JSON.stringify(s) !== JSON.stringify(slots[i]))
     if (changed.length) await db.rotationSlots.bulkPut(changed)
-    const plans = plansWithoutRecipe(await db.weekPlans.toArray(), recipeId, today)
-    if (plans.length) await db.weekPlans.bulkPut(plans)
+    const plans = plansWithoutRecipe(await db.weekPlans.toArray(), recipeId, today, title, locale)
+    await db.weekPlans.bulkPut(plans.filter((p) => p.days.length > 0))
+    await db.weekPlans.bulkDelete(plans.filter((p) => p.days.length === 0).map((p) => p.weekStart))
     const lists = listsWithoutRecipe(await db.shoppingLists.toArray(), recipeId)
     if (lists.length) await db.shoppingLists.bulkPut(lists)
   })

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { RotationSlot, Weekday } from '../db/types'
 import {
-  addRecipe, closeWeek, moveToWeekday, nextRecipeId, placeRecipe, proposeWeek, removeRecipe,
-  reorderRecipe, skipDay, swapDays, unskipDay, weekStartFor, firstWeekday, addDays, WEEKDAYS,
+  addRecipe, closeWeek, markServedAgain, moveToWeekday, nextRecipeId, placeRecipe, proposeWeek, removeRecipe,
+  requeueFront, reorderRecipe, skipDay, swapDays, unskipDay, weekStartFor, firstWeekday, addDays, WEEKDAYS,
 } from './rotation'
 
 const slot = (weekday: Weekday, recipeIds: string[], nextIndex = 0): RotationSlot => ({
@@ -145,5 +145,84 @@ describe('acceptance: full week with zero input, no repeat until the list has cy
         expect(new Set(history.slice(i, i + n)).size).toBe(n) // any n consecutive weeks are all distinct
       }
     }
+  })
+})
+
+describe('closeWeek: served out of turn (weeks spec §5)', () => {
+  const mon = () => [slot(1, ['a', 'b', 'c'])]
+  const plan = (slots: RotationSlot[], edit: (days: ReturnType<typeof proposeWeek>['days']) => ReturnType<typeof proposeWeek>['days'] = (d) => d) => {
+    const p = proposeWeek(slots, 'w')
+    return { p, f: { ...p, days: edit(p.days) } }
+  }
+  const mondayTo = (id: string | undefined, status: 'planned' | 'skipped' | 'cooked' | 'notCooked' | 'other' = 'planned', extra = {}) => (days: ReturnType<typeof proposeWeek>['days']) =>
+    days.map((d) => (d.weekday === 1 ? { ...d, recipeId: id, status, ...extra } : d))
+
+  it('(a) cooked: next is b', () => {
+    const { p, f } = plan(mon(), mondayTo('a', 'cooked'))
+    const out = closeWeek(mon(), p, f)
+    expect(nextRecipeId(out[0])).toBe('b')
+    expect(out[0].servedOutOfTurn).toBeUndefined()
+  })
+  it('(b) shuffled to b: a stays next, b is out of turn; a week later b is skipped', () => {
+    const { p, f } = plan(mon(), mondayTo('b'))
+    let out = closeWeek(mon(), p, f)
+    expect(nextRecipeId(out[0])).toBe('a')
+    expect(out[0].servedOutOfTurn).toEqual(['b'])
+    const w2 = proposeWeek(out, 'w2') // a is proposed and served
+    out = closeWeek(out, w2, w2)
+    expect(nextRecipeId(out[0])).toBe('c') // b skipped its turn
+    expect(out[0].servedOutOfTurn).toBeUndefined()
+  })
+  it('(c) a moved to Tuesday is still served: next is b', () => {
+    const { p, f } = plan(mon(), (d) => d.map((x) => (x.weekday === 1 ? { weekday: 1 as const, status: 'planned' as const } : x.weekday === 2 ? { ...x, recipeId: 'a' } : x)))
+    expect(nextRecipeId(closeWeek(mon(), p, f)[0])).toBe('b')
+  })
+  it('(d) skipped, not cooked, replaced: a stays next', () => {
+    for (const edit of [mondayTo('a', 'skipped'), mondayTo('a', 'notCooked'), mondayTo('a', 'other', { cookedInstead: { title: 'Omelette' } })]) {
+      const { p, f } = plan(mon(), edit)
+      const out = closeWeek(mon(), p, f)
+      expect(nextRecipeId(out[0])).toBe('a')
+      expect(out[0].servedOutOfTurn).toBeUndefined()
+    }
+  })
+  it('an other day with a library recipe serves that recipe out of turn', () => {
+    const { p, f } = plan(mon(), mondayTo('a', 'other', { cookedInstead: { recipeId: 'c', title: 'C' } }))
+    const out = closeWeek(mon(), p, f)
+    expect(nextRecipeId(out[0])).toBe('a')
+    expect(out[0].servedOutOfTurn).toEqual(['c'])
+  })
+  it('never loops when every recipe is out of turn', () => {
+    const s = [{ ...slot(1, ['a', 'b']), servedOutOfTurn: ['a', 'b'] }]
+    const p = proposeWeek([slot(1, ['a', 'b'])], 'w')
+    const out = closeWeek(s, { ...p, days: p.days.map((d) => ({ ...d, recipeId: undefined })) }, { ...p, days: [] })
+    expect(out[0].nextIndex).toBeLessThan(2)
+  })
+  it('prunes ids that left the list', () => {
+    const s = [{ ...slot(1, ['a', 'b']), servedOutOfTurn: ['gone'] }]
+    const p = proposeWeek(s, 'w')
+    expect(closeWeek(s, p, { ...p, days: [] })[0].servedOutOfTurn).toBeUndefined()
+  })
+})
+
+describe('requeueFront and markServedAgain', () => {
+  it('puts a corrected recipe back at the front, the ones served since skip their turn', () => {
+    // pointer moved past a and b (both served), now on c
+    const s = [slot(1, ['a', 'b', 'c'], 2)]
+    const out = requeueFront(s, 1, 'a')
+    expect(out[0].nextIndex).toBe(0)
+    expect(out[0].servedOutOfTurn).toEqual(['b'])
+    // a is cooked after all: it skips that turn again, then b is skipped too
+    expect(nextRecipeId(markServedAgain(out, 1, 'a')[0])).toBe('c')
+  })
+  it('does nothing but drop the skip when the recipe is already next or not in the slot', () => {
+    const s = [{ ...slot(1, ['a', 'b', 'c']), servedOutOfTurn: ['b'] }]
+    expect(requeueFront(s, 1, 'a')[0]).toEqual(s[0])
+    expect(requeueFront(s, 1, 'zzz')[0]).toEqual(s[0])
+    expect(requeueFront(s, 1, 'b')[0].servedOutOfTurn).toBeUndefined() // out of turn: loses its skip only
+    expect(requeueFront(s, 1, 'b')[0].nextIndex).toBe(0)
+  })
+  it('markServedAgain is a no-op when the recipe is not next', () => {
+    const s = [slot(1, ['a', 'b'])]
+    expect(markServedAgain(s, 1, 'b')[0]).toEqual(s[0])
   })
 })

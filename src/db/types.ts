@@ -69,6 +69,8 @@ export interface RotationSlot {
   recipeIds: string[]
   /** Index into recipeIds of the next recipe to serve. */
   nextIndex: number
+  /** Recipes served out of turn: each skips its next turn, then leaves the list (weeks spec §5). */
+  servedOutOfTurn?: string[]
 }
 
 export type TimeBudget = 'quick' | 'normal' | 'slow'
@@ -81,7 +83,8 @@ export interface DayProfile {
   timeBudget: TimeBudget
 }
 
-export type DayStatus = 'planned' | 'skipped' | 'cooked'
+/** 'notCooked' and 'other' only occur in the current or a past week (weeks spec §7). */
+export type DayStatus = 'planned' | 'skipped' | 'cooked' | 'notCooked' | 'other'
 
 // A day's kind is derived, not stored: leftoverId set = leftover day (it has no recipeId); recipeId set = recipe day; neither = free.
 export interface PlannedDay {
@@ -94,7 +97,15 @@ export interface PlannedDay {
   batchMultiplier?: 2 | 3
   /** Set when a leftover day is ticked: the portions the tick took off the leftover. Undo gives back exactly these. */
   portionsTaken?: number
+  /** Computed only, never stored. 'forecast' = filled from the rotation; 'fixed' = a stored day of an upcoming week. */
+  origin?: 'forecast' | 'fixed'
+  /** Status 'other': what was cooked instead (a recipe from the library, or a typed name). */
+  cookedInstead?: { recipeId?: string; title: string }
+  /** The recipe's title when the week ended or the recipe was deleted (history keeps it). */
+  titleAtTheTime?: string
 }
+
+export type WeekStage = 'upcoming' | 'current' | 'past'
 
 export interface WeekPlan {
   weekStart: string
@@ -103,6 +114,12 @@ export interface WeekPlan {
   proposal?: PlannedDay[]
   /** True once closeWeek has advanced the rotation pointers for this week. */
   closed?: boolean
+  /** Legacy rows: set by the Dexie v5 upgrade. An upcoming row holds the fixed days only. */
+  stage?: WeekStage
+  /** Set by the week review or any outcome edit of that week. */
+  reviewedOn?: DateKey
+  /** The week was never current (app not opened): it did not advance the rotation. */
+  noRecord?: boolean
 }
 
 export type SuggestionOutcome = 'accepted' | 'dismissed' | 'replaced' | 'skipped' | 'swapped'
@@ -164,6 +181,8 @@ export interface ShoppingList {
   lines: ShoppingListLine[]
   /** Removed auto lines: key -> recipes that needed it at removal. Stays off the list unless a new recipe needs it. */
   removed?: Record<string, string[]>
+  /** 2 = this list covers weekStart and the week after it. Unset = 1. */
+  weeks?: number
 }
 
 /** Single-row app settings (key is always SETTINGS_ID). */

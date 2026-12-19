@@ -54,6 +54,12 @@ export class MealRotationDB extends Dexie {
     this.version(3).stores({ linkOverrides: 'key' })
     // v4: leftovers and meal prep. Existing tables are unchanged.
     this.version(4).stores({ cookedBatches: 'id, recipeId, cookedOn', leftovers: 'id, batchId, place, recipeId' })
+    // v5: weeks ahead and history. No new table; weekPlans rows get a stage (closed = past, proposal = current, else upcoming).
+    this.version(5).stores({}).upgrade((tx) =>
+      tx.table('weekPlans').toCollection().modify((p: WeekPlan) => {
+        p.stage = p.closed ? 'past' : p.proposal ? 'current' : 'upcoming'
+      }),
+    )
   }
 }
 

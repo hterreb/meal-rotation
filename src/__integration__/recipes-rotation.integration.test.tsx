@@ -89,13 +89,13 @@ describe('recipes and rotation', () => {
     expect((await db.rotationSlots.toArray())[0].nextIndex).toBe(0)
     first.unmount()
 
-    // One week later the old week is closed (Monday's planned recipe counts as cooked) and the pointer moves on.
+    // One week later the old week is closed (Monday's planned recipe counts as served and stays Unconfirmed) and the pointer moves on.
     vi.setSystemTime(new Date('2026-12-23T10:00:00'))
     renderApp()
     expect(await screen.findByRole('group', { name: /^Monday\b.*Recipe B/ })).toBeTruthy()
     const old = await db.weekPlans.get('2026-12-14')
     expect(old?.closed).toBe(true)
-    expect(old?.days.find((d) => d.weekday === 1)?.status).toBe('cooked')
+    expect(old?.days.find((d) => d.weekday === 1)?.status).toBe('planned')
     expect((await db.rotationSlots.toArray())[0].nextIndex).toBe(1)
   })
 

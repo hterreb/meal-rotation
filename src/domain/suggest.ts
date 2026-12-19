@@ -67,6 +67,14 @@ export interface SuggestInput {
   now?: number
   /** Open leftovers for Fill my week. Without it no leftovers are placed. */
   leftovers?: Omit<UseItUpInput, 'plan'>
+  /** A week that is not the current or next one: only effort fit, variety and time since cooked count. Fill my week places no leftovers. */
+  farWeek?: boolean
+  /** First day of the locale's week (default 1 = Monday). Neighbouring days follow this order. */
+  firstWeekday?: Weekday
+  /** RecipeIds on the day before the week's first day and the day after its last day; they count as neighbours for variety. */
+  edges?: { before?: string; after?: string }
+  /** How often each recipe was cooked on a weekday (history), keyed `${recipeId}:${weekday}`. Feeds Habit next to the feedback signal. */
+  cookedOnWeekday?: Readonly<Record<string, number>>
 }
 
 // ---------- pantry match ----------
@@ -121,7 +129,10 @@ function prepare(input: SuggestInput): Prepared {
     linesBy,
     perishables,
     budget: new Map(input.dayProfiles.map((p) => [p.weekday, p.timeBudget])),
-    hasHistory: (input.feedback?.length ?? 0) > 0 || Object.keys(input.lastCooked ?? {}).length > 0,
+    hasHistory:
+      (input.feedback?.length ?? 0) > 0 ||
+      Object.keys(input.lastCooked ?? {}).length > 0 ||
+      Object.keys(input.cookedOnWeekday ?? {}).length > 0,
     feedbackBy,
     now: input.now ?? Date.now(),
   }
@@ -150,11 +161,18 @@ function effortFit(r: Recipe, budget: TimeBudget): number {
 /** Planned (not skipped) recipes on the neighbouring days, with their weekday. */
 function neighbours(p: Prepared, weekday: Weekday, plan: WeekPlan): Array<{ recipe: Recipe; weekday: Weekday }> {
   const out: Array<{ recipe: Recipe; weekday: Weekday }> = []
+  const first = p.input.firstWeekday ?? 1
+  const pos = (w: Weekday) => (w - first + 7) % 7 // 0..6 in the locale's week order
+  const me = pos(weekday)
   for (const d of plan.days) {
-    if (Math.abs(d.weekday - weekday) !== 1 || d.status === 'skipped' || !d.recipeId) continue
+    if (Math.abs(pos(d.weekday) - me) !== 1 || d.status === 'skipped' || !d.recipeId) continue
     const recipe = p.byId.get(d.recipeId)
     if (recipe) out.push({ recipe, weekday: d.weekday })
   }
+  // Across the week boundary: the first day meets the day before the week, the last day meets the day after it.
+  const edge = me === 0 ? p.input.edges?.before : me === 6 ? p.input.edges?.after : undefined
+  const edgeRecipe = edge ? p.byId.get(edge) : undefined
+  if (edgeRecipe) out.push({ recipe: edgeRecipe, weekday: me === 0 ? ((first === 1 ? 7 : first - 1) as Weekday) : first })
   return out
 }
 
@@ -200,7 +218,9 @@ function timeFit(p: Prepared, r: Recipe): { score: number; days: number } {
 
 function habitFit(p: Prepared, r: Recipe, weekday: Weekday): number {
   const net = p.feedbackBy.get(`${r.id}:${weekday}`) ?? 0
-  return Math.min(1, Math.max(0, 0.5 + 0.25 * net))
+  // History: each past cook on this weekday adds 0.125, at most 4 count (+0.5). Feedback moves it by 0.25 per net signal.
+  const cooked = Math.min(4, p.input.cookedOnWeekday?.[`${r.id}:${weekday}`] ?? 0)
+  return Math.min(1, Math.max(0, 0.5 + 0.25 * net + 0.125 * cooked))
 }
 
 // ---------- scoring ----------
@@ -208,15 +228,21 @@ function habitFit(p: Prepared, r: Recipe, weekday: Weekday): number {
 function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Suggestion {
   const budget = p.budget.get(weekday) ?? DEFAULT_TIME_BUDGETS[weekday]
   const near = neighbours(p, weekday, plan)
+  const far = p.input.farWeek === true
   const pantry = pantryFit(p, r)
   const f: Partial<Record<Factor, number>> = {
     effort: effortFit(r, budget),
     variety: varietyFit(r, near),
-    pantry: pantry.score,
   }
   let shared: ReturnType<typeof sharedFit> | undefined
   let time: ReturnType<typeof timeFit> | undefined
-  if (p.hasHistory) {
+  if (far) {
+    time = timeFit(p, r)
+    f.time = time.score
+  } else {
+    f.pantry = pantry.score
+  }
+  if (!far && p.hasHistory) {
     shared = sharedFit(p, r, weekday, plan)
     time = timeFit(p, r)
     f.shared = shared.score
@@ -340,7 +366,7 @@ export function bestDayForRecipe(input: SuggestInput, recipeId: string, weekdays
  */
 export function fillMyWeek(input: SuggestInput): { plan: WeekPlan; added: Suggestion[]; addedLeftovers: LeftoverSuggestion[] } {
   let plan = input.plan
-  const addedLeftovers = input.leftovers ? useItUp({ ...input.leftovers, plan }).filter((s) => s.kind === 'free') : []
+  const addedLeftovers = input.leftovers && !input.farWeek ? useItUp({ ...input.leftovers, plan }).filter((s) => s.kind === 'free') : []
   for (const s of addedLeftovers) {
     const day: PlannedDay = { weekday: s.weekday, leftoverId: s.leftoverId, portionsPlanned: s.portions, status: 'planned' }
     plan = { ...plan, days: plan.days.some((d) => d.weekday === s.weekday) ? plan.days.map((d) => (d.weekday === s.weekday ? day : d)) : [...plan.days, day] }

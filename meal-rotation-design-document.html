@@ -275,6 +275,36 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
 .a-check.is-add svg{width:20px;height:20px;stroke-width:1.75}
 .a-row--add{border-bottom:0}
 .a-row--add .a-row-title{font-weight:600}
+/* weeks ahead and history */
+.a-weeknav{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px;width:100%}
+.a-weeknav-main{display:grid;flex:1 1 auto;white-space:nowrap}.a-weeknav .a-display{font-size:28px;line-height:32px}
+.a-weeknav-today{flex:none;margin:6px 0 0}
+.a-card.is-forecast{border:1.5px solid var(--pencil);box-shadow:none}
+.a-card.is-past{box-shadow:none;padding-left:12px}
+.a-thumb--past{filter:grayscale(1);opacity:.55}
+.a-note{display:block;font:400 13px/18px var(--text);color:var(--pencil)}
+.a-card-title.is-struck{text-decoration:line-through;color:var(--pencil)}
+.a-instead{display:block;font:400 15px/20px var(--text)}
+.a-outcome{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 10px 0 4px;color:var(--ink)}
+.a-outcome svg{width:24px;height:24px}
+.a-word{font:400 13px/18px var(--text);color:var(--pencil)}
+.a-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.a-wrow{display:grid;gap:4px;padding:8px 12px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+.a-wrow.is-current{border-color:var(--ink)}
+.a-wdates{display:flex;align-items:center;gap:8px;font:600 17px/22px var(--text)}
+.a-badge{padding:1px 8px;border-radius:999px;background:var(--ink);color:var(--on-ink);font:600 11px/16px var(--text)}
+.a-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}
+.a-wday{display:grid;gap:4px;justify-items:center}
+.a-magnet--xs2{width:22px;height:22px;font-size:10px}
+.a-thumb--wk{width:28px;height:28px;border-radius:6px}
+.a-dot{width:28px;height:28px;border-radius:6px;border:1.5px dashed var(--rule)}
+.a-dot.is-off{border-style:solid;opacity:.5}
+.a-wsum{font:400 15px/20px var(--text);color:var(--pencil)}
+.a-review{display:grid;gap:12px;padding:16px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+.a-btn--s{height:44px;padding:0 20px;font-size:15px}
+.a-awaysheet{display:grid;gap:12px;padding:16px;background:var(--paper);border:1px solid var(--rule);border-radius:16px}
+.a-field--wide{width:100%}
+.a-input{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1.5px solid var(--pencil);border-radius:8px;background:var(--paper);font:400 17px/24px var(--text)}
 </style>
 </head>
 <body>
@@ -285,7 +315,7 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
     <div>
       <h1>Meal Rotation</h1>
       <p class="hero-kind">UI/UX design document</p>
-      <p class="hero-meta">Draft 0.2, 19 December 2026. Companion to the product spec, v0.6.</p>
+      <p class="hero-meta">Draft 0.3, 19 December 2026 (adds weeks ahead and history). Companion to the product spec, v0.6.</p>
     </div>
     <p class="hero-lead">The week is a fridge door. Seven magnets hold seven recipe cards, and planning dinner means moving a card from one magnet to another.</p>
   </div>
@@ -297,7 +327,7 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
 </header>
 
 <nav class="toc" aria-label="Contents">
-  <a href="#idea">The idea</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#shape">Shape, space, depth</a><a href="#components">Components</a><a href="#screens">Screens</a><a href="#motion">Motion and touch</a><a href="#voice">Voice</a><a href="#access">Accessibility</a><a href="#tokens">Tokens</a><a href="#open">Open questions</a>
+  <a href="#idea">The idea</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#shape">Shape, space, depth</a><a href="#components">Components</a><a href="#weeks">Weeks and history</a><a href="#screens">Screens</a><a href="#motion">Motion and touch</a><a href="#voice">Voice</a><a href="#access">Accessibility</a><a href="#tokens">Tokens</a><a href="#open">Open questions</a>
 </nav>
 
 <section class="sec" id="idea">
@@ -510,6 +540,82 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
   <div class="demo">
     <div class="demo-item w-wide"><div class="demo-bar"><div class="a-tray"><span class="a-grabber"></span><div class="a-tray-row"><span class="a-headline">Favourites</span><span class="a-caption a-quiet">24 recipes</span></div></div><div class="a-action"><span class="a-btn">Shop this week</span></div><div class="a-tabs"><span class="a-tab is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="1.9" fill="currentColor" stroke="none"/><path d="M11 7h9"/><circle cx="6" cy="12" r="1.9" fill="currentColor" stroke="none"/><path d="M11 12h9"/><circle cx="6" cy="17" r="1.9" fill="currentColor" stroke="none"/><path d="M11 17h9"/></svg><span>Week</span></span><span class="a-tab "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="8" width="15" height="12" rx="2.5"/><path d="M7.5 4.5h9"/></svg><span>Recipes</span></span><span class="a-tab "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="3.5" rx="1"/><rect x="6" y="6.5" width="12" height="14" rx="3"/></svg><span>Pantry</span></span><span class="a-tab "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.6 1.6L8.5 5.8"/><path d="M12 7h8"/><path d="M4 13l1.6 1.6 2.9-2.8"/><path d="M12 13h8"/><path d="M5 19h1.5"/><path d="M12 19h8"/></svg><span>List</span></span></div></div><span class="demo-cap">The tray rests above the primary button and rises over the board when pulled</span></div>
   </div>
+</section>
+
+<section class="sec" id="weeks">
+  <h2>Weeks ahead and history</h2>
+  <p>The board shows one week at a time. Next weeks are pencilled in. Past weeks stay as a record. The pieces below are added to the components above.</p>
+
+  <h3>Week title and arrows</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-weeknav"><div class="a-weeknav-main"><span class="a-display">This week</span><span class="a-caption a-quiet">14 to 20 Dec</span></div><span class="a-iconbtn" style="transform:rotate(90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="a-iconbtn" style="transform:rotate(-90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><span class="demo-cap">Current week: no extra button</span></div>
+    <div class="demo-item w-card"><div class="a-weeknav"><div class="a-weeknav-main"><span class="a-display">Next week</span><span class="a-caption a-quiet">21 to 27 Dec</span></div><span class="a-iconbtn" style="transform:rotate(90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="a-iconbtn" style="transform:rotate(-90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="a-pill-pencil a-weeknav-today">This week</span></div><span class="demo-cap">Other week: the This week button appears</span></div>
+    <div class="demo-item w-card"><div class="a-weeknav"><div class="a-weeknav-main"><span class="a-display">4 to 10 Jan</span></div><span class="a-iconbtn" style="transform:rotate(90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="a-iconbtn" style="transform:rotate(-90deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="a-pill-pencil a-weeknav-today">This week</span></div><span class="demo-cap">Later week: the dates are the title</span></div>
+  </div>
+  <ul>
+    <li>The title is a button. It opens the list of weeks. The arrows go one week back or forward.</li>
+    <li>This week and Next week are named. Every other week shows its dates.</li>
+    <li>The This week button is a Pencil pill. It shows only when another week is open.</li>
+  </ul>
+
+  <h3>Pencil and ink</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--tomato)">Mo</span><div class="a-card is-forecast"><span class="a-thumb " style="--th:#E9B7A0"></span><span class="a-card-text"><span class="a-card-title">Spinach lasagne</span><span class="a-card-meta"><span>60 min</span><span>6 of 9 at home</span></span><span class="a-note">From your rotation. It may still move.</span></span></div></div><span class="demo-cap">Forecast: Pencil outline, no shadow. Picture and title in full.</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--carrot)">Tu</span><div class="a-card "><span class="a-thumb " style="--th:#F3D48F"></span><span class="a-card-text"><span class="a-card-title ">Fish tacos</span><span class="a-card-meta"><span>25 min</span><span>5 of 8 at home</span></span></span></div></div><span class="demo-cap">Fixed: an ordinary Ink card on Paper, with a shadow</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--corn)">We</span><div class="a-card is-pencil"><span class="a-thumb " style="--th:#E8C36C"></span><span class="a-card-text"><span class="a-card-title">Chickpea dal?</span><span class="a-card-meta"><span>Quick for a busy Wednesday</span></span></span><span class="a-iconbtn a-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg></span></div></div><span class="demo-cap">Suggestion: dashed Pencil, grey, a question mark and the star</span></div>
+  </div>
+  <ul>
+    <li>The forecast outline is solid. It is never dashed, because a dashed edge means “suggested”.</li>
+    <li>A forecast day keeps its picture and title in full colour of the ink. It is a plan, not a question.</li>
+    <li>The note under a forecast title reads “From your rotation. It may still move.” A fixed day has no note.</li>
+    <li>The three cards must stay different when seen at a glance: solid and light, solid and shadowed, dashed and grey.</li>
+  </ul>
+
+  <h3>Past-day card</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--tomato)">Mo</span><div class="a-card is-past "><span class="a-thumb a-thumb--past" style="--th:#E9B7A0"></span><span class="a-card-text"><span class="a-card-title ">Spinach lasagne</span><span class="a-card-meta"><span>Mon 14 Dec</span></span></span><span class="a-outcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="currentColor"/><path d="M8 12.5l3 3 5-6" stroke="var(--on-ink)"/></svg><span class="a-sr">Cooked</span></span></div></div><span class="demo-cap">Cooked: an inked tick</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--carrot)">Tu</span><div class="a-card is-past "><span class="a-thumb " style="--th:#F3D48F"></span><span class="a-card-text"><span class="a-card-title ">Fish tacos</span><span class="a-card-meta"><span>Tue 15 Dec</span></span></span><span class="a-outcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor"/><path d="M8 12.5l3 3 5-6" stroke-opacity=".4"/></svg><span class="a-word">Planned</span></span></div></div><span class="demo-cap">Planned, not confirmed: a hollow tick</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--corn)">We</span><div class="a-card is-past "><span class="a-thumb a-thumb--past" style="--th:#E8C36C"></span><span class="a-card-text"><span class="a-card-title ">Chickpea dal</span><span class="a-card-meta"><span>Wed 16 Dec</span></span></span><span class="a-outcome"><span class="a-word">Not cooked</span></span></div></div><span class="demo-cap">Not cooked: a word</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--basil)">Th</span><div class="a-card is-past "><span class="a-thumb a-thumb--past" style="--th:#F1DFA9"></span><span class="a-card-text"><span class="a-card-title ">Lemon chicken traybake</span><span class="a-card-meta"><span>Thu 17 Dec</span></span></span><span class="a-outcome"><span class="a-word">Skipped</span></span></div></div><span class="demo-cap">Skipped: a word</span></div>
+    <div class="demo-item w-card"><div class="a-day"><span class="a-magnet " style="--m:var(--blueberry)">Fr</span><div class="a-card is-past"><span class="a-thumb a-thumb--past" style="--th:#F0AC90"></span><span class="a-card-text"><span class="a-card-title is-struck">Homemade pizza</span><span class="a-instead">Instead: omelette</span><span class="a-card-meta"><span>Fri 18 Dec</span></span></span><span class="a-outcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="currentColor"/><path d="M8 12.5l3 3 5-6" stroke="var(--on-ink)"/></svg><span class="a-sr">Cooked</span></span></div></div><span class="demo-cap">Cooked something else: the planned title is struck through</span></div>
+  </div>
+  <ul>
+    <li>Past days sit flat: no shadow and no dice. A cooked day has a grey picture.</li>
+    <li>An outcome is a tick or a word. It is never a colour. The words are Cooked, Planned, Not cooked and Skipped.</li>
+    <li>The inked tick means “cooked”. The hollow tick means “planned, nobody confirmed it”.</li>
+    <li>The tick has a 44 pt tap target. A tap on it switches between Cooked and Not cooked. The menu has the other outcomes.</li>
+  </ul>
+
+  <h3>Weeks overview row</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-wrow"><span class="a-wdates">7 to 13 Dec</span><span class="a-wdays"><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Mo</span><span class="a-thumb a-thumb--wk" style="--th:#E9B7A0"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--carrot)">Tu</span><span class="a-thumb a-thumb--wk" style="--th:#F3D48F"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--corn)">We</span><span class="a-thumb a-thumb--wk" style="--th:#E8C36C"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--basil)">Th</span><span class="a-thumb a-thumb--wk" style="--th:#F1DFA9"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--blueberry)">Fr</span><span class="a-thumb a-thumb--wk" style="--th:#F0AC90"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--aubergine)">Sa</span><span class="a-dot is-off"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Su</span><span class="a-thumb a-thumb--wk" style="--th:#E9B7A0"></span></span></span><span class="a-wsum">5 cooked, 1 not cooked, 1 skipped</span></div><span class="demo-cap">Past week: dates, seven pictures under seven magnets, one line</span></div>
+    <div class="demo-item w-card"><div class="a-wrow is-current"><span class="a-wdates">14 to 20 Dec<span class=a-badge>This week</span></span><span class="a-wdays"><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Mo</span><span class="a-thumb a-thumb--wk" style="--th:#E9B7A0"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--carrot)">Tu</span><span class="a-thumb a-thumb--wk" style="--th:#F3D48F"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--corn)">We</span><span class="a-thumb a-thumb--wk" style="--th:#E8C36C"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--basil)">Th</span><span class="a-thumb a-thumb--wk" style="--th:#F1DFA9"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--blueberry)">Fr</span><span class="a-thumb a-thumb--wk" style="--th:#F0AC90"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--aubergine)">Sa</span><span class="a-dot"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Su</span><span class="a-dot"></span></span></span><span class="a-wsum">2 cooked, 3 planned</span></div><span class="demo-cap">Current week: an Ink edge and a badge</span></div>
+    <div class="demo-item w-card"><div class="a-wrow"><span class="a-wdates">21 to 27 Dec</span><span class="a-wdays"><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Mo</span><span class="a-thumb a-thumb--wk" style="--th:#E9B7A0"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--carrot)">Tu</span><span class="a-thumb a-thumb--wk" style="--th:#F3D48F"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--corn)">We</span><span class="a-dot"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--basil)">Th</span><span class="a-thumb a-thumb--wk" style="--th:#F1DFA9"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--blueberry)">Fr</span><span class="a-dot"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--aubergine)">Sa</span><span class="a-dot"></span></span><span class="a-wday"><span class="a-magnet a-magnet--xs2" style="--m:var(--tomato)">Su</span><span class="a-dot"></span></span></span><span class="a-wsum">3 planned</span></div><span class="demo-cap">Upcoming week: an empty dashed square is a day with no recipe</span></div>
+  </div>
+  <ul>
+    <li>The list runs from the oldest week down to the newest. It opens on the current week.</li>
+    <li>The summary is one line of words with counts. It never uses colour.</li>
+    <li>A day that is skipped or away has a solid, faded square. A free day has a dashed, empty square.</li>
+  </ul>
+
+  <h3>Week review card</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-review"><span class="a-headline">Last week: all cooked?</span><span style="display:flex;gap:8px"><span class="a-btn a-btn--s">Yes</span><span class="a-btn a-btn--s a-btn--quiet">Fix it</span></span></div><span class="demo-cap">Shown on the board until it is answered. Yes confirms every day as cooked. Fix it opens last week.</span></div>
+  </div>
+  <ul>
+    <li>The card is a Paper card with a Rule edge and no shadow. It carries one question and two buttons.</li>
+    <li>Yes is the Ink button. Fix it is the quiet button.</li>
+  </ul>
+
+  <h3>Away range picker</h3>
+  <div class="demo">
+    <div class="demo-item w-card"><div class="a-awaysheet"><span class="a-display a-display--sm">Away</span><span class="a-caption a-quiet">Every day in the range is skipped. The rotation picks up where it stopped.</span><span class="a-field a-field--wide"><span class="a-caption a-quiet">From</span><span class="a-input">Mon 21 Dec 2026</span></span><span class="a-field a-field--wide"><span class="a-caption a-quiet">To</span><span class="a-input">Sun 27 Dec 2026</span></span><span class="a-btn">Save</span></div><span class="demo-cap">Two date fields with a Pencil edge. The days between are skipped.</span></div>
+  </div>
+  <ul>
+    <li>The sheet is opened from Away… in the list of weeks.</li>
+    <li>A date field uses the system date picker. Its edge is Pencil, so it reaches 3 : 1.</li>
+    <li>After Save, one line tells how many days were skipped. The Away days show as Skipped.</li>
+  </ul>
 </section>
 
 <section class="sec" id="screens">

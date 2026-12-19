@@ -7,6 +7,7 @@ import { AppHeader } from '../../components/AppHeader'
 import { db } from '../../db/db'
 import {
   addManualLine,
+  listWeekToShow,
   markShopDone,
   openBringLines,
   refreshShoppingList,
@@ -17,8 +18,9 @@ import {
 } from '../../db/list'
 import { formatAmount } from '../../domain/units'
 import { groupByAisle } from '../../domain/shoppingList'
-import { formatDate, useT } from '../../i18n'
-import { sendWeekToBring } from './send'
+import { addDays } from '../../domain/rotation'
+import { useT } from '../../i18n'
+import { listTitle, sendWeekToBring } from './send'
 import { ShopThisWeek, useCurrentWeekStart } from './ShopThisWeek'
 import { CrossIcon, TickIcon, errorKey, recipeNames, useOnline } from './util'
 import './list.css'
@@ -26,7 +28,13 @@ import './list.css'
 export function ListScreen({ weekStart }: { weekStart?: string }) {
   const { t, lang } = useT()
   const current = useCurrentWeekStart()
-  const week = weekStart ?? current
+  const [showNext, setShowNext] = useState(false)
+  const next = addDays(current, 7)
+  // A separate list for next week (not a two-week list) gets a switch.
+  const nextList = useLiveQuery(() => db.shoppingLists.get(next), [next])
+  const hasNextList = !weekStart && !!nextList && !!nextList.lines.length
+  const shown = useLiveQuery(() => listWeekToShow(current), [current], current)
+  const week = weekStart ?? (showNext && hasNextList ? next : shown)
   const online = useOnline()
   const list = useShoppingList(week)
   const extraItems = useLiveQuery(() => db.items.toArray(), [], [])
@@ -54,7 +62,8 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
   const groups = groupByAisle(view, lang)
   const open = lines.filter((l) => !l.checked).length
   const done = lines.length - open
-  const weekTitle = t('list.week', { date: formatDate(lang, week, { day: 'numeric', month: 'long' }) })
+  const weeks = list?.weeks ?? 1
+  const weekTitle = listTitle(week, weeks, t, lang)
 
   const onAdd = async (e: FormEvent) => {
     e.preventDefault()
@@ -104,11 +113,22 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
         title={t('list.title')}
         sub={
           <>
-            {weekTitle}
+            {weeks === 2 && week === current ? t('list.both') : weekTitle}
             {lines.length > 0 && ` · ${t('list.progress', { done, total: lines.length })}`}
           </>
         }
       />
+
+      {hasNextList && (
+        <div className="ls-seg" role="group" aria-label={t('list.view.label')}>
+          <button type="button" aria-pressed={!showNext} onClick={() => setShowNext(false)}>
+            {t('list.scope.this')}
+          </button>
+          <button type="button" aria-pressed={showNext} onClick={() => setShowNext(true)}>
+            {t('list.scope.next')}
+          </button>
+        </div>
+      )}
 
       <form className="ls-add" onSubmit={onAdd}>
         <input

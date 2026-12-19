@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, pointerWithin, useDroppable, useSensor, useSensors,
-  type Announcements, type CollisionDetection, type DragEndEvent, type DragStartEvent,
+  type Announcements, type CollisionDetection, type DragEndEvent, type DragMoveEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import { jumpToNextTarget } from './keyboard'
 import { ShopThisWeek } from '../list'
@@ -12,20 +12,24 @@ import { MenuSheet } from '../../components/MenuSheet'
 import { Magnet } from '../../components/Magnet'
 import { WandIcon } from '../../components/icons'
 import { db } from '../../db/db'
-import { isPlanningTime, placeNewRotationEntry, proposeNext, savePlan, savePlanAndSlots } from '../../db/week'
+import { fixDay, fixWeek, isPlanningTime, moveDayToWeek, placeNewRotationEntry, putUpcoming, releaseDay, releaseWeek, savePlan, savePlanAndSlots, setDayOutcome, undoDayOutcome } from '../../db/week'
 import { markDayDone, moveTo, setBatchMultiplier, unmarkDayDone } from '../../db/leftovers'
-import type { IngredientLine, Leftover, Recipe, SuggestionFeedback, Weekday } from '../../db/types'
+import type { DateKey, IngredientLine, Leftover, Recipe, SuggestionFeedback, Weekday } from '../../db/types'
 import { CATALOG } from '../../domain/catalog'
 import { canPlanOn, sortEatNext, thawTonight, useItUp as leftoverSuggestionsFor, type LeftoverSuggestion } from '../../domain/leftovers'
 import { addDays, firstWeekday, hasContent, isFreeDay, isoWeekday, toDateKey } from '../../domain/rotation'
 import { bestDayForRecipe, fillMyWeek, pantryMatch, suggestForFreeDays, type Reason, type SuggestInput, type Suggestion } from '../../domain/suggest'
+import { dateOfDay, fixChanged, HORIZON_WEEKS, needsReview, type BoardWeek } from '../../domain/weeks'
 import { formatDate, useT, weekdayName, type TextKey } from '../../i18n'
+import { AwaySheet, PastWeekView, SomethingElseSheet, WeekReviewCard, WeeksOverview } from '../history'
 import { DayRow, DayCardBody, LeftoverCardBody } from './DayRow'
 import { MiniBody, RotationView } from './RotationView'
 import { LeftoverTrayBody, Tray, TrayCardBody, type LeftoverTrayEntry, type TrayEntry, type TraySort } from './Tray'
 import { applyAction, describeAction, eatByLimit, lateLeftover, resolveDrop, shuffleTarget, type Action, type Board, type DragData, type DropCtx, type DropData } from './drag'
 import { buzz, useReducedMotion } from './parts'
 import { useWeekData } from './useWeekData'
+import { WeekNav } from './WeekNav'
+import { canFlip, clampOffset, EDGE_FLIP_MS, edgeSide, offsetOf, rangeParts, swipeDirection, titleKey } from './nav'
 import './week.css'
 
 const PERISHABLE = new Set(CATALOG.filter((c) => c.perishable).map((c) => c.id))
@@ -85,7 +89,8 @@ function SkipZone({ drag, view, label }: { drag: DragData | null; view: View; la
 }
 
 export function WeekTab({ onShowList }: { onShowList?: () => void }) {
-  const data = useWeekData()
+  const [offset, setOffset] = useState(0)
+  const data = useWeekData(Math.max(HORIZON_WEEKS, offset + 1))
   const { t, lang, plural } = useT()
   const reduced = useReducedMotion()
   const [view, setView] = useState<View>('week')
@@ -108,9 +113,41 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   const [dismissedLo, setDismissedLo] = useState<ReadonlySet<string>>(new Set())
   const [dockH, setDockH] = useState(140)
   const dockRef = useRef<HTMLDivElement>(null)
+  const [overview, setOverview] = useState(false)
+  const [awayFor, setAwayFor] = useState<DateKey | null>(null)
+  const [elseFor, setElseFor] = useState<{ weekStart: string; weekday: Weekday } | null>(null)
+  /** The week a drag started in (a day card dropped in another week moves across). */
+  const [dragSrc, setDragSrc] = useState<string | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const edge = useRef<{ side: 'left' | 'right' | null; timer?: number }>({ side: null })
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const dragging = useRef(false)
+  const prevWeek = useRef<string | undefined>(undefined)
+
+  // The week on show. The rotation view always works on the current week.
+  const minOffset = data && data.weeks.length ? offsetOf(data.plan.weekStart, data.weeks[0].weekStart) : 0
+  const off = view === 'rotation' ? 0 : clampOffset(offset, minOffset, Infinity)
+  const viewed: BoardWeek | undefined = data && (data.weeks.find((w) => w.weekStart === addDays(data.plan.weekStart, 7 * off)) ?? data.weeks.find((w) => w.stage === 'current'))
+  const shown = viewed?.plan
+  const stage = viewed?.stage
+  const offRef = useRef(0)
+  offRef.current = off
+  const goTo = (n: number) => setOffset(clampOffset(n, minOffset, Infinity))
 
   const boardRef = useRef<Board | null>(null)
-  boardRef.current = data ? { plan: data.plan, slots: data.slots } : null
+  boardRef.current = data && shown ? { plan: shown, slots: data.slots } : null
+
+  // Week change slides the board 200 ms; with reduced motion it switches at once.
+  useEffect(() => {
+    const ws = viewed?.weekStart
+    if (!ws) return
+    const was = prevWeek.current
+    prevWeek.current = ws
+    if (!was || was === ws || reduced) return
+    bodyRef.current?.animate?.([{ transform: `translateX(${was < ws ? '' : '-'}32px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' })
+  }, [viewed?.weekStart, reduced])
+  useEffect(() => () => window.clearTimeout(edge.current.timer), [])
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -170,42 +207,56 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     return out
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const input: SuggestInput | undefined = useMemo(
-    () =>
-      data && {
-        recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: data.plan, feedback: data.feedback, lastCooked: data.lastCooked,
-        leftovers: { locale: data.locale, today: toDateKey(data.now), leftovers: openLeftovers, planned: plannedLeftovers },
-      },
-    [data, openLeftovers, plannedLeftovers],
-  )
+  // Neighbouring weeks' boundary recipes: Sunday and the next Monday count as neighbours for variety.
+  const edges = useMemo(() => {
+    if (!data || !viewed) return undefined
+    const first = firstWeekday(data.locale)
+    const last = (((first + 5) % 7) + 1) as Weekday
+    const at = (n: number, w: Weekday) => data.weeks.find((x) => x.weekStart === addDays(viewed.weekStart, n))?.plan.days.find((d) => d.weekday === w)?.recipeId
+    return { before: at(-7, last), after: at(7, first) }
+  }, [data, viewed])
 
   const suggestionsOn = data?.settings.suggestionsOn ?? true
+  /** Suggestions on free days: the current and the next week only. Further out a free day just reads "Free day". */
+  const suggestHere = suggestionsOn && (off === 0 || off === 1) && stage !== 'past'
+  const input: SuggestInput | undefined = useMemo(
+    () =>
+      data && shown && {
+        recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: shown, feedback: data.feedback, lastCooked: data.lastCooked,
+        firstWeekday: firstWeekday(data.locale), edges, cookedOnWeekday: data.cookedOnWeekday,
+        ...(off >= 2 && { farWeek: true }),
+        // Use-it-up leftovers belong to the current week only.
+        ...(off === 0 && { leftovers: { locale: data.locale, today: toDateKey(data.now), leftovers: openLeftovers, planned: plannedLeftovers } }),
+      },
+    [data, shown, edges, off, openLeftovers, plannedLeftovers],
+  )
+
   const suggestions = useMemo(() => {
     const map = new Map<Weekday, Suggestion>()
-    if (!data || !input || !suggestionsOn || data.recipes.length === 0) return map
+    if (!data || !input || !shown || !suggestHere || data.recipes.length === 0) return map
     for (const s of suggestForFreeDays(input)) {
-      const dismissed = data.feedback.some((f) => f.weekStart === data.plan.weekStart && f.weekday === s.weekday && f.recipeId === s.recipeId && f.outcome === 'dismissed')
+      const dismissed = data.feedback.some((f) => f.weekStart === shown.weekStart && f.weekday === s.weekday && f.recipeId === s.recipeId && f.outcome === 'dismissed')
       if (!dismissed) map.set(s.weekday, s)
     }
     return map
-  }, [data, input, suggestionsOn])
+  }, [data, input, shown, suggestHere])
 
   /** Use-it-up suggestions by weekday (§9): a pencil card on a free day, or a pencil line on the eat-by day's recipe. */
   const leftoverSuggestions = useMemo(() => {
     const map = new Map<Weekday, LeftoverSuggestion>()
-    if (!data || !input?.leftovers || !suggestionsOn) return map
-    for (const s of leftoverSuggestionsFor({ ...input.leftovers, plan: data.plan })) {
+    if (!data || !input?.leftovers || !shown || !suggestHere) return map
+    for (const s of leftoverSuggestionsFor({ ...input.leftovers, plan: shown })) {
       if (!dismissedLo.has(`${s.leftoverId}:${s.weekday}`)) map.set(s.weekday, s)
     }
     return map
-  }, [data, input, suggestionsOn, dismissedLo])
+  }, [data, input, shown, suggestHere, dismissedLo])
 
   const topFits = useMemo(() => {
     const set = new Set<string>()
-    if (!data || !input || !suggestionsOn) return set
-    const free = data.plan.days.filter((d) => isFreeDay(d)).map((d) => d.weekday)
+    if (!data || !input || !shown || !suggestionsOn) return set
+    const free = shown.days.filter((d) => isFreeDay(d)).map((d) => d.weekday)
     if (free.length === 0) return set
-    const planned = new Set(data.plan.days.filter((d) => d.recipeId).map((d) => d.recipeId!))
+    const planned = new Set(shown.days.filter((d) => d.recipeId).map((d) => d.recipeId!))
     const scored = data.recipes
       .filter((r) => !planned.has(r.id))
       .map((r) => ({ id: r.id, score: bestDayForRecipe(input, r.id, free)?.score ?? -1 }))
@@ -213,20 +264,23 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
       .sort((a, b) => b.score - a.score)
     for (const x of scored.slice(0, 3)) set.add(x.id)
     return set
-  }, [data, input, suggestionsOn])
+  }, [data, input, shown, suggestionsOn])
 
   // A leftover drag has no recipe, so there is no best-fit day for it.
   const activeRecipeId = drag && 'recipeId' in drag && drag.recipeId ? drag.recipeId : undefined
   const bestWeekday = useMemo(() => {
-    if (!data || !input || !suggestionsOn || !drag || !activeRecipeId) return undefined
-    const days = data.plan.days.map((d) => d.weekday).filter((w) => !(drag.kind === 'day' && w === drag.weekday))
+    if (!data || !input || !shown || !suggestionsOn || !drag || !activeRecipeId) return undefined
+    const days = shown.days.map((d) => d.weekday).filter((w) => !(drag.kind === 'day' && w === drag.weekday))
     return bestDayForRecipe(input, activeRecipeId, days)?.weekday
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeRecipeId, input, drag?.kind])
 
-  if (!data || !input) return <div className="week-wrap" />
+  if (!data || !input || !viewed || !shown) return <div className="week-wrap" />
 
-  const { plan, slots, recipes, settings } = data
+  const { slots, recipes, settings } = data
+  const plan = shown
+  const upcoming = stage === 'upcoming' && view === 'week'
+  const crossed = drag?.kind === 'day' && dragSrc !== null && dragSrc !== plan.weekStart
   const first = firstWeekday(data.locale)
   const order = Array.from({ length: 7 }, (_, i) => (((first - 1 + i) % 7) + 1) as Weekday)
   const dateOf = (w: Weekday) => addDays(plan.weekStart, (w - first + 7) % 7)
@@ -261,7 +315,21 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   // ---------- persistence, undo ----------
   async function persist(next: Board, prev: Board) {
+    // An upcoming week stores only the days an edit changed (the rest stays forecast).
+    if (next.plan !== prev.plan && next.plan.weekStart > data!.plan.weekStart) {
+      await putUpcoming(next.plan.weekStart, fixChanged(prev.plan, next.plan, data!.weeks.find((w) => w.weekStart === next.plan.weekStart)?.stored))
+      return
+    }
     await savePlanAndSlots(next.plan !== prev.plan ? next.plan : undefined, next.slots !== prev.slots ? next.slots : undefined)
+  }
+
+  /** Put one week's stored row back exactly as it is now (the Undo of an edit to an upcoming week or a cross-week move). */
+  function restoreOf(ws: string): () => Promise<void> {
+    const was = data!.allPlans.find((p) => p.weekStart === ws)
+    if (ws > data!.plan.weekStart) return () => putUpcoming(ws, was?.days ?? [])
+    return async () => {
+      if (was) await savePlan(was)
+    }
   }
 
   function showToast(text: string, undo: (() => void) | undefined, opts: { undoLabel?: string; announce?: boolean } = {}) {
@@ -293,13 +361,14 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   /** Run a board change, store it, and show the Undo toast. */
   async function commit(action: Action, opts: { feedback?: Omit<SuggestionFeedback, 'id' | 'weekStart'>[]; announce?: boolean } = {}) {
     const prev = boardRef.current!
+    const restore = upcoming ? restoreOf(plan.weekStart) : undefined
     let next = applyAction(prev, action)
     if (action.type === 'rotAdd') next = { ...next, plan: placeNewRotationEntry(next.plan, action.weekday, action.recipeId, toDateKey(data!.now), data!.locale) }
     if (next.plan === prev.plan && next.slots === prev.slots) return
     await persist(next, prev)
     const ids = await addFeedback(opts.feedback ?? [])
     const d = describeAction(action, title, dayName, leftoverTitle)
-    showToast(t(d.key, d.params), () => void undo(prev, ids), { announce: opts.announce })
+    showToast(t(d.key, d.params), () => void undo(prev, ids, restore), { announce: opts.announce })
     const keys: string[] = []
     if (action.type === 'place' || action.type === 'planLeftover') keys.push(`day:${action.weekday}`)
     if (action.type === 'swap') keys.push(`day:${action.a}`, `day:${action.b}`)
@@ -309,10 +378,11 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     flash(keys)
   }
 
-  async function undo(prev: Board, feedbackIds: string[]) {
+  async function undo(prev: Board, feedbackIds: string[], restore?: () => Promise<void>) {
     window.clearTimeout(toastTimer.current)
     setToast(null)
-    await persist(prev, boardRef.current!)
+    if (restore) await restore()
+    else await persist(prev, boardRef.current!)
     if (feedbackIds.length) await db.suggestionFeedback.bulkDelete(feedbackIds)
   }
 
@@ -388,9 +458,10 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     if (count === 0) return
     buzz(10)
     const prev = boardRef.current!
-    await savePlan(filled)
+    const restore = upcoming ? restoreOf(plan.weekStart) : undefined
+    await persist({ ...prev, plan: filled }, prev)
     const ids = await addFeedback(added.map((s) => ({ weekday: s.weekday, recipeId: s.recipeId, outcome: 'accepted' as const })))
-    showToast(t(count === 1 ? 'week.filled.one' : 'week.filled.other', { count }), () => void undo(prev, ids), { undoLabel: t('week.undoAll') })
+    showToast(t(count === 1 ? 'week.filled.one' : 'week.filled.other', { count }), () => void undo(prev, ids, restore), { undoLabel: t('week.undoAll') })
     flash([...added, ...addedLeftovers].map((s) => `day:${s.weekday}`))
   }
 
@@ -436,11 +507,12 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     const prev = boardRef.current!
     const d = dayOf(weekday)
     const lo = d.leftoverId ? leftoverById.get(d.leftoverId) : undefined
+    const restore = upcoming ? restoreOf(plan.weekStart) : undefined
     setPortionsFor(null)
     if (!lo || n === d.portionsPlanned) return
     const next: Board = { ...prev, plan: { ...prev.plan, days: prev.plan.days.map((x) => (x.weekday === weekday ? { ...x, portionsPlanned: n } : x)) } }
     await persist(next, prev)
-    showToast(t('week.moved.portions', { recipe: lo.title, portions: plural('leftovers.portions', n) }), () => void undo(prev, []))
+    showToast(t('week.moved.portions', { recipe: lo.title, portions: plural('leftovers.portions', n) }), () => void undo(prev, [], restore))
   }
 
   async function batch(weekday: Weekday, to: 2 | 3 | undefined) {
@@ -472,6 +544,81 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     if (late) showToast(lateText(late), undefined, { announce })
   }
 
+  // ---------- weeks ahead ----------
+  /** The name of a week: This week, Next week, Last week, else its dates. */
+  const weekName = (ws: string): string => {
+    const k = titleKey(offsetOf(data.plan.weekStart, ws))
+    if (k) return t(k)
+    const end = addDays(ws, 6)
+    const from = rangeParts(ws, end).sameMonth ? t('week.range.day', { d: formatDate(lang, ws, { day: 'numeric' }) }) : formatDate(lang, ws, { day: 'numeric', month: 'short' })
+    return t('week.range', { from, to: formatDate(lang, end, { day: 'numeric', month: 'short' }) })
+  }
+  const stageToast = (text: string, restore: () => Promise<void>) => showToast(text, undoWith(restore))
+
+  async function fixOne(w: Weekday, release: boolean) {
+    const restore = restoreOf(plan.weekStart)
+    try {
+      await (release ? releaseDay : fixDay)(plan.weekStart, w, data!.now, data!.locale)
+      stageToast(t(release ? 'week.released.day' : 'week.fixed.day', { day: dayName(w) }), restore)
+    } catch {
+      failed()
+    }
+  }
+
+  async function fixAll(release: boolean) {
+    const restore = restoreOf(plan.weekStart)
+    try {
+      await (release ? releaseWeek : fixWeek)(plan.weekStart, data!.now, data!.locale)
+      stageToast(t(release ? 'week.released.week' : 'week.fixed.week'), restore)
+    } catch {
+      failed()
+    }
+  }
+
+  /** Swap a day with a day of another week (the tap alternative to the cross-week drag). A refusal is a toast, never a silent no-op. */
+  async function moveAcross(from: { weekStart: string; weekday: Weekday }, to: { weekStart: string; weekday: Weekday }, name: string) {
+    const restores = [restoreOf(from.weekStart), restoreOf(to.weekStart)]
+    try {
+      await moveDayToWeek(from, to, data!.now, data!.locale)
+    } catch {
+      showToast(t('week.moveWeek.refused'), undefined)
+      return
+    }
+    flash([`day:${to.weekday}`])
+    showToast(t('week.moved.toWeek', { recipe: name, day: dayName(to.weekday), week: weekName(to.weekStart) }), undoWith(async () => {
+      for (const r of restores) await r()
+    }))
+  }
+
+  async function somethingElse(weekStart: string, weekday: Weekday, instead: { recipeId?: string; title: string }) {
+    setElseFor(null)
+    try {
+      const snapshot = await setDayOutcome(weekStart, weekday, { other: instead }, data!.now, data!.locale)
+      showToast(t('week.instead.saved', { title: instead.title }), undoWith(() => undoDayOutcome(weekStart, weekday, 'planned', snapshot, data!.now, data!.locale)))
+    } catch {
+      failed()
+    }
+  }
+
+  async function backToPlanned(weekday: Weekday, name: string) {
+    try {
+      await setDayOutcome(plan.weekStart, weekday, 'planned', data!.now, data!.locale)
+      showToast(t('week.planned.saved', { recipe: name }), undefined)
+    } catch {
+      failed()
+    }
+  }
+
+  function weekMenu(): MenuSpec {
+    const items: MenuItem[] = []
+    if (stage === 'upcoming') {
+      if (plan.days.some((d) => d.origin === 'forecast' && hasContent(d))) items.push({ key: 'fix', label: t('week.menu.fixWeek'), onSelect: () => void fixAll(false) })
+      if (viewed!.stored?.days.length) items.push({ key: 'release', label: t('week.menu.release'), onSelect: () => void fixAll(true) })
+    }
+    items.push({ key: 'away', label: t('week.menu.away'), onSelect: () => setAwayFor(stage === 'current' ? todayKey : plan.weekStart) })
+    return { title: weekName(plan.weekStart), items }
+  }
+
   // ---------- menus (the tap alternative for every drag) ----------
   const openItem = (r: Recipe): MenuItem => ({ key: 'open', label: t('shell.openRecipe'), onSelect: () => setOpenId(r.id) })
 
@@ -500,6 +647,13 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     const swapTargets = others.filter((x) => hasContent(dayOf(x)))
     const items: MenuItem[] = []
     const active: DragData = { kind: 'day', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }
+    // A day marked Something else: open, change it, or put it back on the plan.
+    if (d.status === 'other') {
+      if (r) items.push(openItem(r))
+      items.push({ key: 'else', label: t('week.menu.somethingElse'), onSelect: () => setElseFor({ weekStart: plan.weekStart, weekday: w }) })
+      items.push({ key: 'planned', label: t('week.menu.backToPlanned'), onSelect: () => void backToPlanned(w, name) })
+      return { title: name, items }
+    }
     // A done day only opens; the tick button undoes it.
     if (d.status === 'cooked') {
       if (lo) items.push({ key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(lo.id) })
@@ -521,6 +675,40 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     const swap = (x: Weekday) => () => void drop(active, { kind: 'day', weekday: x })
     if (moveTargets.length) items.push({ key: 'move', label: t('week.menu.moveTo'), onSelect: () => ({ title: t('week.menu.moveTitle', { recipe: name }), items: moveTargets.map((x) => dayItem(x, swap(x))) }) })
     if (swapTargets.length) items.push({ key: 'swap', label: t('week.menu.swapWith'), onSelect: () => ({ title: t('week.menu.swapTitle', { recipe: name }), items: swapTargets.map((x) => dayItem(x, swap(x))) }) })
+    if (upcoming && hasContent(d) && d.origin === 'forecast') items.push({ key: 'fix', label: t('week.menu.fixDay'), onSelect: () => void fixOne(w, false) })
+    if (upcoming && d.origin === 'fixed') items.push({ key: 'release', label: t('week.menu.release'), onSelect: () => void fixOne(w, true) })
+    if (stage === 'current' && r && !lo && d.status === 'planned' && dateOf(w) <= todayKey) {
+      items.push({ key: 'else', label: t('week.menu.somethingElse'), onSelect: () => setElseFor({ weekStart: plan.weekStart, weekday: w }) })
+    }
+    const weeksToMove = data!.weeks.filter((x) => x.stage !== 'past' && x.weekStart !== plan.weekStart)
+    if (weeksToMove.length) {
+      items.push({
+        key: 'moveWeek',
+        label: t('week.menu.moveWeek'),
+        onSelect: () => ({
+          title: t('week.menu.moveWeekTitle', { recipe: name }),
+          items: weeksToMove.map<MenuItem>((x) => ({
+            key: x.weekStart,
+            label: weekName(x.weekStart),
+            onSelect: () => ({
+              title: t('week.menu.moveWeekDayTitle', { recipe: name, week: weekName(x.weekStart) }),
+              items: order.map<MenuItem>((y) => {
+                const there = x.plan.days.find((e) => e.weekday === y)
+                const what = there?.leftoverId ? leftoverTitle(there.leftoverId) : there?.recipeId ? title(there.recipeId) : t('week.menu.free')
+                return {
+                  key: String(y),
+                  weekday: y,
+                  label: `${dayName(y)}, ${formatDate(lang, dateOfDay(x.weekStart, y, data!.locale), { day: 'numeric', month: 'short' })}`,
+                  detail: what,
+                  onSelect: () => void moveAcross({ weekStart: plan.weekStart, weekday: w }, { weekStart: x.weekStart, weekday: y }, name),
+                }
+              }),
+            }),
+          })),
+        }),
+      })
+    }
+    if (stage !== 'past' && dateOf(w) >= todayKey) items.push({ key: 'away', label: t('week.menu.away'), onSelect: () => setAwayFor(dateOf(w)) })
     items.push({ key: 'skip', label: t('week.menu.skip'), onSelect: () => void run({ type: 'skip', weekday: w }) })
     // ponytail: Remove from day is the pure `clear` action, so Undo restores the board like every other change. It gives the same result as unplanLeftover (db/leftovers.ts).
     items.push({ key: 'remove', label: t(lo ? 'week.menu.removeFromDay' : 'week.menu.remove'), onSelect: () => void run({ type: 'clear', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }) })
@@ -577,7 +765,47 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   // ---------- drag and drop ----------
   const dropOf = (e: { over: { data: { current?: unknown } } | null }): DropData | null => (e.over?.data.current as DropData | undefined) ?? null
 
+  function clearEdge() {
+    window.clearTimeout(edge.current.timer)
+    edge.current = { side: null }
+  }
+
+  /** Resting at the left or right edge flips to the neighbouring week (never into the past, never past the horizon). */
+  function flipEdge(side: 'left' | 'right') {
+    if (!canFlip(side, offRef.current, 0, Infinity)) return
+    goTo(offRef.current + (side === 'left' ? -1 : 1))
+    edge.current.timer = window.setTimeout(() => flipEdge(side), EDGE_FLIP_MS)
+  }
+
+  function onDragMove(e: DragMoveEvent) {
+    if (view !== 'week' || !wrapRef.current) return
+    const ev = e.activatorEvent as Partial<MouseEvent> & Partial<TouchEvent>
+    const x0 = ev.touches?.[0]?.clientX ?? ev.clientX
+    if (x0 === undefined) return // keyboard: no pointer
+    const rect = wrapRef.current.getBoundingClientRect()
+    const side = edgeSide(x0 + e.delta.x, rect.left, rect.right)
+    if (edge.current.side === side) return
+    clearEdge()
+    edge.current.side = side
+    if (side) edge.current.timer = window.setTimeout(() => flipEdge(side), EDGE_FLIP_MS)
+  }
+
+  /** May the dragged day card land on this day of another week? */
+  function crossValid(a: Extract<DragData, { kind: 'day' }>, w: Weekday): boolean {
+    if (stage === 'past' || !dragSrc) return false
+    const target = dayOf(w)
+    if (target.status === 'cooked' || target.status === 'other') return false
+    const srcDate = dateOfDay(dragSrc, a.weekday, data!.locale)
+    return ([[a.leftoverId, dateOf(w)], [target.leftoverId, srcDate]] as const).every(([id, date]) => {
+      const l = id ? leftoverById.get(id) : undefined
+      return !l || canPlanOn(l, date, todayKey)
+    })
+  }
+
   function onDragStart(e: DragStartEvent) {
+    dragging.current = true
+    swipe.current = null
+    setDragSrc(plan.weekStart)
     setDrag(e.active.data.current as DragData)
     setToast(null)
     setMissed(false)
@@ -585,6 +813,25 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   }
 
   function onDragEnd(e: DragEndEvent) {
+    clearEdge()
+    window.setTimeout(() => (dragging.current = false), 0)
+    if (crossed && drag?.kind === 'day') {
+      const over = dropOf(e)
+      const name = dragTitle(drag)
+      const from = { weekStart: dragSrc!, weekday: drag.weekday }
+      setDrag(null)
+      setDragSrc(null)
+      if (over?.kind === 'day' && crossValid(drag, over.weekday)) {
+        buzz(25)
+        setMissed(false)
+        void moveAcross(from, { weekStart: plan.weekStart, weekday: over.weekday }, name)
+      } else {
+        setMissed(true)
+        if (over?.kind === 'day') showToast(t('week.moveWeek.refused'), undefined, { announce: false })
+      }
+      return
+    }
+    setDragSrc(null)
     const active = e.active.data.current as DragData
     const over = dropOf(e)
     const action = resolveDrop(board, active, over, dropCtx)
@@ -650,32 +897,55 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   }
 
   const range = `${formatDate(lang, plan.weekStart, { day: 'numeric', month: 'short' })} – ${formatDate(lang, addDays(plan.weekStart, 6), { day: 'numeric', month: 'short' })}`
-  const showNext = isPlanningTime(data.now, plan.weekStart, settings.planningDay, data.locale) && slots.length > 0
-  const nextPlan = showNext ? proposeNext(slots, plan) : undefined
+  const nameKey = titleKey(off)
+  const showNudge = view === 'week' && off === 0 && isPlanningTime(data.now, plan.weekStart, settings.planningDay, data.locale) && slots.length > 0
+  const lastWeek = data.weeks.find((w) => w.weekStart === addDays(data.plan.weekStart, -7))
+  const shopWeek = view === 'rotation' ? data.plan.weekStart : plan.weekStart
+  const canShop = view === 'rotation' || stage === 'current' || off === 1
+  const showDock = view === 'rotation' || stage !== 'past'
+  const sidewaysNext = (d: -1 | 1) => goTo(off + d)
   const overlayRecipe = drag && 'recipeId' in drag ? recipeMap.get(drag.recipeId) : undefined
   const overlayLeftover = drag?.kind === 'leftover' ? leftoverById.get(drag.leftoverId) : drag?.kind === 'day' && drag.leftoverId ? leftoverById.get(drag.leftoverId) : undefined
   const zoneLabel =
     drag && (drag.kind === 'day' || drag.kind === 'rot')
       ? t(drag.kind === 'day' ? 'week.zone.skip' : 'week.zone.remove', { day: dayName(drag.weekday) })
       : ''
-  const dockPad = drag ? 108 : dockH + 8
+  const dockPad = drag ? 108 : showDock ? dockH + 8 : 24
 
   return (
-    <div className="week-wrap" style={{ ['--dock-h' as string]: `${dockH}px` }}>
+    <div ref={wrapRef} className="week-wrap" style={{ ['--dock-h' as string]: `${dockH}px` }}>
       <DndContext
         sensors={sensors}
         collisionDetection={collision}
         accessibility={{ announcements, screenReaderInstructions: { draggable: t('week.ann.instructions') } }}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
+        onDragMove={onDragMove}
         onDragCancel={() => {
+          clearEdge()
+          dragging.current = false
           setDrag(null)
+          setDragSrc(null)
           setMissed(true)
         }}
       >
         <div className="board" style={{ paddingBottom: dockPad }}>
           <header className="board-head">
-            <AppHeader title={t('tab.week')} sub={range} />
+            {view === 'week' ? (
+              <WeekNav
+                title={weekName(plan.weekStart)}
+                sub={nameKey ? range : undefined}
+                onTitle={() => setOverview(true)}
+                canPrev={off > minOffset}
+                canNext
+                onPrev={() => sidewaysNext(-1)}
+                onNext={() => sidewaysNext(1)}
+                onToday={off !== 0 ? () => goTo(0) : undefined}
+                onMenu={stage === 'current' || stage === 'upcoming' ? () => setMenu(weekMenu()) : undefined}
+              />
+            ) : (
+              <AppHeader title={t('tab.week')} sub={range} />
+            )}
             <div className="board-tools">
               <div className="seg" role="group" aria-label={t('week.view.label')}>
                 {(['week', 'rotation'] as const).map((v) => (
@@ -684,7 +954,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                   </button>
                 ))}
               </div>
-              {view === 'week' && suggestionsOn && freeDays.length > 0 && (recipes.length > 0 || openLeftovers.length > 0) && (
+              {view === 'week' && stage !== 'past' && suggestionsOn && freeDays.length > 0 && (recipes.length > 0 || openLeftovers.length > 0) && (
                 <button type="button" className="pencil-btn" onClick={() => void fill()}>
                   <WandIcon />
                   {t('week.fill')}
@@ -693,10 +963,42 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
             </div>
           </header>
 
-          {view === 'week' && !hasPlanned && <p className="hint">{t('week.empty')}</p>}
+          {view === 'week' && off === 0 && lastWeek && needsReview(lastWeek.plan, todayKey) && (
+            <WeekReviewCard week={lastWeek} onFix={() => goTo(-1)} onToast={(text, undo) => showToast(text, undo)} />
+          )}
 
-          {view === 'week' ? (
-            <div className="days">
+          {view === 'week' && off === 0 && !hasPlanned && <p className="hint">{t('week.empty')}</p>}
+          {view === 'week' && off === 0 && minOffset === 0 && !showNudge && hasPlanned && <p className="hint">{t('week.end.first')}</p>}
+
+          {view === 'week' && stage === 'past' ? (
+            <div ref={bodyRef} className="week-body">
+              <PastWeekView
+                week={viewed}
+                todayKey={todayKey}
+                locale={data.locale}
+                recipes={recipeMap}
+                leftovers={leftoverById}
+                batches={data.batches}
+                onOpenRecipe={(id) => setOpenId(id)}
+                onToast={(text, undo) => showToast(text, undo)}
+              />
+            </div>
+          ) : view === 'week' ? (
+            <div
+              ref={bodyRef}
+              className="days week-body"
+              onPointerDown={(e) => {
+                if (e.pointerType === 'touch' && !dragging.current) swipe.current = { x: e.clientX, y: e.clientY }
+              }}
+              onPointerUp={(e) => {
+                const s0 = swipe.current
+                swipe.current = null
+                if (!s0 || dragging.current) return
+                const d = swipeDirection(e.clientX - s0.x, e.clientY - s0.y)
+                if (d) goTo(off + d)
+              }}
+              onPointerCancel={() => (swipe.current = null)}
+            >
               {order.map((w) => {
                 const d = dayOf(w)
                 const recipe = d.recipeId ? recipeMap.get(d.recipeId) : undefined
@@ -722,10 +1024,13 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     leftover={lo}
                     ghost={ghost}
                     swapLine={swapLine}
-                    validDrop={!!drag && resolveDrop(board, drag, { kind: 'day', weekday: w }, dropCtx) !== null}
-                    canTick={dateOf(w) <= todayKey && (!!recipe || !!lo) && d.status !== 'skipped'}
+                    validDrop={!!drag && (crossed && drag.kind === 'day' ? crossValid(drag, w) : resolveDrop(board, drag, { kind: 'day', weekday: w }, dropCtx) !== null)}
+                    canTick={stage === 'current' && dateOf(w) <= todayKey && (!!recipe || !!lo) && d.status !== 'skipped' && d.status !== 'other'}
                     thaw={!!lo && d.status === 'planned' && thawTonight(lo, data.allPlans, todayKey, data.locale)}
                     suggestionsOn={suggestionsOn}
+                    origin={stage === 'upcoming' ? d.origin : undefined}
+                    instead={d.status === 'other' ? d.cookedInstead?.title : undefined}
+                    originHere={dragSrc === null || dragSrc === plan.weekStart}
                     canShuffle={!!shuffleTarget(slots, w, d.recipeId)}
                     flipping={flip === w}
                     settling={settle.has(`day:${w}`)}
@@ -760,30 +1065,18 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
             />
           )}
 
-          {view === 'week' && nextPlan && (
-            <section className="next" aria-label={t('week.next.title')}>
-              <h2 className="next-title">{t('week.next.title')}</h2>
-              <p className="next-hint">{t('week.next.hint')}</p>
-              <ul>
-                {order.map((w) => {
-                  const r = recipeMap.get(nextPlan.days.find((d) => d.weekday === w)?.recipeId ?? '')
-                  return r ? (
-                    <li key={w}>
-                      <Magnet weekday={w} size="sm" />
-                      <span>{r.title}</span>
-                    </li>
-                  ) : null
-                })}
-              </ul>
-            </section>
+          {showNudge && (
+            <button type="button" className="pencil-btn nudge" onClick={() => goTo(1)}>
+              {t('week.nudge')}
+            </button>
           )}
         </div>
 
         <div className="zone-wrap">
-          <SkipZone drag={away ? drag : null} view={view} label={zoneLabel} />
+          <SkipZone drag={away && !crossed ? drag : null} view={view} label={zoneLabel} />
         </div>
 
-        <div ref={dockRef} className={['dock', away && 'is-away'].filter(Boolean).join(' ')}>
+        <div ref={dockRef} className={['dock', away && 'is-away'].filter(Boolean).join(' ')} hidden={!showDock}>
           <Tray
             leftovers={leftoverEntries}
             onTapLeftover={(l) => setLeftoverOpen(l.id)}
@@ -806,11 +1099,13 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
               </>
             }
           />
-          <div className="dock-cta">
-            <button type="button" className="primary-btn" onClick={() => setShopOpen(true)}>
-              {t('week.shop')}
-            </button>
-          </div>
+          {canShop && (
+            <div className="dock-cta">
+              <button type="button" className="primary-btn" onClick={() => setShopOpen(true)}>
+                {t(view === 'week' && off === 1 ? 'week.shopNext' : 'week.shop')}
+              </button>
+            </div>
+          )}
         </div>
 
         <DragOverlay dropAnimation={reduced || !missed ? null : { duration: 200, easing: 'ease-out' }} zIndex={80}>
@@ -841,7 +1136,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
       </DndContext>
 
       {toast && (
-        <div className="toast" role="status" aria-live={toast.announce ? 'polite' : 'off'} style={{ bottom: dockH + 12 }}>
+        <div className="toast" role="status" aria-live={toast.announce ? 'polite' : 'off'} style={{ bottom: (showDock ? dockH : 0) + 12 }}>
           <span>{toast.text}</span>
           {toast.undo && (
             <button type="button" onClick={toast.undo}>
@@ -851,7 +1146,45 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
         </div>
       )}
 
-      {shopOpen && <ShopThisWeek weekStart={plan.weekStart} onClose={() => setShopOpen(false)} onShowList={onShowList} />}
+      {shopOpen && <ShopThisWeek weekStart={shopWeek} onClose={() => setShopOpen(false)} onShowList={onShowList} />}
+
+      {overview && (
+        <WeeksOverview
+          weeks={data.weeks}
+          currentWeekStart={data.plan.weekStart}
+          todayKey={todayKey}
+          locale={data.locale}
+          recipes={recipeMap}
+          leftovers={leftoverById}
+          onOpenWeek={(ws) => {
+            setOverview(false)
+            setView('week')
+            setOffset(offsetOf(data.plan.weekStart, ws))
+          }}
+          onClose={() => setOverview(false)}
+        />
+      )}
+
+      {awayFor && (
+        <AwaySheet
+          initialFrom={awayFor}
+          today={todayKey}
+          onClose={() => setAwayFor(null)}
+          onSaved={(count) => {
+            setAwayFor(null)
+            showToast(count > 0 ? t(count === 1 ? 'week.away.saved.one' : 'week.away.saved.other', { count }) : t('week.away.none'), undefined)
+          }}
+        />
+      )}
+
+      {elseFor && (
+        <SomethingElseSheet
+          plannedTitle={title(data.weeks.find((w) => w.weekStart === elseFor.weekStart)?.plan.days.find((d) => d.weekday === elseFor.weekday)?.recipeId ?? '')}
+          recipes={recipes}
+          onSave={(instead) => void somethingElse(elseFor.weekStart, elseFor.weekday, instead)}
+          onClose={() => setElseFor(null)}
+        />
+      )}
 
       {openId && <RecipeViewer recipeId={openId} onClose={() => setOpenId(null)} />}
 

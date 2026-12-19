@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError, scanPantry } from '../../api/client'
 import { db } from '../../db/db'
-import { applyPantryAnswers, loadPantryCheck, refreshShoppingList } from '../../db/list'
+import { applyPantryAnswers, loadPantryCheck } from '../../db/list'
 import { weekStartFor } from '../../domain/rotation'
 import type { PantryCheckItem } from '../../domain/shoppingList'
 import { keepHistoryOnClose, useSheet } from '../../components/sheetStack'
-import { formatDate, useT } from '../../i18n'
+import { useT } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
 import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
-import { sendWeekToBring } from './send'
+import { listTitle, sendWeekToBring } from './send'
 import { errorKey, recipeNames, useOnline } from './util'
 import { iconKind } from '../../domain/itemIcon'
 import { AisleIcon } from '../../components/icons'
@@ -26,6 +26,7 @@ export interface ShopThisWeekProps {
   onShowList?: () => void
 }
 
+const MAX_WEEKS = 8
 type Answer = 'yes' | 'no'
 
 /** Same rule as the Week tab: the week that holds today, first day by the browser locale. */
@@ -34,9 +35,13 @@ export function useCurrentWeekStart(): string {
 }
 
 export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekProps) {
-  const { t, lang } = useT()
+  const { t, plural, lang } = useT()
   const current = useCurrentWeekStart()
-  const week = weekStart ?? current
+  const opened = weekStart ?? current
+  // The list starts at the week it was opened for. The current week defaults to this week and next.
+  // Fixed cap of 8 weeks (decided 19 December 2026).
+  const [weeks, setWeeks] = useState(opened === current ? 2 : 1)
+  const listFrom = opened
   const online = useOnline()
   const [items, setItems] = useState<PantryCheckItem[] | undefined>()
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
@@ -47,7 +52,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
 
   const finish = async (outIds: string[]) => {
     setBusy(true)
-    await applyPantryAnswers(week, outIds)
+    await applyPantryAnswers(listFrom, outIds, weeks)
     onShowList?.()
     onClose()
   }
@@ -60,10 +65,9 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
     setBusy(true)
     setMessage(undefined)
     try {
-      await applyPantryAnswers(week, outIds)
+      await applyPantryAnswers(listFrom, outIds, weeks)
       onShowList?.()
-      const title = t('list.week', { date: formatDate(lang, week, { day: 'numeric', month: 'long' }) })
-      const deeplink = await sendWeekToBring(week, title, lang)
+      const deeplink = await sendWeekToBring(listFrom, listTitle(listFrom, weeks, t, lang), lang)
       keepHistoryOnClose() // a history step back would cancel the Bring! navigation
       onClose()
       location.href = deeplink
@@ -78,20 +82,16 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
 
   useEffect(() => {
     let live = true
-    loadPantryCheck(week).then(async (found) => {
+    loadPantryCheck(listFrom, weeks).then(async (found) => {
       if (!live) return
-      if (found.length === 0) {
-        // Nothing to ask: build the list; the sheet still offers the one-tap send.
-        await refreshShoppingList(week)
-        if (!live) return
-      }
+      // Building (which fixes upcoming weeks) only happens on the user's tap, never on opening or stepping.
       setItems(found)
     })
     return () => {
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [week])
+  }, [listFrom, weeks])
 
   const dialogRef = useRef<HTMLDivElement>(null)
   useSheet(dialogRef, onClose, items !== undefined)
@@ -124,6 +124,15 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
   return (
     <div className="ls-sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
       <SheetHeader title={t('list.check.title')} onClose={onClose} />
+        <div className="ls-seg" role="group" aria-label={t('list.weeks.label')}>
+          <button type="button" aria-label={t('list.weeks.fewer')} disabled={busy || weeks <= 1} onClick={() => setWeeks(weeks - 1)}>
+            −
+          </button>
+          <span aria-live="polite">{plural('list.weeks.count', weeks)}</span>
+          <button type="button" aria-label={t('list.weeks.more')} disabled={busy || weeks >= MAX_WEEKS} onClick={() => setWeeks(weeks + 1)}>
+            +
+          </button>
+        </div>
       <div className="ls-sheet-body">
         <p className="ls-msg">{t(items.length ? 'list.check.intro' : 'list.check.none')}</p>
         <ul className="ls-rows">

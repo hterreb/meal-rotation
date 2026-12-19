@@ -149,3 +149,66 @@ describe('performance', () => {
     expect(ms).toBeLessThan(200)
   })
 })
+
+describe('weeks and history inputs', () => {
+  const tagged = (id: string, main: string) => recipe(id, 'normal', { mainIngredient: main })
+  const dayWith = (weekday: Weekday, recipeId: string) => ({ weekday, recipeId, status: 'planned' as const })
+  const planWith = (...days: ReturnType<typeof dayWith>[]): WeekPlan => ({
+    weekStart: 'w',
+    days: ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((w) => days.find((d) => d.weekday === w) ?? { weekday: w, status: 'planned' as const }),
+  })
+  const fbk = (outcome: SuggestionFeedback['outcome'], recipeId: string, weekday: Weekday): SuggestionFeedback => ({ id: `${outcome}${weekday}${Math.random()}`, weekStart: 'w', weekday, recipeId, outcome })
+  const flat = ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((weekday) => ({ weekday, timeBudget: 'normal' as const }))
+
+  it('farWeek ignores pantry and never names pantry, shared or habit reasons', () => {
+    const lines = [line('a', 'x'), line('b', 'y')]
+    const base = input({ recipes: [recipe('a'), recipe('b')], lines, inStock: new Set(['x']), dayProfiles: flat })
+    expect(bestDayForRecipe(base, 'a')!.score).toBeGreaterThan(bestDayForRecipe(base, 'b')!.score)
+    const far = { ...base, farWeek: true }
+    expect(bestDayForRecipe(far, 'a')!.score).toBeCloseTo(bestDayForRecipe(far, 'b')!.score)
+    const fb = [fbk('accepted', 'a', 2)]
+    for (const s of suggestForFreeDays({ ...far, feedback: fb, cookedOnWeekday: { 'a:2': 3 } })) {
+      expect(['reason.mostlyAtHome', 'reason.usesUpShared', 'reason.oftenAccepted']).not.toContain(s.reason.key)
+    }
+  })
+  it('farWeek: time since cooked still counts, Fill my week places no leftovers', () => {
+    const day = 86_400_000
+    const i = input({ recipes: [recipe('old'), recipe('new')], dayProfiles: flat, farWeek: true, lastCooked: { old: 1e12 - 40 * day, new: 1e12 - 2 * day } })
+    expect(bestDayForRecipe(i, 'old')!.score).toBeGreaterThan(bestDayForRecipe(i, 'new')!.score)
+    const lo = { id: 'l1', batchId: 'b1', title: 'Lasagne', place: 'fridge' as const, portionsLeft: 2, cookedOn: '2026-12-14', storedOn: '2026-12-14',
+      eatBy: '2026-12-16', guidanceEatBy: '2026-12-16', eatByOrigin: 'guidance' as const }
+    const withLo = { ...i, plan: { ...i.plan, weekStart: '2026-12-14' }, leftovers: { locale: 'de-DE', today: '2026-12-14', leftovers: [lo] } }
+    expect(fillMyWeek({ ...withLo, farWeek: false }).addedLeftovers).toHaveLength(1)
+    expect(fillMyWeek(withLo).addedLeftovers).toEqual([])
+  })
+  it('Sunday-first week: Saturday and Sunday are not neighbours inside the week', () => {
+    const recipes = [tagged('a', 'beef'), tagged('b', 'beef')]
+    const plan = planWith(dayWith(7, 'a'))
+    // Sunday-first: Sunday is day 0, Saturday day 6. b on Monday (day 1) is a neighbour of Sunday; b on Saturday is not.
+    const sunFirst = input({ recipes, dayProfiles: flat, plan, firstWeekday: 7 })
+    expect(bestDayForRecipe(sunFirst, 'b', [1])!.score).toBeLessThan(bestDayForRecipe(sunFirst, 'b', [6])!.score)
+    // Monday-first: Saturday is a neighbour of Sunday (6 and 7), Monday is not.
+    const monFirst = input({ recipes, dayProfiles: flat, plan })
+    expect(bestDayForRecipe(monFirst, 'b', [6])!.score).toBeLessThan(bestDayForRecipe(monFirst, 'b', [1])!.score)
+  })
+  it('edges count as neighbours of the first and last day', () => {
+    const recipes = [tagged('a', 'beef'), tagged('b', 'beef')]
+    const i = input({ recipes, dayProfiles: flat, edges: { before: 'a', after: 'a' } })
+    const mid = bestDayForRecipe(i, 'b', [3])!.score
+    expect(bestDayForRecipe(i, 'b', [1])!.score).toBeLessThan(mid)
+    expect(bestDayForRecipe(i, 'b', [7])!.score).toBeLessThan(mid)
+    const sun = { ...i, firstWeekday: 7 as Weekday }
+    expect(bestDayForRecipe(sun, 'b', [7])!.score).toBeLessThan(bestDayForRecipe(sun, 'b', [3])!.score)
+    expect(bestDayForRecipe(sun, 'b', [1])!.score).toBeCloseTo(bestDayForRecipe(sun, 'b', [3])!.score)
+    expect(bestDayForRecipe(sun, 'b', [6])!.score).toBeLessThan(bestDayForRecipe(sun, 'b', [3])!.score)
+  })
+  it('cookedOnWeekday raises Habit on that weekday, bounded', () => {
+    const base = input({ recipes: [recipe('a')], dayProfiles: flat, lastCooked: { a: 1e12 } })
+    const some = { ...base, cookedOnWeekday: { 'a:2': 2 } }
+    expect(bestDayForRecipe(some, 'a', [2])!.score).toBeGreaterThan(bestDayForRecipe(some, 'a', [3])!.score)
+    const lots = { ...base, cookedOnWeekday: { 'a:2': 50 }, feedback: [fbk('accepted', 'a', 2), fbk('accepted', 'a', 2)] }
+    const s = bestDayForRecipe(lots, 'a', [2])!.score
+    expect(s).toBeLessThanOrEqual(1)
+    expect(s).toBeGreaterThan(bestDayForRecipe(some, 'a', [2])!.score)
+  })
+})

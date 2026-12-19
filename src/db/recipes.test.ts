@@ -24,16 +24,34 @@ describe('plansWithoutRecipe', () => {
       { weekday: 3, recipeId: 'y', status: 'planned' },
     ],
   })
-  it('clears the recipe in current and future weeks, keeps skipped status', () => {
-    const [p] = plansWithoutRecipe([plan('2026-12-14')], 'x', '2026-12-18')
-    expect(p.days).toEqual([
-      { weekday: 1, status: 'planned' },
-      { weekday: 2, status: 'skipped' },
+  const days = (p: WeekPlan) => p.days
+  it('current week: days from today on lose the recipe (skipped stays skipped), earlier days keep it and its title', () => {
+    const p: WeekPlan = { ...plan('2026-12-14'), days: [...plan('2026-12-14').days, { weekday: 5, recipeId: 'x', status: 'planned' }] }
+    const [out] = plansWithoutRecipe([p], 'x', '2026-12-16', 'Lasagne', 'de-DE') // Wednesday
+    expect(days(out)).toEqual([
+      { weekday: 1, recipeId: 'x', status: 'planned', titleAtTheTime: 'Lasagne' },
+      { weekday: 2, recipeId: 'x', status: 'skipped', titleAtTheTime: 'Lasagne' },
       { weekday: 3, recipeId: 'y', status: 'planned' },
+      { weekday: 5, status: 'planned' },
     ])
   })
-  it('leaves finished weeks alone', () => {
-    expect(plansWithoutRecipe([plan('2026-12-07')], 'x', '2026-12-18')).toEqual([])
+  it('a cooked or replaced day from today on keeps the recipe and its title', () => {
+    const p: WeekPlan = { weekStart: '2026-12-14', days: [{ weekday: 5, recipeId: 'x', status: 'cooked' }, { weekday: 6, recipeId: 'x', status: 'other', cookedInstead: { title: 'Soup' } }, { weekday: 7, recipeId: 'x', status: 'planned' }] }
+    const [out] = plansWithoutRecipe([p], 'x', '2026-12-16', 'Lasagne', 'de-DE')
+    expect(days(out)).toEqual([
+      { weekday: 5, recipeId: 'x', status: 'cooked', titleAtTheTime: 'Lasagne' },
+      { weekday: 6, recipeId: 'x', status: 'other', cookedInstead: { title: 'Soup' }, titleAtTheTime: 'Lasagne' },
+      { weekday: 7, status: 'planned' },
+    ])
+  })
+  it('past weeks keep the recipe and get its title', () => {
+    const [out] = plansWithoutRecipe([plan('2026-12-07')], 'x', '2026-12-18', 'Lasagne', 'de-DE')
+    expect(days(out)[0]).toEqual({ weekday: 1, recipeId: 'x', status: 'planned', titleAtTheTime: 'Lasagne' })
+  })
+  it('upcoming weeks: the fixed day becomes free (dropped), a skipped day stays skipped, an empty row has no days', () => {
+    const [out] = plansWithoutRecipe([plan('2026-12-21')], 'x', '2026-12-18', 'Lasagne', 'de-DE')
+    expect(days(out)).toEqual([{ weekday: 2, status: 'skipped' }, { weekday: 3, recipeId: 'y', status: 'planned' }])
+    expect(plansWithoutRecipe([{ weekStart: '2026-12-21', days: [{ weekday: 1, recipeId: 'x', status: 'planned' }] }], 'x', '2026-12-18')[0].days).toEqual([])
   })
 })
 

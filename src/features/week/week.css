@@ -169,7 +169,16 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 }
 .toast button { min-height: var(--tap-min); padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
 
-/* next week */
+/* weeks ahead */
+.week-nav { flex-wrap: wrap; }
+.title-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: var(--tap-min); }
+.nav-arrow--prev svg { transform: rotate(-90deg); }
+.nav-arrow--next svg { transform: rotate(90deg); }
+.today-btn { margin-top: var(--space-1); }
+.week-body { touch-action: pan-y; }
+.card--forecast { background: var(--paper); border: 1.5px solid var(--pencil); box-shadow: none; }
+.card-note { display: block; font: var(--type-caption) var(--font-text); color: var(--pencil); }
+.nudge { width: 100%; justify-content: center; margin-top: var(--space-4); border-style: solid; }
 .next { margin-top: var(--space-6); padding: var(--space-3) var(--space-4); border: 1.5px dashed var(--pencil); border-radius: var(--radius-card); color: var(--pencil); }
 .next-title { margin: 0; font: var(--type-headline) var(--font-text); color: var(--ink); }
 .next-hint { margin: 0 0 var(--space-2); font: var(--type-caption) var(--font-text); }

@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { useSettings, type SettingsValues } from '../../db/settings'
-import { ensureWeek, lastCookedFrom } from '../../db/week'
-import type { DayProfile, IngredientLine, Leftover, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
+import { cookedByWeekday, ensureWeek, lastCookedFrom } from '../../db/week'
+import type { CookedBatch, DayProfile, IngredientLine, Leftover, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
 import { toDateKey, weekStartFor } from '../../domain/rotation'
+import { boardWeeks, HORIZON_WEEKS, weeksBetween, type BoardWeek } from '../../domain/weeks'
 
 export interface WeekData {
   settings: SettingsValues
@@ -23,10 +24,17 @@ export interface WeekData {
   allPlans: WeekPlan[]
   /** Epoch ms of the last time each recipe was cooked. */
   lastCooked: Record<string, number>
+  /** Served count per `${recipeId}:${weekday}`, for the habit factor. */
+  cookedOnWeekday: Record<string, number>
+  /** Cooked batches (history of leftovers and extra cooking). */
+  batches: CookedBatch[]
+  /** Oldest first: the first recorded week ... as far ahead as asked for (at least HORIZON_WEEKS, and past the furthest stored row). Upcoming weeks have computed days. */
+  weeks: BoardWeek[]
 }
 
 /** Everything the Week tab reads, live. Returns undefined until the first load has finished. */
-export function useWeekData(): WeekData | undefined {
+/** `horizon` = weeks to compute ahead; there is no limit, the board asks for one more than it shows. */
+export function useWeekData(horizon = HORIZON_WEEKS): WeekData | undefined {
   const settings = useSettings()
   const locale = typeof navigator === 'undefined' ? 'en' : navigator.language
   const [now, setNow] = useState(() => new Date())
@@ -57,14 +65,17 @@ export function useWeekData(): WeekData | undefined {
   const feedback = useLiveQuery(() => db.suggestionFeedback.toArray(), [])
   const leftovers = useLiveQuery(() => db.leftovers.toArray(), [])
   const allPlans = useLiveQuery(() => db.weekPlans.toArray(), [])
+  const batches = useLiveQuery(() => db.cookedBatches.toArray(), [])
 
   const { suggestionsOn, planningDay } = settings
   return useMemo(() => {
-    if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans || !leftovers) return undefined
+    if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans || !leftovers || !batches) return undefined
     return {
-      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, allPlans, lastCooked: lastCookedFrom(allPlans, now, locale),
+      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, allPlans, batches, lastCooked: lastCookedFrom(allPlans, now, locale, batches),
+      cookedOnWeekday: cookedByWeekday(allPlans, now, locale),
+      weeks: boardWeeks({ slots, plans: allPlans, currentWeekStart: weekStart, horizon: Math.max(horizon, HORIZON_WEEKS, ...allPlans.map((p) => weeksBetween(weekStart, p.weekStart))) }),
       inStock: new Set(pantry.map((p) => p.itemId)),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans])
+  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans, batches, horizon])
 }

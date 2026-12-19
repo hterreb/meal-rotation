@@ -9,6 +9,7 @@ import { effortOf } from '../../domain/suggest'
 import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
+import { RecipeHistory } from '../history'
 import { LinkButton, useItemNames } from './LinkPicker'
 import { StorageTraits } from './StorageTraits'
 import { TagsEditor } from './TagsEditor'
@@ -71,6 +72,8 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
         <span className={`r-tag r-tag--${effort}`}>{effortText}</span>
         {recipe.tags.device ? <span>{t(`recipes.device.${recipe.tags.device}`)}</span> : null}
       </p>
+
+      <RecipeHistory recipeId={recipe.id} />
 
       <h3 className="r-section" id="r-days">{t('recipes.days')}</h3>
       <div className="r-daychips" role="group" aria-labelledby="r-days">

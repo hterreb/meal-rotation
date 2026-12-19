@@ -134,20 +134,71 @@ export function moveToWeekday(
 
 // ---------- week close-out ----------
 
+/** Recipes served by a final plan (weeks spec §5): a planned or cooked recipe day (an unticked day counts), or an `other` day whose cookedInstead is that recipe. */
+export function servedRecipes(plan: Pick<WeekPlan, 'days'>): Set<string> {
+  const out = new Set<string>()
+  for (const d of plan.days) {
+    if (d.recipeId && (d.status === 'cooked' || d.status === 'planned')) out.add(d.recipeId)
+    else if (d.status === 'other' && d.cookedInstead?.recipeId) out.add(d.cookedInstead.recipeId)
+  }
+  return out
+}
+
+/** Prune ids no longer in the list; while the next recipe is out of turn, drop it from the set and advance. Omits the field when empty. */
+function normalise(slot: RotationSlot): RotationSlot {
+  const n = slot.recipeIds.length
+  const out = new Set((slot.servedOutOfTurn ?? []).filter((id) => slot.recipeIds.includes(id)))
+  let at = n === 0 ? 0 : ((slot.nextIndex % n) + n) % n
+  for (let i = 0; i < n && out.has(slot.recipeIds[at]); i++) {
+    out.delete(slot.recipeIds[at])
+    at = (at + 1) % n
+  }
+  const { servedOutOfTurn: _, ...rest } = slot
+  return { ...rest, nextIndex: at, ...(out.size > 0 && { servedOutOfTurn: [...out] }) }
+}
+
 /**
- * Advance pointers when a week ends (spec §4, "Rotation order").
- * A proposed recipe counts as served if it sits on any final day that is not skipped (cooked, planned, or only moved):
- * its slot pointer moves to the entry after it. A recipe that was replaced or whose day was skipped stays next in line.
+ * Advance pointers when a week ends (weeks spec §5, "Rotation order"). Per slot, with P = the proposal's recipe for its weekday:
+ * 1. P served and next: the pointer moves on by one. 2. Every other served recipe of the slot (also P when the pointer was elsewhere)
+ * joins servedOutOfTurn and skips its next turn. 3. Normalise. A recipe whose day was skipped, not cooked or replaced stays next in line.
  */
 export function closeWeek(slots: readonly RotationSlot[], proposal: WeekPlan, finalPlan: WeekPlan): RotationSlot[] {
-  const served = new Set(finalPlan.days.filter((d) => d.recipeId && d.status !== 'skipped').map((d) => d.recipeId!))
+  const served = servedRecipes(finalPlan)
   return slots.map((slot) => {
-    const proposed = proposal.days.find((d) => d.weekday === slot.weekday)?.recipeId
-    if (!proposed || !served.has(proposed)) return slot
-    const at = slot.recipeIds.indexOf(proposed)
-    if (at < 0) return slot
-    return { ...slot, nextIndex: (at + 1) % slot.recipeIds.length }
+    const n = slot.recipeIds.length
+    if (n === 0) return slot
+    const p = proposal.days.find((d) => d.weekday === slot.weekday)?.recipeId
+    let next = slot
+    const out = new Set(slot.servedOutOfTurn ?? [])
+    if (p && served.has(p) && nextRecipeId(slot) === p) next = { ...slot, nextIndex: (slot.recipeIds.indexOf(p) + 1) % n }
+    for (const id of slot.recipeIds) if (served.has(id) && !(id === p && next !== slot)) out.add(id)
+    return normalise({ ...next, servedOutOfTurn: [...out] })
   })
+}
+
+/** A past day was corrected to not cooked or something else: the recipe goes back to the front of its weekday's queue. */
+export function requeueFront(slots: readonly RotationSlot[], weekday: Weekday, recipeId: string): RotationSlot[] {
+  const slot = slots.find((s) => s.weekday === weekday)
+  if (!slot) return [...slots]
+  const out = new Set(slot.servedOutOfTurn ?? [])
+  const n = slot.recipeIds.length
+  const at = slot.recipeIds.indexOf(recipeId)
+  const p = n === 0 ? 0 : ((slot.nextIndex % n) + n) % n
+  // ponytail: a recipe served out of turn is still ahead of the pointer; it only loses its skip and comes at its own turn.
+  if (at < 0 || at === p || out.has(recipeId)) {
+    out.delete(recipeId)
+    return withSlot(slots, normalise({ ...slot, servedOutOfTurn: [...out] }))
+  }
+  for (let i = (at + 1) % n; i !== p; i = (i + 1) % n) out.add(slot.recipeIds[i])
+  out.delete(recipeId)
+  return withSlot(slots, normalise({ ...slot, nextIndex: at, servedOutOfTurn: [...out] }))
+}
+
+/** A past day was corrected back to cooked: if the recipe is next again, it skips that turn. Otherwise nothing changes. */
+export function markServedAgain(slots: readonly RotationSlot[], weekday: Weekday, recipeId: string): RotationSlot[] {
+  const slot = slots.find((s) => s.weekday === weekday)
+  if (!slot || nextRecipeId(slot) !== recipeId) return [...slots]
+  return withSlot(slots, normalise({ ...slot, servedOutOfTurn: [...(slot.servedOutOfTurn ?? []), recipeId] }))
 }
 
 // ---------- plan helpers (This week only; never touch the rotation) ----------

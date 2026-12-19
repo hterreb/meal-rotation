@@ -9,11 +9,13 @@ import { settingsEn } from '../features/settings/i18n'
 import { legalEn } from '../features/legal/i18n'
 import { listEn } from '../features/list/i18n'
 import { leftoversEn } from '../features/leftovers/i18n'
+import { historyEn } from '../features/history/i18n'
 // English UI text. Flat keys; {param} is replaced by t(). `{appName}` is always available.
 // Voice: short, warm, sentence case, verbs on buttons.
 export const en = {
   ...weekEn,
   ...leftoversEn,
+  ...historyEn,
   'nav.label': '{appName} navigation',
   'tab.week': 'Week',
   'tab.recipes': 'Recipes',

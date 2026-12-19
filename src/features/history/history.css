@@ -1,0 +1,53 @@
+/* Weeks overview, past weeks, week review, recipe history. Tokens from styles.css only. Past days sit flat: no shadow, never a colour for an outcome. */
+.h-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.h-error { margin: 0; color: var(--alert); font: var(--type-callout) var(--font-text); }
+.h-input { min-height: var(--tap-min); padding: 0 var(--space-3); border-radius: var(--radius-thumb); border: 1.5px solid var(--pencil); background: var(--paper); color: var(--ink); font: var(--type-body) var(--font-text); }
+.h-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.h-norecord { margin: var(--space-6) 0; text-align: center; color: var(--pencil); font: var(--type-callout) var(--font-text); }
+
+/* past week */
+.h-week { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.h-day { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-2); }
+.h-card { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 9px 4px 9px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-card); box-shadow: none; font: var(--type-body) var(--font-text); }
+.h-card.is-done .thumb { filter: grayscale(1); opacity: .55; }
+.h-text { display: block; flex: 1; min-width: 0; text-align: left; }
+.h-title { display: block; font: var(--type-headline) var(--font-text); overflow-wrap: anywhere; }
+.h-title.is-struck { text-decoration: line-through; color: var(--pencil); }
+.h-instead { display: block; font: var(--type-callout) var(--font-text); }
+.h-date { display: block; font: var(--type-caption) var(--font-text); color: var(--pencil); }
+.h-outcome, .h-tick { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--ink); }
+.h-outcome svg, .h-tick svg { width: 24px; height: 24px; }
+.h-word { font: var(--type-caption) var(--font-text); color: var(--pencil); }
+.h-tick, .h-menu { min-width: var(--tap-min); min-height: var(--tap-min); justify-content: center; padding: 0 4px; border: 0; border-radius: var(--radius-round); background: none; cursor: pointer; }
+.h-menu { display: grid; place-items: center; flex: none; color: var(--ink); }
+.h-menu svg { width: 22px; height: 22px; }
+.h-tick:focus-visible, .h-menu:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.h-also { grid-column: 2; margin: 2px 0 0 var(--space-3); font: var(--type-caption) var(--font-text); color: var(--pencil); }
+
+/* week review */
+.h-review { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.h-review-q { margin: 0; font: var(--type-headline) var(--font-text); }
+.h-review-actions { display: flex; gap: var(--space-2); }
+
+/* weeks overview */
+.h-weeks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.h-wrow { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.h-wrow.is-current { border-color: var(--ink); }
+.h-wmain { display: grid; gap: var(--space-2); width: 100%; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: var(--type-body) var(--font-text); cursor: pointer; }
+.h-wmain:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.h-wdates { display: flex; align-items: center; gap: var(--space-2); font: var(--type-headline) var(--font-text); }
+.h-badge { padding: 1px 8px; border-radius: var(--radius-round); background: var(--ink); color: var(--on-ink); font: var(--type-tab) var(--font-text); }
+.h-wdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); justify-items: center; }
+.h-wday { display: grid; gap: var(--space-1); justify-items: center; }
+.h-dot { width: 28px; height: 28px; border-radius: var(--radius-thumb); border: 1.5px dashed var(--rule); box-sizing: border-box; }
+.h-dot.is-off { border-style: solid; opacity: .5; }
+.h-wsum { font: var(--type-callout) var(--font-text); color: var(--pencil); }
+
+/* recipe history */
+.h-recipe-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font: var(--type-callout) var(--font-text); }
+.h-recipe-list li { display: flex; gap: var(--space-3); }
+.h-kind { color: var(--pencil); }
+
+.h-pick { margin: 0; padding: 0; list-style: none; }
+.h-pick .menu-item[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+.h-clear { justify-self: start; border: 1.5px solid var(--alert); color: var(--alert); }

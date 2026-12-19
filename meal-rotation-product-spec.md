@@ -1,6 +1,6 @@
 # Meal Chaser — product spec
 
-Draft v0.6 · 19 December 2026
+Draft v0.7 · 19 December 2026
 
 Meal Chaser is a lightweight app that pins your favourite recipes to weekdays, suggests what fits each day, checks the plan against your pantry and sends whatever is missing to a Bring! shopping list.
 
@@ -65,14 +65,14 @@ Suggested build order: (1) library, rotation, This week and drag-and-drop; (2) U
 Each weekday holds an ordered list of favourites, and the app serves them in turn: three recipes on Monday means each returns every third week.
 
 - A weekday holds any number of recipes, and a recipe can sit on several weekdays.
-- The Week tab is a board with two views: **This week** holds one recipe card per day, and **Rotation** shows each weekday’s favourites in serving order.
-- This week shows seven day cards with today highlighted; the week start follows the device locale.
+- The Week tab is a board with two views: **Week** holds one recipe card per day of the week on show, and **Rotation** shows each weekday’s favourites in serving order.
+- The Week view opens on this week and moves back to the first recorded week and ahead without a limit (`meal-rotation-weeks-and-history-feature.md` §4). It shows seven day cards with today highlighted; the week start follows the device locale.
 - **Shuffle**, the dice on a day card, moves to the next recipe in that day’s list.
 - **Swap** replaces a day’s recipe when another card is dropped onto it.
 - **Skip** marks a day as no cooking and removes it from the shopping list.
-- Shuffle, swap and skip change this week only. The rotation itself changes in the Rotation view.
+- Shuffle, swap and skip change the week on show only. The rotation itself changes in the Rotation view.
 - A weekday with no recipes shows as a free day with a suggested recipe (section 7). With suggestions off, it shows a “Drag a favourite here” prompt.
-- Next week’s proposal appears on the user’s planning day (default Saturday).
+- Next week is always visible, pencilled in from the rotation. The user’s planning day (default Saturday) is the day the app nudges: “Next week is pencilled in. Have a look?” (weeks-and-history feature §6).
 
 **Acceptance:** with at least one recipe on each weekday, a new week is fully proposed with zero taps, and no recipe repeats on the same weekday until that day’s list has cycled.
 
@@ -158,6 +158,7 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 
 **Shopping list**
 
+- Scope: 1 to 8 weeks as the user picks, default this week and next week (weeks-and-history feature §5). Building a list fixes the days of its weeks.
 - Contents: the ingredients of all planned days, minus items in stock.
 - The same item across recipes merges into one line. Quantities add up when units are compatible (200 g + 300 g = 500 g) and stay side by side when not (1 tin + 400 g).
 - Lines are grouped by aisle and show which recipes need them.
@@ -208,8 +209,8 @@ Each recipe gets a fit score for each day, computed on the device from six facto
 | Variety | No repeat of main ingredient or dish type on neighbouring days | Tags of the recipes planned around it |
 | Pantry match | Recipes that need little shopping | Share of ingredients in stock |
 | Shared fresh ingredients | Using up what another planned recipe leaves over | Overlap of perishable items within the week |
-| Time since cooked | Favourites that have not come round lately | Days since last cooked |
-| Habit | What this household accepts on this weekday | Past accepts, swaps and skips |
+| Time since cooked | Favourites that have not come round lately | Days since last cooked, from history |
+| Habit | What this household accepts on this weekday | Past accepts, swaps and skips, and how often history shows the recipe cooked on this weekday |
 
 - Each weekday has a time budget of quick, normal or slow, set with seven chips in onboarding or settings. Defaults (decided 18 December 2026): Monday to Thursday quick, Friday normal, Saturday and Sunday slow.
 - Every suggestion shows one reason taken from its strongest factor: “Quick for a busy Wednesday” or “Uses the rest of Monday’s spinach”.
@@ -274,7 +275,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 
 | Screen | Shows | Primary action |
 | --- | --- | --- |
-| Week | A board of seven days with recipe cards, a This week / Rotation switch, the favourites tray and a suggestion on each free day | Shop this week |
+| Week | A board of seven days with recipe cards, a Week / Rotation switch, arrows and swipe between weeks, the favourites tray and a suggestion on each free day | Shop this week |
 | Recipes | Grid of favourites; the detail view has seven weekday chips | Add recipe (link, picture or typed) |
 | Pantry | One searchable list with in stock / out toggles and a Scan button | Toggle an item |
 | List | Missing items grouped by aisle | Send to Bring! |
@@ -296,17 +297,19 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 | Recipe | A saved favourite | title, image, servings, steps, totalTime, sourceUrl, sourceType (url, picture, manual), tags (dishType, mainIngredient, cuisine, effort, device) |
 | IngredientLine | One ingredient of a recipe | recipeId, rawText (always kept), quantity, unit, itemId, matchConfidence, note |
 | Item | Canonical grocery item shared by ingredients, pantry and list | name, aisle, synonyms |
-| RotationSlot | One weekday’s ordered favourites | weekday, recipeIds, pointer to the next recipe |
+| RotationSlot | One weekday’s ordered favourites | weekday, recipeIds, pointer to the next recipe, servedOutOfTurn |
 | DayProfile | A weekday’s time budget | weekday, timeBudget (quick, normal, slow) |
-| WeekPlan | The concrete plan for one week | weekStart; per day: recipeId, status (planned, skipped, cooked) |
+| WeekPlan | The concrete plan for one week | weekStart, stage (upcoming, current, past), reviewedOn, noRecord; per day: recipeId, status (planned, skipped, cooked, notCooked, other), cookedInstead, titleAtTheTime |
 | SuggestionFeedback | What the user did with a suggestion | weekStart, weekday, recipeId, outcome (accepted, dismissed, replaced, skipped, swapped) |
 | PantryItem | What is at home | itemId, state (in stock, out), isStaple, source (staple, manual, scan), updatedAt |
 | PantryScan | One photo scan and its result; photos are not stored | scannedAt, photoCount; per find: itemId, confidence, confirmed |
-| ShoppingList | The missing items for one week | weekStart, exportedAt; per line: itemId, quantity, unit, recipeIds, checked, origin (auto, manual) |
+| ShoppingList | The missing items for one or more weeks | weekStart, weeks, exportedAt; per line: itemId, quantity, unit, recipeIds, checked, origin (auto, manual) |
 | CookedBatch | One cooking session of one recipe | recipeId, title, cookedOn, portionsCooked, weekStart, weekday |
 | Leftover | The portions of a batch in one place | batchId, recipeId, title, place (fridge, freezer, kitchen), portionsLeft, cookedOn, storedOn, thawedOn, eatBy, guidanceEatBy, eatByOrigin (guidance, recipe, user), closedAt, closedBy (eaten, thrown) |
 
 CookedBatch and Leftover come from the leftovers feature (`meal-rotation-leftovers-feature.md` §11). It also adds storage traits to Recipe (freezable, keepsAtRoomTemp, roomTempDays, containsCookedRice, storageNote) and leftoverId, portionsPlanned, portionsTaken and batchMultiplier to a WeekPlan day. A day holds a leftover when leftoverId is set. There is no stored kind field.
+
+The weeks-and-history feature (`meal-rotation-weeks-and-history-feature.md` §10) adds stage, reviewedOn and noRecord to WeekPlan, cookedInstead and titleAtTheTime to a day, the statuses notCooked and other, and servedOutOfTurn to RotationSlot. The outcome of a past day is derived from its status: a planned day before today is Unconfirmed, shows as Planned, and counts as not cooked for suggestions and history; the rotation moves on regardless. Forecast days of upcoming weeks are computed, not stored; a stored day of an upcoming week is a fixed day. Away dates are stored as fixed skipped days.
 
 A small backend covers three jobs: fetching and parsing recipe pages, running the AI model for recipe pictures, pantry scans, tags and ingredient links, and hosting the temporary Bring! export page. Everything else, including suggestion scoring, runs on the device. The PWA and the backend are deployed on Cloudflare, and the backend runs as Workers. The backend is stateless: no database, no user accounts, no stored user data.
 

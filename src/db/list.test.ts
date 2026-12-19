@@ -1,8 +1,13 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
+import { addDays, weekStartFor } from '../domain/rotation'
+import { putUpcoming } from './week'
 import {
   addManualLine,
+  buildList,
+  listWeekToShow,
+  plannedRecipesFor,
   loadPantryCheck,
   markShopDone,
   refreshShoppingList,
@@ -134,5 +139,80 @@ describe('shopping list', () => {
       { itemId: 'spaghetti', state: 'out', isStaple: false, source: 'manual', updatedAt: 1 },
     ])
     expect((await loadPantryCheck(WEEK)).map((i) => i.itemId)).toEqual(['tomato'])
+  })
+})
+
+describe('weeks ahead', () => {
+  const CUR = weekStartFor(new Date(), navigator.language)
+  const NEXT = addDays(CUR, 7)
+  beforeEach(async () => {
+    await Promise.all([db.weekPlans, db.rotationSlots].map((t) => t.clear()))
+    // Monday serves r1 this week; next week's forecast is r2 (the pointer advances).
+    await db.rotationSlots.put({ id: 's1', weekday: 1, recipeIds: ['r1', 'r2'], nextIndex: 0 })
+  })
+
+  it('plannedRecipesFor reads the forecast days of an upcoming week', async () => {
+    expect((await plannedRecipesFor(NEXT)).map((p) => p.recipeId)).toEqual(['r2'])
+  })
+
+  it('a fixed day of an upcoming week replaces its forecast', async () => {
+    await putUpcoming(NEXT, [{ weekday: 1, recipeId: 'r1', status: 'planned' }])
+    expect((await plannedRecipesFor(NEXT)).map((p) => p.recipeId)).toEqual(['r1'])
+  })
+
+  it('building a list for an upcoming week fixes it; the current week stays as it is', async () => {
+    expect(await db.weekPlans.get(NEXT)).toBeUndefined()
+    await buildList(NEXT)
+    const row = await db.weekPlans.get(NEXT)
+    expect(row?.stage).toBe('upcoming')
+    expect(row?.days).toHaveLength(7)
+    expect((await db.shoppingLists.get(NEXT))!.lines.some((l) => l.itemId === 'onion')).toBe(true)
+  })
+
+  it('an n-week list is stored under the first week and merges both weeks', async () => {
+    await db.ingredientLines.bulkPut([ing('r2', '2 tomatoes', 'tomato')])
+    const list = await buildList(CUR, 2)
+    expect(list.weekStart).toBe(CUR)
+    expect(list.weeks).toBe(2)
+    const tomato = list.lines.find((l) => l.itemId === 'tomato')!
+    expect(tomato.recipeIds.sort()).toEqual(['r1', 'r2'])
+    expect(list.lines.some((l) => l.itemId === 'onion')).toBe(true)
+    expect(await db.weekPlans.get(NEXT)).toBeDefined()
+    // A later refresh keeps it a two-week list.
+    expect((await refreshShoppingList(CUR)).weeks).toBe(2)
+  })
+
+  it('a three-week list fixes every upcoming week and covers three weeks', async () => {
+    const list = await buildList(CUR, 3)
+    expect(list.weeks).toBe(3)
+    expect((await db.weekPlans.get(NEXT))?.stage).toBe('upcoming')
+    expect((await db.weekPlans.get(addDays(CUR, 14)))?.stage).toBe('upcoming')
+  })
+
+  it('a day fixed after the list was built shows up on the next refresh of a next-week list', async () => {
+    await buildList(NEXT)
+    await putUpcoming(NEXT, [{ weekday: 1, recipeId: 'r1', status: 'planned' }])
+    const list = await refreshShoppingList(NEXT)
+    expect(list.lines.some((l) => l.itemId === 'spaghetti')).toBe(true)
+  })
+
+  it('in the second week the List tab still shows last week\'s two-week list, until this week has its own', async () => {
+    const prev = addDays(CUR, -7)
+    await db.shoppingLists.put({ weekStart: prev, weeks: 2, lines: [] })
+    expect(await listWeekToShow(CUR)).toBe(prev)
+    await db.shoppingLists.clear()
+    await db.shoppingLists.put({ weekStart: addDays(CUR, -14), weeks: 3, lines: [] })
+    expect(await listWeekToShow(CUR)).toBe(addDays(CUR, -14))
+    await db.shoppingLists.clear()
+    await db.shoppingLists.put({ weekStart: prev, weeks: 2, lines: [] })
+    await db.shoppingLists.put({ weekStart: CUR, lines: [{ key: 'k', text: 'x', amounts: [], recipeIds: [], checked: false, origin: 'manual' }] })
+    expect(await listWeekToShow(CUR)).toBe(CUR)
+  })
+
+  it('a refreshed multi-week list leaves out weeks that began before the current week', async () => {
+    const prev = addDays(CUR, -7)
+    await db.weekPlans.put({ weekStart: prev, days: [{ weekday: 1, recipeId: 'r1', status: 'planned' }], stage: 'past', closed: true })
+    const list = await refreshShoppingList(prev, 2)
+    expect(list.lines.some((l) => l.itemId === 'spaghetti')).toBe(false)
   })
 })
