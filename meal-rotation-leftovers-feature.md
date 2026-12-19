@@ -166,7 +166,7 @@ These follow the UI/UX design document.
 | Leftover | The portions of a batch in one place | batchId, place (fridge, freezer, kitchen), portionsLeft, storedOn, thawedOn, eatBy, guidanceEatBy, eatByOrigin (guidance, recipe, user) |
 | StorageProfile | The limits behind eat-by dates | fridgeDays, riceDays, thawedDays, freezerBestMonths |
 | Recipe, added fields | Storage traits of a dish | freezable (yes, no, unknown), keepsAtRoomTemp, roomTempDays, containsCookedRice, storageNote |
-| WeekPlan day, added fields | A day that holds a leftover or a batch | kind (recipe, leftover), leftoverId, portionsPlanned, batchMultiplier |
+| WeekPlan day, added fields | A day that holds a leftover or a batch | leftoverId (a day with a leftoverId is a leftover day; the kind is not stored), portionsPlanned, portionsTaken, batchMultiplier |
 
 The state of a leftover (fresh, eat soon, last day, past eat-by) is computed from eatBy and today’s date. It is never stored.
 
