@@ -76,9 +76,10 @@ describe('moves', () => {
 })
 
 describe('user eat-by date', () => {
-  it('an earlier date is free, a later one needs a confirmation', () => {
-    expect(userEatBy('2026-12-16', '2026-12-15')).toEqual({ eatBy: '2026-12-15', origin: 'user', needsConfirm: false })
-    expect(userEatBy('2026-12-16', '2026-12-17')).toEqual({ eatBy: '2026-12-17', origin: 'user', needsConfirm: true })
+  it('takes an earlier or a later date as is', () => {
+    expect(userEatBy('2026-12-16', '2026-12-15')).toEqual({ eatBy: '2026-12-15', origin: 'user' })
+    expect(userEatBy('2026-12-16', '2026-12-17')).toEqual({ eatBy: '2026-12-17', origin: 'user' })
+    expect(userEatBy('2026-12-16', '2026-12-16')).toEqual({ eatBy: '2026-12-16', origin: 'guidance' })
   })
   it("planning follows the user's date, later or earlier than the guidance", () => {
     const later = leftover({ eatBy: '2026-12-19', eatByOrigin: 'user' })

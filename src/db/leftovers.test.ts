@@ -14,6 +14,7 @@ const recipe = (id: string, o: Partial<Recipe> = {}): Recipe => ({ id, title: id
 
 beforeEach(async () => {
   await Promise.all([db.recipes, db.ingredientLines, db.weekPlans, db.settings, db.cookedBatches, db.leftovers].map((t) => t.clear()))
+  await updateSettings({ fridgeDays: 2 }) // Strict: the dates below count 2 fridge days
   await db.recipes.bulkPut([recipe('lasagne'), recipe('risotto'), recipe('bread', { keepsAtRoomTemp: true, roomTempDays: 3 }), recipe('soup', { servings: 2 })])
   await db.ingredientLines.bulkPut([
     { id: 'i1', recipeId: 'risotto', rawText: '200 g rice', itemId: 'rice' },
@@ -85,12 +86,11 @@ describe('change a leftover', () => {
     expect(await db.leftovers.get(l.id)).toMatchObject({ place: 'fridge', thawedOn: '2026-12-20', eatBy: '2026-12-21' })
     await expect(moveTo(l.id, 'freezer', '2026-12-20')).rejects.toThrow()
   })
-  it('a later user date needs confirmation and keeps the guidance date', async () => {
+  it('a later user date needs no confirmation and keeps the guidance date', async () => {
     const [l] = await log()
-    await expect(setUserEatBy(l.id, '2026-12-20', false, TODAY)).rejects.toThrow()
-    await setUserEatBy(l.id, '2026-12-20', true, TODAY)
+    await setUserEatBy(l.id, '2026-12-20', TODAY)
     expect(await db.leftovers.get(l.id)).toMatchObject({ eatBy: '2026-12-20', guidanceEatBy: '2026-12-16', eatByOrigin: 'user' })
-    await setUserEatBy(l.id, '2026-12-16', false, TODAY)
+    await setUserEatBy(l.id, '2026-12-16', TODAY)
     expect((await db.leftovers.get(l.id))!.eatByOrigin).toBe('guidance')
   })
   it('clearPast closes only past fridge leftovers', async () => {
@@ -226,6 +226,6 @@ describe('review fixes', () => {
   })
   it('setUserEatBy refuses a past date', async () => {
     const [l] = await log()
-    await expect(setUserEatBy(l.id, '2026-12-13', true, TODAY)).rejects.toThrow('past')
+    await expect(setUserEatBy(l.id, '2026-12-13', TODAY)).rejects.toThrow('past')
   })
 })

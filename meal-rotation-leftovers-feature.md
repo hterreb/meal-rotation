@@ -66,7 +66,7 @@ Leftovers become cards you can plan: each one knows how many portions are left, 
 
 The app works out eat-by dates from a storage profile and never claims that food is safe.
 
-**Default profile.** It uses the strictest figure among the sources checked.
+**Strict profile.** The table shows the strictest figures among the sources checked. The default profile, Normal, differs only in the fridge limit: 3 days.
 
 | Situation | Limit | Based on |
 | --- | --- | --- |
@@ -87,10 +87,10 @@ The app works out eat-by dates from a storage profile and never claims that food
 **Rules**
 
 - **Counting.** The cooking day is day 0. A dish cooked on Monday with a 2-day limit has the eat-by date Wednesday.
-- **Fridge setting.** Settings offer three profiles: Strict (2 fridge days, UK), Normal (3 days, Germany and Switzerland) and Relaxed (4 days, United States). Each shows its days and the guidance behind it. The default is Strict. The rice and thawed limits stay at 1 day in every profile.
+- **Fridge setting.** Settings offer three profiles: Strict (2 fridge days, UK), Normal (3 days, Germany and Switzerland) and Relaxed (4 days, United States). Each shows its days and the guidance behind it. The default is Normal. The rice and thawed limits stay at 1 day in every profile. No profile stores a cooked dish at room temperature: the 2-hour rule applies in all three, and the kitchen place stays for dishes the recipe marks as keeping at room temperature (bread, cakes, granola).
 - **Rice.** A dish counts as a rice dish when cooked rice is among its ingredients. When the AI is unsure, the shorter limit applies.
 - **Recipe notes.** If a recipe states its own storage time, the app shows it but never extends the fridge limit beyond the profile.
-- **The user’s own date.** The user can always change the date of a single leftover, stricter or more relaxed. An earlier date is set freely. A later date needs one confirmation and is labelled “Your date”, with the guidance date still shown beside it. From then on the user’s date counts everywhere: state, order, planning and suggestions.
+- **The user’s own date.** The user can always change the date of a single leftover, stricter or more relaxed. No confirmation is asked. A date other than the guidance is labelled “Your date”, with the guidance date still shown beside it. From then on the user’s date counts everywhere: state, order, planning and suggestions.
 - **Wording.** The app says “eat by”, never “safe until”. Tapping an eat-by date shows the limit and its source.
 - **Disclaimer.** “Eat-by dates are general guidance, not a guarantee that food is safe. You decide what you eat.” It shows on the detail screen, in the one-time intro and under the fridge setting, and the legal notice has a section on eat-by dates.
 - **Doubt.** The detail screen carries the line “When in doubt, throw it out.” The app never offers a smell test as proof: German consumer advice points out that some bacterial toxins cannot be noticed by smell, taste or look and survive reheating.
@@ -197,7 +197,7 @@ These targets are proposals to validate, not benchmarks.
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
-| Users read an eat-by date as a safety guarantee | Someone eats food that has turned | “Eat by” wording, source on tap, strict default, disclaimer, “When in doubt, throw it out”, legal review |
+| Users read an eat-by date as a safety guarantee | Someone eats food that has turned | “Eat by” wording, source on tap, Normal default with a Strict profile, disclaimer, “When in doubt, throw it out”, legal review |
 | Guidance differs by country | Dates feel wrong or too strict | Fridge setting with labelled sources |
 | Leftovers eaten but not logged | The list fills with portions that no longer exist | “Still there?” on the last day, one-tap Ate 1 |
 | Logging feels like a chore | The feature goes unused | Prompt only after cooking, default 0, two taps |
@@ -209,7 +209,7 @@ These targets are proposals to validate, not benchmarks.
 Each line states the default this spec assumes.
 
 - [ ] **Phase.** MVP or later? Default: the first release after the MVP, because it builds on cooked-day tracking and suggestions.
-- [x] **Default profile.** Decided after the legal review: three profiles (Strict, Normal, Relaxed), Strict by default.
+- [x] **Default profile.** Decided after the legal review: three profiles (Strict, Normal, Relaxed), Normal by default.
 - [ ] **Full regional profiles.** Should rice, thawing and freezer limits also vary by country? Default: no, one profile plus the fridge setting.
 - [x] **Legal review.** Done 19 December 2026. Feedback: add a disclaimer, offer a relaxed, a normal and a strict profile, and always let the user change single dates, stricter or more relaxed.
 - [ ] **Higher-risk households.** Should there be a stricter profile for pregnancy, older people or a weak immune system? Default: not in the first version.

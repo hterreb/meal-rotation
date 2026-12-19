@@ -176,15 +176,14 @@ export async function moveTo(id: string, place: Place, today: DateKey = toDateKe
   })
 }
 
-/** A later date than the guidance date needs `confirmed`. */
-export async function setUserEatBy(id: string, date: DateKey, confirmed = false, today: DateKey = toDateKey(new Date())): Promise<void> {
+/** The user's own date, earlier or later than the guidance date; never in the past. */
+export async function setUserEatBy(id: string, date: DateKey, today: DateKey = toDateKey(new Date())): Promise<void> {
   if (!DATE.test(date)) throw new Error('Bad date')
   if (date < today) throw new Error('The date is in the past')
   await db.transaction('rw', db.leftovers, async () => {
     const l = await open(id)
     if (l.place === 'freezer' || !l.guidanceEatBy) throw new Error('No eat-by date in the freezer')
     const u = userEatBy(l.guidanceEatBy, date)
-    if (u.needsConfirm && !confirmed) throw new Error('A later date needs a confirmation')
     await db.leftovers.put({ ...l, eatBy: u.eatBy, eatByOrigin: u.origin })
   })
 }

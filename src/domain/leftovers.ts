@@ -123,9 +123,9 @@ export function sortEatNext(leftovers: readonly Leftover[]): Leftover[] {
 
 // ---------- the user's own date (§6) ----------
 
-/** An earlier date is free; a later one needs a confirmation. Planning and suggestions then use the user's date. */
-export function userEatBy(guidance: DateKey, chosen: DateKey): { eatBy: DateKey; origin: Leftover['eatByOrigin']; needsConfirm: boolean } {
-  return { eatBy: chosen, origin: chosen === guidance ? 'guidance' : 'user', needsConfirm: chosen > guidance }
+/** Any date, earlier or later than the guidance, with no confirmation (legal review). Planning and suggestions then use it. */
+export function userEatBy(guidance: DateKey, chosen: DateKey): { eatBy: DateKey; origin: Leftover['eatByOrigin'] } {
+  return { eatBy: chosen, origin: chosen === guidance ? 'guidance' : 'user' }
 }
 
 // ---------- planning (§8) ----------

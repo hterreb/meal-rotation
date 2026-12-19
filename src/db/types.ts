@@ -187,7 +187,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   planningDay: 6,
   suggestionsOn: true,
   onboardingDone: false,
-  fridgeDays: 2,
+  fridgeDays: 3, // Normal (legal review, 19 December 2026)
   leftoversIntroSeen: false,
 }
 

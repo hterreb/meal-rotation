@@ -22,7 +22,6 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
   const [showLimit, setShowLimit] = useState(false)
   const [moving, setMoving] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [pending, setPending] = useState<string | undefined>() // a later date waiting for its confirmation
   const today = toDateKey(new Date())
 
   const open = l && !l.closedAt
@@ -30,15 +29,12 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
   const moves = open && recipes ? allowedMoves(l, today, recipe) : []
   const day = (d: string) => formatDate(lang, d, { weekday: 'long', day: 'numeric', month: 'short' })
 
-  const apply = async (date: string, confirmed = false) => {
-    await setUserEatBy(leftoverId, date, confirmed)
-    setPending(undefined)
+  const apply = async (date: string) => {
+    await setUserEatBy(leftoverId, date)
     setEditing(false)
   }
   const onDate = (date: string) => {
-    if (!date || date < today || !l?.guidanceEatBy) return
-    if (date > l.guidanceEatBy) setPending(date)
-    else void apply(date)
+    if (date && date >= today && l?.guidanceEatBy) void apply(date)
   }
 
   return (
@@ -136,15 +132,6 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
         </MenuSheet>
       )}
 
-      {pending && open && l.guidanceEatBy && (
-        <MenuSheet title={t('leftovers.yourDate')} onClose={() => setPending(undefined)}>
-          <p className="lo-note">{t('leftovers.yourDate.confirm', { day: day(l.guidanceEatBy) })}</p>
-          <div className="lo-actions">
-            <button type="button" className="lo-btn lo-btn--solid" onClick={() => void apply(pending, true)}>{t('leftovers.yourDate.keep')}</button>
-            <button type="button" className="lo-btn" onClick={() => setPending(undefined)}>{t('leftovers.menu.cancel')}</button>
-          </div>
-        </MenuSheet>
-      )}
     </div>
   )
 }

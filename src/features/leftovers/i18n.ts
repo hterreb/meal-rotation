@@ -81,8 +81,6 @@ export const leftoversEn = {
   'leftovers.yourDate.change': 'Change the date',
   'leftovers.yourDate.hint': 'An earlier date applies at once. A later one needs a confirmation.',
   'leftovers.yourDate.guidance': 'Guidance: {day}',
-  'leftovers.yourDate.confirm': 'That is later than the guidance date ({day}). Use it anyway?',
-  'leftovers.yourDate.keep': 'Yes, use my date',
   'leftovers.yourDate.reset': 'Back to the guidance date',
 } as const
 
@@ -168,7 +166,5 @@ export const leftoversDe: Record<keyof typeof leftoversEn, string> = {
   'leftovers.yourDate.change': 'Datum ändern',
   'leftovers.yourDate.hint': 'Ein früheres Datum gilt sofort. Ein späteres musst du bestätigen.',
   'leftovers.yourDate.guidance': 'Richtwert: {day}',
-  'leftovers.yourDate.confirm': 'Das ist später als der Richtwert ({day}). Trotzdem verwenden?',
-  'leftovers.yourDate.keep': 'Ja, mein Datum verwenden',
   'leftovers.yourDate.reset': 'Zurück zum Richtwert',
 }

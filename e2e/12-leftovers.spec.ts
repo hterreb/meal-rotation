@@ -31,16 +31,16 @@ test.beforeEach(async ({ openSeeded, page }) => {
   await expect(dayCard(page, 'Wednesday', 'Spinach lasagne')).toBeVisible()
 })
 
-test('cooked tick logs 2 portions; Leftovers view shows Fridge and Eat by Friday', async ({ page }) => {
+test('cooked tick logs 2 portions; Leftovers view shows Fridge and Eat by Saturday (Normal, 3 days)', async ({ page }) => {
   await logLeftover(page, 2)
   await leftoversView(page)
   const row = lasagneRow(page)
   await expect(row).toContainText('2 portions')
   await expect(row).toContainText('Fridge')
-  await expect(row).toContainText('Eat by Fri')
+  await expect(row).toContainText('Eat by Sat')
 })
 
-test('tray card menu offers days up to Friday; planning on Thursday adds nothing to the list', async ({ page }) => {
+test('tray card menu offers days up to Saturday; planning on Thursday adds nothing to the list', async ({ page }) => {
   await logLeftover(page, 2)
   await page.getByRole('button', { name: /^Favourites/, expanded: false }).click()
   await expect(leftoverTrayCard(page)).toBeVisible()
@@ -49,8 +49,7 @@ test('tray card menu offers days up to Friday; planning on Thursday adds nothing
 
   await leftoverTrayCard(page).locator('xpath=following-sibling::button').click()
   const menu = page.getByRole('dialog', { name: 'Plan Spinach lasagne on' })
-  await expect(menu.getByRole('button', { name: /^Friday/ })).toBeVisible()
-  await expect(menu.getByRole('button', { name: /^Saturday/ })).toHaveCount(0)
+  await expect(menu.getByRole('button', { name: /^Saturday/ })).toBeVisible()
   await expect(menu.getByRole('button', { name: /^Sunday/ })).toHaveCount(0)
   await menu.getByRole('button', { name: /^Thursday/ }).click()
 
@@ -69,12 +68,12 @@ test('tray card menu offers days up to Friday; planning on Thursday adds nothing
   await expect(page.getByRole('button', { name: /^Tick Chicken/ })).toHaveCount(0)
 })
 
-test('mouse drag onto Saturday is refused with "Too late"', async ({ page }) => {
+test('mouse drag onto Sunday is refused with "Too late"', async ({ page }) => {
   await logLeftover(page, 2)
   await page.getByRole('button', { name: /^Favourites/, expanded: false }).click()
-  await dragWithMouse(page, leftoverTrayCard(page), dayCard(page, 'Saturday'))
-  await expect(page.getByText('Too late for this one. Eat by Friday.').first()).toBeAttached()
-  await expect(dayCard(page, 'Saturday', 'Free day')).toBeVisible()
+  await dragWithMouse(page, leftoverTrayCard(page), dayCard(page, 'Sunday'))
+  await expect(page.getByText('Too late for this one. Eat by Saturday.').first()).toBeAttached()
+  await expect(dayCard(page, 'Sunday', 'Free day')).toBeVisible()
   await expect(page.getByRole('group', { name: /Leftovers/ })).toHaveCount(0)
   await expect(toast(page, 'planned')).toHaveCount(0)
 })
@@ -93,19 +92,19 @@ test('Ate 1 lowers the portions; Throw away removes the row and Undo brings it b
   await expect(lasagneRow(page)).toContainText('1 portion')
 })
 
-test('Normal (3 days in the fridge) gives Eat by Saturday', async ({ page }) => {
+test('Strict (2 days in the fridge) gives Eat by Friday', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click()
   const settings = page.getByRole('dialog', { name: 'Settings' })
-  await expect(settings.getByRole('radio', { name: /^Strict/ })).toBeChecked()
-  await expect(settings.getByText('not a guarantee that food is safe')).toBeVisible()
-  await settings.getByRole('radio', { name: /^Normal/ }).click()
   await expect(settings.getByRole('radio', { name: /^Normal/ })).toBeChecked()
+  await expect(settings.getByText('not a guarantee that food is safe')).toBeVisible()
+  await settings.getByRole('radio', { name: /^Strict/ }).click()
+  await expect(settings.getByRole('radio', { name: /^Strict/ })).toBeChecked()
   await page.keyboard.press('Escape')
   await expect(settings).toHaveCount(0)
 
   await logLeftover(page, 2)
   await leftoversView(page)
-  await expect(lasagneRow(page)).toContainText('Eat by Sat')
+  await expect(lasagneRow(page)).toContainText('Eat by Fri')
 })
 
 test.describe('axe', () => {
