@@ -4,7 +4,7 @@ import { importFromPictures, importFromUrl } from '../../api/client'
 import { LIMITS } from '../../api/contract'
 import { useT } from '../../i18n'
 import { draftFromImported, type RecipeDraft } from './draft'
-import { base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
+import { UPLOAD_EDGE, base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
 import { icons, ImportError, Sheet } from './ui'
 
 interface Props {
@@ -118,7 +118,7 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
       const forAi: File[] = []
       const photos: File[] = []
       for (const f of files) {
-        const big = await downscale(f, 1600)
+        const big = await downscale(f, UPLOAD_EDGE)
         forAi.push(big)
         photos.push(await downscale(big))
       }

@@ -45,6 +45,7 @@ export const pantryEn = {
   'pantry.error.rate_limited': 'That was a lot of scans. Wait a minute and try again.',
   'pantry.error.turnstile_failed': 'The safety check didn’t go through. Reload the page and try again.',
   'pantry.error.too_large': 'Those photos are too large. Try fewer photos.',
+  'pantry.error.image': 'This photo can’t be read. Try a JPEG or PNG.',
   'pantry.error.network': 'No connection. Check your network and try again.',
   'pantry.error.generic': 'The scan didn’t work. Try again, or add items by hand.',
 } as const
@@ -95,6 +96,7 @@ export const pantryDe: Record<keyof typeof pantryEn, string> = {
   'pantry.error.rate_limited': 'Das waren viele Scans. Warte kurz und versuch es noch mal.',
   'pantry.error.turnstile_failed': 'Die Sicherheitsprüfung hat nicht geklappt. Lad die Seite neu und versuch es noch mal.',
   'pantry.error.too_large': 'Die Fotos sind zu groß. Nimm weniger Fotos.',
+  'pantry.error.image': 'Dieses Foto kann nicht gelesen werden. Versuch es mit JPEG oder PNG.',
   'pantry.error.network': 'Keine Verbindung. Prüf dein Netz und versuch es noch mal.',
   'pantry.error.generic': 'Der Scan hat nicht geklappt. Versuch es noch mal oder ergänze von Hand.',
 }

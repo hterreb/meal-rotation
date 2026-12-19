@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 /** Stored recipe photos: long edge in px. */
 export const MAX_EDGE = 1200
 
+/** Photos sent to the AI: long edge in px. Matches the Worker cap. */
+export const UPLOAD_EDGE = 1600
+
 /** The browser cannot decode the photo (e.g. HEIC outside Safari). Shown to the user. */
 export class ImageDecodeError extends Error {
   constructor() {

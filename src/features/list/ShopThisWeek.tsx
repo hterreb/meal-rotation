@@ -10,7 +10,7 @@ import type { PantryCheckItem } from '../../domain/shoppingList'
 import { keepHistoryOnClose, useSheet } from '../../components/sheetStack'
 import { formatDate, useT } from '../../i18n'
 import { CloseIcon } from '../../components/icons'
-import { downscale } from '../pantry/image'
+import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
 import { sendWeekToBring } from './send'
 import { errorKey, recipeNames, useOnline } from './util'
 import { iconKind } from '../../domain/itemIcon'
@@ -105,14 +105,14 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
     setBusy(true)
     setMessage({ text: t('list.check.scanning'), alert: false })
     try {
-      const small = await Promise.all([...files].slice(0, 6).map(downscale))
+      const small = await Promise.all([...files].slice(0, 6).map((f) => downscale(f, UPLOAD_EDGE)))
       const finds = await scanPantry(small, lang)
       const found = new Set(finds.map((f) => f.itemId))
       const hits = items.filter((i) => found.has(i.itemId))
       setAnswers((prev) => ({ ...prev, ...Object.fromEntries(hits.map((i) => [i.itemId, 'yes' as Answer])) }))
       setMessage({ text: hits.length ? t('list.check.found', { count: hits.length }) : t('list.check.found.none'), alert: false })
     } catch (e) {
-      setMessage({ text: t(errorKey(e)), alert: true })
+      setMessage({ text: t(e instanceof ImageDecodeError ? 'list.check.image' : errorKey(e)), alert: true })
     } finally {
       setBusy(false)
       if (photoRef.current) photoRef.current.value = ''

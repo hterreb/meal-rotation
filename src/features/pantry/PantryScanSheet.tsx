@@ -5,7 +5,7 @@ import { applyScan } from '../../db/pantry'
 import { scanPantry, ApiError } from '../../api/client'
 import { useSheet } from '../../components/sheetStack'
 import { useT, type TextKey } from '../../i18n'
-import { downscale } from './image'
+import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
 import { buildReview, hasExactName, searchEntries, type ReviewFind } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
@@ -24,6 +24,7 @@ const rememberPrivacy = () => {
 
 const ERROR_KEYS = ['ai_quota_exhausted', 'ai_busy', 'ai_failed', 'rate_limited', 'turnstile_failed', 'too_large', 'network'] as const
 function errorKey(e: unknown): TextKey {
+  if (e instanceof ImageDecodeError) return 'pantry.error.image'
   const code = e instanceof ApiError ? e.code : undefined
   return (ERROR_KEYS as readonly string[]).includes(code ?? '') ? (`pantry.error.${code}` as TextKey) : 'pantry.error.generic'
 }
@@ -75,7 +76,7 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
     setError(null)
     setStep('working')
     try {
-      const small = await Promise.all(files.map(downscale))
+      const small = await Promise.all(files.map((f) => downscale(f, UPLOAD_EDGE)))
       const result = await scanPantry(small, lang)
       const r = buildReview(result, new Set(), new Set(byId.keys()))
       setFinds(result)
