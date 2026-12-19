@@ -12,6 +12,7 @@ import { RECIPE_SOURCES } from '../recipes/sources'
 import { PantryScanSheet } from '../pantry/PantryScanSheet'
 import { TimeBudgetChips } from '../settings/TimeBudgetChips'
 import '../settings/settings.css'
+import { Magnet } from '../../components/Magnet'
 import './onboarding.css'
 
 const STAPLES = CATALOG.filter((i) => i.staple)
@@ -23,6 +24,39 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   if (!loaded) return null
   if (loaded.row?.onboardingDone) return <>{children}</>
   return <Onboarding />
+}
+
+/** Decorative practice: one magnet and one day card. Tap or Enter puts dinner on the day, again lifts it. Saves nothing. */
+function PracticeDay() {
+  const { t, lang } = useT()
+  const [placed, setPlaced] = useState(false)
+  const day = weekdayName(lang, 1)
+  const dish = t('onboarding.practice.dish')
+  return (
+    <div className="onb-practice">
+      <div className="day">
+        <Magnet weekday={1} className="day-magnet" />
+        <button
+          type="button"
+          className={placed ? 'card onb-card is-settle' : 'card card--free onb-card'}
+          aria-label={placed ? t('onboarding.practice.labelPlaced', { dish, day }) : t('onboarding.practice.labelFree', { dish, day })}
+          onClick={() => setPlaced(!placed)}
+        >
+          {placed ? (
+            <span className="card-text">
+              <span className="card-title">{dish}</span>
+              <span className="card-meta">{day}</span>
+            </span>
+          ) : (
+            t('onboarding.practice.free')
+          )}
+        </button>
+      </div>
+      <p className="onb-practice-note" role="status">
+        {placed ? t('onboarding.practice.placed', { dish, day }) : t('onboarding.practice.hint', { day })}
+      </p>
+    </div>
+  )
 }
 
 function Onboarding() {
@@ -61,6 +95,7 @@ function Onboarding() {
           <>
             <h1 className="display">{t('onboarding.welcome.title')}</h1>
             <p>{t('onboarding.welcome.body')}</p>
+            <PracticeDay />
           </>
         )}
         {step === 1 && (

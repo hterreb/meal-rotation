@@ -13,3 +13,10 @@
 .onb-body a { color: var(--ink); }
 .onb-foot { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); }
 .onb-foot .btn:last-child { margin-left: auto; }
+
+.onb-practice { margin: var(--space-4) 0; }
+.onb-practice .day { max-width: 360px; }
+.onb-card { width: 100%; cursor: pointer; text-align: left; }
+.onb-card.card--free { justify-content: center; }
+.onb-card .card-title, .onb-card .card-meta { display: block; }
+.onb-body .onb-practice-note { margin: var(--space-2) 0 0; font: var(--type-caption) var(--font-text); }
