@@ -3,11 +3,14 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { VitePWA } from 'vite-plugin-pwa'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
+  // Source maps go to Sentry only: 'hidden' leaves no sourceMappingURL, and the upload deletes the .map files.
+  build: { sourcemap: 'hidden' },
   plugins: [
     react(),
     // CI has no Cloudflare token; e2e mocks the AI endpoints, so no remote session there.
@@ -41,6 +44,17 @@ export default defineConfig({
           { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
+    }),
+    // Last plugin. Uploads only where SENTRY_AUTH_TOKEN is set (the CI deploy job); without it, it only deletes the maps.
+    sentryVitePlugin({
+      org: 'ainabler',
+      project: 'meal-chaser',
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: { name: version },
+      sourcemaps: { delete: true }, // also without a token, so no build ships .map files
+      telemetry: false,
+      // A Sentry outage must not block a deploy: warn in the CI log instead.
+      errorHandler: (err) => console.warn('Sentry source-map upload failed:', err.message),
     }),
   ],
 })
