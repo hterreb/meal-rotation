@@ -39,7 +39,7 @@ export const WandIcon = () =>
 const AISLE_PATHS: Record<IconKind, ReactNode> = {
   produce: <path d="M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14zM5 19l8-8" />,
   bakery: <path d="M7 20V11.6A3.5 3.5 0 0 1 8.5 5h7A3.5 3.5 0 0 1 17 11.6V20z" />,
-  meat_fish: <><path d="M8 6c4-2 11-1 11 5s-6 8-10 7-6-5-6-7 1-4 5-5z" /><circle cx="14" cy="11" r="2" /></>,
+  meat_fish: <><ellipse cx="9" cy="9" rx="7" ry="5" transform="rotate(45 9 9)" /><path d="M13.5 13.5l3.5 3.5" /><circle cx="18.7" cy="16.9" r="1.6" /><circle cx="16.9" cy="18.7" r="1.6" /></>,
   fish: <><path d="M20 12c-2.5 3.5-5.5 5-8.5 5S6 15.5 4.5 12C6 8.5 8.5 7 11.5 7s6 1.5 8.5 5zM4.5 12 2 8.5v7z" /><circle cx="16" cy="11" r=".8" fill="currentColor" /></>,
   dairy_eggs: <path d="M7 21V10l3-4h4l3 4v11zM10 6V3.5h4V6M7 10h10" />,
   frozen: <path d="M12 21V3M4.2 16.5l15.6-9M4.2 7.5l15.6 9M12 6.5l-1.8-1.8M12 6.5l1.8-1.8M7.2 9.2l-2.5.7M7.2 9.2l-.6-2.5M7.2 14.8l-.6 2.5M7.2 14.8l-2.5-.7M12 17.5l1.8 1.8M12 17.5l-1.8 1.8M16.8 14.8l2.5-.7M16.8 14.8l.6 2.5M16.8 9.2l.6-2.5M16.8 9.2l2.5.7" />,
