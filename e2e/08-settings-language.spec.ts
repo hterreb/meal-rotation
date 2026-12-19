@@ -49,3 +49,16 @@ test('the Back gesture closes the topmost sheet, not the app', async ({ page, op
   await expect.poll(() => page.evaluate(() => (history.state as { sheet?: boolean } | null)?.sheet ?? false)).toBe(false)
   await expect(weekTab).toBeVisible()
 })
+
+test('the install prompt Chrome sent at page load still shows in Settings', async ({ page, openSeeded }) => {
+  await openSeeded(BOARD_SEED)
+  // Chrome fires this once, early, before anyone opens Settings.
+  await page.evaluate(() => {
+    const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: () => Promise.resolve() })
+    window.dispatchEvent(e)
+  })
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByRole('button', { name: 'Install', exact: true }).click()
+  await expect(settings.getByRole('button', { name: 'Install', exact: true })).toBeHidden()
+})

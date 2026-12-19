@@ -13,7 +13,16 @@ interface InstallPromptEvent extends Event {
   prompt(): Promise<unknown>
 }
 
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
+// Chrome fires beforeinstallprompt once, at page load: catch it at module load, long before Settings opens.
+let deferredPrompt: InstallPromptEvent | null = null
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  deferredPrompt = e as InstallPromptEvent
+})
+window.addEventListener('appinstalled', () => { deferredPrompt = null })
+
+// iPadOS Safari reports a Mac user agent; a touch screen tells them apart.
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
 
 export function SettingsButton({ onClick }: { onClick: () => void }) {
@@ -35,15 +44,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t, lang } = useT()
   const s = useSettings()
   const [persisted, setPersisted] = useState<boolean | undefined>()
-  const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null)
+  const [prompt, setPrompt] = useState<InstallPromptEvent | null>(deferredPrompt)
   const [legal, setLegal] = useState<LegalPage | null>(null)
 
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setPersisted)
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setPrompt(e as InstallPromptEvent)
-    }
+    const onPrompt = () => setPrompt(deferredPrompt) // the module listener runs first and stores it
     window.addEventListener('beforeinstallprompt', onPrompt)
     return () => window.removeEventListener('beforeinstallprompt', onPrompt)
   }, [])
@@ -56,7 +62,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const install = standalone ? (
     <small>{t('settings.install.done')}</small>
   ) : prompt ? (
-    <button type="button" className="btn" onClick={() => void prompt.prompt().then(() => setPrompt(null))}>{t('settings.install.button')}</button>
+    <button type="button" className="btn" onClick={() => void prompt.prompt().then(() => { deferredPrompt = null; setPrompt(null) })}>{t('settings.install.button')}</button>
   ) : isIos() ? (
     <small>{t('settings.install.ios')}</small>
   ) : null
