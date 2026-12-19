@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Leftover, PlannedDay, Recipe, Weekday, WeekPlan } from '../db/types'
 import {
-  allowedMoves, canPlanOn, canStore, guidanceEatBy, isRiceDish, leftoverState, moveLeftover, profileFor, sortEatNext, thawTonight, useItUp, userEatBy,
+  addMonths, allowedMoves, canPlanOn, canStore, guidanceEatBy, isRiceDish, leftoverState, moveLeftover, profileFor, sortEatNext, thawTonight, useItUp, userEatBy,
 } from './leftovers'
 import { closeWeek, isFreeDay, skipDay, swapDays, unskipDay } from './rotation'
 import { fillMyWeek, type SuggestInput } from './suggest'
@@ -212,8 +212,13 @@ describe('leftover days count as taken', () => {
     expect(swapped.days[4]).toEqual({ weekday: 5, leftoverId: 'l1', portionsPlanned: 2, status: 'planned' })
     expect(swapped.days[1]).toEqual({ weekday: 2, status: 'planned' })
     const skipped = skipDay(p, 2)
-    expect(skipped.days[1]).toEqual({ weekday: 2, leftoverId: 'l1', portionsPlanned: 2, status: 'skipped' })
-    expect(unskipDay(skipped, 2).days[1]).toEqual(p.days[1])
+    expect(skipped.days[1]).toEqual({ weekday: 2, status: 'skipped' }) // the leftover leaves a skipped day (§8)
+    expect(unskipDay(skipped, 2).days[1]).toEqual({ weekday: 2, status: 'planned' })
+  })
+  it('a done day does not skip or swap', () => {
+    const done = plan([{ weekday: 2, leftoverId: 'l1', portionsPlanned: 2, status: 'cooked' }])
+    expect(skipDay(done, 2)).toBe(done)
+    expect(swapDays(done, 2, 5)).toBe(done)
   })
   it('keeps a batch multiplier through a swap', () => {
     const q = plan([{ weekday: 1, recipeId: 'a', batchMultiplier: 2 }])
@@ -228,5 +233,13 @@ describe('leftover days count as taken', () => {
   it('lastCookedFrom ignores leftover days', () => {
     const cooked = plan([{ weekday: 2, leftoverId: 'l1', status: 'cooked' }])
     expect(lastCookedFrom([cooked], new Date(2026, 11, 20), 'de-DE')).toEqual({})
+  })
+})
+
+describe('addMonths', () => {
+  it('clamps to the end of a shorter month', () => {
+    expect(addMonths('2026-11-30', 3)).toBe('2027-02-28')
+    expect(addMonths('2026-08-31', 3)).toBe('2026-11-30')
+    expect(addMonths('2026-12-15', 3)).toBe('2027-03-15')
   })
 })

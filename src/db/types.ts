@@ -92,6 +92,8 @@ export interface PlannedDay {
   portionsPlanned?: number
   /** Cook a recipe day double or triple; the shopping list scales by it. */
   batchMultiplier?: 2 | 3
+  /** Set when a leftover day is ticked: the portions the tick took off the leftover. Undo gives back exactly these. */
+  portionsTaken?: number
 }
 
 export interface WeekPlan {
@@ -230,4 +232,8 @@ export interface Leftover {
   eatByOrigin: 'guidance' | 'recipe' | 'user'
   /** epoch ms. Set = closed; every list shows open leftovers only. */
   closedAt?: number
+  /** Why it was closed: eaten to 0, or thrown away. Undoing a done day reopens only an eaten one. */
+  closedBy?: 'eaten' | 'thrown'
+  /** What logging stored. Undoing the "Any left over?" log removes the row only while it still matches. */
+  loggedAs?: { portions: number; place: Place }
 }

@@ -96,6 +96,19 @@ const ctx: DropCtx = {
   dateOf: (w) => `2026-12-${13 + w}`,
 }
 
+describe('resolveDrop: done days', () => {
+  const doneBoard: Board = { ...board, plan: { ...plan, days: plan.days.map((d) => (d.weekday === 1 ? { ...d, status: 'cooked' as const } : d)) } }
+  it('a done day is not dragged, skipped or swapped', () => {
+    expect(resolveDrop(doneBoard, { kind: 'day', weekday: 1, recipeId: 'a' }, { kind: 'zone' })).toBeNull()
+    expect(resolveDrop(doneBoard, { kind: 'day', weekday: 1, recipeId: 'a' }, { kind: 'day', weekday: 2 })).toBeNull()
+  })
+  it('a done day is not a drop target', () => {
+    expect(resolveDrop(doneBoard, { kind: 'tray', recipeId: 'x' }, { kind: 'day', weekday: 1 })).toBeNull()
+    expect(resolveDrop(doneBoard, { kind: 'day', weekday: 3, recipeId: 'c' }, { kind: 'day', weekday: 1 })).toBeNull()
+    expect(resolveDrop(doneBoard, { kind: 'tray', recipeId: 'x' }, { kind: 'day', weekday: 3 })).not.toBeNull()
+  })
+})
+
 describe('resolveDrop: leftovers', () => {
   it('tray leftover on a day up to its eat-by date plans all remaining portions', () => {
     const a = resolveDrop(board, { kind: 'leftover', leftoverId: 'soup' }, { kind: 'day', weekday: 4 }, ctx)!

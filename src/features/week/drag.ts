@@ -84,6 +84,11 @@ const listOf = (slots: readonly RotationSlot[], weekday: Weekday) => slots.find(
 export function resolveDrop(board: Board, active: DragData, over: DropData | null, ctx?: DropCtx): Action | null {
   if (!over) return null
   const free = (w: Weekday) => !hasContent(board.plan.days.find((d) => d.weekday === w))
+  const done = (w: Weekday) => board.plan.days.find((d) => d.weekday === w)?.status === 'cooked'
+
+  // A done day is neither dragged nor dropped on: what was eaten or cooked stays on its day.
+  if (over.kind === 'day' && done(over.weekday)) return null
+  if (active.kind === 'day' && done(active.weekday)) return null
 
   // A leftover on a day it cannot be eaten on (too late, or in the past) is refused, whether it comes from the tray or from a day card.
   if (ctx && movedLeftovers(board, active, over, ctx).some(({ leftover, date }) => !canPlanOn(leftover, date, ctx.today))) return null

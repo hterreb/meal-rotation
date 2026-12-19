@@ -19,6 +19,8 @@ export interface WeekData {
   feedback: SuggestionFeedback[]
   /** Every leftover, closed ones too: a day that was eaten still names its leftover. Open ones have no closedAt. */
   leftovers: Leftover[]
+  /** Every week plan, as stored. Leftovers can be planned in a later week. */
+  allPlans: WeekPlan[]
   /** Epoch ms of the last time each recipe was cooked. */
   lastCooked: Record<string, number>
 }
@@ -60,7 +62,7 @@ export function useWeekData(): WeekData | undefined {
   return useMemo(() => {
     if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans || !leftovers) return undefined
     return {
-      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, lastCooked: lastCookedFrom(allPlans, now, locale),
+      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, allPlans, lastCooked: lastCookedFrom(allPlans, now, locale),
       inStock: new Set(pantry.map((p) => p.itemId)),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

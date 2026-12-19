@@ -12,9 +12,10 @@ const toUtc = (key: DateKey) => {
 /** Whole days from `from` to `to` (negative when `to` is earlier). */
 export const daysBetween = (from: DateKey, to: DateKey): number => Math.round((toUtc(to) - toUtc(from)) / 86_400_000)
 
-const addMonths = (key: DateKey, n: number): DateKey => {
+export const addMonths = (key: DateKey, n: number): DateKey => {
   const [y, m, d] = key.split('-').map(Number)
-  const t = new Date(y, m - 1 + n, d)
+  const last = new Date(y, m + n, 0).getDate() // days in the target month
+  const t = new Date(y, m - 1 + n, Math.min(d, last))
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 }
 
@@ -72,7 +73,7 @@ export function canStore(place: Place, recipe: Pick<Recipe, 'keepsAtRoomTemp' | 
 
 // ---------- moves (§5) ----------
 
-const limitOf = (l: Pick<Leftover, 'eatBy' | 'guidanceEatBy'>): DateKey | undefined => {
+export const limitOf = (l: Pick<Leftover, 'eatBy' | 'guidanceEatBy'>): DateKey | undefined => {
   const dates = [l.eatBy, l.guidanceEatBy].filter((d): d is DateKey => !!d)
   return dates.length ? dates.reduce((a, b) => (a < b ? a : b)) : undefined
 }

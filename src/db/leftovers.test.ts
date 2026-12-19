@@ -87,10 +87,10 @@ describe('change a leftover', () => {
   })
   it('a later user date needs confirmation and keeps the guidance date', async () => {
     const [l] = await log()
-    await expect(setUserEatBy(l.id, '2026-12-20')).rejects.toThrow()
-    await setUserEatBy(l.id, '2026-12-20', true)
+    await expect(setUserEatBy(l.id, '2026-12-20', false, TODAY)).rejects.toThrow()
+    await setUserEatBy(l.id, '2026-12-20', true, TODAY)
     expect(await db.leftovers.get(l.id)).toMatchObject({ eatBy: '2026-12-20', guidanceEatBy: '2026-12-16', eatByOrigin: 'user' })
-    await setUserEatBy(l.id, '2026-12-16')
+    await setUserEatBy(l.id, '2026-12-16', false, TODAY)
     expect((await db.leftovers.get(l.id))!.eatByOrigin).toBe('guidance')
   })
   it('clearPast closes only past fridge leftovers', async () => {
@@ -113,15 +113,16 @@ describe('planning', () => {
   })
   it('marking a leftover day done subtracts the portions, closes at 0, and undo restores them', async () => {
     const [l] = await log({ splits: [{ place: 'fridge', portions: 3 }] })
-    await planLeftover(WEEK, 1, l.id, 2, TODAY, 'de-DE')
-    await markDayDone(WEEK, 1)
+    await planLeftover(WEEK, 2, l.id, 2, TODAY, 'de-DE')
+    await markDayDone(WEEK, 2)
     expect(await db.leftovers.get(l.id)).toMatchObject({ portionsLeft: 1 })
-    await unmarkDayDone(WEEK, 1)
+    await unmarkDayDone(WEEK, 2)
     expect((await db.leftovers.get(l.id))!.portionsLeft).toBe(3)
-    await planLeftover(WEEK, 1, l.id, 3, TODAY, 'de-DE')
-    await markDayDone(WEEK, 1)
+    await unplanLeftover(WEEK, 2)
+    await planLeftover(WEEK, 2, l.id, 3, TODAY, 'de-DE')
+    await markDayDone(WEEK, 2)
     expect(await getLeftovers()).toEqual([])
-    await unmarkDayDone(WEEK, 1)
+    await unmarkDayDone(WEEK, 2)
     expect((await getLeftovers())[0].portionsLeft).toBe(3)
   })
   it('marking a recipe day done only sets the status', async () => {
@@ -155,5 +156,76 @@ describe('batch multiplier and the shopping list', () => {
   it('scales nothing for a recipe without servings', async () => {
     await db.weekPlans.put({ weekStart: WEEK, days: [{ weekday: 1, recipeId: 'lasagne', status: 'planned', batchMultiplier: 2 }] })
     expect((await plannedRecipesFor(WEEK))[0].servings).toBeUndefined()
+  })
+})
+
+describe('review fixes', () => {
+  const day = async (w: number, ws = WEEK) => (await db.weekPlans.get(ws))!.days.find((d) => d.weekday === w)!
+
+  it('ticking the last portion keeps the day cooked and does not resurrect it from a stale plan', async () => {
+    const [l] = await log({ splits: [{ place: 'fridge', portions: 2 }] })
+    await planLeftover(WEEK, 2, l.id, 2, TODAY, 'de-DE')
+    await markDayDone(WEEK, 2)
+    expect(await day(2)).toMatchObject({ leftoverId: l.id, status: 'cooked', portionsTaken: 2 })
+  })
+  it('planLeftover refuses a leftover already planned and a taken day', async () => {
+    const [l] = await log()
+    await planLeftover(WEEK, 2, l.id, 1, TODAY, 'de-DE')
+    await expect(planLeftover(WEEK, 3, l.id, 1, TODAY, 'de-DE')).rejects.toThrow('Already planned')
+    const [m] = await log({ title: 'B' })
+    await expect(planLeftover(WEEK, 2, m.id, 1, TODAY, 'de-DE')).rejects.toThrow('taken')
+    await expect(planLeftover(WEEK, 1, m.id, 1, TODAY, 'de-DE')).rejects.toThrow('taken') // recipe day
+  })
+  it('unticking gives back what the tick took; "Ate 1" in between adds no phantom portions', async () => {
+    const [l] = await log({ splits: [{ place: 'fridge', portions: 3 }] })
+    await planLeftover(WEEK, 2, l.id, 3, TODAY, 'de-DE')
+    await ateOne(l.id)
+    await markDayDone(WEEK, 2) // takes 2, not 3
+    await unmarkDayDone(WEEK, 2)
+    expect((await db.leftovers.get(l.id))!.portionsLeft).toBe(2)
+  })
+  it('unticking does not reopen a leftover thrown away meanwhile', async () => {
+    const [l] = await log({ splits: [{ place: 'fridge', portions: 2 }] })
+    await planLeftover(WEEK, 2, l.id, 2, TODAY, 'de-DE')
+    await markDayDone(WEEK, 2)
+    await db.leftovers.put({ ...(await db.leftovers.get(l.id))!, portionsLeft: 1, closedAt: undefined })
+    await throwAway(l.id)
+    await unmarkDayDone(WEEK, 2)
+    expect(await getLeftovers()).toEqual([])
+  })
+  it('unticking a recipe day removes its untouched log; ticking again does not duplicate', async () => {
+    await markDayDone(WEEK, 1)
+    await log({ weekStart: WEEK, weekday: 1, recipeId: 'soup', title: 'soup' })
+    expect(await unmarkDayDone(WEEK, 1)).toBe(true)
+    expect(await db.cookedBatches.count()).toBe(0)
+    expect(await db.leftovers.count()).toBe(0)
+  })
+  it('unticking a recipe day is refused once a leftover of it is touched', async () => {
+    await markDayDone(WEEK, 1)
+    const [l] = await log({ weekStart: WEEK, weekday: 1, recipeId: 'soup', title: 'soup' })
+    await ateOne(l.id)
+    expect(await unmarkDayDone(WEEK, 1)).toBe(false)
+    expect((await day(1)).status).toBe('cooked')
+    expect(await db.cookedBatches.count()).toBe(1)
+  })
+  it('thawing frees days planned after the new limit', async () => {
+    const [l] = await log({ splits: [{ place: 'freezer', portions: 3 }] })
+    await planLeftover(WEEK, 5, l.id, 1, TODAY, 'de-DE') // Friday: fine for a frozen one
+    await moveTo(l.id, 'fridge', '2026-12-15', 'de-DE') // thawed: eat by the 16th
+    expect(await day(5)).toEqual({ weekday: 5, status: 'planned' })
+  })
+  it('closing frees a skipped day that still holds the leftover (old data)', async () => {
+    const [l] = await log()
+    await db.weekPlans.put({ weekStart: WEEK, days: [{ weekday: 3, leftoverId: l.id, portionsPlanned: 1, status: 'skipped' }] })
+    await throwAway(l.id)
+    expect(await day(3)).toEqual({ weekday: 3, status: 'planned' })
+  })
+  it('logs a split total above 20, and names the failing limit', async () => {
+    expect(await log({ splits: [{ place: 'fridge', portions: 20 }, { place: 'freezer', portions: 5 }] })).toHaveLength(2)
+    await expect(log({ splits: [{ place: 'fridge', portions: 21 }] })).rejects.toThrow('Each place')
+  })
+  it('setUserEatBy refuses a past date', async () => {
+    const [l] = await log()
+    await expect(setUserEatBy(l.id, '2026-12-13', true, TODAY)).rejects.toThrow('past')
   })
 })

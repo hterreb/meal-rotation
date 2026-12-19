@@ -174,6 +174,7 @@ export function swapDays(plan: WeekPlan, a: Weekday, b: Weekday): WeekPlan {
   if (a === b) return plan
   const da = dayOf(plan, a)
   const db = dayOf(plan, b)
+  if (da.status === 'cooked' || db.status === 'cooked') return plan // a done day stays where it is
   return withDay(withDay(plan, { ...db, weekday: a }), { ...da, weekday: b })
 }
 
@@ -182,9 +183,12 @@ export function placeRecipe(plan: WeekPlan, weekday: Weekday, recipeId: string):
   return withDay(plan, { weekday, recipeId, status: 'planned' })
 }
 
-/** Skip a day: no cooking, off the shopping list. The recipe or leftover stays on the day so Undo and unskip restore it. */
+/** Skip a day: no cooking, off the shopping list. A recipe stays on the day so Undo and unskip restore it; a leftover leaves it. */
 export function skipDay(plan: WeekPlan, weekday: Weekday): WeekPlan {
-  return withDay(plan, { ...dayOf(plan, weekday), status: 'skipped' })
+  if (dayOf(plan, weekday).status === 'cooked') return plan
+  // A skipped leftover day gives the leftover back (leftovers spec §8): unskip then gives a free day.
+  const { leftoverId: _l, portionsPlanned: _p, portionsTaken: _t, ...rest } = dayOf(plan, weekday)
+  return withDay(plan, { ...rest, status: 'skipped' })
 }
 
 export function unskipDay(plan: WeekPlan, weekday: Weekday): WeekPlan {

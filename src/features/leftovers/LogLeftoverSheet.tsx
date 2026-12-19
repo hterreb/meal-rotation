@@ -22,6 +22,8 @@ export interface LogLeftoverSheetProps {
   /** 'after' = "Any left over?" after a day is marked cooked; 'manual' = Add button in the Leftovers view. */
   mode: 'after' | 'manual'
   onClose: () => void
+  /** Called after the log was saved, before onClose. */
+  onSaved?: () => void
 }
 
 interface Row {
@@ -88,6 +90,7 @@ export function LogLeftoverSheet(p: LogLeftoverSheetProps) {
     setError(false)
     try {
       await logLeftovers({ recipeId, title, cookedOn, weekStart: p.weekStart, weekday: p.weekday, splits })
+      p.onSaved?.()
       p.onClose()
     } catch {
       setError(true)

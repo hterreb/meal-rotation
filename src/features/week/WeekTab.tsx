@@ -161,8 +161,14 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   const leftoverById = useMemo(() => new Map((data?.leftovers ?? []).map((l) => [l.id, l])), [data?.leftovers])
   const openLeftovers = useMemo(() => (data?.leftovers ?? []).filter((l) => !l.closedAt), [data?.leftovers])
-  /** Leftovers on a day that is still to be cooked. Eaten and skipped days give their leftover back to the list (§8). */
-  const plannedLeftovers = useMemo(() => new Set((data?.plan.days ?? []).filter((d) => d.leftoverId && d.status === 'planned').map((d) => d.leftoverId!)), [data?.plan])
+  /** Leftovers on a day (any week) that is still to be cooked, today or later. Eaten and skipped days give their leftover back to the list (§8). */
+  const plannedLeftovers = useMemo(() => {
+    const out = new Set<string>()
+    if (!data) return out
+    const today = toDateKey(data.now)
+    for (const p of data.allPlans) for (const d of p.days) if (d.leftoverId && d.status === 'planned' && addDays(p.weekStart, (d.weekday - firstWeekday(data.locale) + 7) % 7) >= today) out.add(d.leftoverId)
+    return out
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const input: SuggestInput | undefined = useMemo(
     () =>
@@ -398,13 +404,15 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     const ws = plan.weekStart
     try {
       if (d.status === 'cooked') {
-        await unmarkDayDone(ws, weekday)
+        if (!(await unmarkDayDone(ws, weekday))) return showToast(t('week.done.keptLeftovers'), undefined)
         showToast(t('week.done.undone', { recipe: name }), undoWith(() => markDayDone(ws, weekday)))
         return
       }
       await markDayDone(ws, weekday)
       buzz(10)
-      showToast(t(lo ? 'week.done.markedEaten' : 'week.done.markedCooked', { recipe: name }), undoWith(() => unmarkDayDone(ws, weekday)))
+      showToast(t(lo ? 'week.done.markedEaten' : 'week.done.markedCooked', { recipe: name }), undoWith(async () => {
+        if (!(await unmarkDayDone(ws, weekday))) showToast(t('week.done.keptLeftovers'), undefined)
+      }))
       if (r && !lo) {
         const extra = d.batchMultiplier && r.servings ? r.servings * (d.batchMultiplier - 1) : 0
         const cookedOn = dateOf(weekday) < addDays(todayKey, -7) ? addDays(todayKey, -7) : dateOf(weekday)
@@ -492,6 +500,12 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     const swapTargets = others.filter((x) => hasContent(dayOf(x)))
     const items: MenuItem[] = []
     const active: DragData = { kind: 'day', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }
+    // A done day only opens; the tick button undoes it.
+    if (d.status === 'cooked') {
+      if (lo) items.push({ key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(lo.id) })
+      else if (r) items.push(openItem(r))
+      return { title: name, items }
+    }
     if (lo) {
       items.push({ key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(lo.id) })
       if (d.status === 'planned' && lo.portionsLeft > 1) items.push({ key: 'portions', label: t('week.menu.portions'), onSelect: () => setPortionsFor(w) })
@@ -710,7 +724,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     swapLine={swapLine}
                     validDrop={!!drag && resolveDrop(board, drag, { kind: 'day', weekday: w }, dropCtx) !== null}
                     canTick={dateOf(w) <= todayKey && (!!recipe || !!lo) && d.status !== 'skipped'}
-                    thaw={!!lo && d.status === 'planned' && thawTonight(lo, [plan], todayKey, data.locale)}
+                    thaw={!!lo && d.status === 'planned' && thawTonight(lo, data.allPlans, todayKey, data.locale)}
                     suggestionsOn={suggestionsOn}
                     canShuffle={!!shuffleTarget(slots, w, d.recipeId)}
                     flipping={flip === w}
@@ -852,6 +866,11 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
           weekday={logFor.weekday}
           cookedOn={logFor.cookedOn}
           initialPortions={logFor.initialPortions}
+          onSaved={() => {
+            // The tick's Undo would now undo a day that has leftovers logged: drop it.
+            window.clearTimeout(toastTimer.current)
+            setToast(null)
+          }}
           onClose={() => setLogFor(null)}
         />
       )}

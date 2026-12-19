@@ -57,7 +57,7 @@ export function DayRow(p: DayRowProps) {
 
   const drop = useDroppable({ id: `day:${p.weekday}`, data: { kind: 'day', weekday: p.weekday } })
   const dragData: DragData = { kind: 'day', weekday: p.weekday, recipeId: p.recipe?.id ?? '', ...(isLeftover && { leftoverId: p.leftover!.id }) }
-  const dr = useDraggable({ id: `daycard:${p.weekday}`, data: dragData, disabled: !planned })
+  const dr = useDraggable({ id: `daycard:${p.weekday}`, data: dragData, disabled: !planned || done })
 
   const valid = !!p.drag && p.validDrop
   const target = valid && drop.isOver
