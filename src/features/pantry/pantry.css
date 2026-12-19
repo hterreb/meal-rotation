@@ -79,7 +79,7 @@
 .p-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 
-/* Tile grid: one square tile per item, emoji above the name. */
+/* Tile grid: one square tile per item, aisle icon above the name. */
 .p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .p-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -88,14 +88,16 @@ label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .4
   font: var(--type-callout) var(--font-text); text-align: center; cursor: pointer;
 }
 .p-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.p-tile-icon { font-size: 36px; line-height: 44px; }
+.p-tile-icon { display: grid; place-items: center; height: 44px; color: var(--ink); }
+.p-tile-icon svg { width: 32px; height: 32px; }
 .p-tile-name { display: block; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; }
 .p-tile-state { position: absolute; top: 4px; right: 6px; font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile.is-out { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--pencil); }
-.p-tile.is-out .p-tile-icon { opacity: .4; filter: grayscale(1); }
+.p-tile.is-out .p-tile-icon { color: var(--pencil); }
 .p-tile.is-out .p-tile-name { color: var(--pencil); text-decoration: line-through; }
 .p-tile.is-out .p-tile-state { color: var(--alert); font-weight: 600; }
-.p-row-icon { flex: none; width: 32px; text-align: center; font-size: 24px; line-height: 1; }
+.p-row-icon { flex: none; display: grid; place-items: center; width: 32px; color: var(--ink); }
+.p-row-icon svg { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: no-preference) { .p-tile { transition: background-color 120ms ease; } }
 .p-tile-sub { font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile-tick { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; }

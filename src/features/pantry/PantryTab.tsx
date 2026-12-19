@@ -5,7 +5,8 @@ import { addItem, seedStaples, setItemState } from '../../db/pantry'
 import { useT } from '../../i18n'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
-import { itemIcon } from '../../domain/itemIcon'
+import { iconKind } from '../../domain/itemIcon'
+import { AisleIcon } from '../../components/icons'
 import { aisleLabel, aisleOrder, hasExactName, searchEntries, type PantryEntry } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
@@ -39,7 +40,7 @@ function Row({ entry, state, onToggle }: RowProps) {
         <span className={`p-check ${!tracked ? 'is-add' : state === 'in stock' ? 'is-on' : 'is-off'}`}>
           {!tracked ? <PlusIcon /> : state === 'in stock' ? <CheckIcon /> : null}
         </span>
-        <span className="p-row-icon" aria-hidden="true">{itemIcon(entry.id, entry.aisle)}</span>
+        <span className="p-row-icon" aria-hidden="true"><AisleIcon kind={iconKind(entry.id, entry.aisle)} /></span>
         <span className="p-row-main">
           <span className="p-row-title">{entry.name}</span>
         </span>
@@ -62,7 +63,7 @@ function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: bool
         aria-label={t('pantry.row', { name: entry.name, state: t(out ? 'pantry.out' : 'pantry.in') })}
         onClick={onToggle}
       >
-        <span className="p-tile-icon" aria-hidden="true">{itemIcon(entry.id, entry.aisle)}</span>
+        <span className="p-tile-icon" aria-hidden="true"><AisleIcon kind={iconKind(entry.id, entry.aisle)} /></span>
         <span className="p-tile-name">{entry.name}</span>
         {fromScan && <span className="p-tile-sub" aria-hidden="true">{t('pantry.fromScan')}</span>}
         {out ? (

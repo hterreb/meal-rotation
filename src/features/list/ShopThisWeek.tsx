@@ -13,7 +13,8 @@ import { CloseIcon } from '../../components/icons'
 import { downscale } from '../pantry/image'
 import { sendWeekToBring } from './send'
 import { errorKey, recipeNames, useOnline } from './util'
-import { itemIcon } from '../../domain/itemIcon'
+import { iconKind } from '../../domain/itemIcon'
+import { AisleIcon } from '../../components/icons'
 import './list.css'
 
 export interface ShopThisWeekProps {
@@ -137,7 +138,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
             return (
               <li key={i.itemId} className="ls-row">
                 <div className="ls-main">
-                  <span className="ls-title"><span aria-hidden="true">{itemIcon(i.itemId)}</span> {name}</span>
+                  <span className="ls-title"><span className="ls-item-icon" aria-hidden="true"><AisleIcon kind={iconKind(i.itemId)} /></span>{name}</span>
                   <span className="ls-note">{recipeNames(i.recipeIds, titles)}</span>
                 </div>
                 <div className="ls-seg" role="group" aria-label={t('list.check.group', { name })}>
