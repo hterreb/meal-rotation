@@ -188,6 +188,7 @@ describe('output coercion', () => {
     expect(coerceTags({ device: 'Air fryer' })).toEqual({ device: 'airFryer' })
     expect(coerceTags({ device: 'slow-cooker' })).toEqual({ device: 'slowCooker' })
     expect(coerceTags({ device: 'microwave' })).toEqual({})
+    expect(coerceTags({ dishType: 'Constructor', mainIngredient: '__proto__', cuisine: 'italian' })).toEqual({ cuisine: 'italian' })
     expect(confidence('x')).toBe(0)
     expect(heuristicTags(20)).toEqual({ effort: 'quick' })
     expect(heuristicTags(90)).toEqual({ effort: 'slow' })

@@ -18,8 +18,11 @@ export function interpolate(text: string, params: Params = {}): string {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in all ? String(all[k]) : m))
 }
 
+const own = (table: Record<string, string>, key: string): string | undefined => (Object.hasOwn(table, key) ? table[key] : undefined)
+
+/** A key built at runtime may be missing: fall back to English, then to the key itself, so a bad key never throws. */
 export function translate(lang: Language, key: TextKey, params?: Params): string {
-  return interpolate(TABLES[lang][key], params)
+  return interpolate(own(TABLES[lang], key) ?? own(TABLES.en, key) ?? key, params)
 }
 
 /**
