@@ -30,7 +30,9 @@ export const settingsEn = {
   'settings.fridge.source.3': 'DE, CH',
   'settings.fridge.4': 'Relaxed',
   'settings.fridge.source.4': 'US',
-  'settings.fridge.note': 'Cooked rice and thawed food stay at 1 day in every setting.',
+  'settings.fridge.note.2': 'Cooked rice 1 day, thawed food 1 day, freezer best within 2 months.',
+  'settings.fridge.note.3': 'Cooked rice 1 day, thawed food 2 days, freezer best within 3 months.',
+  'settings.fridge.note.4': 'Cooked rice 3 days, thawed food 3 days, freezer best within 4 months.',
 } as const
 
 export const settingsDe = {
@@ -65,5 +67,7 @@ export const settingsDe = {
   'settings.fridge.source.3': 'DE, CH',
   'settings.fridge.4': 'Locker',
   'settings.fridge.source.4': 'USA',
-  'settings.fridge.note': 'Gekochter Reis und aufgetautes Essen bleiben in jeder Einstellung bei 1 Tag.',
+  'settings.fridge.note.2': 'Gekochter Reis 1 Tag, aufgetautes Essen 1 Tag, Gefrierfach am besten innerhalb von 2 Monaten.',
+  'settings.fridge.note.3': 'Gekochter Reis 1 Tag, aufgetautes Essen 2 Tage, Gefrierfach am besten innerhalb von 3 Monaten.',
+  'settings.fridge.note.4': 'Gekochter Reis 3 Tage, aufgetautes Essen 3 Tage, Gefrierfach am besten innerhalb von 4 Monaten.',
 } as const

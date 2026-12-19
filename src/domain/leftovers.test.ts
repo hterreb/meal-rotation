@@ -27,9 +27,17 @@ describe('eat-by counting', () => {
     expect(guidanceEatBy('fridge', MON, { profile: profileFor(3) }).eatBy).toBe('2026-12-17')
     expect(guidanceEatBy('fridge', MON, { profile: profileFor(4) }).eatBy).toBe('2026-12-18')
   })
-  it('gives rice 1 day in every setting, and thawed food 1 day from the thaw date', () => {
-    expect(guidanceEatBy('fridge', MON, { rice: true, profile: profileFor(4) })).toEqual({ eatBy: '2026-12-15', source: 'rice' })
-    expect(guidanceEatBy('fridge', MON, { thawedOn: '2026-12-20', profile: profileFor(4) })).toEqual({ eatBy: '2026-12-21', source: 'thawed' })
+  it('gives each profile its own rice, thawed and freezer limits (§6, 20 December 2026)', () => {
+    expect([2, 3, 4].map((n) => profileFor(n as 2 | 3 | 4)).map((p) => [p.riceDays, p.thawedDays, p.freezerBestMonths])).toEqual([[1, 1, 2], [1, 2, 3], [3, 3, 4]])
+    expect(guidanceEatBy('fridge', MON, { rice: true, profile: p2 })).toEqual({ eatBy: '2026-12-15', source: 'rice' })
+    expect(guidanceEatBy('fridge', MON, { rice: true, profile: profileFor(4) })).toEqual({ eatBy: '2026-12-17', source: 'rice' })
+    expect(guidanceEatBy('fridge', MON, { thawedOn: '2026-12-20', profile: p2 })).toEqual({ eatBy: '2026-12-21', source: 'thawed' })
+    expect(guidanceEatBy('fridge', MON, { thawedOn: '2026-12-20', profile: profileFor(3) }).eatBy).toBe('2026-12-22')
+  })
+  it('stores the freezer months on freezing and the rice flag on a rice limit', () => {
+    const kitchen = leftover({ place: 'kitchen', eatBy: '2026-12-16', guidanceEatBy: '2026-12-16' })
+    expect(moveLeftover(kitchen, 'freezer', MON, { profile: profileFor(4) })).toMatchObject({ freezerBestMonths: 4, rice: undefined })
+    expect(moveLeftover(kitchen, 'fridge', MON, { profile: profileFor(4), rice: true })).toMatchObject({ eatBy: '2026-12-17', rice: true })
   })
   it('has no eat-by date in the freezer; kitchen uses the recipe days (default 2)', () => {
     expect(guidanceEatBy('freezer', MON, { profile: p2 })).toEqual({ source: 'freezer' })
@@ -103,6 +111,9 @@ describe('state', () => {
     const f = leftover({ place: 'freezer', eatBy: undefined, frozenOn: '2026-09-19' })
     expect(leftoverState(f, '2026-12-19')).toEqual({ state: 'frozen', qualityDropped: false })
     expect(leftoverState(f, '2026-12-20').qualityDropped).toBe(true)
+    const strict = { ...f, freezerBestMonths: 2 }
+    expect(leftoverState(strict, '2026-11-19').qualityDropped).toBe(false)
+    expect(leftoverState(strict, '2026-11-20').qualityDropped).toBe(true)
   })
 })
 

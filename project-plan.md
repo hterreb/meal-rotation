@@ -33,6 +33,7 @@ Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (
 | 2.8 | none | Checked against the official Bring! Import developer guide: `url`, `source=web`, `baseQuantity` and `requestedQuantity` match `worker/bring.ts`. The page has the required JSON-LD fields. No change |
 | 2.9 | none | Partly done: no app named Meal Chaser or MealChaser in the App Store or Google Play. The trademark registers (EUIPO/TMview, DPMA, USPTO, WIPO) could not be queried by script and are still to check |
 | 2.10 | `ecbe4ba` | Org token `meal-chaser-ci-sourcemaps` in the GitHub environment `production`. Test error MEAL-CHASER-2 showed source lines (`src/domain/rotation.ts:22`), then resolved |
+| 2.12 | branch `leftover-limits` | Limits per profile set 20 December 2026 (spec v0.3 §6): rice 1/1/3 days, thawed 1/2/3 days, freezer 2/3/4 months (Strict/Normal/Relaxed). Settings shows the chosen profile's limits; leftovers store the rice flag and freezer months |
 
 Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).
 

@@ -34,10 +34,12 @@ describe('logLeftovers', () => {
     expect(out[0]).toMatchObject({ place: 'fridge', eatBy: '2026-12-16', guidanceEatBy: '2026-12-16', eatByOrigin: 'guidance' })
     expect(out[1]).toMatchObject({ place: 'freezer', eatBy: undefined, frozenOn: TODAY })
   })
-  it('reads the fridge days from settings and gives rice 1 day', async () => {
+  it('reads the profile from settings: Strict gives rice 1 day, Relaxed 3 days and flags the rice rule', async () => {
+    expect((await log({ recipeId: 'risotto', title: 'Risotto' }))[0].eatBy).toBe('2026-12-15')
     await updateSettings({ fridgeDays: 4 })
     expect((await log())[0].eatBy).toBe('2026-12-18')
-    expect((await log({ recipeId: 'risotto', title: 'Risotto' }))[0].eatBy).toBe('2026-12-15')
+    const [risotto] = await log({ recipeId: 'risotto', title: 'Risotto' })
+    expect(risotto).toMatchObject({ eatBy: '2026-12-17', rice: true })
   })
   it('counts from the cooked date, so a late log can already be past', async () => {
     expect((await log({ cookedOn: '2026-12-10' }))[0].eatBy).toBe('2026-12-12')

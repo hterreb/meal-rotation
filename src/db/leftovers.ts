@@ -87,6 +87,8 @@ export async function logLeftovers(input: LogInput, today: DateKey = toDateKey(n
         id: crypto.randomUUID(), batchId: batch.id, recipeId: input.recipeId, title: batch.title, place: s.place,
         portionsLeft: s.portions, cookedOn: input.cookedOn, storedOn: today, loggedAs: { portions: s.portions, place: s.place },
         frozenOn: s.place === 'freezer' ? today : undefined,
+        freezerBestMonths: s.place === 'freezer' ? profile.freezerBestMonths : undefined,
+        rice: g.source === 'rice' || undefined,
         eatBy: g.eatBy, guidanceEatBy: g.eatBy,
         eatByOrigin: s.place === 'kitchen' && recipe?.roomTempDays !== undefined ? 'recipe' : 'guidance',
       }

@@ -1,6 +1,6 @@
 # Meal Rotation — feature spec: leftovers and meal prep
 
-Draft v0.2 · 19 December 2026 · extends the product spec (v0.6) · legal review feedback applied
+Draft v0.3 · 20 December 2026 · extends the product spec (v0.6) · legal review feedback applied · limits per profile set
 
 Leftovers become cards you can plan: each one knows how many portions are left, where they are stored and when to eat them by, and the app suggests a day before they turn.
 
@@ -54,7 +54,7 @@ Leftovers become cards you can plan: each one knows how many portions are left, 
 | Place | For | Eat-by rule | Moves allowed |
 | --- | --- | --- | --- |
 | Fridge | Any cooked dish | Cooked date plus the fridge limit of the storage profile | To the freezer, until the eat-by date |
-| Freezer | Any dish not marked “does not freeze well” | No eat-by date; “best within 3 months” for quality | To the fridge for thawing. Eat-by becomes thaw date plus 1 day. Not back to the freezer. |
+| Freezer | Any dish not marked “does not freeze well” | No eat-by date; “best within” the profile’s freezer months (2 to 4) for quality | To the fridge for thawing. Eat-by becomes thaw date plus the profile’s thawed limit (1 to 3 days). Not back to the freezer. |
 | Kitchen | Only recipes marked “keeps at room temperature”, such as bread, cakes and granola | Days stated by the recipe, or set by the user | To the fridge or freezer |
 
 - **Cooked dishes do not live in the kitchen.** For every other recipe the Kitchen chip is disabled, with the line “Put it in the fridge or freezer within 2 hours. Cooked food shouldn’t stay out longer.”
@@ -66,15 +66,19 @@ Leftovers become cards you can plan: each one knows how many portions are left, 
 
 The app works out eat-by dates from a storage profile and never claims that food is safe.
 
-**Strict profile.** The table shows the strictest figures among the sources checked. The default profile, Normal, differs only in the fridge limit: 3 days.
+**Profiles.** Each profile follows the guidance of its own countries (decided 19 and 20 December 2026). Normal is the default. Where a source gives a range, the table uses its lower end. Where a country gives no figure, the cell names the closest figure used.
 
-| Situation | Limit | Based on |
-| --- | --- | --- |
-| Cooked dish in the fridge | 2 days | UK Food Standards Agency: eat leftovers within 48 hours |
-| Dish with cooked rice, in the fridge | 1 day | UK Food Standards Agency: eat cooked rice within 24 hours |
-| Thawed leftover in the fridge | 1 day | UK Food Standards Agency and NSW Food Authority: within 24 hours of defrosting |
-| Leftover in the freezer | Best within 3 months | NSW Food Authority: up to 3 months. USDA: 3 to 4 months for quality, safe indefinitely. |
-| Cooked dish at room temperature | Not stored | USDA: refrigerate within 2 hours. UK Food Standards Agency: within one to two hours. EFSA, as reported by Öko-Test: within two hours at the latest. |
+| Situation | Strict (UK) | Normal (Germany, Switzerland) | Relaxed (United States) |
+| --- | --- | --- | --- |
+| Cooked dish in the fridge | 2 days. UK Food Standards Agency: within 48 hours | 3 days. Verbraucherzentrale Hessen: 2 to at most 3 days; SRF: at most 3 | 4 days. USDA: 3 to 4 days |
+| Dish with cooked rice, in the fridge | 1 day. UK Food Standards Agency and NHS: within 24 hours | 1 day. Verbraucherzentrale NRW: within 24 hours (SRF: at most 2) | 3 days. No US figure for rice: the lower end of USDA’s 3 to 4 days for leftovers in general. Chosen by the product owner on 20 December 2026; UK and German sources say 24 hours. |
+| Thawed leftover in the fridge | 1 day. UK Food Standards Agency and NSW Food Authority: within 24 hours of defrosting | 2 days. No German or Swiss figure for thawed food: the lower end of BfR’s 2 to 3 days for cooked meals | 3 days. USDA: 3 to 4 days after thawing in the fridge |
+| Leftover in the freezer (quality only) | Best within 2 months. UK Food Standards Agency: meats best within 2 to 3 months (no figure for cooked dishes) | Best within 3 months. Verbraucherzentrale Niedersachsen: home-cooked food 1 to 3 months | Best within 4 months. USDA: 3 to 4 months; safe indefinitely |
+| Cooked dish at room temperature | Not stored | Not stored | Not stored |
+
+Room temperature, all profiles: USDA: refrigerate within 2 hours. UK Food Standards Agency: within one to two hours. EFSA, as reported by Öko-Test: within two hours at the latest.
+
+The freezer months are stored on the leftover when it goes in; the rice flag is stored when the rice limit applies. A later change of the profile does not rewrite stored leftovers. Leftovers frozen before 20 December 2026 keep the old 3 months.
 
 **The published guidance differs by country**, which is why the fridge limit is a setting:
 
@@ -87,7 +91,7 @@ The app works out eat-by dates from a storage profile and never claims that food
 **Rules**
 
 - **Counting.** The cooking day is day 0. A dish cooked on Monday with a 2-day limit has the eat-by date Wednesday.
-- **Fridge setting.** Settings offer three profiles: Strict (2 fridge days, UK), Normal (3 days, Germany and Switzerland) and Relaxed (4 days, United States). Each shows its days and the guidance behind it. The default is Normal. The rice and thawed limits stay at 1 day in every profile. No profile stores a cooked dish at room temperature: the 2-hour rule applies in all three, and the kitchen place stays for dishes the recipe marks as keeping at room temperature (bread, cakes, granola).
+- **Fridge setting.** Settings offer three profiles: Strict (2 fridge days, UK), Normal (3 days, Germany and Switzerland) and Relaxed (4 days, United States). Each shows its days and the guidance behind it, and Settings names the chosen profile’s rice, thawed and freezer limits. The default is Normal. No profile stores a cooked dish at room temperature: the 2-hour rule applies in all three, and the kitchen place stays for dishes the recipe marks as keeping at room temperature (bread, cakes, granola).
 - **Rice.** A dish counts as a rice dish when cooked rice is among its ingredients. When the AI is unsure, the shorter limit applies.
 - **Recipe notes.** If a recipe states its own storage time, the app shows it but never extends the fridge limit beyond the profile.
 - **The user’s own date.** The user can always change the date of a single leftover, stricter or more relaxed. No confirmation is asked. A date other than the guidance is labelled “Your date”, with the guidance date still shown beside it. From then on the user’s date counts everywhere: state, order, planning and suggestions.
@@ -113,7 +117,7 @@ One list answers “what should we eat next?”.
 | Eat soon | 1 day left | “Tomorrow at the latest” |
 | Last day | Eat-by date is today | “Last day”, at the top of the list |
 | Past eat-by | After the eat-by date | “Past eat-by” in the Alert colour, with Throw away |
-| Frozen | In the freezer | “In the freezer since 3 Dec”; after 3 months, “Quality may have dropped” |
+| Frozen | In the freezer | “In the freezer since 3 Dec”; after the profile’s freezer months, “Quality may have dropped” |
 
 ## 8. Planning a leftover on a day
 
@@ -210,7 +214,7 @@ Each line states the default this spec assumes.
 
 - [x] **Phase.** Built and live since 19 December 2026 (`f58a065` to `360b5e4`).
 - [x] **Default profile.** Decided after the legal review: three profiles (Strict, Normal, Relaxed), Normal by default.
-- [x] **Full regional profiles.** Decided 19 December 2026: yes. Each profile gets its own rice, thawed and freezer limits from its own guidance (Strict: UK, Normal: Germany and Switzerland, Relaxed: United States). The values and their sources are still to be set; until then the rule in section 6 (rice and thawed limits 1 day in every profile) holds.
+- [x] **Full regional profiles.** Decided 19 December 2026: yes. Each profile gets its own rice, thawed and freezer limits from its own guidance (Strict: UK, Normal: Germany and Switzerland, Relaxed: United States). Values set 20 December 2026; see the table in section 6.
 - [x] **Legal review.** Done 19 December 2026. Feedback: add a disclaimer, offer a relaxed, a normal and a strict profile, and always let the user change single dates, stricter or more relaxed.
 - [x] **Higher-risk households.** Decided 19 December 2026: not in the first version.
 - [x] **Lunch.** Decided 19 December 2026: Ate 1 covers it, and lunch slots stay Later.
@@ -223,9 +227,14 @@ Checked 19 December 2026. The USDA and Öko-Test pages were opened in full; the 
 
 - [USDA Food Safety and Inspection Service, Leftovers and Food Safety](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety): 2-hour rule, 3 to 4 days in the fridge, 3 to 4 months in the freezer, thawing, fridge at 40 °F.
 - [UK Food Standards Agency, How to chill, freeze and defrost food safely](https://www.gov.uk/government/publications/how-to-chill-freeze-and-defrost-food-safely/how-to-chill-freeze-and-defrost-food-safely): leftovers within 48 hours.
-- [UK Food Standards Agency, leftovers and bulk cooking](https://food.gov.uk/print/pdf/node/7611): cooked rice within 24 hours, defrosted food within 24 hours.
-- [UK Food Standards Agency, freezing and defrosting](https://www.food.gov.uk/print/pdf/node/288): chill within one to two hours, do not refreeze, reheat until steaming hot.
+- [UK Food Standards Agency, Home food fact checker](https://www.gov.uk/government/publications/home-food-fact-checker/home-food-fact-checker): cooked rice in the fridge within 24 hours. (Replaces the leftovers and bulk-cooking PDF, which returned 404 on 20 December 2026.)
+- [NHS, Starchy foods and carbohydrates](https://www.nhs.uk/live-well/eat-well/food-types/starchy-foods-and-carbohydrates/): eat cooked rice within 24 hours.
+- UK Food Standards Agency, freezing and defrosting (https://www.food.gov.uk/print/pdf/node/288, returned 404 on 20 December 2026): chill within one to two hours, do not refreeze, reheat until steaming hot. The live page “How to chill, freeze and defrost food safely” above has the 24-hour defrost rule and the freezer quality times.
 - [UK Food Standards Agency, freezing explained](https://www.food.gov.uk/news-updates/campaigns-0/germwatch/science-fsw/freezing): reheat only once.
 - [NSW Food Authority, Leftovers](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers): freeze up to 3 months, use within 24 hours of defrosting.
 - [Öko-Test, quoting Verbraucherzentrale Hessen and EFSA](https://www.oekotest.de/essen-trinken/es-ist-noch-suppe-da-aber-wie-lang-kann-man-sie-wirklich-essen_602118_1.html) (2 November 2026): 2 to at most 3 days, chill within two hours, toxins not detectable by smell.
 - [SRF, Wie lange sind Essensreste haltbar?](https://www.srf.ch/wissen/gesundheit/foodwaste-vermeiden-wie-lange-sind-essensreste-haltbar): at most 3 days, rice at most 2.
+- [Verbraucherzentrale NRW, Mikrowelle richtig nutzen](https://www.verbraucherzentrale.nrw/aufwaermen): cooked rice in the fridge, used within 24 hours.
+- [BfR, Vorkochen für mehrere Tage](https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/) (8 July 2025): heated meals within 2 to 3 days or frozen; thaw in the fridge.
+- [Verbraucherzentrale Niedersachsen, Einfrieren und Auftauen](https://www.verbraucherzentrale-niedersachsen.de/wissen/lebensmittel/gesund-ernaehren/tipps-und-tricks-beim-einfrieren-und-auftauen-120371): home-cooked food 1 to 3 months at minus 18 °C.
+- [USDA FSIS, Freezing and Food Safety](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/freezing-and-food-safety): freezer times are for quality only; frozen food stays safe indefinitely.

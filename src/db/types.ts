@@ -249,6 +249,10 @@ export interface Leftover {
   /** The limit the rules gave; suggestions and planning always use this, never a later user date. */
   guidanceEatBy?: DateKey
   eatByOrigin: 'guidance' | 'recipe' | 'user'
+  /** Set when the rice rule gave guidanceEatBy, so the limit text names the right rule (Relaxed rice and Normal fridge both give 3 days). */
+  rice?: true
+  /** In the freezer: the profile's best-within months when it went in. Unset on rows frozen before 20 December 2026 (3 months then). */
+  freezerBestMonths?: number
   /** epoch ms. Set = closed; every list shows open leftovers only. */
   closedAt?: number
   /** Why it was closed: eaten to 0, or thrown away. Undoing a done day reopens only an eaten one. */

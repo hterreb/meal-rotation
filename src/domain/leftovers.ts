@@ -27,15 +27,24 @@ function dateOf(weekStart: string, weekday: Weekday, locale: string): DateKey {
 // ---------- storage profile (§6) ----------
 
 export interface StorageProfile {
-  fridgeDays: number
-  riceDays: 1
-  thawedDays: 1
-  freezerBestMonths: 3
+  fridgeDays: 2 | 3 | 4
+  riceDays: number
+  thawedDays: number
+  /** Quality only: frozen food stays safe; taste and texture drop. */
+  freezerBestMonths: number
 }
 
-const FREEZER_BEST_MONTHS = 3
+/** §6, decided 20 December 2026. Strict follows the UK, Normal Germany and Switzerland, Relaxed the United States. */
+const PROFILES: Record<StorageProfile['fridgeDays'], StorageProfile> = {
+  2: { fridgeDays: 2, riceDays: 1, thawedDays: 1, freezerBestMonths: 2 },
+  3: { fridgeDays: 3, riceDays: 1, thawedDays: 2, freezerBestMonths: 3 },
+  4: { fridgeDays: 4, riceDays: 3, thawedDays: 3, freezerBestMonths: 4 },
+}
 
-export const profileFor = (fridgeDays: number): StorageProfile => ({ fridgeDays, riceDays: 1, thawedDays: 1, freezerBestMonths: FREEZER_BEST_MONTHS })
+export const profileFor = (fridgeDays: StorageProfile['fridgeDays']): StorageProfile => PROFILES[fridgeDays]
+
+/** Rows frozen before 20 December 2026 carry no month value; the rule then was 3 months. */
+const OLD_FREEZER_MONTHS = 3
 
 const RICE_ITEMS = new Set(['rice', 'basmati', 'wild_rice'])
 
@@ -89,10 +98,10 @@ export function allowedMoves(l: Leftover, today: DateKey, recipe?: Pick<Recipe, 
 export function moveLeftover(l: Leftover, to: Place, today: DateKey, ctx: { profile: StorageProfile; rice?: boolean; recipe?: Pick<Recipe, 'freezable'> }): Leftover {
   if (!allowedMoves(l, today, ctx.recipe).includes(to)) throw new Error(`Cannot move from ${l.place} to ${to}`)
   const base = { ...l, place: to, storedOn: today }
-  if (to === 'freezer') return { ...base, frozenOn: today, eatBy: undefined, guidanceEatBy: undefined, eatByOrigin: 'guidance' }
+  if (to === 'freezer') return { ...base, frozenOn: today, freezerBestMonths: ctx.profile.freezerBestMonths, eatBy: undefined, guidanceEatBy: undefined, eatByOrigin: 'guidance', rice: undefined }
   const thawed = l.place === 'freezer'
   const g = guidanceEatBy('fridge', l.cookedOn, { rice: ctx.rice, thawedOn: thawed ? today : undefined, profile: ctx.profile })
-  return { ...base, thawedOn: thawed ? today : l.thawedOn, eatBy: g.eatBy, guidanceEatBy: g.eatBy, eatByOrigin: 'guidance' }
+  return { ...base, thawedOn: thawed ? today : l.thawedOn, eatBy: g.eatBy, guidanceEatBy: g.eatBy, eatByOrigin: 'guidance', rice: g.source === 'rice' || undefined }
 }
 
 // ---------- state (§7) ----------
@@ -103,7 +112,7 @@ export type LeftoverStateName = 'fresh' | 'soon' | 'last' | 'past' | 'frozen'
 export function leftoverState(l: Leftover, today: DateKey): { state: LeftoverStateName; daysLeft?: number; qualityDropped: boolean } {
   if (l.place === 'freezer') {
     const since = l.frozenOn ?? l.storedOn
-    return { state: 'frozen', qualityDropped: today > addMonths(since, FREEZER_BEST_MONTHS) }
+    return { state: 'frozen', qualityDropped: today > addMonths(since, l.freezerBestMonths ?? OLD_FREEZER_MONTHS) }
   }
   const daysLeft = l.eatBy ? daysBetween(today, l.eatBy) : Infinity
   const state = daysLeft < 0 ? 'past' : daysLeft === 0 ? 'last' : daysLeft === 1 ? 'soon' : 'fresh'

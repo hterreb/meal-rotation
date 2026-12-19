@@ -38,18 +38,19 @@ export function stateText(l: Leftover, today: DateKey, tr: Tr): StateText {
 
 export type LimitInfo =
   | { kind: 'fridge'; days: number }
-  | { kind: 'rice' }
-  | { kind: 'thawed' }
+  | { kind: 'rice'; days: number }
+  | { kind: 'thawed'; days: number }
   | { kind: 'kitchen'; days: number; fromRecipe: boolean }
-  | { kind: 'freezer' }
+  | { kind: 'freezer'; months: number }
 
 /** Which rule gave the guidance date. Read back from the leftover, so a later change of the fridge setting does not rewrite old rows. */
-export function limitInfo(l: Pick<Leftover, 'place' | 'cookedOn' | 'guidanceEatBy' | 'thawedOn' | 'eatByOrigin'>): LimitInfo {
-  if (l.place === 'freezer' || !l.guidanceEatBy) return { kind: 'freezer' }
+export function limitInfo(l: Pick<Leftover, 'place' | 'cookedOn' | 'guidanceEatBy' | 'thawedOn' | 'eatByOrigin' | 'rice' | 'freezerBestMonths'>): LimitInfo {
+  if (l.place === 'freezer' || !l.guidanceEatBy) return { kind: 'freezer', months: l.freezerBestMonths ?? 3 }
   if (l.place === 'kitchen') return { kind: 'kitchen', days: daysBetween(l.cookedOn, l.guidanceEatBy), fromRecipe: l.eatByOrigin === 'recipe' }
-  if (l.thawedOn) return { kind: 'thawed' }
+  if (l.thawedOn) return { kind: 'thawed', days: daysBetween(l.thawedOn, l.guidanceEatBy) }
   const days = daysBetween(l.cookedOn, l.guidanceEatBy)
-  return days <= 1 ? { kind: 'rice' } : { kind: 'fridge', days }
+  // Rows stored before 20 December 2026 carry no rice flag; no fridge profile gives 1 day, so 1 day means rice there.
+  return l.rice || days <= 1 ? { kind: 'rice', days } : { kind: 'fridge', days }
 }
 
 /** Text of the limit and its source, shown when the eat-by date is tapped. */
@@ -59,10 +60,11 @@ export function limitText(info: LimitInfo, tr: Pick<Tr, 't'>): string {
       const n = Math.min(4, Math.max(2, info.days))
       return tr.t('leftovers.limit.fridge', { count: info.days, source: tr.t(`leftovers.source.fridge${n as 2 | 3 | 4}`) })
     }
-    case 'rice': return tr.t('leftovers.limit.rice')
-    case 'thawed': return tr.t('leftovers.limit.thawed')
+    // Each profile's value has its own source (§6): rice 1 (UK, DE/CH) or 3 (US); thawed 1 (UK), 2 (DE/CH) or 3 (US).
+    case 'rice': return tr.t(`leftovers.limit.rice${info.days >= 3 ? 3 : 1}`)
+    case 'thawed': return tr.t(`leftovers.limit.thawed${Math.min(3, Math.max(1, info.days)) as 1 | 2 | 3}`)
     case 'kitchen': return tr.t(info.fromRecipe ? 'leftovers.limit.kitchen' : 'leftovers.limit.kitchenDefault', { count: info.days })
-    case 'freezer': return tr.t('leftovers.limit.freezer')
+    case 'freezer': return tr.t('leftovers.limit.freezer', { count: info.months })
   }
 }
 
