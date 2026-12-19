@@ -38,7 +38,11 @@ const EFFORTS: readonly Effort[] = ['quick', 'normal', 'slow']
 export function coerceTags(v: unknown): RecipeTags {
   const o = isObj(v) ? v : {}
   const tags: RecipeTags = {}
-  const lower = (x: unknown) => str(x, 40)?.toLowerCase()
+  // The client looks tags up as object keys: drop names every object already has ('constructor', '__proto__').
+  const lower = (x: unknown) => {
+    const s = str(x, 40)?.toLowerCase()
+    return s && !(s in Object.prototype) ? s : undefined
+  }
   const dishType = lower(o.dishType)
   const mainIngredient = lower(o.mainIngredient)
   const cuisine = lower(o.cuisine)
