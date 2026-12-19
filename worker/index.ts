@@ -45,10 +45,11 @@ async function verifyTurnstile(env: Env, request: Request): Promise<void> {
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(5000) })
     const data = (await res.json()) as { success?: boolean; hostname?: string; action?: string }
-    // The token must come from our widget (action) on our site (hostname). Local dev (localhost) skips the hostname check.
+    // The token must come from our widget (action) on our site (hostname). Local dev (localhost) skips both checks:
+    // Cloudflare's test keys answer with hostname example.com and no action.
     const host = new URL(request.url).hostname
-    const hostOk = host === 'localhost' || host === '127.0.0.1' || data.hostname === host
-    if (data.success === true && hostOk && data.action === TURNSTILE_ACTION) return
+    const local = host === 'localhost' || host === '127.0.0.1'
+    if (data.success === true && (local || (data.hostname === host && data.action === TURNSTILE_ACTION))) return
   } catch { /* treat as failed */ }
   throw fail('turnstile_failed')
 }

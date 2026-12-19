@@ -262,6 +262,18 @@ describe('security hardening', () => {
       spy.mockRestore()
     }
   })
+  it('accepts a Turnstile test-key result (no action) on localhost only', async () => {
+    const testKey = { success: true, hostname: 'example.com', metadata: { result_with_testing_key: true } }
+    let spy = withSiteverify(testKey)
+    const prod = await worker.fetch(post('/api/tags', { title: 'a', ingredients: ['b'] }), env(), ctx)
+    expect(prod.status).toBe(403)
+    spy.mockRestore()
+    spy = withSiteverify(testKey)
+    const local = new Request('http://localhost:5173/api/tags', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-turnstile-response': 't' }, body: JSON.stringify({ title: 'a', ingredients: ['b'] }) })
+    const res = await worker.fetch(local, env(), ctx)
+    expect(await res.json()).not.toEqual({ error: 'turnstile_failed' }) // passes Turnstile; the stub AI then fails
+    spy.mockRestore()
+  })
   it('rejects oversized JSON, wrong content type, and sets security headers on errors', async () => {
     const spy = withSiteverify({ success: true, hostname: 'meal.chaser.page', action: 'ai' })
     const big = await worker.fetch(post('/api/tags', { title: 'a', ingredients: ['x'.repeat(300_000)] }), env(), ctx)
