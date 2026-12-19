@@ -29,6 +29,7 @@ Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (
 | 1.22 | `e26342f` | With no line ticked, the shop-done button reads "Mark all as bought". Spec §6 updated |
 | 1.24 | `508c144` | Spec updated |
 | 0.3 | `978b5c1` | `security-audit.md`: 4 findings fixed or accepted (A1, shared AI allocation), CodeQL triaged |
+| 2.10 | `ecbe4ba` | Org token `meal-chaser-ci-sourcemaps` in the GitHub environment `production`. Test error MEAL-CHASER-2 showed source lines (`src/domain/rotation.ts:22`), then resolved |
 
 Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).
 
@@ -154,7 +155,7 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 7. **D7, spec conflicts:** update the spec to the code for conflicts 5, 6, 7, 8 and 9. For 9, also fix the network-failure message. Items 1.24 and 1.25.
 8. **"Mark shop done":** add "Mark all as bought". Item 1.22.
 9. **Hairline rows:** replace the lines with space or a quiet fill, after a design-doc update. Item 1.9.
-10. **D10, weeks ahead and history (spec §14):** ship before the beta (item 2.11). Record past weeks from day one. No fixed horizon: the board goes as far ahead as the user wants, so frozen leftovers can be planned on their last good day. A forecast day has a solid Pencil outline and no shadow (a dashed outline stays "suggested"). Unconfirmed days count as not served; the week review may ask about them. A shopping list covers the weeks the user picks; the default is this week and next week. Export and insights come later; day notes come with per-day servings (4.1).
+10. **D10, weeks ahead and history (spec §14):** ship before the beta (item 2.11). Record past weeks from day one. No fixed horizon: the board goes as far ahead as the user wants, so frozen leftovers can be planned on their last good day. A forecast day has a solid Pencil outline and no shadow (a dashed outline stays "suggested"). Unconfirmed days count as not served for suggestions and history; the rotation moves on regardless, so a household that never ticks still gets the next recipe. The week review may ask about them. A shopping list covers 1 to 8 weeks, which the user picks; the default is this week and next week. Export and insights come later; day notes come with per-day servings (4.1).
 
 No decision is open. The open questions of spec §13 that the beta answers are in item 3.4.
 
