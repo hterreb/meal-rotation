@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { useSettings, type SettingsValues } from '../../db/settings'
 import { ensureWeek, lastCookedFrom } from '../../db/week'
-import type { DayProfile, IngredientLine, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
+import type { DayProfile, IngredientLine, Leftover, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
 import { toDateKey, weekStartFor } from '../../domain/rotation'
 
 export interface WeekData {
@@ -17,6 +17,8 @@ export interface WeekData {
   inStock: Set<string>
   profiles: DayProfile[]
   feedback: SuggestionFeedback[]
+  /** Every leftover, closed ones too: a day that was eaten still names its leftover. Open ones have no closedAt. */
+  leftovers: Leftover[]
   /** Epoch ms of the last time each recipe was cooked. */
   lastCooked: Record<string, number>
 }
@@ -51,15 +53,16 @@ export function useWeekData(): WeekData | undefined {
   const pantry = useLiveQuery(() => db.pantryItems.where('state').equals('in stock').toArray(), [])
   const profiles = useLiveQuery(() => db.dayProfiles.toArray(), [])
   const feedback = useLiveQuery(() => db.suggestionFeedback.toArray(), [])
+  const leftovers = useLiveQuery(() => db.leftovers.toArray(), [])
   const allPlans = useLiveQuery(() => db.weekPlans.toArray(), [])
 
   const { suggestionsOn, planningDay } = settings
   return useMemo(() => {
-    if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans) return undefined
+    if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans || !leftovers) return undefined
     return {
-      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, lastCooked: lastCookedFrom(allPlans, now, locale),
+      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, lastCooked: lastCookedFrom(allPlans, now, locale),
       inStock: new Set(pantry.map((p) => p.itemId)),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, allPlans])
+  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans])
 }

@@ -1,9 +1,10 @@
 import { useDraggable } from '@dnd-kit/core'
-import type { Recipe, Weekday } from '../../db/types'
+import type { Leftover, Recipe, Weekday } from '../../db/types'
 import { Magnet } from '../../components/Magnet'
 import { ChevronIcon, MenuIcon, StarIcon } from '../../components/icons'
 import { useT, weekdayName } from '../../i18n'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
+import { PlaceTag } from '../leftovers'
 
 export type TraySort = 'fit' | 'pantry'
 
@@ -41,6 +42,47 @@ export function TrayCardBody({ entry }: { entry: TrayEntry }) {
   )
 }
 
+/** A leftover that can still be planned on a day this week (leftovers spec §7). `eatBy` is the finished line: "Eat by Wed" or "In the freezer". */
+export interface LeftoverTrayEntry {
+  leftover: Leftover
+  recipe?: Recipe
+  eatBy: string
+}
+
+export function LeftoverTrayBody({ entry }: { entry: LeftoverTrayEntry }) {
+  const { t, plural } = useT()
+  const l = entry.leftover
+  return (
+    <>
+      <span className="tray-card-top">
+        {entry.recipe && <RecipeThumb recipe={entry.recipe} size={36} />}
+        <span className="tray-card-title">{l.title}</span>
+      </span>
+      <span className="card-meta">
+        <span>{t('leftovers.label')}</span>
+        <span>{plural('leftovers.portions', l.portionsLeft)}</span>
+        <PlaceTag place={l.place} />
+      </span>
+      <span className="card-meta">{entry.eatBy}</span>
+    </>
+  )
+}
+
+function LeftoverTrayCard({ entry, onTap, onPlan }: { entry: LeftoverTrayEntry; onTap: () => void; onPlan: () => void }) {
+  const { t } = useT()
+  const dr = useDraggable({ id: `leftover:${entry.leftover.id}`, data: { kind: 'leftover', leftoverId: entry.leftover.id } })
+  return (
+    <div ref={dr.setNodeRef} className={['tray-card', dr.isDragging && 'is-origin'].filter(Boolean).join(' ')} onContextMenu={(e) => e.preventDefault()}>
+      <button type="button" ref={dr.setActivatorNodeRef} {...dr.attributes} {...dr.listeners} role={undefined} className="tray-card-main" onClick={onTap}>
+        <LeftoverTrayBody entry={entry} />
+      </button>
+      <button type="button" className="icon-btn tray-plan" aria-label={t('week.menu.open', { recipe: entry.leftover.title })} onClick={onPlan}>
+        <MenuIcon />
+      </button>
+    </div>
+  )
+}
+
 function TrayCard({ entry, onTap, onPlan }: { entry: TrayEntry; onTap: () => void; onPlan: () => void }) {
   const { t } = useT()
   const dr = useDraggable({ id: `tray:${entry.recipe.id}`, data: { kind: 'tray', recipeId: entry.recipe.id } })
@@ -66,6 +108,10 @@ function TrayCard({ entry, onTap, onPlan }: { entry: TrayEntry; onTap: () => voi
 }
 
 export interface TrayProps {
+  /** Leftovers first, already sorted eat-next. Empty in Rotation view. */
+  leftovers?: LeftoverTrayEntry[]
+  onTapLeftover?: (l: Leftover) => void
+  onPlanLeftover?: (l: Leftover) => void
   entries: TrayEntry[]
   open: boolean
   sort: TraySort
@@ -77,7 +123,7 @@ export interface TrayProps {
 }
 
 /** The favourites tray: every recipe as a compact card. Cards stay here after a drop. */
-export function Tray({ entries, open, sort, onToggle, onSort, onTap, onPlan, empty }: TrayProps) {
+export function Tray({ entries, open, sort, onToggle, onSort, onTap, onPlan, empty, leftovers = [], onTapLeftover, onPlanLeftover }: TrayProps) {
   const { t, plural } = useT()
   return (
     <section className="tray" aria-label={t('week.tray.title')}>
@@ -100,10 +146,13 @@ export function Tray({ entries, open, sort, onToggle, onSort, onTap, onPlan, emp
         )}
       </div>
       {open &&
-        (entries.length === 0 ? (
+        (entries.length === 0 && leftovers.length === 0 ? (
           <div className="tray-empty">{empty ?? t('week.tray.empty')}</div>
         ) : (
           <div className="tray-cards">
+            {leftovers.map((e) => (
+              <LeftoverTrayCard key={e.leftover.id} entry={e} onTap={() => onTapLeftover?.(e.leftover)} onPlan={() => onPlanLeftover?.(e.leftover)} />
+            ))}
             {entries.map((e) => (
               <TrayCard key={e.recipe.id} entry={e} onTap={() => onTap(e.recipe)} onPlan={() => onPlan(e.recipe)} />
             ))}

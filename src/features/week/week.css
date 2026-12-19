@@ -150,6 +150,17 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .zone.is-on { opacity: 1; transform: none; }
 .zone.is-over { border-style: solid; background: var(--ink); color: var(--on-ink); }
 
+/* leftovers and meal prep */
+.icon-btn--tick svg { width: 20px; height: 20px; }
+.icon-btn--tick[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.card--done .card-title, .card--done .card-meta { color: var(--pencil); }
+.card--done .thumb { filter: grayscale(1); opacity: .55; }
+.swap-line { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 0 4px 0 14px; border: 1.5px dashed var(--pencil); border-radius: var(--radius-card); color: var(--pencil); font: var(--type-callout) var(--font-text); }
+.thaw-btn { margin-top: 2px; padding: 0 4px; }
+.lo-line { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.portions-pick { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-2) 0; }
+.portions-hint { margin: 0; font: var(--type-caption) var(--font-text); color: var(--pencil); }
+
 /* toast */
 .toast {
   position: absolute; left: 50%; z-index: 30; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); min-height: 48px;

@@ -22,3 +22,10 @@ export { RecipeThumb as Thumb, minutesText } from '../../components/RecipeCard'
 export function translateOf(t: { x: number; y: number; scaleX?: number; scaleY?: number } | null): string | undefined {
   return t ? `translate3d(${Math.round(t.x)}px, ${Math.round(t.y)}px, 0) scale(${t.scaleX ?? 1}, ${t.scaleY ?? 1})` : undefined
 }
+
+/** Check mark for the Cooked / Eaten tick on a day card. Same outline style as the shared icons. */
+export const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+)
