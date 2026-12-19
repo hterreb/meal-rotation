@@ -57,7 +57,7 @@ Leftovers become cards you can plan: each one knows how many portions are left, 
 | Freezer | Any dish not marked “does not freeze well” | No eat-by date; “best within 3 months” for quality | To the fridge for thawing. Eat-by becomes thaw date plus 1 day. Not back to the freezer. |
 | Kitchen | Only recipes marked “keeps at room temperature”, such as bread, cakes and granola | Days stated by the recipe, or set by the user | To the fridge or freezer |
 
-- **Cooked dishes do not live in the kitchen.** For every other recipe the Kitchen chip is disabled, with the line “Cooked food shouldn’t stay out for more than 2 hours.”
+- **Cooked dishes do not live in the kitchen.** For every other recipe the Kitchen chip is disabled, with the line “Put it in the fridge or freezer within 2 hours. Cooked food shouldn’t stay out longer.”
 - **Freezable.** At import, AI marks whether a dish freezes well (yes, no, unknown), using the recipe’s own notes where it has them. The user can change it. Unknown dishes can be frozen, with the note “Not every dish freezes well.”
 - **Thaw ahead.** A frozen leftover planned on a day shows “Move to the fridge” on the evening before.
 - **Reheating.** Every leftover carries one fixed line: “Reheat until steaming hot, and only once.”
