@@ -2,10 +2,10 @@
 
 .ls-btn {
   display: flex; align-items: center; justify-content: center; gap: var(--space-2);
-  width: 100%; height: 52px; padding: 0 var(--space-6);
+  width: 100%; min-height: 52px; padding: 0 var(--space-6);
   border: 0; border-radius: var(--radius-round);
   background: var(--ink); color: var(--on-ink);
-  font: 600 17px/22px var(--font-text); cursor: pointer;
+  font: 600 1rem/1.29 var(--font-text); cursor: pointer;
 }
 .ls-btn:disabled { opacity: .45; cursor: default; }
 .ls-btn:focus-visible, .ls-ghost:focus-visible, .ls-seg button:focus-visible, .ls-check:focus-visible, .ls-icon:focus-visible, .ls-input:focus-visible {
@@ -15,12 +15,12 @@
   display: flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: var(--tap-min); padding: 0 var(--space-4);
   border: 1.5px solid var(--ink); border-radius: var(--radius-round);
-  background: none; color: var(--ink); font: 600 15px/20px var(--font-text); cursor: pointer;
+  background: none; color: var(--ink); font: 600 calc(15rem / 17)/1.33 var(--font-text); cursor: pointer;
 }
 .ls-ghost:disabled { opacity: .45; cursor: default; }
 .ls-link {
   min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; background: none; color: var(--ink);
-  font: 600 15px/20px var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  font: 600 calc(15rem / 17)/1.33 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .ls-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--radius-thumb); }
 
@@ -32,7 +32,7 @@
 }
 .ls-add .ls-ghost { flex: none; }
 
-.ls-group { margin: 0; padding: 14px 0 6px; color: var(--pencil); font: 600 13px/18px var(--font-text); }
+.ls-group { margin: 0; padding: 14px 0 6px; color: var(--pencil); font: 600 calc(13rem / 17)/1.38 var(--font-text); }
 .ls-rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .ls-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
 .ls-row.is-done .ls-title { color: var(--pencil); text-decoration: line-through; }
@@ -66,7 +66,7 @@
   margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) var(--space-4);
   background: var(--enamel); border-top: 1px solid var(--rule);
 }
-.ls-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.ls-actions-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); }
 .ls-msg { margin: 0; color: var(--pencil); font: var(--type-callout) var(--font-text); }
 .ls-msg.is-alert { color: var(--alert); }
 .ls-toast {
@@ -86,7 +86,7 @@
 .ls-seg { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--radius-round); background: var(--wash); }
 .ls-seg button {
   min-width: 56px; min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-round);
-  background: none; color: var(--ink); font: 600 15px/20px var(--font-text); cursor: pointer;
+  background: none; color: var(--ink); font: 600 calc(15rem / 17)/1.33 var(--font-text); cursor: pointer;
 }
 .ls-seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .ls-photo-input { display: none; }

@@ -1,7 +1,7 @@
 // Journey 11: axe-core finds no WCAG 2.2 A/AA violations on onboarding and on the four tabs, in light and dark mode.
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { BOARD_SEED, expect, test } from './fixtures'
+import { BOARD_SEED, dayCard, expect, test } from './fixtures'
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -30,3 +30,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('text follows the text-size setting up to 200%', async ({ page, openSeeded }) => {
+  const long = 'Slow-roasted aubergine with tahini, pomegranate and herbed flatbread'
+  await openSeeded({
+    ...BOARD_SEED,
+    recipes: [{ title: long, time: 50, effort: 'normal', servings: 4, days: [1], lines: [['salt', 'salt']] }, ...(BOARD_SEED.recipes ?? []).slice(1)],
+  })
+  await page.addStyleTag({ content: 'html { font-size: 212.5% !important }' })
+  for (const tab of ['Week', 'Recipes', 'Pantry', 'List']) {
+    await page.getByRole('navigation').getByRole('button', { name: tab }).click()
+    const size = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize))
+    expect(size, `${tab} body text`).toBeCloseTo(34, 0)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(overflow, `${tab} horizontal scroll`).toBeLessThanOrEqual(0)
+  }
+  await page.getByRole('navigation').getByRole('button', { name: 'Week' }).click()
+  const title = dayCard(page, 'Monday').locator('.card-title')
+  await expect(title).toContainText('Slow-roasted')
+  const { height, line } = await title.evaluate((el) => ({ height: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }))
+  expect(height, 'day-card title wraps to two lines').toBeGreaterThan(line * 1.5)
+})

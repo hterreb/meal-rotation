@@ -35,14 +35,14 @@
 
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --type-display: 700 32px/36px;
-  --type-title: 700 22px/26px;
+  --type-display: 700 calc(32rem / 17)/1.12;
+  --type-title: 700 calc(22rem / 17)/1.18;
   --type-magnet: 700 13px/13px;
-  --type-headline: 600 17px/22px;
-  --type-body: 400 17px/24px;
-  --type-callout: 400 15px/20px;
-  --type-caption: 400 13px/18px;
-  --type-tab: 600 12px/16px;
+  --type-headline: 600 1rem/1.29;
+  --type-body: 400 1rem/1.41;
+  --type-callout: 400 calc(15rem / 17)/1.33;
+  --type-caption: 400 calc(13rem / 17)/1.38;
+  --type-tab: 600 calc(12rem / 17)/1.33;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
   --radius-thumb: 8px; --radius-card: 12px; --radius-toast: 14px; --radius-sheet: 24px; --radius-round: 999px;
@@ -72,6 +72,13 @@
 }
 
 * { box-sizing: border-box; }
+
+/* ponytail: 106.25% = 17 px at the default; rem units follow the browser text-size setting. */
+html { font-size: 106.25%; }
+/* iOS Dynamic Type. The touch-callout test keeps macOS Safari (system body 13 px) out. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+}
 
 html, body, #root { height: 100%; margin: 0; }
 
@@ -111,11 +118,11 @@ body {
 .sheet-header-action { flex: none; }
 
 /* One header for all four tabs: title (and sub line) left, action and settings gear right. */
-.app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); margin-bottom: var(--space-3); }
+.app-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); margin-bottom: var(--space-3); }
 .app-head-main { min-width: 0; }
 .app-head .display { margin: 0; overflow-wrap: anywhere; }
 .app-head-sub { margin: 2px 0 0; color: var(--pencil); font: var(--type-callout) var(--font-text); }
-.app-head-actions { display: flex; flex: none; align-items: center; gap: var(--space-1); margin-right: calc(-1 * var(--space-2)); }
+.app-head-actions { display: flex; flex: none; margin-left: auto; align-items: center; gap: var(--space-1); margin-right: calc(-1 * var(--space-2)); }
 
 .empty {
   display: grid;
@@ -183,4 +190,4 @@ body {
   box-shadow: var(--shadow-lifted); font: var(--type-tab) var(--font-text);
 }
 .update-toast button { min-height: var(--tap-min); border: 0; border-radius: 999px; padding: 0 var(--space-3); background: var(--on-ink); color: var(--ink); font: inherit; cursor: pointer; }
-.update-toast .update-toast__x { background: none; color: var(--on-ink); padding: 0 var(--space-2); font-size: 18px; }
+.update-toast .update-toast__x { background: none; color: var(--on-ink); padding: 0 var(--space-2); font-size: calc(18rem / 17); }

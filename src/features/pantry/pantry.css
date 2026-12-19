@@ -5,7 +5,7 @@
   min-height: var(--tap-min); padding: 0 var(--space-6);
   border: 0; border-radius: var(--radius-round);
   background: var(--ink); color: var(--on-ink);
-  font: 600 17px/22px var(--font-text); cursor: pointer; white-space: nowrap;
+  font: 600 1rem/1.29 var(--font-text); cursor: pointer; white-space: nowrap;
 }
 .p-btn svg { width: 20px; height: 20px; }
 .p-btn--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
