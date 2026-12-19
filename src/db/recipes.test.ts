@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { listsWithoutRecipe, plansWithoutRecipe, slotsWithoutRecipe } from './recipes'
-import type { RotationSlot, ShoppingList, WeekPlan } from './types'
+import { listsWithoutRecipe, plansWithoutRecipe, slotsWithoutRecipe, withStorage } from './recipes'
+import type { Recipe, RotationSlot, ShoppingList, WeekPlan } from './types'
 
 describe('slotsWithoutRecipe', () => {
   it('removes the recipe from every weekday and keeps the others', () => {
@@ -53,5 +53,16 @@ describe('listsWithoutRecipe', () => {
   })
   it('leaves lists that never used the recipe alone', () => {
     expect(listsWithoutRecipe([list], 'z')).toEqual([])
+  })
+})
+
+describe('withStorage', () => {
+  const base: Recipe = { id: 'r', title: 'Bread', servings: 4, steps: [], sourceType: 'manual', tags: {}, freezable: 'yes', containsCookedRice: true }
+  it('sets traits and removes a key set to undefined', () => {
+    const out = withStorage(base, { keepsAtRoomTemp: true, roomTempDays: 3, containsCookedRice: undefined })
+    expect(out.keepsAtRoomTemp).toBe(true)
+    expect(out.roomTempDays).toBe(3)
+    expect(out.freezable).toBe('yes')
+    expect('containsCookedRice' in out).toBe(false)
   })
 })

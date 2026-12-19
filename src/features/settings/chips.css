@@ -6,3 +6,6 @@
 .chip-day { font: var(--type-magnet) var(--font-text); }
 .chip-budget { font: var(--type-caption) var(--font-text); }
 .chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.chips--3 { grid-template-columns: repeat(3, 1fr); }
+.chip--choice { background: var(--wash); color: var(--ink); box-shadow: none; border: 1.5px solid transparent; }
+.chip--choice.is-on { background: var(--paper); border-color: var(--ink); box-shadow: var(--shadow-pinned); }

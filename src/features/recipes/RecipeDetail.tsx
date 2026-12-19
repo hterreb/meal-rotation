@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError, sendToBring } from '../../api/client'
 import { db } from '../../db/db'
-import { deleteRecipe, setRecipeOnWeekday } from '../../db/recipes'
+import { deleteRecipe, setRecipeOnWeekday, updateRecipeStorage } from '../../db/recipes'
 import type { Recipe, RecipeTags, Weekday } from '../../db/types'
 import { WEEKDAYS } from '../../domain/rotation'
 import { effortOf } from '../../domain/suggest'
@@ -10,6 +10,7 @@ import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
 import { LinkButton, useItemNames } from './LinkPicker'
+import { StorageTraits } from './StorageTraits'
 import { TagsEditor } from './TagsEditor'
 import { Confirm, icons, Sheet, tagLabel, WEEKDAY_COLOR } from './ui'
 
@@ -95,6 +96,8 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
         </button>
       </div>
       {editingTags ? <TagsEditor tags={recipe.tags} onChange={setTags} /> : null}
+
+      <StorageTraits recipe={recipe} lines={lines} onChange={(p) => void updateRecipeStorage(recipe.id, p)} />
 
       <div className="r-ing-head">
         <h3 className="r-section">{t('recipes.field.ingredients')}</h3>

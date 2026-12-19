@@ -17,6 +17,23 @@ export async function saveRecipe(recipe: Recipe, lines: IngredientLine[]): Promi
   })
 }
 
+export type RecipeStorage = Pick<Recipe, 'freezable' | 'keepsAtRoomTemp' | 'roomTempDays' | 'containsCookedRice'>
+
+/** The recipe with storage traits applied. A key whose value is undefined is removed (unset = auto / not sure). */
+export function withStorage(recipe: Recipe, partial: Partial<RecipeStorage>): Recipe {
+  const next: Recipe = { ...recipe, ...partial }
+  for (const k of Object.keys(partial) as (keyof RecipeStorage)[]) if (partial[k] === undefined) delete next[k]
+  return next
+}
+
+/** Change the storage traits of one recipe (freezes well, room temperature, cooked rice). */
+export async function updateRecipeStorage(id: string, partial: Partial<RecipeStorage>): Promise<void> {
+  await db.transaction('rw', db.recipes, async () => {
+    const r = await db.recipes.get(id)
+    if (r) await db.recipes.put(withStorage(r, partial))
+  })
+}
+
 /** Slots without the recipe (every weekday). Returns the same array contents when nothing changes. */
 export function slotsWithoutRecipe(slots: readonly RotationSlot[], recipeId: string): RotationSlot[] {
   return WEEKDAYS.reduce((acc, w) => removeRecipe(acc, w, recipeId), [...slots])

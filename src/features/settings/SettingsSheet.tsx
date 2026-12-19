@@ -4,6 +4,7 @@ import type { Weekday } from '../../db/types'
 import { useSheet } from '../../components/sheetStack'
 import { useT, weekdayName } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
+import { FridgeChips } from './FridgeChips'
 import { TimeBudgetChips } from './TimeBudgetChips'
 import { LegalSheet, type LegalPage } from '../legal'
 import { imprintReady } from '../../config/legal'
@@ -97,6 +98,11 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <section className="field">
           <span>{t('settings.budgets')}</span>
           <TimeBudgetChips />
+        </section>
+        <section className="field">
+          <span id="fridge-label">{t('settings.fridge')}</span>
+          <FridgeChips value={s.fridgeDays} labelledBy="fridge-label" />
+          <small>{t('settings.fridge.note')}</small>
         </section>
         {install && (
           <section className="field">

@@ -22,6 +22,12 @@ export const settingsEn = {
   'settings.budget.quick': 'quick',
   'settings.budget.normal': 'normal',
   'settings.budget.slow': 'slow',
+  'settings.fridge': 'Leftovers in the fridge',
+  'settings.fridge.days': '{n} days',
+  'settings.fridge.2': 'UK guidance',
+  'settings.fridge.3': 'Germany and Switzerland',
+  'settings.fridge.4': 'United States',
+  'settings.fridge.note': 'Cooked rice and thawed food stay at 1 day in every setting.',
 } as const
 
 export const settingsDe = {
@@ -48,4 +54,10 @@ export const settingsDe = {
   'settings.budget.quick': 'schnell',
   'settings.budget.normal': 'normal',
   'settings.budget.slow': 'gemütlich',
+  'settings.fridge': 'Reste im Kühlschrank',
+  'settings.fridge.days': '{n} Tage',
+  'settings.fridge.2': 'Empfehlung Großbritannien',
+  'settings.fridge.3': 'Deutschland und Schweiz',
+  'settings.fridge.4': 'USA',
+  'settings.fridge.note': 'Gekochter Reis und aufgetautes Essen bleiben in jeder Einstellung bei 1 Tag.',
 } as const

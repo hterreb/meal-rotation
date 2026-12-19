@@ -125,3 +125,9 @@ textarea.r-input { resize: vertical; }
 .r-linkbtn { display: block; min-height: var(--tap-min); color: var(--pencil); font: var(--type-caption) var(--font-text); text-align: left; }
 .r-picklist { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
 .r-pick { width: 100%; min-height: var(--tap-min); padding: var(--space-2) 0; border: 0; background: none; color: var(--ink); font: var(--type-body) var(--font-text); text-align: left; cursor: pointer; }
+
+.r-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); font: var(--type-body) var(--font-text); }
+.r-switch input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; }
+.r-switch input:focus-visible, .r-days input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.r-days { display: grid; gap: var(--space-1); }
+.r-days input { max-width: 6rem; }
