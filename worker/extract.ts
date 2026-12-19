@@ -162,9 +162,15 @@ interface Frame {
   tag: string
   scope?: Obj
   prop?: string
-  text: string
   value?: string
+  /** Index of the first text token inside this element. */
+  from: number
+  /** Nearest itemscope at or below this frame. */
+  near?: Obj
 }
+
+/** Itemprop text built per page from nested elements. Only crafted nesting comes near it. */
+const MICRODATA_TEXT_BUDGET = 1_000_000
 
 function attr(attrs: string, name: string): string | undefined {
   const m = attrs.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'))
@@ -197,12 +203,23 @@ export function parseMicrodata(html: string): Obj[] {
     }
     return -1
   }
-  const nearestScope = (): Obj | undefined => {
-    for (let i = stack.length - 1; i >= 0; i--) if (stack[i].scope) return stack[i].scope
-    return undefined
-  }
+  // Constant work per token: text is stored once (a frame keeps an index into it), each frame knows its nearest
+  // scope, and a count per tag name skips a closing tag with nothing open to close.
+  const texts: string[] = []
+  const openCount = new Map<string, number>()
+  let budget = MICRODATA_TEXT_BUDGET
+  const nearestScope = (): Obj | undefined => stack[stack.length - 1]?.near
   const bubble = (text: string) => {
-    for (const f of stack) f.text += text
+    texts.push(text)
+  }
+  /** The element's text from `from` on, up to the MAX_FIELD characters that cleanText reads. */
+  const textSince = (from: number): string => {
+    let s = ''
+    for (let k = from; k < texts.length && s.length < MAX_FIELD && budget > 0; k++) {
+      s += texts[k]
+      budget -= texts[k].length
+    }
+    return s
   }
   let guard = 0
   let i = 0
@@ -232,18 +249,17 @@ export function parseMicrodata(html: string): Obj[] {
     const tag = m[2].toLowerCase()
     if (closing) {
       // Pop to the matching open tag (tolerates unclosed <li>, <p>).
-      let idx = -1
-      for (let i = stack.length - 1; i >= 0; i--) if (stack[i].tag === tag) { idx = i; break }
-      if (idx < 0) continue
-      while (stack.length > idx) {
-        const f = stack.pop()!
+      if (!openCount.get(tag)) continue
+      let f: Frame
+      do {
+        f = stack.pop()!
+        openCount.set(f.tag, openCount.get(f.tag)! - 1)
         if (f.prop) {
           const parent = nearestScope()
-          const val: Json = f.scope ?? (f.value !== undefined ? f.value : cleanText(f.text))
-          if (parent) addProp(parent, f.prop, val)
+          if (parent) addProp(parent, f.prop, f.scope ?? f.value ?? cleanText(textSince(f.from)))
         }
         if (f.scope && !f.prop && !nearestScope()) roots.push(f.scope)
-      }
+      } while (f.tag !== tag)
       continue
     }
     const isScope = hasAttr(attrs, 'itemscope')
@@ -267,7 +283,8 @@ export function parseMicrodata(html: string): Obj[] {
       if (scope && !prop && !parent) roots.push(scope)
       continue
     }
-    stack.push({ tag, scope, prop, text: '', value })
+    stack.push({ tag, scope, prop, value, from: texts.length, near: scope ?? nearestScope() })
+    openCount.set(tag, (openCount.get(tag) ?? 0) + 1)
   }
   while (stack.length) {
     const f = stack.pop()!

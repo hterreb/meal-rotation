@@ -77,6 +77,14 @@ describe('microdata extraction', () => {
     expect(r.totalTime).toBe(30)
     expect(r.image).toBe('/p.jpg')
   })
+  it('reads inline markup, unclosed <li>/<p> and skips stray closing tags', () => {
+    const r = extractStructuredRecipe(`<div itemscope itemtype="https://schema.org/Recipe"><h1 itemprop="name">Egg <i>fried</i> rice</h1></span>
+      <ul><li itemprop="recipeIngredient">2 <b>eggs</b></li><li itemprop="recipeIngredient">rice</ul>
+      <p itemprop="recipeInstructions">Fry &amp; serve.</div>`)!
+    expect(r.title).toBe('Egg fried rice')
+    expect(r.ingredients).toEqual(['2 eggs', 'rice'])
+    expect(r.steps).toEqual(['Fry & serve.'])
+  })
 })
 
 describe('visibleText', () => {
