@@ -8,6 +8,11 @@ import { fail } from './http'
 import { coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags } from './coerce'
 
 export const MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct'
+/**
+ * Every AI call goes through the account's `default` AI Gateway (created on the first call). Its rate limit, set in
+ * the dashboard, is the one cap that holds across all IPs. No logs: prompts hold users' recipes and photos.
+ */
+const AI_GATEWAY = { gateway: { id: 'default', collectLog: false } }
 const CATALOG_IDS: ReadonlySet<string> = new Set(CATALOG.map((c) => c.id))
 
 type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
@@ -46,7 +51,7 @@ async function runJson(env: Env, content: Part[] | string, system: string, schem
       response_format: { type: 'json_schema', json_schema: schema },
       max_tokens: maxTokens,
       temperature: 0.1,
-    } as never)
+    } as never, AI_GATEWAY)
     return parseModelJson(result)
   } catch (e) {
     return mapAiError(e)
