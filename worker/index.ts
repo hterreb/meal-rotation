@@ -67,7 +67,7 @@ export function sniffImage(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/w
   return null
 }
 
-/** Longest accepted side of an uploaded photo, px. Equals MAX_SIDE in src/features/pantry/image.ts and the 1600 that ImportSheets passes to downscale; keep them in step. */
+/** Longest accepted side of an uploaded photo, px. Equals UPLOAD_EDGE in src/features/recipes/images.ts (every upload is downscaled to it); keep them in step. */
 const MAX_IMAGE_EDGE = 1600
 
 /** Width and height from the header bytes of a JPEG, PNG or WEBP (already sniffed). null when they cannot be read. */
