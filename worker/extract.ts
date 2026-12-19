@@ -29,9 +29,82 @@ export function decodeEntities(s: string): string {
   })
 }
 
+/** Longest string cleaned or tag-stripped; real recipe fields are far shorter. */
+const MAX_FIELD = 100_000
+
+/** Tag stripper that cannot backtrack: `[^<>]` stops at the next `<`, so every character is read at most twice. */
+const stripTags = (s: string): string => s.slice(0, MAX_FIELD).replace(/<[^<>]*>/g, ' ')
+
 /** Strips tags and entities, collapses whitespace. */
 export function cleanText(s: string): string {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
+  return decodeEntities(stripTags(s)).replace(/\s+/g, ' ').trim()
+}
+
+/** Replaces each `<!-- ... -->` with `repl`. Linear. An unclosed comment runs to the end (as in browsers) when `dropUnclosed`, else stays. */
+function removeComments(s: string, repl: string, dropUnclosed: boolean): string {
+  const parts: string[] = []
+  let pos = 0
+  for (;;) {
+    const a = s.indexOf('<!--', pos)
+    if (a < 0) break
+    const b = s.indexOf('-->', a + 4)
+    parts.push(s.slice(pos, a))
+    if (b < 0) {
+      if (!dropUnclosed) parts.push(s.slice(a))
+      return parts.join('')
+    }
+    parts.push(repl)
+    pos = b + 3
+  }
+  parts.push(s.slice(pos))
+  return parts.join('')
+}
+
+/**
+ * Replaces each `<name ...> ... </name>` block (name from `names`) with `repl`. Linear: one forward pass, and a name
+ * with no closing tag anywhere is remembered so it is searched for once. An unclosed block runs to the end when
+ * `dropUnclosed`, else its opening tag stays.
+ */
+function removeBlocks(s: string, names: string, repl: string, dropUnclosed: boolean): string {
+  const open = new RegExp(`<(${names})\\b`, 'gi')
+  const noClose = new Set<string>()
+  const parts: string[] = []
+  let pos = 0
+  let m: RegExpExecArray | null
+  while ((m = open.exec(s))) {
+    const name = m[1].toLowerCase()
+    if (noClose.has(name)) continue
+    const close = new RegExp(`</${name}\\s*>`, 'gi')
+    close.lastIndex = open.lastIndex
+    const c = close.exec(s)
+    if (!c) {
+      if (dropUnclosed) {
+        parts.push(s.slice(pos, m.index), repl)
+        return parts.join('')
+      }
+      noClose.add(name)
+      continue
+    }
+    parts.push(s.slice(pos, m.index), repl)
+    pos = c.index + c[0].length
+    open.lastIndex = pos
+  }
+  parts.push(s.slice(pos))
+  return parts.join('')
+}
+
+/** Every `<tag ...>` opening for `name` as [start, end) ranges, each ending at the next `>`. Linear: scanning resumes after that `>`. */
+function openingTags(html: string, name: string): Array<[number, number]> {
+  const re = new RegExp(`<${name}\\b`, 'gi')
+  const out: Array<[number, number]> = []
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html))) {
+    const gt = html.indexOf('>', re.lastIndex)
+    if (gt < 0) break
+    out.push([m.index, gt + 1])
+    re.lastIndex = gt + 1
+  }
+  return out
 }
 
 const asArray = (v: Json): Json[] => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v])
@@ -57,10 +130,16 @@ function collectRecipeNodes(value: Json, out: Obj[], depth = 0): void {
 
 export function parseJsonLdBlocks(html: string): Json[] {
   const blocks: Json[] = []
-  const re = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi
-  let m: RegExpExecArray | null
-  while ((m = re.exec(html))) {
-    let text = m[1].trim().replace(/^<!\[CDATA\[|\]\]>$/g, '')
+  // indexOf-style scan: find `<script`, the next `>`, check `type` in that tag only, then the closing tag.
+  const close = /<\/script\s*>/gi
+  let from = 0
+  for (const [start, end] of openingTags(html, 'script')) {
+    if (start < from || !/type\s*=\s*["']?application\/ld\+json/i.test(html.slice(start, end))) continue
+    close.lastIndex = end
+    const c = close.exec(html)
+    if (!c) break // no closing tag anywhere after this point
+    from = c.index + c[0].length
+    let text = html.slice(end, c.index).trim().replace(/^<!\[CDATA\[|\]\]>$/g, '')
     if (!text) continue
     try {
       blocks.push(JSON.parse(text))
@@ -102,11 +181,22 @@ function addProp(scope: Obj, prop: string, value: Json): void {
 
 /** Builds a JSON-LD-like tree of every itemscope in the document and returns the top-level scopes. */
 export function parseMicrodata(html: string): Obj[] {
-  const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '')
+  const body = removeBlocks(removeComments(html, '', true), 'script|style', '', true)
   const roots: Obj[] = []
   const stack: Frame[] = []
-  const re = /<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g
-  let m: RegExpExecArray | null
+  // Hand-written tokenizer: a regex for the tag attributes backtracks quadratically on a tag that never closes.
+  const head = /<(\/?)([a-zA-Z][\w:-]*)/y
+  const tagEnd = (from: number): number => {
+    for (let k = from; k < body.length; k++) {
+      const c = body[k]
+      if (c === '>') return k
+      if (c === '"' || c === "'") {
+        k = body.indexOf(c, k + 1)
+        if (k < 0) return -1
+      }
+    }
+    return -1
+  }
   const nearestScope = (): Obj | undefined => {
     for (let i = stack.length - 1; i >= 0; i--) if (stack[i].scope) return stack[i].scope
     return undefined
@@ -115,14 +205,31 @@ export function parseMicrodata(html: string): Obj[] {
     for (const f of stack) f.text += text
   }
   let guard = 0
-  while ((m = re.exec(body)) && guard++ < 400000) {
-    if (m[4] !== undefined) {
-      bubble(m[4])
+  let i = 0
+  while (i < body.length && guard++ < 400000) {
+    if (body[i] !== '<') {
+      let j = body.indexOf('<', i)
+      if (j < 0) j = body.length
+      bubble(body.slice(i, j))
+      i = j
       continue
     }
+    head.lastIndex = i
+    const m = head.exec(body)
+    if (!m) {
+      i++ // stray '<'
+      continue
+    }
+    const end = tagEnd(head.lastIndex)
+    if (end < 0) {
+      // Unterminated tag: no later tag can end either, so the rest is text.
+      bubble(body.slice(i + 1))
+      break
+    }
+    const attrs = body.slice(head.lastIndex, end)
+    i = end + 1
     const closing = m[1] === '/'
     const tag = m[2].toLowerCase()
-    const attrs = m[3] ?? ''
     if (closing) {
       // Pop to the matching open tag (tolerates unclosed <li>, <p>).
       let idx = -1
@@ -181,8 +288,8 @@ function textOf(v: Json): string {
 function stepsOf(v: Json, depth = 0): string[] {
   if (depth > 4) return []
   if (typeof v === 'string') {
-    const t = v.includes('<') ? v.replace(/<\/(p|li|div|br)\s*>|<br\s*\/?>/gi, '\n') : v
-    return decodeEntities(t.replace(/<[^>]*>/g, ' '))
+    const t = v.includes('<') ? v.slice(0, MAX_FIELD).replace(/<\/(p|li|div|br)\s*>|<br\s*\/?>/gi, '\n') : v
+    return decodeEntities(stripTags(t))
       .split(/\r?\n+/)
       .map((s) => s.replace(/\s+/g, ' ').trim())
       .filter(Boolean)
@@ -275,11 +382,9 @@ export function extractStructuredRecipe(html: string): RawRecipe | null {
 
 /** Visible page text for the AI fallback, capped. */
 export function visibleText(html: string, maxChars = 12000): string {
-  const t = html
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|iframe)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+  const t = removeBlocks(removeComments(html, ' ', false), 'script|style|noscript|svg|nav|header|footer|aside|form|iframe', ' ', false)
     .replace(/<\/(p|div|li|h[1-6]|tr|section|article)\s*>|<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[^<>]*>/g, ' ')
   return decodeEntities(t)
     .split('\n')
     .map((l) => l.replace(/\s+/g, ' ').trim())
@@ -290,15 +395,16 @@ export function visibleText(html: string, maxChars = 12000): string {
 
 /** Page-level pictures (og:image in either attribute order, then twitter:image), best first. */
 export function ogImages(html: string): string[] {
-  const out: string[] = []
-  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+  const out = new Set<string>()
+  for (const [start, end] of openingTags(html, 'meta')) {
+    const tag = html.slice(start, end)
     const attrs = tag.replace(/^<meta/i, '').replace(/\/?>$/, '')
     const key = (attr(attrs, 'property') ?? attr(attrs, 'name'))?.toLowerCase()
     if (key !== 'og:image' && key !== 'og:image:secure_url' && key !== 'twitter:image' && key !== 'twitter:image:src') continue
     const c = attr(attrs, 'content')?.trim()
-    if (c && !out.includes(c)) out.push(c)
+    if (c) out.add(c)
   }
-  return out
+  return [...out]
 }
 
 /** First page-level picture, if any. */
@@ -307,6 +413,8 @@ export function ogImage(html: string): string | undefined {
 }
 
 export function pageTitle(html: string): string | undefined {
-  const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
-  return m ? cleanText(m[1]) || undefined : undefined
+  const [open] = openingTags(html, 'title')
+  if (!open) return undefined
+  const close = /<\/title>/i.exec(html.slice(open[1]))
+  return close ? cleanText(html.slice(open[1], open[1] + close.index)) || undefined : undefined
 }
