@@ -8,7 +8,7 @@
 - `meal-rotation-product-spec.md`: what the app does. Section numbers (§1–§13) are stable references.
 - `meal-rotation-leftovers-feature.md`: leftovers and meal prep. It extends the product spec. Section numbers (§1–§15) are stable references.
 - `meal-rotation-weeks-and-history-feature.md`: weeks ahead (forecast and fixed days, no horizon) and history (outcomes, week review, recipe history). It extends the product spec. Section numbers (§1–§15) are stable references.
-- `meal-rotation-pantry-symbols-spec.md`: one line-art symbol per pantry item (521 IDs in 21 groups, 18 container forms, marks, drawing rules, pilot-first order of work). It extends the product spec. Section numbers (§1–§10) are stable references. Preview: `meal-rotation-pantry-symbols-preview.png`. Symbols: `src/assets/symbols/<id>.svg`, manifest `symbols.json` (from `node scripts/symbols-manifest.mjs`), checks `src/domain/symbolFiles.test.ts`, contact sheets `node scripts/symbols-sheet.mjs`.
+- `meal-rotation-pantry-symbols-spec.md`: one line-art symbol per pantry item (514 IDs in 21 groups, 18 container forms, marks, drawing rules, pilot-first order of work). It extends the product spec. Section numbers (§1–§10) are stable references. Preview: `meal-rotation-pantry-symbols-preview.png`. Symbols: `src/assets/symbols/<id>.svg`, manifest `symbols.json` (from `node scripts/symbols-manifest.mjs`), checks `src/domain/symbolFiles.test.ts`, contact sheets `node scripts/symbols-sheet.mjs`.
 - `meal-rotation-design-document.html`: how it looks. CSS tokens are in its `:root` (light) and `prefers-color-scheme: dark` blocks. Read it with a script, not whole (about 147 KB).
 - If the spec and the design doc disagree, flag the conflict. Do not pick one silently.
 

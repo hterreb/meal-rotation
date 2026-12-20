@@ -2,7 +2,7 @@
 
 Draft v0.2 · 19 December 2026 · extends the product spec (v0.8) and the UI/UX design document
 
-This spec lists 521 symbols for pantry and shopping-list items, each with its English and German names and a drawing brief, plus the rules a drawing agent needs to turn them into one consistent line-art set.
+This spec lists 514 symbols for pantry and shopping-list items, each with its English and German names and a drawing brief, plus the rules a drawing agent needs to turn them into one consistent line-art set.
 
 v0.2 records the pilot review of 19 December 2026: the letter fallback (§2), the pot form (§4), the butter brief (§7.5), the order of work (§9) and the answers to the open questions (§10). The preview image predates v0.2 and still shows the pot with its tab.
 
@@ -160,7 +160,7 @@ These six symbols were drawn with the rules above and rendered to check them at 
 
 ## 7. Catalogue
 
-521 symbols in 21 groups: 499 for food and drink, among them the regional group 7.21 for Austria and Switzerland, and 22 for the household (7.20). English names follow British usage. A brief that starts with a form name in code type uses that form from section 4; every other brief is a free drawing.
+514 symbols in 21 groups: 492 for food and drink, among them the regional group 7.21 for Austria and Switzerland, and 22 for the household (7.20). English names follow British usage. A brief that starts with a form name in code type uses that form from section 4; every other brief is a free drawing.
 
 ### 7.1 Vegetables · Gemüse (57)
 
@@ -172,11 +172,11 @@ Drawn loose and whole unless stated.
 | `veg-sweet-potato` | sweet potatoes | Süßkartoffeln | Long tuber pointed at both ends, two short skin dashes |
 | `veg-onion` | onions | Zwiebeln | Bulb with a pointed top tuft and root whiskers, two skin curves |
 | `veg-red-onion` | red onions | rote Zwiebeln | Onion cut in half, cut face forward, three concentric rings |
-| `veg-shallot` | shallots | Schalotten | Two slim elongated bulbs leaning together |
+| `veg-shallot` | shallots | Schalotten | Two small round bulbs side by side, each with a ridge line and root tuft |
 | `veg-spring-onion` | spring onions (US scallions) | Frühlingszwiebeln (Lauchzwiebeln, AT Jungzwiebeln) | Two thin stalks with small bulbs and root hairs, tops split into leaves |
 | `veg-leek` | leeks | Lauch (Porree) | One thick straight stalk, root hairs below, three flat leaves fanning on top |
 | `veg-garlic` | garlic | Knoblauch | Whole bulb with a pinched stem, two curves marking the cloves |
-| `veg-ginger` | ginger | Ingwer | Knobbly root with three rounded branches, two ring dashes |
+| `veg-ginger` | ginger | Ingwer | Knobbly root with three rounded lobes and two short ring dashes |
 | `veg-carrot` | carrots | Karotten (Möhren, CH Rüebli) | Tapered root pointing down-left, feathery leaves on top, two skin dashes |
 | `veg-parsnip` | parsnips | Pastinaken | Root with wide flat shoulders and a long thin tail, short leaf stubs |
 | `veg-celery` | celery | Staudensellerie | Three ribbed stalks joined at the base, small leaves on top |
@@ -188,17 +188,17 @@ Drawn loose and whole unless stated.
 | `veg-cherry-tomato` | cherry tomatoes | Cherrytomaten (Kirschtomaten) | Vine stem with four small tomatoes hanging from it |
 | `veg-cucumber` | cucumber | Salatgurke (Gurke) | Long, slightly curved cylinder lying diagonally, three small dots |
 | `veg-pepper` | peppers (US bell peppers) | Paprika | Blocky three-lobed body with a curved stem |
-| `veg-chilli` | chillies | Chilischoten (Peperoni) | Slim curved pod tapering to a point, small cap and hooked stem |
+| `veg-chilli` | chillies | Chilischoten (Peperoni) | Thick curved pod with a separate calyx cap and a curled stem |
 | `veg-courgette` | courgette (US zucchini) | Zucchini (CH Zucchetti) | Straight cylinder, thicker at one end, angular stem stub, two long stripes |
 | `veg-aubergine` | aubergine (US eggplant) | Aubergine (AT Melanzani) | Teardrop body, wide at the bottom, leafy pointed cap and stem |
 | `veg-broccoli` | broccoli | Brokkoli | Thick stalk branching into a cloud-shaped crown |
 | `veg-cauliflower` | cauliflower | Blumenkohl (AT Karfiol) | Bumpy round head sitting in three cupped leaves |
 | `veg-white-cabbage` | white cabbage | Weißkohl (Weißkraut, CH Kabis) | Round head with two overlapping leaf lines wrapping from the base |
-| `veg-red-cabbage` | red cabbage | Rotkohl (Blaukraut, CH Rotkabis) | Cabbage cut in half, showing the swirl of layers and the core |
-| `veg-savoy-cabbage` | savoy cabbage | Wirsing (AT Kohl) | Round head with a crinkled outline and a net of leaf veins |
+| `veg-red-cabbage` | red cabbage | Rotkohl (Blaukraut, CH Rotkabis) | Round cabbage head with three offset leaf curves and a short core stub at the bottom |
+| `veg-savoy-cabbage` | savoy cabbage | Wirsing (AT Kohl) | Round head with a crinkled 10-lobe outline and one Y-shaped vein |
 | `veg-pointed-cabbage` | pointed cabbage (sweetheart cabbage) | Spitzkohl | Cone-shaped head, point up, two wrapping leaf lines |
 | `veg-chinese-cabbage` | Chinese leaf (US napa cabbage) | Chinakohl | Tall barrel-shaped head with long vertical ribs and a wavy top |
-| `veg-pak-choi` | pak choi (US bok choy) | Pak Choi | Bulbous base of three stems opening into rounded leaves |
+| `veg-pak-choi` | pak choi (US bok choy) | Pak Choi | Three upright spoon-shaped leaves fanning from one base, with a midrib |
 | `veg-kale` | kale | Grünkohl (CH Federkohl) | Single leaf with a thick midrib and a tightly frilled edge |
 | `veg-brussels-sprouts` | Brussels sprouts | Rosenkohl (AT Kohlsprossen) | Three tiny cabbage heads in a triangle, one leaf line each |
 | `veg-kohlrabi` | kohlrabi | Kohlrabi | Globe with four thin leaf stalks rising from its upper sides |
@@ -213,7 +213,7 @@ Drawn loose and whole unless stated.
 | `veg-green-beans` | green beans | grüne Bohnen (AT Fisolen) | Three long slim pods lying parallel, pointed tips |
 | `veg-peas` | peas | Erbsen | Open pod showing four round peas |
 | `veg-sugar-snap` | sugar snap peas (mangetout) | Zuckerschoten (CH Kefen) | Two flat closed pods with small bumps and a curled tip |
-| `veg-sweetcorn` | sweetcorn (corn on the cob) | Maiskolben (Mais) | Cob with a kernel grid, husk leaves peeled down on both sides |
+| `veg-sweetcorn` | sweetcorn (corn on the cob) | Maiskolben (Mais) | Pointed cob with a coarse 2x2 kernel grid, two husk leaves at the base |
 | `veg-asparagus` | asparagus | Spargel | Three spears tied with a band, scaled tips |
 | `veg-fennel` | fennel | Fenchel | Wide layered bulb with three cut stalks and feathery fronds |
 | `veg-pumpkin` | pumpkin (squash) | Kürbis (Hokkaido) | Flattened globe with vertical ribs and a thick stem |
@@ -245,7 +245,7 @@ Drawn whole, or halved where the inside tells it apart.
 | `fruit-raspberry` | raspberries | Himbeeren | Cone of small round drupelets with a hollow top rim |
 | `fruit-blueberry` | blueberries | Heidelbeeren (Blaubeeren) | Three round berries, each with a small star-shaped crown |
 | `fruit-blackberry` | blackberries | Brombeeren | Oval cluster of drupelets with a leafy cap and stem |
-| `fruit-redcurrant` | redcurrants | Johannisbeeren (AT Ribisel) | Hanging stem with six small berries, a dot at the bottom of each |
+| `fruit-redcurrant` | redcurrants | Johannisbeeren (AT Ribisel) | Short strig stem with five large berries |
 | `fruit-cherry` | cherries | Kirschen | Two cherries on long joined stems with one leaf |
 | `fruit-plum` | plums | Pflaumen (Zwetschgen) | Oval with a cleft line from top to bottom and a short stem |
 | `fruit-peach` | peaches | Pfirsiche | Round with a curved cleft from the top and one leaf |
@@ -272,7 +272,7 @@ Each herb needs its own leaf shape; a generic sprig is not enough.
 | `herb-basil` | basil | Basilikum | Sprig with two pairs of broad, cupped oval leaves |
 | `herb-parsley` | parsley | Petersilie (CH Peterli) | Sprig with flat three-lobed leaves on forked stems |
 | `herb-coriander` | coriander (US cilantro) | Koriander | Sprig with rounded, scalloped fan leaves on thin stems |
-| `herb-chives` | chives | Schnittlauch | Bundle of straight thin stalks tied with a band, cut ends |
+| `herb-chives` | chives | Schnittlauch | Fan of five curved stems tied with a wide band, short root ends |
 | `herb-dill` | dill | Dill | Feathery frond: one stem with fine branching hairs |
 | `herb-mint` | mint | Minze | Sprig with paired serrated leaves and visible veins |
 | `herb-rosemary` | rosemary | Rosmarin | Straight woody stem with short needle leaves on both sides |
@@ -301,13 +301,13 @@ Each herb needs its own leaf shape; a generic sprig is not enough.
 | `bread-crispbread` | crispbread | Knäckebrot | Two overlapping rectangles with rows of dimples |
 | `bread-bagel` | bagels | Bagels | Ring with a centre hole and seed dots |
 | `bread-crumpets` | crumpets | Crumpets | Thick disc seen at an angle, top covered in holes |
-| `bread-rusks` | rusks | Zwieback | Two rounded slices standing one behind the other, plain faces |
+| `bread-rusks` | rusks | Zwieback | Two upright toast-shaped rusk slices with a rounded wider top, the back one leaning, three pore dots on the front one |
 | `bread-part-baked` | part-baked rolls | Aufbackbrötchen | `bag-pillow`, glyph: bread roll |
 | `bread-cake` | cake | Kuchen | Wedge of layer cake with one line of filling |
 | `bread-muffin` | muffins | Muffins | Fluted paper case with a domed top spilling over the rim, three crumb dots |
 | `bread-doughnut` | doughnuts | Donuts (Berliner, Krapfen) | Ring doughnut seen at a slant with an icing line and three sprinkle dashes |
 | `bread-danish` | Danish pastries | Plundergebäck (Plunder, Teilchen) | Square pastry with the corners folded to the centre and one round fruit circle in the middle |
-| `bread-pizza-base` | pizza bases | Pizzaböden | Flat round disc with a raised rim, seen at a slant, no toppings; unlike `chill-pizza-dough`, no ball and no board |
+| `bread-pizza-base` | pizza bases | Pizzaböden | Top-down round base with a bumpy crust edge, an inner ring and three short docking dashes |
 
 ### 7.5 Dairy and eggs · Milchprodukte und Eier (21)
 
@@ -326,7 +326,7 @@ Each herb needs its own leaf shape; a generic sprig is not enough.
 | `dairy-greek-yoghurt` | Greek yoghurt | griechischer Joghurt | `tub`, glyph: one square spiral |
 | `dairy-fruit-yoghurt` | fruit yoghurt | Fruchtjoghurt | `pot`, glyph: strawberry |
 | `dairy-quark` | quark | Quark (AT Topfen) | `tub`, lid peeled back, a smooth mound inside |
-| `dairy-skyr` | skyr | Skyr | `pot`, glyph: two wave lines |
+| `dairy-skyr` | skyr | Skyr | Tall cup with a heaped top and a spoon leaning out; not the `pot` form, unlike the yoghurt and cream pots |
 | `dairy-buttermilk` | buttermilk | Buttermilch | `carton-brick`, glyph: small butter block |
 | `dairy-kefir` | kefir | Kefir | `bottle-pet`, glyph: three bubbles |
 | `dairy-eggs` | eggs | Eier | Open egg box with three eggs visible |
@@ -342,13 +342,13 @@ Each herb needs its own leaf shape; a generic sprig is not enough.
 | `cheese-cheddar` | Cheddar (hard cheese) | Cheddar (Hartkäse) | Rectangular block with one slice cut and leaning |
 | `cheese-gouda` | Gouda | Gouda | Round wheel with rounded edges and one wedge cut out |
 | `cheese-emmental` | Emmental | Emmentaler | Wedge with four round holes |
-| `cheese-mountain` | Gruyère (mountain cheese) | Bergkäse (Gruyère, Greyerzer) | Tall wedge with a rind line and two small cracks, no holes |
-| `cheese-parmesan` | Parmesan | Parmesan | Irregular chunk with a rough broken edge and a dotted rind side |
-| `cheese-grated` | grated cheese | geriebener Käse (Reibekäse) | `bag-pillow`, glyph: five short curved shreds |
-| `cheese-sliced` | sliced cheese | Scheibenkäse | Three square slices fanned out, one hole in the top slice |
+| `cheese-mountain` | Gruyère (mountain cheese) | Bergkäse (Gruyère, Greyerzer) | Wedge of a cheese wheel: curved rind edge on top, flat cut face with two small cracks |
+| `cheese-parmesan` | Parmesan | Parmesan | Chunk with a flat dotted rind strip along the base and two granule dots |
+| `cheese-grated` | grated cheese | geriebener Käse (Reibekäse) | Heap of seven curly shreds on a short base line, no bag |
+| `cheese-sliced` | sliced cheese | Scheibenkäse | Three thin square cheese slices fanned like cards, the front one with two round holes |
 | `cheese-mozzarella` | mozzarella | Mozzarella | Smooth ball inside a knotted bag of liquid |
 | `cheese-feta` | feta | Feta (Hirtenkäse) | Cube block with a crumbled corner and two crumbs |
-| `cheese-halloumi` | halloumi | Halloumi (Grillkäse) | Thick slab with three diagonal grill lines |
+| `cheese-halloumi` | halloumi | Halloumi (Grillkäse) | Thick slab in 3/4 view with three diagonal grill marks on the top face |
 | `cheese-cream-cheese` | cream cheese (soft cheese) | Frischkäse | `tub`, glyph: butter knife |
 | `cheese-cottage` | cottage cheese | Hüttenkäse (körniger Frischkäse) | `tub`, lid off, a heaped surface of small bubbles |
 | `cheese-mascarpone` | mascarpone | Mascarpone | `tub`, glyph: piped swirl |
@@ -356,7 +356,7 @@ Each herb needs its own leaf shape; a generic sprig is not enough.
 | `cheese-goat` | goat’s cheese | Ziegenkäse | Log with one round slice cut off |
 | `cheese-camembert` | Camembert (Brie) | Camembert (Brie) | Round flat cheese in an open box, one wedge cut |
 | `cheese-blue` | blue cheese | Blauschimmelkäse | Wedge with irregular veins and dots |
-| `cheese-block` | cheese (any) | Käse (Käsestück) | Plain wedge, no holes, lying on a small board with a cheese knife beside it; the board and knife tell it from the other wedges |
+| `cheese-block` | cheese (any) | Käse (Käsestück) | Long cheese brick in 3/4 view with one cut line across the front; no board or knife |
 
 ### 7.7 Meat and poultry · Fleisch und Geflügel (33)
 
@@ -367,43 +367,43 @@ Show the cut, not the packaging, except for mince.
 | `meat-chicken-breast` | chicken breast | Hähnchenbrust (AT Hühnerbrust, CH Pouletbrust) | Smooth teardrop fillet, thick at one end, one muscle line |
 | `meat-chicken-thighs` | chicken thighs (drumsticks) | Hähnchenschenkel | Drumstick with a knobbed bone end |
 | `meat-whole-chicken` | whole chicken | ganzes Hähnchen | Trussed bird from the side: round body, leg and wing tucked in |
-| `meat-turkey` | turkey breast | Putenbrust (Truthahn) | Two flat escalope slices overlapping |
+| `meat-turkey` | turkey breast | Putenbrust (Truthahn) | Pear-shaped breast slice with fibre dashes and a second slice arc behind it |
 | `meat-beef-mince` | minced beef (US ground beef) | Rinderhackfleisch (AT Faschiertes) | Shallow tray with a mound of wavy strands |
 | `meat-mixed-mince` | mixed mince (pork and beef) | gemischtes Hackfleisch | Shallow tray, mound half wavy strands and half dots |
 | `meat-steak` | beef steak | Rindersteak | Steak with a fat rim along one side and marbling dashes |
-| `meat-stewing-beef` | stewing beef | Rindergulasch | Four rough cubes in a pile |
+| `meat-stewing-beef` | stewing beef | Rindergulasch | Three angular meat chunks with short fibre dashes |
 | `meat-roast` | roasting joint | Braten (Rinderbraten, Schweinebraten) | Cylinder joint tied with three strings |
-| `meat-pork-chop` | pork chops | Schweinekoteletts | Chop with a curved rib bone along one side |
-| `meat-schnitzel` | escalope (schnitzel) | Schnitzel | Wide thin cutlet with a wavy edge and crumb dots |
-| `meat-pork-fillet` | pork fillet (tenderloin) | Schweinefilet | Long tapered cylinder with two medallions cut off |
-| `meat-lamb` | lamb chops | Lammkoteletts (Lamm) | Small round chop on a long cleaned bone |
+| `meat-pork-chop` | pork chops | Schweinekoteletts | Broad flat chop, wide at the top with a narrower lobe below, a fat line along the top edge and one short bone dash |
+| `meat-schnitzel` | escalope (schnitzel) | Schnitzel | Wide flat wavy-edged cutlet with four crumb dots and a lemon wedge |
+| `meat-pork-fillet` | pork fillet (tenderloin) | Schweinefilet | Tapered tenderloin log with an elliptical cut face, and one thick medallion beside it |
+| `meat-lamb` | lamb chops | Lammkoteletts (Lamm) | Cutlet: rounded meat with a fat line on the far side and a long cleaned bone growing out of its narrow end |
 | `meat-sausages` | sausages | Bratwürste | Two fat links joined by a twist |
 | `meat-frankfurters` | frankfurters (hot dogs) | Wiener Würstchen (AT Frankfurter, CH Wienerli) | Pair of long thin sausages, slightly curved, joined at one end |
 | `meat-bacon` | bacon | Bacon (Frühstücksspeck) | Two wavy rashers with a stripe of fat along each |
 | `meat-lardons` | bacon lardons | Speckwürfel (Schinkenwürfel) | Small pile of short rectangular strips |
 | `meat-ham` | cooked ham (sliced) | Kochschinken | Three round slices fanned, each with a thin fat rim |
 | `meat-cured-ham` | cured ham (prosciutto) | Rohschinken (Parmaschinken) | Whole ham leg on the bone, narrow at the hock end |
-| `meat-salami` | salami | Salami | Sausage stick with a string tie, two slices cut showing fat dots |
-| `meat-chorizo` | chorizo | Chorizo | Horseshoe-shaped sausage tied with string at both ends |
+| `meat-salami` | salami | Salami | Slim sausage stick with a string tie and loop, a cut slice with fat dots beside it |
+| `meat-chorizo` | chorizo | Chorizo | Horseshoe-shaped sausage tied with string at both ends, one fat dot |
 | `meat-cold-cuts` | sliced sausage (cold cuts) | Aufschnitt (Lyoner, Fleischwurst) | Three round slices fanned, speckled, no rim |
-| `meat-liver-sausage` | liver sausage (pâté) | Leberwurst (Pastete) | Short fat sausage with clipped ends, a knife at the cut end |
+| `meat-liver-sausage` | liver sausage (pâté) | Leberwurst (Pastete) | Short fat sausage with a clip at one end and a cut face at the other, a spreading knife beside it |
 | `meat-burger` | burger patties | Burger-Patties | Two round patties stacked, grill lines on the top one |
-| `meat-meatballs` | meatballs | Fleischbällchen (Frikadellen) | Three balls in a triangle with texture dots |
+| `meat-meatballs` | meatballs | Fleischbällchen (Frikadellen) | Three plain balls in a triangle on a wavy sauce line, no texture dots |
 | `meat-pork` | pork (shoulder, loin) | Schweinefleisch (Schweinenacken, Schweinelachs) | Chunky boneless joint with a wavy rind line along the top and one round bone cut on the end face; unlike `meat-roast`, no strings |
 | `meat-lamb-mince` | minced lamb (US ground lamb) | Lammhack (Lammhackfleisch) | Shallow tray, mound of wavy strands with one short rib bone leaning on it; the bone tells it from `meat-beef-mince` |
 | `meat-poultry-mince` | minced chicken (minced turkey) | Hähnchenhack (Putenhack, Geflügelhack) | Shallow tray, mound of wavy strands with one small feather lying on it; the feather tells it from the other minces. Chicken and turkey mince look the same on the shelf, so both names share this row |
 | `meat-pork-belly` | pork belly | Schweinebauch (Bauchfleisch) | Thick rectangular slab with four wavy layers of fat and meat and a scored rind along the top; thick, unlike the thin rashers of `meat-bacon` |
-| `meat-veal` | veal | Kalbfleisch (Kalbsschnitzel, Kalbsgulasch) | Thick round shank slice with a bone ring and a marrow dot in the centre, one muscle curve around it |
+| `meat-veal` | veal | Kalbfleisch (Kalbsschnitzel, Kalbsgulasch) | Cross-cut shank slice, offset bone ring with a marrow dot and one muscle seam |
 | `meat-duck-breast` | duck breast | Entenbrust (Entenbrustfilet, Magret) | Wide oval fillet with a fat cap scored in a diamond grid, two lines each way |
-| `meat-chicken-wings` | chicken wings | Hähnchenflügel (Chicken Wings) | Wing folded in a V with the tip tucked under, three skin dots; no long bone, unlike `meat-chicken-thighs` |
-| `meat-spare-ribs` | spare ribs | Spareribs (Rippchen) | Meaty slab with four short rib bone ends along one edge and a wavy top |
+| `meat-chicken-wings` | chicken wings | Hähnchenflügel (Chicken Wings) | Plump drumette joined at an angle to a flat wingette with two bone lines and a pointed tip; no V shape |
+| `meat-spare-ribs` | spare ribs | Spareribs (Rippchen) | Flat rack with a bumpy top edge, four rounded bone ends on the top long side only, three curved rib lines inside |
 
 ### 7.8 Fish and seafood · Fisch und Meeresfrüchte (10)
 
 | ID | English | German | Draw |
 | --- | --- | --- | --- |
 | `fish-salmon` | salmon fillet | Lachsfilet | Fillet portion with a skin line and chevron flake lines |
-| `fish-smoked-salmon` | smoked salmon | Räucherlachs | Three thin slices fanned on a board, mark: smoked |
+| `fish-smoked-salmon` | smoked salmon | Räucherlachs | A folded slice and a rolled rosette, mark: smoked |
 | `fish-white-fish` | white fish fillet (cod, haddock) | Weißfischfilet (Kabeljau, Seelachs) | Long tapering fillet, plain, with two flake curves |
 | `fish-whole` | whole fish (trout, sea bream) | ganzer Fisch (Forelle, Dorade) | Fish from the side with eye, gill curve, fins and a forked tail |
 | `fish-prawns` | prawns (US shrimp) | Garnelen (CH Crevetten) | Curled prawn with a segmented tail, legs and antennae |
@@ -422,18 +422,18 @@ Show the cut, not the packaging, except for mince.
 | `chill-veggie-burger` | veggie burgers | vegetarische Burger | Round patty with vegetable dots, mark: plant-based |
 | `chill-houmous` | houmous (hummus) | Hummus | `tub`, round, lid off, swirled surface with one chickpea |
 | `chill-fresh-pasta` | fresh pasta | frische Pasta | Nest of coiled ribbon strands |
-| `chill-filled-pasta` | filled pasta (tortellini, ravioli) | Tortellini (Ravioli, Maultaschen) | One ring-shaped tortellino and one square ravioli with a crimped edge |
+| `chill-filled-pasta` | filled pasta (tortellini, ravioli) | Tortellini (Ravioli, Maultaschen) | One square ravioli and one dome-shaped half-moon with an inner arc |
 | `chill-gnocchi` | gnocchi | Gnocchi | Three small ridged ovals |
 | `chill-spaetzle` | spaetzle | Spätzle (CH Knöpfli) | Pile of short irregular squiggles |
 | `chill-puff-pastry` | puff pastry | Blätterteig | Rolled sheet partly unrolled, layered lines at the edge |
 | `chill-shortcrust` | shortcrust pastry | Mürbeteig | Flat disc with a rolling pin lying across it |
-| `chill-pizza-dough` | pizza dough | Pizzateig | Ball of dough on a board with flour dots |
+| `chill-pizza-dough` | pizza dough | Pizzateig | Round dough bowl with a smooth dome rising above the rim |
 | `chill-ready-meal` | ready meal | Fertiggericht | Shallow two-compartment tray with a film lid half peeled and one steam curl |
 | `chill-sandwich` | sandwich | Sandwich (belegtes Brot) | Sandwich cut diagonally, one half leaning on the other, showing a filling wave and a leaf layer |
 | `chill-pie` | savoury pie (quiche) | Quiche (Pie, Blätterteigtasche) | Round pie in a fluted tin, crimped rim, a cross-shaped steam slit in the lid |
 | `chill-potato-salad` | potato salad (coleslaw, deli salad) | Kartoffelsalat (Krautsalat, Nudelsalat) | `tub`, lid off, heaped with small cubes and one chive sprig on top |
 
-### 7.10 Pasta, rice and pulses · Nudeln, Reis und Hülsenfrüchte (34)
+### 7.10 Pasta, rice and pulses · Nudeln, Reis und Hülsenfrüchte (28)
 
 Pasta is drawn by its shape; rice, grains and pulses are told apart by the glyph on the bag.
 
@@ -447,31 +447,25 @@ Pasta is drawn by its shape; rice, grains and pulses are told apart by the glyph
 | `grain-egg-noodles` | egg noodles | Mie-Nudeln | Square block of wavy dried noodles |
 | `grain-rice-noodles` | rice noodles | Reisnudeln | Skein of thin straight noodles folded into a loop and tied |
 | `grain-instant-noodles` | instant noodles | Instantnudeln | Cup with the lid half peeled, wavy noodles showing |
-| `grain-rice` | rice (long-grain, basmati) | Reis (Langkorn, Basmati) | `bag-pillow`, glyph: three long grains |
-| `grain-risotto-rice` | risotto rice | Risottoreis | `bag-pillow`, glyph: three short plump grains and a spoon |
-| `grain-brown-rice` | brown rice | Vollkornreis (Naturreis) | `bag-pillow`, glyph: three long grains, mark: wholegrain |
-| `grain-pudding-rice` | pudding rice | Milchreis | `bag-pillow`, glyph: plump grains and a drop |
+| `grain-rice` | rice (long-grain, basmati, brown, wild, risotto, pudding) | Reis (Langkorn, Basmati, Vollkorn-, Wild-, Risotto-, Milchreis) | `bag-pillow`, glyph: three long grains |
 | `grain-couscous` | couscous | Couscous | `box`, glyph: mound of fine dots |
-| `grain-bulgur` | bulgur | Bulgur | `bag-pillow`, glyph: mound of small angular bits |
-| `grain-quinoa` | quinoa | Quinoa | `bag-pillow`, glyph: five tiny rings in a cluster |
-| `grain-polenta` | polenta (cornmeal) | Polenta (Maisgrieß) | `bag-pillow`, glyph: corn cob |
+| `grain-bulgur` | bulgur | Bulgur | Bowl heaped with small angular cracked-wheat chunks |
+| `grain-quinoa` | quinoa | Quinoa | Sprout with a cluster of tiny rings as the seed head and two leaves |
+| `grain-polenta` | polenta (cornmeal) | Polenta (Maisgrieß) | Cooking pot with a wooden spoon and a heaped top |
 | `grain-semolina` | semolina | Grieß | `bag-paper`, glyph: wheat ear over a row of dots |
 | `grain-barley` | pearl barley | Graupen (Rollgerste) | `bag-pillow`, glyph: barley ear with long awns |
-| `grain-red-lentils` | red lentils | rote Linsen | `bag-pillow`, glyph: small half-discs |
-| `grain-lentils` | lentils (green, brown) | Linsen (Tellerlinsen) | `bag-pillow`, glyph: two flat ovals and one seen edge-on |
-| `grain-dried-beans` | dried beans | getrocknete Bohnen | `bag-pillow`, glyph: two kidney shapes |
+| `grain-lentils` | lentils (green, brown, red) | Linsen (Teller-, rote Linsen) | `bag-pillow`, glyph: two flat ovals and one seen edge-on |
+| `grain-dried-beans` | dried beans (kidney, white, black) | getrocknete Bohnen (auch schwarze Bohnen) | `bag-pillow`, glyph: two kidney shapes |
 | `grain-dried-chickpeas` | dried chickpeas | Kichererbsen (getrocknet) | `bag-pillow`, glyph: two round peas with a small beak |
 | `grain-instant-mash` | instant mash | Kartoffelpüree (Pulver) | `box`, glyph: potato with a swirl |
-| `grain-dumpling-mix` | potato dumpling mix | Kloßteig (Knödel) | `box`, glyph: two round dumplings |
+| `grain-dumpling-mix` | potato dumpling mix | Kloßteig (Knödel) | Bowl with two round potato dumplings and steam |
 | `grain-pasta` | pasta (dried) | Nudeln (Teigwaren) | `box`, glyph: two bow-tie pasta |
 | `grain-wholewheat-pasta` | wholewheat pasta | Vollkornnudeln | `box`, glyph: two bow-tie pasta, mark: wholegrain; the dots tell it from `grain-pasta` |
 | `grain-udon` | udon noodles | Udon-Nudeln | Three thick straight noodles side by side, ends cut flat, loosely tied with a band; fewer and thicker than the strands of `grain-spaghetti` |
 | `grain-soba` | soba noodles | Soba-Nudeln | Flat bundle of thin straight noodles lying on a slatted rectangular mat, a band around one end |
 | `grain-ramen` | ramen noodles | Ramen-Nudeln | Deep bowl with a wavy noodle mound over the rim and two chopsticks laid across; no lid, unlike `grain-instant-noodles` |
-| `grain-wild-rice` | wild rice | Wildreis | `bag-pillow`, glyph: three very long slim grains crossed like straws; crossed, unlike the parallel grains of `grain-rice` |
-| `grain-millet` | millet | Hirse | `bag-pillow`, glyph: arched stalk with a drooping ear of small dots |
+| `grain-millet` | millet | Hirse | Small tied sack of millet: flared neck with a tie line, five grain dots |
 | `grain-rice-paper` | rice paper | Reispapier | Two stacked round sheets, the top one with a fine grid and one curled edge |
-| `grain-black-beans` | black beans | Schwarze Bohnen | `bag-pillow`, glyph: three small plump ovals, each with a short dash; rounder than the kidney shapes of `grain-dried-beans` |
 | `grain-microwave-rice` | microwave rice (pouch) | Express-Reis (Mikrowellenreis) | Flat pouch with crimped top and bottom edges, a small round steam vent and one steam curl above |
 
 ### 7.11 Baking · Backzutaten (32)
@@ -488,14 +482,14 @@ Pasta is drawn by its shape; rice, grains and pulses are told apart by the glyph
 | `bake-sugar` | sugar (granulated, caster) | Zucker | `bag-paper`, glyph: two sugar cubes |
 | `bake-brown-sugar` | brown sugar | brauner Zucker (Rohrzucker) | `bag-paper`, glyph: segment of sugar cane |
 | `bake-icing-sugar` | icing sugar (US powdered sugar) | Puderzucker (AT Staubzucker) | `box`, glyph: cloud of dots |
-| `bake-vanilla-sugar` | vanilla sugar | Vanillezucker | `sachet`, glyph: two vanilla pods |
+| `bake-vanilla-sugar` | vanilla sugar | Vanillezucker | `sachet`, glyph: one large vanilla pod and speckles |
 | `bake-baking-powder` | baking powder | Backpulver | `sachet`, glyph: risen muffin |
-| `bake-bicarbonate` | bicarbonate of soda (US baking soda) | Natron | `box`, glyph: three rising bubbles |
+| `bake-bicarbonate` | bicarbonate of soda (US baking soda) | Natron | `box`, glyph: three rising bubbles above a wavy fizz line |
 | `bake-dried-yeast` | dried yeast | Trockenhefe | `sachet`, glyph: dough ball with an upward arrow |
 | `bake-fresh-yeast` | fresh yeast | frische Hefe (AT Germ) | Small wrapped cube with one crumbled corner |
 | `bake-vanilla-extract` | vanilla extract | Vanilleextrakt | `bottle`, small, glyph: two crossed vanilla pods |
 | `bake-cocoa` | cocoa powder | Kakaopulver (Backkakao) | `box`, glyph: cocoa pod |
-| `bake-cooking-chocolate` | cooking chocolate | Zartbitterschokolade (Kuvertüre) | Bar broken diagonally in two, grid of squares |
+| `bake-cooking-chocolate` | cooking chocolate | Zartbitterschokolade (Kuvertüre) | Single chocolate bar with a snapped corner and a grid of squares |
 | `bake-chocolate-chips` | chocolate chips | Schokotropfen | Three teardrop chips with curled tips |
 | `bake-ground-almonds` | ground almonds | gemahlene Mandeln | `bag-pillow`, glyph: almond with dots |
 | `bake-desiccated-coconut` | desiccated coconut | Kokosraspel | `bag-pillow`, glyph: coconut half with shreds |
@@ -511,7 +505,7 @@ Pasta is drawn by its shape; rice, grains and pulses are told apart by the glyph
 | `bake-sweetener` | sweetener | Süßstoff (Süßstofftabletten) | Small round tablet dispenser with a hole in the lid and three round tablets falling |
 | `bake-sugar-cubes` | sugar cubes | Würfelzucker (Zuckerwürfel) | Open box with a row of three cubes inside and a pair of sugar tongs lifting a fourth; the box tells it from `frozen-ice-cubes` |
 
-### 7.12 Tins and jars · Konserven und Gläser (33)
+### 7.12 Tins and jars · Konserven und Gläser (32)
 
 The container says how it is preserved; the glyph says what is inside.
 
@@ -521,13 +515,12 @@ The container says how it is preserved; the glyph says what is inside.
 | `tin-passata` | passata | passierte Tomaten | `carton-brick`, glyph: tomato |
 | `tin-tomato-puree` | tomato purée (US tomato paste) | Tomatenmark | `tube`, glyph: tomato |
 | `tin-baked-beans` | baked beans | Baked Beans | `tin`, glyph: two beans over a wavy line |
-| `tin-kidney-beans` | kidney beans | Kidneybohnen | `tin`, glyph: two kidney shapes |
+| `tin-kidney-beans` | beans (kidney, white, cannellini, butter beans) | Bohnen (Kidney-, weiße Bohnen) | `tin`, glyph: two kidney shapes |
 | `tin-chickpeas` | chickpeas (tinned) | Kichererbsen (Dose) | `tin`, glyph: two round peas with a small beak |
-| `tin-white-beans` | white beans (cannellini, butter beans) | weiße Bohnen | `tin`, glyph: two plain ovals |
 | `tin-sweetcorn` | sweetcorn (tinned) | Mais (Dose) | `tin`, glyph: corn cob |
 | `tin-tuna` | tuna | Thunfisch (Dose) | `tin`, half height, glyph: fish |
 | `tin-sardines` | sardines | Sardinen (Ölsardinen) | `tin-flat`, glyph: one small fish |
-| `tin-anchovies` | anchovies | Sardellen | `jar`, small, glyph: two curled fillets |
+| `tin-anchovies` | anchovies | Sardellen | `jar`, small, glyph: one rolled fillet with a tail |
 | `tin-coconut-milk` | coconut milk | Kokosmilch | `tin`, glyph: coconut half with a drop |
 | `tin-olives` | olives | Oliven | `jar`, glyph: two olives, one with a centre dot |
 | `tin-gherkins` | gherkins (pickles) | Gewürzgurken (Essiggurken, Cornichons) | `jar`, glyph: one bumpy gherkin |
@@ -541,13 +534,13 @@ The container says how it is preserved; the glyph says what is inside.
 | `tin-soup` | tinned soup | Dosensuppe (Eintopf) | `tin`, glyph: steaming bowl |
 | `tin-pesto` | pesto | Pesto | `jar`, small, glyph: basil leaf |
 | `tin-pasta-sauce` | pasta sauce | Tomatensauce (Glas) | `jar`, glyph: tomato with a basil leaf |
-| `tin-curry-paste` | curry paste | Currypaste | `jar`, small, glyph: chilli |
+| `tin-curry-paste` | curry paste | Currypaste | `jar`, small, glyph: one curved chilli with a stem |
 | `tin-condensed-milk` | condensed milk (evaporated milk) | Kondensmilch | `tin`, half height, glyph: drop |
 | `tin-artichoke-hearts` | artichoke hearts | Artischockenherzen | `jar`, glyph: one halved artichoke heart with layered scale lines |
-| `tin-vegetables` | tinned vegetables (peas, carrots) | Gemüsekonserve (Erbsen und Karotten, Dosengemüse) | `tin`, glyph: one carrot disc and two peas |
+| `tin-vegetables` | tinned vegetables (peas, carrots) | Gemüsekonserve (Erbsen und Karotten, Dosengemüse) | `tin`, glyph: a diagonal carrot and two stacked peas |
 | `tin-mackerel` | tinned mackerel | Makrelenfilets (Dose) | `tin-flat`, glyph: fish with three wavy stripes on its back, unlike the plain fish of `tin-sardines` |
 | `tin-sour-cherries` | sour cherries (jar) | Schattenmorellen (Sauerkirschen, Glas) | `jar`, glyph: two cherries on joined stems |
-| `tin-roasted-peppers` | roasted peppers (jar) | gegrillte Paprika (Antipasti, Paprika im Glas) | `jar`, glyph: folded pepper strip with two grill lines |
+| `tin-roasted-peppers` | roasted peppers (jar) | gegrillte Paprika (Antipasti, Paprika im Glas) | `jar`, glyph: one lying pepper with a stem, a lobe line and a grill curve |
 | `tin-salsa` | salsa | Salsa (Dip) | `jar`, glyph: triangular tortilla chip dipping into a dollop |
 | `tin-baby-food` | baby food (pouch, jar) | Babynahrung (Quetschbeutel, Gläschen, Babybrei) | Upright pouch with a screw spout at the top and a small spoon in front |
 
@@ -559,7 +552,7 @@ The container says how it is preserved; the glyph says what is inside.
 | `sauce-sunflower-oil` | sunflower oil (vegetable oil) | Sonnenblumenöl (Pflanzenöl) | `bottle`, glyph: sunflower head |
 | `sauce-rapeseed-oil` | rapeseed oil (US canola oil) | Rapsöl | `bottle`, glyph: four-petal flower |
 | `sauce-sesame-oil` | sesame oil | Sesamöl | `bottle`, small, glyph: three seeds |
-| `sauce-coconut-oil` | coconut oil | Kokosöl | `jar`, glyph: coconut half |
+| `sauce-coconut-oil` | coconut oil | Kokosöl | `jar`, glyph: whole coconut with three eye dots and a highlight arc |
 | `sauce-vinegar` | vinegar (white wine, malt) | Essig (Weißweinessig, Branntweinessig) | `bottle`, glyph: drop with a zigzag beside it |
 | `sauce-balsamic` | balsamic vinegar | Balsamico-Essig | `bottle`, squat with a cork, glyph: small barrel |
 | `sauce-cider-vinegar` | cider vinegar | Apfelessig | `bottle`, glyph: apple |
@@ -570,7 +563,7 @@ The container says how it is preserved; the glyph says what is inside.
 | `sauce-ketchup` | ketchup | Ketchup | `bottle-squeeze`, glyph: tomato |
 | `sauce-mustard` | mustard | Senf | `tube`, glyph: three seeds |
 | `sauce-mayonnaise` | mayonnaise | Mayonnaise | `jar`, glyph: egg |
-| `sauce-tartare` | tartare sauce | Remoulade | `jar`, glyph: egg and a gherkin |
+| `sauce-tartare` | tartare sauce | Remoulade | `jar`, glyph: one diagonal gherkin with three bump dots |
 | `sauce-hot` | hot sauce (sriracha) | scharfe Sauce (Sriracha) | `bottle-squeeze`, glyph: flame |
 | `sauce-bbq` | barbecue sauce | Barbecuesauce | `bottle`, glyph: grill grate |
 | `sauce-sweet-chilli` | sweet chilli sauce | Sweet-Chili-Sauce | `bottle`, glyph: chilli with seed dots |
@@ -596,9 +589,9 @@ Whole spices are drawn as themselves; ground ones go in the spice jar.
 | ID | English | German | Draw |
 | --- | --- | --- | --- |
 | `spice-salt` | salt | Salz | Shaker with a domed perforated top, three grains falling |
-| `spice-pepper` | black pepper | schwarzer Pfeffer | Pepper mill with a turned knob |
+| `spice-pepper` | black pepper | schwarzer Pfeffer | Pepper mill with a crank arm and ball knob on top, grains inside |
 | `spice-paprika` | paprika | Paprikapulver (edelsüß) | `jar-spice`, glyph: pepper pod |
-| `spice-chilli-flakes` | chilli flakes | Chiliflocken | `jar-spice`, glyph: chilli with flake dots |
+| `spice-chilli-flakes` | chilli flakes | Chiliflocken | One curved chilli pepper with a stem and a scatter of seven flake dots beneath it, no jar |
 | `spice-cayenne` | chilli powder (cayenne) | Cayennepfeffer (Chilipulver) | `jar-spice`, glyph: flame |
 | `spice-curry` | curry powder | Currypulver | `jar-spice`, glyph: small mound with one leaf |
 | `spice-cumin` | ground cumin | Kreuzkümmel (Cumin) | `jar-spice`, glyph: two straight ridged seeds |
@@ -608,7 +601,7 @@ Whole spices are drawn as themselves; ground ones go in the spice jar.
 | `spice-ginger` | ground ginger | Ingwer (gemahlen) | `jar-spice`, glyph: branched root |
 | `spice-cinnamon` | cinnamon | Zimt | Two rolled sticks tied with string |
 | `spice-nutmeg` | nutmeg | Muskatnuss | Whole oval nut with net lines beside a small grater |
-| `spice-cloves` | cloves | Nelken (Gewürznelken) | Two cloves: a nail shape with a four-pointed head |
+| `spice-cloves` | cloves | Nelken (Gewürznelken) | Two parallel cloves, each with a ball head, a collar line and a tapering shaft |
 | `spice-cardamom` | cardamom | Kardamom | Two ridged pods, one split open with seeds |
 | `spice-oregano` | oregano | Oregano | `jar-spice`, glyph: sprig with small paired oval leaves |
 | `spice-marjoram` | marjoram | Majoran | `jar-spice`, glyph: sprig ending in a round bud |
@@ -616,7 +609,7 @@ Whole spices are drawn as themselves; ground ones go in the spice jar.
 | `spice-bay` | bay leaves | Lorbeerblätter | Two long pointed leaves with centre veins, crossed |
 | `spice-garlic-granules` | garlic granules | Knoblauchpulver | `jar-spice`, glyph: garlic bulb |
 | `spice-garam-masala` | garam masala | Garam Masala | `jar-spice`, glyph: star anise |
-| `spice-stock-cubes` | stock cubes | Brühwürfel (CH Bouillonwürfel, AT Suppenwürfel) | Wrapped cube with one corner unwrapped, a second cube behind |
+| `spice-stock-cubes` | stock cubes | Brühwürfel (CH Bouillonwürfel, AT Suppenwürfel) | Two isometric cubes, one large and one small, side by side |
 | `spice-stock-powder` | vegetable stock powder (bouillon) | Gemüsebrühe (Pulver) | `tub`, glyph: carrot |
 | `spice-liquid-stock` | liquid stock | Fond (flüssige Brühe) | `jar`, glyph: steaming pot |
 | `spice-gravy` | gravy granules | Bratensauce (Bratensoße, Pulver) | `tub`, tall, glyph: gravy boat |
@@ -647,7 +640,7 @@ Whole spices are drawn as themselves; ground ones go in the spice jar.
 | `brek-peanut-butter` | peanut butter | Erdnussbutter (Erdnussmus) | `jar`, glyph: peanut in its shell |
 | `brek-maple-syrup` | maple syrup | Ahornsirup | `bottle` with a small loop handle at the neck, glyph: maple leaf |
 | `brek-golden-syrup` | golden syrup | Zuckerrübensirup (Rübenkraut) | `tin`, lever lid, one drip running down the side |
-| `brek-yeast-extract` | yeast extract | Hefeextrakt | Small bulbous jar with a wide lid |
+| `brek-yeast-extract` | yeast extract | Hefeextrakt | Squat jar with a label band and a spoon leaning out |
 | `brek-agave-syrup` | agave syrup | Agavendicksaft (Agavensirup) | `bottle`, glyph: three pointed leaves fanned from a base |
 | `brek-lemon-curd` | lemon curd | Lemon Curd (Zitronencreme) | `jar`, small, glyph: lemon slice with a spoon |
 
@@ -664,19 +657,19 @@ Drawn loose, two or three pieces, so the shape of the nut or seed is the symbol.
 | `nut-peanuts` | peanuts | Erdnüsse | Waisted shell with a net texture, one opened showing two nuts |
 | `nut-pistachios` | pistachios | Pistazien | Two half-open shells with the kernel showing |
 | `nut-pine-nuts` | pine nuts | Pinienkerne | Small pine cone with three slim seeds beside it |
-| `nut-mixed` | mixed nuts | Nussmischung | `bag-pillow`, glyph: almond and hazelnut |
+| `nut-mixed` | mixed nuts | Nussmischung | Three nuts, no bag: almond with a centre line, hazelnut with a cap line, round shelled nut with a seam |
 | `nut-sunflower-seeds` | sunflower seeds | Sonnenblumenkerne | Three striped teardrop seeds |
 | `nut-pumpkin-seeds` | pumpkin seeds | Kürbiskerne | Three flat pointed ovals with a rim line |
 | `nut-sesame` | sesame seeds | Sesam | Scatter of seven tiny teardrops |
-| `nut-chia` | chia seeds | Chiasamen | Spoon heaped with tiny dots |
-| `nut-linseed` | linseed (flaxseed) | Leinsamen | Five-petal flower above three flat pointed seeds |
+| `nut-chia` | chia seeds | Chiasamen | Low mound heaped with seed dots, a few more dots along the base |
+| `nut-linseed` | linseed (flaxseed) | Leinsamen | Three plump flat teardrop seeds, each with a short highlight line |
 | `nut-raisins` | raisins (sultanas) | Rosinen (Sultaninen) | Three wrinkled ovals, one with a stem bit |
-| `nut-dried-apricots` | dried apricots | getrocknete Aprikosen | Two flat wrinkled discs with a centre dimple |
+| `nut-dried-apricots` | dried apricots | getrocknete Aprikosen | Whole apricot with a top notch and seam, plus a cut half showing the pit ring |
 | `nut-dates` | dates | Datteln | Two long ovals with wrinkle lines, one on a stem |
-| `nut-dried-cranberries` | dried cranberries | getrocknete Cranberrys | Two wrinkled rounds and one smooth berry on a stem |
-| `nut-prunes` | prunes | Trockenpflaumen | One large wrinkled oval with a stone outline inside |
+| `nut-dried-cranberries` | dried cranberries | getrocknete Cranberrys | Three wrinkled ovals, each with a short crease, plus two loose dots |
+| `nut-prunes` | prunes | Trockenpflaumen | One large tilted prune with four short wrinkle strokes and a short stem |
 | `nut-pecans` | pecans | Pekannüsse (Pecannüsse) | Smooth oblong nut with a pointed tip and one long groove, beside a shelled half with a wavy lobed edge |
-| `nut-poppy-seeds` | poppy seeds | Mohn (Mohnsamen, Backmohn) | Round seed pod with a flat crown on a short stalk and five dots spilling out |
+| `nut-poppy-seeds` | poppy seeds | Mohn (Mohnsamen, Backmohn) | Upright poppy pod with a flat disc crown with star ticks, two meridian lines, a stalk, and three seed dots spilling below, clearly separate |
 | `nut-chestnuts` | chestnuts | Maronen (Esskastanien, CH Marroni) | One spiky open husk with a glossy nut showing and one loose nut with a tip tuft |
 | `nut-dried-figs` | dried figs | getrocknete Feigen | Two flat pear-shaped figs, one with a short stem and a small cross scoring on top |
 
@@ -687,7 +680,7 @@ Drawn loose, two or three pieces, so the shape of the nut or seed is the symbol.
 | `snack-crisps` | crisps (US chips) | Chips (Kartoffelchips) | `bag-pillow`, torn open at the top, two wavy crisps above |
 | `snack-tortilla-chips` | tortilla chips | Tortilla-Chips (Nachos) | Three triangles with dots and a small dip bowl |
 | `snack-popcorn` | popcorn | Popcorn | Striped tub overflowing with popped kernels |
-| `snack-pretzel-sticks` | pretzel sticks | Salzstangen | Bundle of thin sticks with salt dots, tied in the middle |
+| `snack-pretzel-sticks` | pretzel sticks | Salzstangen | Bowl with three straight sticks and two salt dots |
 | `snack-crackers` | crackers | Cracker | Two squares with scalloped edges and docking holes |
 | `snack-rice-cakes` | rice cakes | Reiswaffeln | Stack of three thick discs with a bubbly texture |
 | `snack-biscuits` | biscuits (US cookies) | Kekse (CH Guetzli) | Round biscuit with a bite out and chip dots, a fluted biscuit behind |
@@ -769,9 +762,9 @@ Not pantry items, but they turn up on shopping lists. Draw these last.
 | `home-kitchen-roll` | kitchen roll (US paper towels) | Küchenrolle (CH Haushaltspapier) | Upright roll with one sheet hanging, perforation dashes |
 | `home-toilet-roll` | toilet roll | Toilettenpapier | Roll seen at an angle with the tube visible, one sheet hanging |
 | `home-tissues` | tissues | Taschentücher | Box with a tissue pulled up through the slot |
-| `home-napkins` | napkins | Servietten | Stack of folded triangles |
-| `home-washing-up-liquid` | washing-up liquid (US dish soap) | Spülmittel (CH Abwaschmittel) | `bottle-squeeze`, glyph: plate with bubbles |
-| `home-dishwasher-tablets` | dishwasher tablets | Spülmaschinentabs | Rectangular tablet with a centre ball and a sparkle |
+| `home-napkins` | napkins | Servietten | Napkin holder (open box) with three fanned napkin sheets standing in it |
+| `home-washing-up-liquid` | washing-up liquid (US dish soap) | Spülmittel (CH Abwaschmittel) | `bottle-squeeze`, glyph: droplet with one bubble |
+| `home-dishwasher-tablets` | dishwasher tablets | Spülmaschinentabs | Oblong two-part tablet with a core dot, plus a sparkle star |
 | `home-sponges` | sponges | Schwämme | Rectangular sponge with a scourer layer and holes |
 | `home-bin-bags` | bin bags | Müllbeutel (AT Müllsack, CH Abfallsack) | Tied bag with two drawstring ears |
 | `home-cling-film` | cling film (US plastic wrap) | Frischhaltefolie | `box-flat`, a sheet pulled out with a wavy edge |
@@ -798,9 +791,9 @@ Products that exist only, or almost only, in Austria and Switzerland. No brands 
 | `atch-butterzopf` | braided bread (Butterzopf) | Butterzopf (Zopf, Sonntagszopf) | Oval loaf with a three-strand plait twisting along the top and one glaze dash |
 | `atch-nussgipfel` | nut crescent pastry | Nussgipfel | Smooth crescent with no segments, a nut kernel on top, glaze dots and one curled end; no segments, unlike `bread-croissant` |
 | `atch-birnbrot` | pear bread | Birnbrot (Birnenbrot, Früchtebrot) | Round-ended crusty loaf with a score pattern and one slice cut off showing fruit dots |
-| `atch-landjaeger` | Landjäger | Landjäger | Two flat-pressed rectangular sausages joined by a string loop, each with two crosswise dashes |
-| `atch-cervelat` | cervelat | Cervelat (Klöpfer) | Short thick sausage with both ends cut crosswise into four tips and a thin string loop |
-| `atch-kaesekrainer` | cheese sausage (Käsekrainer) | Käsekrainer | Curved fat sausage with a diagonal cut showing round cheese dots |
+| `atch-landjaeger` | Landjäger | Landjäger | Two flat pressed sausages hanging side by side from one string loop, two dashes each |
+| `atch-cervelat` | cervelat | Cervelat (Klöpfer) | Plump sausage with a string loop at one end and a cross-cut at the other |
+| `atch-kaesekrainer` | cheese sausage (Käsekrainer) | Käsekrainer | Curved fat sausage with a flat diagonal cut end showing cheese dots |
 | `atch-buendnerfleisch` | air-dried beef (Bündnerfleisch) | Bündnerfleisch | Four very thin rectangular slices fanned, each with a marbling dash; rectangular, unlike the round slices of `meat-ham` |
 | `atch-tete-de-moine` | Tête de Moine | Tête de Moine (Mönchskopf) | Small drum of cheese with a lace rosette of curled shavings on top |
 | `atch-appenzeller` | Appenzeller | Appenzeller | Whole wheel with a rind band and one small herb sprig leaning on it, no wedge cut |
@@ -817,7 +810,7 @@ Products that exist only, or almost only, in Austria and Switzerland. No brands 
 All symbols are drawn for both markets. The app can hide a symbol’s item from suggestions and onboarding where it is uncommon.
 
 - **Mainly United Kingdom (19):** `veg-swede`, `veg-parsnip`, `bread-crumpets`, `bread-naan`, `dairy-custard`, `bake-self-raising-flour`, `bake-custard-powder`, `tin-baked-beans`, `spice-gravy`, `spice-garam-masala`, `brek-wheat-biscuits`, `brek-marmalade`, `brek-golden-syrup`, `brek-yeast-extract`, `drink-squash`, `drink-cider`, `brek-lemon-curd`, `sauce-oil-spray`, `chill-pie`.
-- **Mainly Germany (29):** `veg-kohlrabi`, `veg-pointed-cabbage`, `veg-lambs-lettuce`, `bread-pretzel`, `bread-rusks`, `bread-part-baked`, `dairy-quark`, `meat-cold-cuts`, `meat-liver-sausage`, `chill-spaetzle`, `grain-pudding-rice`, `grain-semolina`, `grain-dumpling-mix`, `bake-vanilla-sugar`, `bake-fresh-yeast`, `bake-jam-sugar`, `tin-sauerkraut`, `tin-red-cabbage`, `tin-apple-sauce`, `sauce-tartare`, `sauce-liquid-seasoning`, `spice-caraway`, `spice-marjoram`, `snack-pretzel-sticks`, `drink-apple-spritzer`, `veg-soup-greens`, `tin-sour-cherries`, `snack-peanut-puffs`, `chill-potato-salad`.
+- **Mainly Germany (28):** `veg-kohlrabi`, `veg-pointed-cabbage`, `veg-lambs-lettuce`, `bread-pretzel`, `bread-rusks`, `bread-part-baked`, `dairy-quark`, `meat-cold-cuts`, `meat-liver-sausage`, `chill-spaetzle`, `grain-semolina`, `grain-dumpling-mix`, `bake-vanilla-sugar`, `bake-fresh-yeast`, `bake-jam-sugar`, `tin-sauerkraut`, `tin-red-cabbage`, `tin-apple-sauce`, `sauce-tartare`, `sauce-liquid-seasoning`, `spice-caraway`, `spice-marjoram`, `snack-pretzel-sticks`, `drink-apple-spritzer`, `veg-soup-greens`, `tin-sour-cherries`, `snack-peanut-puffs`, `chill-potato-salad`.
 - **Mainly Austria and Switzerland (16):** all `atch-` rows of group 7.21.
 - **Onboarding staples (30):** `spice-salt`, `spice-pepper`, `sauce-olive-oil`, `sauce-sunflower-oil`, `sauce-vinegar`, `bake-flour`, `bake-sugar`, `bake-baking-powder`, `grain-rice`, `grain-spaghetti`, `grain-penne`, `veg-onion`, `veg-garlic`, `veg-potato`, `dairy-butter`, `dairy-milk`, `dairy-eggs`, `tin-chopped-tomatoes`, `tin-tomato-puree`, `spice-stock-cubes`, `spice-paprika`, `spice-oregano`, `sauce-mustard`, `sauce-ketchup`, `sauce-soy`, `brek-oats`, `brek-honey`, `brek-jam`, `drink-coffee`, `drink-tea`. These are the staples the pantry is seeded with, so they are drawn right after the pilot.
 
@@ -831,6 +824,8 @@ All symbols are drawn for both markets. The app can hide a symbol’s item from 
 4. **All other groups** in catalogue order, household included.
 
 Batch 2 was shown on a contact sheet and approved. On 20 December 2026 the product owner dropped the per-group approval: the remaining groups are drawn in one parallel run and ship when every script check passes. The drawing agents still render their own contact sheets and apply the neighbour test.
+
+On 20 December 2026 the product owner rated the reviewers' redraw candidates on a ratings page: 75 marked for a redraw, 67 kept as drawn. A bag glyph cannot show which rice, bean or lentil is inside, so each of these shares one symbol: `grain-rice` covers brown, wild, risotto and pudding rice, `grain-lentils` covers red lentils, and `grain-dried-beans` covers black beans. Tinned white beans share `tin-kidney-beans` for the same reason. That removes 7 rows (521 to 514).
 
 **Delivery**
 

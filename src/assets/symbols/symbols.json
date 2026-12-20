@@ -42,7 +42,7 @@
   "de": "Schalotten",
   "form": null,
   "marks": [],
-  "draw": "Two slim elongated bulbs leaning together"
+  "draw": "Two small round bulbs side by side, each with a ridge line and root tuft"
  },
  {
   "id": "veg-spring-onion",
@@ -78,7 +78,7 @@
   "de": "Ingwer",
   "form": null,
   "marks": [],
-  "draw": "Knobbly root with three rounded branches, two ring dashes"
+  "draw": "Knobbly root with three rounded lobes and two short ring dashes"
  },
  {
   "id": "veg-carrot",
@@ -186,7 +186,7 @@
   "de": "Chilischoten (Peperoni)",
   "form": null,
   "marks": [],
-  "draw": "Slim curved pod tapering to a point, small cap and hooked stem"
+  "draw": "Thick curved pod with a separate calyx cap and a curled stem"
  },
  {
   "id": "veg-courgette",
@@ -240,7 +240,7 @@
   "de": "Rotkohl (Blaukraut, CH Rotkabis)",
   "form": null,
   "marks": [],
-  "draw": "Cabbage cut in half, showing the swirl of layers and the core"
+  "draw": "Round cabbage head with three offset leaf curves and a short core stub at the bottom"
  },
  {
   "id": "veg-savoy-cabbage",
@@ -249,7 +249,7 @@
   "de": "Wirsing (AT Kohl)",
   "form": null,
   "marks": [],
-  "draw": "Round head with a crinkled outline and a net of leaf veins"
+  "draw": "Round head with a crinkled 10-lobe outline and one Y-shaped vein"
  },
  {
   "id": "veg-pointed-cabbage",
@@ -276,7 +276,7 @@
   "de": "Pak Choi",
   "form": null,
   "marks": [],
-  "draw": "Bulbous base of three stems opening into rounded leaves"
+  "draw": "Three upright spoon-shaped leaves fanning from one base, with a midrib"
  },
  {
   "id": "veg-kale",
@@ -411,7 +411,7 @@
   "de": "Maiskolben (Mais)",
   "form": null,
   "marks": [],
-  "draw": "Cob with a kernel grid, husk leaves peeled down on both sides"
+  "draw": "Pointed cob with a coarse 2x2 kernel grid, two husk leaves at the base"
  },
  {
   "id": "veg-asparagus",
@@ -636,7 +636,7 @@
   "de": "Johannisbeeren (AT Ribisel)",
   "form": null,
   "marks": [],
-  "draw": "Hanging stem with six small berries, a dot at the bottom of each"
+  "draw": "Short strig stem with five large berries"
  },
  {
   "id": "fruit-cherry",
@@ -816,7 +816,7 @@
   "de": "Schnittlauch",
   "form": null,
   "marks": [],
-  "draw": "Bundle of straight thin stalks tied with a band, cut ends"
+  "draw": "Fan of five curved stems tied with a wide band, short root ends"
  },
  {
   "id": "herb-dill",
@@ -1034,7 +1034,7 @@
   "de": "Zwieback",
   "form": null,
   "marks": [],
-  "draw": "Two rounded slices standing one behind the other, plain faces"
+  "draw": "Two upright toast-shaped rusk slices with a rounded wider top, the back one leaning, three pore dots on the front one"
  },
  {
   "id": "bread-part-baked",
@@ -1088,7 +1088,7 @@
   "de": "Pizzaböden",
   "form": null,
   "marks": [],
-  "draw": "Flat round disc with a raised rim, seen at a slant, no toppings; unlike `chill-pizza-dough`, no ball and no board"
+  "draw": "Top-down round base with a bumpy crust edge, an inner ring and three short docking dashes"
  },
  {
   "id": "dairy-milk",
@@ -1214,9 +1214,9 @@
   "group": "dairy",
   "en": "skyr",
   "de": "Skyr",
-  "form": "pot",
+  "form": null,
   "marks": [],
-  "draw": "`pot`, glyph: two wave lines"
+  "draw": "Tall cup with a heaped top and a spoon leaning out; not the `pot` form, unlike the yoghurt and cream pots"
  },
  {
   "id": "dairy-buttermilk",
@@ -1315,7 +1315,7 @@
   "de": "Bergkäse (Gruyère, Greyerzer)",
   "form": null,
   "marks": [],
-  "draw": "Tall wedge with a rind line and two small cracks, no holes"
+  "draw": "Wedge of a cheese wheel: curved rind edge on top, flat cut face with two small cracks"
  },
  {
   "id": "cheese-parmesan",
@@ -1324,16 +1324,16 @@
   "de": "Parmesan",
   "form": null,
   "marks": [],
-  "draw": "Irregular chunk with a rough broken edge and a dotted rind side"
+  "draw": "Chunk with a flat dotted rind strip along the base and two granule dots"
  },
  {
   "id": "cheese-grated",
   "group": "cheese",
   "en": "grated cheese",
   "de": "geriebener Käse (Reibekäse)",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: five short curved shreds"
+  "draw": "Heap of seven curly shreds on a short base line, no bag"
  },
  {
   "id": "cheese-sliced",
@@ -1342,7 +1342,7 @@
   "de": "Scheibenkäse",
   "form": null,
   "marks": [],
-  "draw": "Three square slices fanned out, one hole in the top slice"
+  "draw": "Three thin square cheese slices fanned like cards, the front one with two round holes"
  },
  {
   "id": "cheese-mozzarella",
@@ -1369,7 +1369,7 @@
   "de": "Halloumi (Grillkäse)",
   "form": null,
   "marks": [],
-  "draw": "Thick slab with three diagonal grill lines"
+  "draw": "Thick slab in 3/4 view with three diagonal grill marks on the top face"
  },
  {
   "id": "cheese-cream-cheese",
@@ -1441,7 +1441,7 @@
   "de": "Käse (Käsestück)",
   "form": null,
   "marks": [],
-  "draw": "Plain wedge, no holes, lying on a small board with a cheese knife beside it; the board and knife tell it from the other wedges"
+  "draw": "Long cheese brick in 3/4 view with one cut line across the front; no board or knife"
  },
  {
   "id": "meat-chicken-breast",
@@ -1477,7 +1477,7 @@
   "de": "Putenbrust (Truthahn)",
   "form": null,
   "marks": [],
-  "draw": "Two flat escalope slices overlapping"
+  "draw": "Pear-shaped breast slice with fibre dashes and a second slice arc behind it"
  },
  {
   "id": "meat-beef-mince",
@@ -1513,7 +1513,7 @@
   "de": "Rindergulasch",
   "form": null,
   "marks": [],
-  "draw": "Four rough cubes in a pile"
+  "draw": "Three angular meat chunks with short fibre dashes"
  },
  {
   "id": "meat-roast",
@@ -1531,7 +1531,7 @@
   "de": "Schweinekoteletts",
   "form": null,
   "marks": [],
-  "draw": "Chop with a curved rib bone along one side"
+  "draw": "Broad flat chop, wide at the top with a narrower lobe below, a fat line along the top edge and one short bone dash"
  },
  {
   "id": "meat-schnitzel",
@@ -1540,7 +1540,7 @@
   "de": "Schnitzel",
   "form": null,
   "marks": [],
-  "draw": "Wide thin cutlet with a wavy edge and crumb dots"
+  "draw": "Wide flat wavy-edged cutlet with four crumb dots and a lemon wedge"
  },
  {
   "id": "meat-pork-fillet",
@@ -1549,7 +1549,7 @@
   "de": "Schweinefilet",
   "form": null,
   "marks": [],
-  "draw": "Long tapered cylinder with two medallions cut off"
+  "draw": "Tapered tenderloin log with an elliptical cut face, and one thick medallion beside it"
  },
  {
   "id": "meat-lamb",
@@ -1558,7 +1558,7 @@
   "de": "Lammkoteletts (Lamm)",
   "form": null,
   "marks": [],
-  "draw": "Small round chop on a long cleaned bone"
+  "draw": "Cutlet: rounded meat with a fat line on the far side and a long cleaned bone growing out of its narrow end"
  },
  {
   "id": "meat-sausages",
@@ -1621,7 +1621,7 @@
   "de": "Salami",
   "form": null,
   "marks": [],
-  "draw": "Sausage stick with a string tie, two slices cut showing fat dots"
+  "draw": "Slim sausage stick with a string tie and loop, a cut slice with fat dots beside it"
  },
  {
   "id": "meat-chorizo",
@@ -1630,7 +1630,7 @@
   "de": "Chorizo",
   "form": null,
   "marks": [],
-  "draw": "Horseshoe-shaped sausage tied with string at both ends"
+  "draw": "Horseshoe-shaped sausage tied with string at both ends, one fat dot"
  },
  {
   "id": "meat-cold-cuts",
@@ -1648,7 +1648,7 @@
   "de": "Leberwurst (Pastete)",
   "form": null,
   "marks": [],
-  "draw": "Short fat sausage with clipped ends, a knife at the cut end"
+  "draw": "Short fat sausage with a clip at one end and a cut face at the other, a spreading knife beside it"
  },
  {
   "id": "meat-burger",
@@ -1666,7 +1666,7 @@
   "de": "Fleischbällchen (Frikadellen)",
   "form": null,
   "marks": [],
-  "draw": "Three balls in a triangle with texture dots"
+  "draw": "Three plain balls in a triangle on a wavy sauce line, no texture dots"
  },
  {
   "id": "meat-pork",
@@ -1711,7 +1711,7 @@
   "de": "Kalbfleisch (Kalbsschnitzel, Kalbsgulasch)",
   "form": null,
   "marks": [],
-  "draw": "Thick round shank slice with a bone ring and a marrow dot in the centre, one muscle curve around it"
+  "draw": "Cross-cut shank slice, offset bone ring with a marrow dot and one muscle seam"
  },
  {
   "id": "meat-duck-breast",
@@ -1729,7 +1729,7 @@
   "de": "Hähnchenflügel (Chicken Wings)",
   "form": null,
   "marks": [],
-  "draw": "Wing folded in a V with the tip tucked under, three skin dots; no long bone, unlike `meat-chicken-thighs`"
+  "draw": "Plump drumette joined at an angle to a flat wingette with two bone lines and a pointed tip; no V shape"
  },
  {
   "id": "meat-spare-ribs",
@@ -1738,7 +1738,7 @@
   "de": "Spareribs (Rippchen)",
   "form": null,
   "marks": [],
-  "draw": "Meaty slab with four short rib bone ends along one edge and a wavy top"
+  "draw": "Flat rack with a bumpy top edge, four rounded bone ends on the top long side only, three curved rib lines inside"
  },
  {
   "id": "fish-salmon",
@@ -1758,7 +1758,7 @@
   "marks": [
    "smoked"
   ],
-  "draw": "Three thin slices fanned on a board, mark: smoked"
+  "draw": "A folded slice and a rolled rosette, mark: smoked"
  },
  {
   "id": "fish-white-fish",
@@ -1890,7 +1890,7 @@
   "de": "Tortellini (Ravioli, Maultaschen)",
   "form": null,
   "marks": [],
-  "draw": "One ring-shaped tortellino and one square ravioli with a crimped edge"
+  "draw": "One square ravioli and one dome-shaped half-moon with an inner arc"
  },
  {
   "id": "chill-gnocchi",
@@ -1935,7 +1935,7 @@
   "de": "Pizzateig",
   "form": null,
   "marks": [],
-  "draw": "Ball of dough on a board with flour dots"
+  "draw": "Round dough bowl with a smooth dome rising above the rim"
  },
  {
   "id": "chill-ready-meal",
@@ -2048,40 +2048,11 @@
  {
   "id": "grain-rice",
   "group": "grain",
-  "en": "rice (long-grain, basmati)",
-  "de": "Reis (Langkorn, Basmati)",
+  "en": "rice (long-grain, basmati, brown, wild, risotto, pudding)",
+  "de": "Reis (Langkorn, Basmati, Vollkorn-, Wild-, Risotto-, Milchreis)",
   "form": "bag-pillow",
   "marks": [],
   "draw": "`bag-pillow`, glyph: three long grains"
- },
- {
-  "id": "grain-risotto-rice",
-  "group": "grain",
-  "en": "risotto rice",
-  "de": "Risottoreis",
-  "form": "bag-pillow",
-  "marks": [],
-  "draw": "`bag-pillow`, glyph: three short plump grains and a spoon"
- },
- {
-  "id": "grain-brown-rice",
-  "group": "grain",
-  "en": "brown rice",
-  "de": "Vollkornreis (Naturreis)",
-  "form": "bag-pillow",
-  "marks": [
-   "wholegrain"
-  ],
-  "draw": "`bag-pillow`, glyph: three long grains, mark: wholegrain"
- },
- {
-  "id": "grain-pudding-rice",
-  "group": "grain",
-  "en": "pudding rice",
-  "de": "Milchreis",
-  "form": "bag-pillow",
-  "marks": [],
-  "draw": "`bag-pillow`, glyph: plump grains and a drop"
  },
  {
   "id": "grain-couscous",
@@ -2097,27 +2068,27 @@
   "group": "grain",
   "en": "bulgur",
   "de": "Bulgur",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: mound of small angular bits"
+  "draw": "Bowl heaped with small angular cracked-wheat chunks"
  },
  {
   "id": "grain-quinoa",
   "group": "grain",
   "en": "quinoa",
   "de": "Quinoa",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: five tiny rings in a cluster"
+  "draw": "Sprout with a cluster of tiny rings as the seed head and two leaves"
  },
  {
   "id": "grain-polenta",
   "group": "grain",
   "en": "polenta (cornmeal)",
   "de": "Polenta (Maisgrieß)",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: corn cob"
+  "draw": "Cooking pot with a wooden spoon and a heaped top"
  },
  {
   "id": "grain-semolina",
@@ -2138,19 +2109,10 @@
   "draw": "`bag-pillow`, glyph: barley ear with long awns"
  },
  {
-  "id": "grain-red-lentils",
-  "group": "grain",
-  "en": "red lentils",
-  "de": "rote Linsen",
-  "form": "bag-pillow",
-  "marks": [],
-  "draw": "`bag-pillow`, glyph: small half-discs"
- },
- {
   "id": "grain-lentils",
   "group": "grain",
-  "en": "lentils (green, brown)",
-  "de": "Linsen (Tellerlinsen)",
+  "en": "lentils (green, brown, red)",
+  "de": "Linsen (Teller-, rote Linsen)",
   "form": "bag-pillow",
   "marks": [],
   "draw": "`bag-pillow`, glyph: two flat ovals and one seen edge-on"
@@ -2158,8 +2120,8 @@
  {
   "id": "grain-dried-beans",
   "group": "grain",
-  "en": "dried beans",
-  "de": "getrocknete Bohnen",
+  "en": "dried beans (kidney, white, black)",
+  "de": "getrocknete Bohnen (auch schwarze Bohnen)",
   "form": "bag-pillow",
   "marks": [],
   "draw": "`bag-pillow`, glyph: two kidney shapes"
@@ -2187,9 +2149,9 @@
   "group": "grain",
   "en": "potato dumpling mix",
   "de": "Kloßteig (Knödel)",
-  "form": "box",
+  "form": null,
   "marks": [],
-  "draw": "`box`, glyph: two round dumplings"
+  "draw": "Bowl with two round potato dumplings and steam"
  },
  {
   "id": "grain-pasta",
@@ -2239,22 +2201,13 @@
   "draw": "Deep bowl with a wavy noodle mound over the rim and two chopsticks laid across; no lid, unlike `grain-instant-noodles`"
  },
  {
-  "id": "grain-wild-rice",
-  "group": "grain",
-  "en": "wild rice",
-  "de": "Wildreis",
-  "form": "bag-pillow",
-  "marks": [],
-  "draw": "`bag-pillow`, glyph: three very long slim grains crossed like straws; crossed, unlike the parallel grains of `grain-rice`"
- },
- {
   "id": "grain-millet",
   "group": "grain",
   "en": "millet",
   "de": "Hirse",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: arched stalk with a drooping ear of small dots"
+  "draw": "Small tied sack of millet: flared neck with a tie line, five grain dots"
  },
  {
   "id": "grain-rice-paper",
@@ -2264,15 +2217,6 @@
   "form": null,
   "marks": [],
   "draw": "Two stacked round sheets, the top one with a fine grid and one curled edge"
- },
- {
-  "id": "grain-black-beans",
-  "group": "grain",
-  "en": "black beans",
-  "de": "Schwarze Bohnen",
-  "form": "bag-pillow",
-  "marks": [],
-  "draw": "`bag-pillow`, glyph: three small plump ovals, each with a short dash; rounder than the kidney shapes of `grain-dried-beans`"
  },
  {
   "id": "grain-microwave-rice",
@@ -2382,7 +2326,7 @@
   "de": "Vanillezucker",
   "form": "sachet",
   "marks": [],
-  "draw": "`sachet`, glyph: two vanilla pods"
+  "draw": "`sachet`, glyph: one large vanilla pod and speckles"
  },
  {
   "id": "bake-baking-powder",
@@ -2400,7 +2344,7 @@
   "de": "Natron",
   "form": "box",
   "marks": [],
-  "draw": "`box`, glyph: three rising bubbles"
+  "draw": "`box`, glyph: three rising bubbles above a wavy fizz line"
  },
  {
   "id": "bake-dried-yeast",
@@ -2445,7 +2389,7 @@
   "de": "Zartbitterschokolade (Kuvertüre)",
   "form": null,
   "marks": [],
-  "draw": "Bar broken diagonally in two, grid of squares"
+  "draw": "Single chocolate bar with a snapped corner and a grid of squares"
  },
  {
   "id": "bake-chocolate-chips",
@@ -2612,8 +2556,8 @@
  {
   "id": "tin-kidney-beans",
   "group": "tin",
-  "en": "kidney beans",
-  "de": "Kidneybohnen",
+  "en": "beans (kidney, white, cannellini, butter beans)",
+  "de": "Bohnen (Kidney-, weiße Bohnen)",
   "form": "tin",
   "marks": [],
   "draw": "`tin`, glyph: two kidney shapes"
@@ -2626,15 +2570,6 @@
   "form": "tin",
   "marks": [],
   "draw": "`tin`, glyph: two round peas with a small beak"
- },
- {
-  "id": "tin-white-beans",
-  "group": "tin",
-  "en": "white beans (cannellini, butter beans)",
-  "de": "weiße Bohnen",
-  "form": "tin",
-  "marks": [],
-  "draw": "`tin`, glyph: two plain ovals"
  },
  {
   "id": "tin-sweetcorn",
@@ -2670,7 +2605,7 @@
   "de": "Sardellen",
   "form": "jar",
   "marks": [],
-  "draw": "`jar`, small, glyph: two curled fillets"
+  "draw": "`jar`, small, glyph: one rolled fillet with a tail"
  },
  {
   "id": "tin-coconut-milk",
@@ -2796,7 +2731,7 @@
   "de": "Currypaste",
   "form": "jar",
   "marks": [],
-  "draw": "`jar`, small, glyph: chilli"
+  "draw": "`jar`, small, glyph: one curved chilli with a stem"
  },
  {
   "id": "tin-condensed-milk",
@@ -2823,7 +2758,7 @@
   "de": "Gemüsekonserve (Erbsen und Karotten, Dosengemüse)",
   "form": "tin",
   "marks": [],
-  "draw": "`tin`, glyph: one carrot disc and two peas"
+  "draw": "`tin`, glyph: a diagonal carrot and two stacked peas"
  },
  {
   "id": "tin-mackerel",
@@ -2850,7 +2785,7 @@
   "de": "gegrillte Paprika (Antipasti, Paprika im Glas)",
   "form": "jar",
   "marks": [],
-  "draw": "`jar`, glyph: folded pepper strip with two grill lines"
+  "draw": "`jar`, glyph: one lying pepper with a stem, a lobe line and a grill curve"
  },
  {
   "id": "tin-salsa",
@@ -2913,7 +2848,7 @@
   "de": "Kokosöl",
   "form": "jar",
   "marks": [],
-  "draw": "`jar`, glyph: coconut half"
+  "draw": "`jar`, glyph: whole coconut with three eye dots and a highlight arc"
  },
  {
   "id": "sauce-vinegar",
@@ -3012,7 +2947,7 @@
   "de": "Remoulade",
   "form": "jar",
   "marks": [],
-  "draw": "`jar`, glyph: egg and a gherkin"
+  "draw": "`jar`, glyph: one diagonal gherkin with three bump dots"
  },
  {
   "id": "sauce-hot",
@@ -3183,7 +3118,7 @@
   "de": "schwarzer Pfeffer",
   "form": null,
   "marks": [],
-  "draw": "Pepper mill with a turned knob"
+  "draw": "Pepper mill with a crank arm and ball knob on top, grains inside"
  },
  {
   "id": "spice-paprika",
@@ -3199,9 +3134,9 @@
   "group": "spice",
   "en": "chilli flakes",
   "de": "Chiliflocken",
-  "form": "jar-spice",
+  "form": null,
   "marks": [],
-  "draw": "`jar-spice`, glyph: chilli with flake dots"
+  "draw": "One curved chilli pepper with a stem and a scatter of seven flake dots beneath it, no jar"
  },
  {
   "id": "spice-cayenne",
@@ -3291,7 +3226,7 @@
   "de": "Nelken (Gewürznelken)",
   "form": null,
   "marks": [],
-  "draw": "Two cloves: a nail shape with a four-pointed head"
+  "draw": "Two parallel cloves, each with a ball head, a collar line and a tapering shaft"
  },
  {
   "id": "spice-cardamom",
@@ -3363,7 +3298,7 @@
   "de": "Brühwürfel (CH Bouillonwürfel, AT Suppenwürfel)",
   "form": null,
   "marks": [],
-  "draw": "Wrapped cube with one corner unwrapped, a second cube behind"
+  "draw": "Two isometric cubes, one large and one small, side by side"
  },
  {
   "id": "spice-stock-powder",
@@ -3597,7 +3532,7 @@
   "de": "Hefeextrakt",
   "form": null,
   "marks": [],
-  "draw": "Small bulbous jar with a wide lid"
+  "draw": "Squat jar with a label band and a spoon leaning out"
  },
  {
   "id": "brek-agave-syrup",
@@ -3685,9 +3620,9 @@
   "group": "nut",
   "en": "mixed nuts",
   "de": "Nussmischung",
-  "form": "bag-pillow",
+  "form": null,
   "marks": [],
-  "draw": "`bag-pillow`, glyph: almond and hazelnut"
+  "draw": "Three nuts, no bag: almond with a centre line, hazelnut with a cap line, round shelled nut with a seam"
  },
  {
   "id": "nut-sunflower-seeds",
@@ -3723,7 +3658,7 @@
   "de": "Chiasamen",
   "form": null,
   "marks": [],
-  "draw": "Spoon heaped with tiny dots"
+  "draw": "Low mound heaped with seed dots, a few more dots along the base"
  },
  {
   "id": "nut-linseed",
@@ -3732,7 +3667,7 @@
   "de": "Leinsamen",
   "form": null,
   "marks": [],
-  "draw": "Five-petal flower above three flat pointed seeds"
+  "draw": "Three plump flat teardrop seeds, each with a short highlight line"
  },
  {
   "id": "nut-raisins",
@@ -3750,7 +3685,7 @@
   "de": "getrocknete Aprikosen",
   "form": null,
   "marks": [],
-  "draw": "Two flat wrinkled discs with a centre dimple"
+  "draw": "Whole apricot with a top notch and seam, plus a cut half showing the pit ring"
  },
  {
   "id": "nut-dates",
@@ -3768,7 +3703,7 @@
   "de": "getrocknete Cranberrys",
   "form": null,
   "marks": [],
-  "draw": "Two wrinkled rounds and one smooth berry on a stem"
+  "draw": "Three wrinkled ovals, each with a short crease, plus two loose dots"
  },
  {
   "id": "nut-prunes",
@@ -3777,7 +3712,7 @@
   "de": "Trockenpflaumen",
   "form": null,
   "marks": [],
-  "draw": "One large wrinkled oval with a stone outline inside"
+  "draw": "One large tilted prune with four short wrinkle strokes and a short stem"
  },
  {
   "id": "nut-pecans",
@@ -3795,7 +3730,7 @@
   "de": "Mohn (Mohnsamen, Backmohn)",
   "form": null,
   "marks": [],
-  "draw": "Round seed pod with a flat crown on a short stalk and five dots spilling out"
+  "draw": "Upright poppy pod with a flat disc crown with star ticks, two meridian lines, a stalk, and three seed dots spilling below, clearly separate"
  },
  {
   "id": "nut-chestnuts",
@@ -3849,7 +3784,7 @@
   "de": "Salzstangen",
   "form": null,
   "marks": [],
-  "draw": "Bundle of thin sticks with salt dots, tied in the middle"
+  "draw": "Bowl with three straight sticks and two salt dots"
  },
  {
   "id": "snack-crackers",
@@ -4428,7 +4363,7 @@
   "de": "Servietten",
   "form": null,
   "marks": [],
-  "draw": "Stack of folded triangles"
+  "draw": "Napkin holder (open box) with three fanned napkin sheets standing in it"
  },
  {
   "id": "home-washing-up-liquid",
@@ -4437,7 +4372,7 @@
   "de": "Spülmittel (CH Abwaschmittel)",
   "form": "bottle-squeeze",
   "marks": [],
-  "draw": "`bottle-squeeze`, glyph: plate with bubbles"
+  "draw": "`bottle-squeeze`, glyph: droplet with one bubble"
  },
  {
   "id": "home-dishwasher-tablets",
@@ -4446,7 +4381,7 @@
   "de": "Spülmaschinentabs",
   "form": null,
   "marks": [],
-  "draw": "Rectangular tablet with a centre ball and a sparkle"
+  "draw": "Oblong two-part tablet with a core dot, plus a sparkle star"
  },
  {
   "id": "home-sponges",
@@ -4628,7 +4563,7 @@
   "de": "Landjäger",
   "form": null,
   "marks": [],
-  "draw": "Two flat-pressed rectangular sausages joined by a string loop, each with two crosswise dashes"
+  "draw": "Two flat pressed sausages hanging side by side from one string loop, two dashes each"
  },
  {
   "id": "atch-cervelat",
@@ -4637,7 +4572,7 @@
   "de": "Cervelat (Klöpfer)",
   "form": null,
   "marks": [],
-  "draw": "Short thick sausage with both ends cut crosswise into four tips and a thin string loop"
+  "draw": "Plump sausage with a string loop at one end and a cross-cut at the other"
  },
  {
   "id": "atch-kaesekrainer",
@@ -4646,7 +4581,7 @@
   "de": "Käsekrainer",
   "form": null,
   "marks": [],
-  "draw": "Curved fat sausage with a diagonal cut showing round cheese dots"
+  "draw": "Curved fat sausage with a flat diagonal cut end showing cheese dots"
  },
  {
   "id": "atch-buendnerfleisch",

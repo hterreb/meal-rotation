@@ -20,10 +20,13 @@ describe('SYMBOL_BY_ITEM', () => {
     expect(multi).toEqual([
       'dairy-plant-drink:almond_milk+soy_milk',
       'fish-whole:mackerel+sea_bass+trout',
-      'grain-rice:basmati+rice',
+      'grain-dried-beans:black_beans+dried_beans',
+      'grain-lentils:lentils+red_lentils',
+      'grain-rice:basmati+brown_rice+pudding_rice+rice+risotto_rice+wild_rice',
       'herb-thyme:dried_thyme+thyme',
       'meat-poultry-mince:minced_chicken+minced_turkey',
       'spice-paprika:paprika_powder+smoked_paprika',
+      'tin-kidney-beans:kidney_beans+white_beans',
     ])
   })
   it('spot checks', () => {
