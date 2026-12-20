@@ -6,6 +6,7 @@ import { useT, weekdayName } from '../../i18n'
 import type { DragData } from './drag'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
 import { PlaceTag } from '../leftovers'
+import { NutritionCapsule, type CapsuleProps } from '../nutrition'
 import { CheckIcon, minutesText } from './parts'
 
 export interface DayRowProps {
@@ -21,6 +22,12 @@ export interface DayRowProps {
   ghost?: { recipe?: Recipe; title: string; reason: string; leftover?: boolean }
   /** "Swap in leftover X? Last day." as a pencil line under this day's recipe card. */
   swapLine?: { title: string; reason: string }
+  /** The label of the day's recipe (a leftover day: its recipe's). Unset when nutrition is off or there is no label. */
+  capsule?: CapsuleProps
+  /** A nutrition swap proposal for this day: "Swap Friday's pizza for fish tacos? Week 6.3 to 7.2." with its accept label. */
+  balanceSwap?: { text: string; acceptLabel: string; dismissLabel: string }
+  onBalanceAccept?: () => void
+  onBalanceDismiss?: () => void
   /** True when the dragged card may land on this day (the drag table, resolveDrop). */
   validDrop: boolean
   /** The day is today or earlier, so the Cooked / Eaten tick shows. */
@@ -114,7 +121,7 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <DayCardBody recipe={p.recipe} match={p.match} tonight={p.today} multiplier={mult} note={forecast ? t('week.forecast.note') : p.instead ? t('week.instead', { title: p.instead }) : undefined} />
+        <DayCardBody recipe={p.recipe} match={p.match} capsule={p.capsule} tonight={p.today} multiplier={mult} note={forecast ? t('week.forecast.note') : p.instead ? t('week.instead', { title: p.instead }) : undefined} />
         {p.canTick && !other && tick(p.recipe.title)}
         {!done && (
           <button
@@ -149,7 +156,7 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <LeftoverCardBody leftover={l} recipe={p.recipe} portions={n} />
+        <LeftoverCardBody leftover={l} recipe={p.recipe} portions={n} capsule={p.capsule} />
         {p.canTick && tick(l.title)}
         <button type="button" className="icon-btn" aria-label={t('week.menu.open', { recipe: l.title })} onClick={p.onMenu}>
           <MenuIcon />
@@ -210,6 +217,16 @@ export function DayRow(p: DayRowProps) {
           </button>
         </div>
       )}
+      {p.balanceSwap && planned && !done && (
+        <div className="swap-line">
+          <button type="button" className="ghost-main" aria-label={p.balanceSwap.acceptLabel} onClick={p.onBalanceAccept}>
+            {p.balanceSwap.text}
+          </button>
+          <button type="button" className="icon-btn" aria-label={p.balanceSwap.dismissLabel} onClick={p.onBalanceDismiss}>
+            <CloseIcon />
+          </button>
+        </div>
+      )}
       {p.thaw && planned && !done && (
         <button type="button" className="text-btn thaw-btn" onClick={p.onThaw}>
           {t('week.thaw')}
@@ -220,7 +237,7 @@ export function DayRow(p: DayRowProps) {
 }
 
 /** Card content, shared by the row and the lifted copy. */
-export function DayCardBody({ recipe, match, tonight, multiplier, note }: { recipe: Recipe; match?: { have: number; total: number }; tonight?: boolean; multiplier?: 2 | 3; note?: string }) {
+export function DayCardBody({ recipe, match, capsule, tonight, multiplier, note }: { recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; tonight?: boolean; multiplier?: 2 | 3; note?: string }) {
   const { t } = useT()
   return (
     <>
@@ -236,6 +253,7 @@ export function DayCardBody({ recipe, match, tonight, multiplier, note }: { reci
             }
           />
         </span>
+        {capsule && <NutritionCapsule {...capsule} compact className="card-label" />}
         {note && <span className="card-note">{note}</span>}
       </span>
     </>
@@ -251,7 +269,7 @@ function LetterThumb({ title }: { title: string }) {
 }
 
 /** A leftover card: the recipe title with a Leftovers label, the portions and the place, where a cooked dinner shows time and pantry match (leftovers spec §8). */
-export function LeftoverCardBody({ leftover, recipe, portions }: { leftover: Leftover; recipe?: Recipe; portions: number }) {
+export function LeftoverCardBody({ leftover, recipe, portions, capsule }: { leftover: Leftover; recipe?: Recipe; portions: number; capsule?: CapsuleProps }) {
   const { t, plural } = useT()
   return (
     <>
@@ -263,6 +281,7 @@ export function LeftoverCardBody({ leftover, recipe, portions }: { leftover: Lef
           <span>{plural('leftovers.portions', portions)}</span>
           <PlaceTag place={leftover.place} />
         </span>
+        {capsule && <NutritionCapsule {...capsule} compact className="card-label" />}
       </span>
     </>
   )

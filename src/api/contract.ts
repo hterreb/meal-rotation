@@ -9,7 +9,7 @@
 //   POST /api/bring           { title, lines, servings, lang }      -> { pageUrl, deeplink }  (no Turnstile)
 //   GET  /bring/<payload>.<sig>  HTML page with schema.org Recipe JSON-LD; 410 when expired or tampered
 
-import type { RecipeTags } from '../db/types'
+import type { NutritionValues, RecipeTags } from '../db/types'
 
 export type { RecipeTags }
 export type Lang = 'en' | 'de'
@@ -40,6 +40,8 @@ export interface ImportedRecipe {
   totalTime?: number
   sourceUrl?: string
   tags: RecipeTags
+  /** Per serving, as the recipe's page states it (nutrition spec §4, source 2). */
+  nutrition?: NutritionValues
 }
 
 /** `imageOnly`: fetch the page and return just its photo; no AI call. */

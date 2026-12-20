@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { signToken, verifyToken, encodePayload, decodePayload, deeplinkFor, renderBringPage, renderGone } from './bring'
-import { coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags, confidence, heuristicTags } from './coerce'
+import { coerceNutrition, coerceFinds, coerceLinks, coerceLowConfidence, coerceRecipe, coerceTags, confidence, heuristicTags } from './coerce'
 import { extractStructuredRecipe, ogImages, parseDurationMinutes, visibleText } from './extract'
 import { checkFetchUrl, isBlockedHost, readBodyCapped, safeFetch } from './http'
 import { mapAiError, parseModelJson } from './ai'
@@ -43,6 +43,27 @@ describe('JSON-LD extraction', () => {
     const graph = ld({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite' }, { ...recipe, '@type': ['Recipe', 'Thing'] }] })
     expect(extractStructuredRecipe(graph)?.title).toContain('Soup')
     expect(extractStructuredRecipe(ld([{ '@type': 'Person' }, recipe]))?.ingredients).toHaveLength(2)
+  })
+  it('reads stated nutrition: kJ-free kcal, sodium in mg to salt, serving size', () => {
+    const r = extractStructuredRecipe(ld({ ...recipe, nutrition: { '@type': 'NutritionInformation', calories: '480 kcal', fatContent: '18 g', saturatedFatContent: '4,5 g', carbohydrateContent: '60 g', sugarContent: '9 g', fiberContent: '7 g', proteinContent: '20 g', sodiumContent: '800 mg', servingSize: '350 g' } }))!
+    expect(r.nutrition).toEqual({ energyKcal: 480, fat: 18, saturates: 4.5, carbohydrate: 60, sugars: 9, fibre: 7, protein: 20, salt: 2, servingWeight: 350 })
+  })
+  it('converts kJ to kcal and prefers saltContent', () => {
+    const r = extractStructuredRecipe(ld({ ...recipe, nutrition: { calories: '2008 kJ', fatContent: '10', saturatedFatContent: '2 g', sugarContent: '5 g', saltContent: '1.2 g', sodiumContent: '9 g' } }))!
+    expect(r.nutrition?.energyKcal).toBeCloseTo(480, 0)
+    expect(r.nutrition?.salt).toBe(1.2)
+  })
+  it('drops nutrition with a missing or implausible value', () => {
+    const base = { calories: '480 kcal', fatContent: '18 g', saturatedFatContent: '4 g', sugarContent: '9 g', sodiumContent: '800 mg' }
+    expect(extractStructuredRecipe(ld({ ...recipe, nutrition: base }))!.nutrition).toBeDefined()
+    expect(extractStructuredRecipe(ld({ ...recipe, nutrition: { ...base, sugarContent: undefined } }))!.nutrition).toBeUndefined()
+    expect(extractStructuredRecipe(ld({ ...recipe, nutrition: { ...base, calories: '6000 kcal' } }))!.nutrition).toBeUndefined()
+    expect(extractStructuredRecipe(ld({ ...recipe, nutrition: { ...base, fatContent: '-3 g' } }))!.nutrition).toBeUndefined()
+  })
+  it('coerceNutrition keeps a complete object and drops an incomplete one', () => {
+    expect(coerceNutrition({ energyKcal: 400, fat: 10, saturates: 2, sugars: 5, salt: 1 })).toEqual({ energyKcal: 400, fat: 10, saturates: 2, sugars: 5, salt: 1 })
+    expect(coerceNutrition({ energyKcal: 400, fat: 10, saturates: 2, sugars: 5 })).toBeUndefined()
+    expect(coerceNutrition({ energyKcal: 9000, fat: 10, saturates: 2, sugars: 5, salt: 1 })).toBeUndefined()
   })
   it('splits string instructions and sums prep + cook time', () => {
     const r = extractStructuredRecipe(ld({ '@type': 'Recipe', name: 'A', recipeIngredient: ['x'], recipeInstructions: 'One.\nTwo.<br>Three', prepTime: 'PT10M', cookTime: 'PT20M' }))!

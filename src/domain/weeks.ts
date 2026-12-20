@@ -1,5 +1,6 @@
 // Pure logic for weeks ahead and history (weeks spec §4-§7). No Dexie, no React.
 import type { CookedBatch, DateKey, PlannedDay, RotationSlot, Weekday, WeekPlan, WeekStage } from '../db/types'
+import { balancedProposal, type BalanceInput } from './balance'
 import { addDays, closeWeek, hasContent, isoWeekday, proposeWeek, weekStartFor, WEEKDAYS } from './rotation'
 
 /** Weeks the board computes up front. Not a limit: any later week is computed on demand. */
@@ -22,8 +23,8 @@ export const stageOf = (p: WeekPlan): WeekStage => p.stage ?? (p.closed ? 'past'
 /** The week ended less than CORRECTION_WEEKS ago: its outcomes can still be edited. */
 export const canCorrect = (weekStart: string, today: DateKey): boolean => addDays(weekStart, 7 + CORRECTION_WEEKS * 7) > today
 
-/** Strip the computed origin before a day is stored. */
-export const storable = (d: PlannedDay): PlannedDay => { const { origin: _, ...rest } = d; return rest }
+/** Strip the computed origin and balanced marker before a day is stored. */
+export const storable = (d: PlannedDay): PlannedDay => { const { origin: _, balanced: __, ...rest } = d; return rest }
 
 const sameDay = (a: PlannedDay, b: PlannedDay) => JSON.stringify(storable(a)) === JSON.stringify(storable(b))
 const byWeekday = (a: PlannedDay, b: PlannedDay) => a.weekday - b.weekday
@@ -34,8 +35,10 @@ const byWeekday = (a: PlannedDay, b: PlannedDay) => a.weekday - b.weekday
  * The upcoming weeks 1..`weeks` after `current`, filled from the rotation (§3 "Forecast"). `slots` are the stored slots (the state at the
  * start of the current week), `current` the stored current plan, `upcoming` the stored fixed-day rows. Each week has seven days; a day
  * is origin 'fixed' (stored) or 'forecast'. `edit` may change each computed week before the next one is derived. A forecast day without a recipe is a free day.
+ * With `balance` (nutrition spec §8, setting balancedOrder) each forecast day may take any favourite that has not had its turn this round (see balancedProposal);
+ * such a day carries `balanced: true`. Fixed days are never touched, and rollWeek with the same `balance` builds the same days when the week becomes current.
  */
-export function forecastWeeks(input: { slots: readonly RotationSlot[]; current: WeekPlan; upcoming: readonly WeekPlan[]; weeks: number; edit?: (computed: WeekPlan) => WeekPlan }): WeekPlan[] {
+export function forecastWeeks(input: { slots: readonly RotationSlot[]; current: WeekPlan; upcoming: readonly WeekPlan[]; weeks: number; edit?: (computed: WeekPlan) => WeekPlan; balance?: BalanceInput }): WeekPlan[] {
   const out: WeekPlan[] = []
   let slots = [...input.slots]
   let proposal: WeekPlan = { weekStart: input.current.weekStart, days: input.current.proposal ?? input.current.days }
@@ -43,11 +46,12 @@ export function forecastWeeks(input: { slots: readonly RotationSlot[]; current: 
   for (let k = 1; k <= input.weeks; k++) {
     slots = closeWeek(slots, proposal, final)
     const weekStart = addDays(input.current.weekStart, 7 * k)
-    proposal = proposeWeek(slots, weekStart)
     const stored = input.upcoming.find((p) => p.weekStart === weekStart)
+    const balanced = input.balance ? balancedProposal(slots, weekStart, stored?.days ?? [], input.balance) : undefined
+    proposal = balanced?.plan ?? proposeWeek(slots, weekStart)
     const days = WEEKDAYS.map<PlannedDay>((w) => {
       const fixed = stored?.days.find((d) => d.weekday === w)
-      return fixed ? { ...storable(fixed), origin: 'fixed' } : { ...proposal.days.find((d) => d.weekday === w)!, origin: 'forecast' }
+      return fixed ? { ...storable(fixed), origin: 'fixed' } : { ...proposal.days.find((d) => d.weekday === w)!, origin: 'forecast', ...(balanced?.moved.includes(w) && { balanced: true as const }) }
     })
     const week: WeekPlan = { ...(stored ?? {}), weekStart, days, stage: 'upcoming' }
     const done = input.edit ? input.edit(week) : week // an edit shifts the weeks after it, in the same pass
@@ -69,12 +73,12 @@ export interface BoardWeek {
 }
 
 /** Oldest first: the first recorded week ... current + horizon. A week with no row in between is a No record placeholder. */
-export function boardWeeks(input: { slots: readonly RotationSlot[]; plans: readonly WeekPlan[]; currentWeekStart: string; horizon: number }): BoardWeek[] {
+export function boardWeeks(input: { slots: readonly RotationSlot[]; plans: readonly WeekPlan[]; currentWeekStart: string; horizon: number; balance?: BalanceInput }): BoardWeek[] {
   const { currentWeekStart: cur } = input
   const byStart = new Map(input.plans.map((p) => [p.weekStart, p]))
   const current = byStart.get(cur) && stageOf(byStart.get(cur)!) === 'current'
     ? byStart.get(cur)!
-    : { ...proposeWeek(input.slots, cur), stage: 'current' as const, ...(byStart.get(cur) && { days: byStart.get(cur)!.days }) }
+    : { ...(input.balance ? balancedProposal(input.slots, cur, byStart.get(cur)?.days ?? [], input.balance).plan : proposeWeek(input.slots, cur)), stage: 'current' as const, ...(byStart.get(cur) && { days: byStart.get(cur)!.days }) }
   const past = input.plans.filter((p) => p.weekStart < cur).sort((a, b) => a.weekStart.localeCompare(b.weekStart))
   const out: BoardWeek[] = past.map((stored) => ({ weekStart: stored.weekStart, stage: 'past' as const, stored, plan: stored, ...(stored.noRecord && { noRecord: true }) }))
   if (past.length > 0) {
@@ -87,7 +91,7 @@ export function boardWeeks(input: { slots: readonly RotationSlot[]; plans: reado
   }
   out.push({ weekStart: cur, stage: 'current', plan: current, stored: byStart.get(cur) })
   const upcoming = input.plans.filter((p) => p.weekStart > cur)
-  for (const plan of forecastWeeks({ slots: input.slots, current, upcoming, weeks: input.horizon })) {
+  for (const plan of forecastWeeks({ slots: input.slots, current, upcoming, weeks: input.horizon, ...(input.balance && { balance: input.balance }) })) {
     out.push({ weekStart: plan.weekStart, stage: 'upcoming', plan, stored: upcoming.find((p) => p.weekStart === plan.weekStart) })
   }
   return out

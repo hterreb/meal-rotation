@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { draftFromImported, draftFromRecipe, effortFromTime, lineText, parseNum, toLines, withQty, withServings } from './draft'
+import { draftFromImported, draftFromRecipe, effortFromTime, lineText, parseNum, toLines, toRecipe, withQty, withServings } from './draft'
 
 const imported = { title: 'Pasta', servings: 4, ingredients: ['200 g spaghetti', '2 tbsp olive oil, extra virgin', 'salt'], steps: ['Boil.', 'Eat.'], tags: {} }
 
@@ -44,6 +44,22 @@ describe('toLines', () => {
     let d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
     d = withServings(d, '8', 'en')
     expect(toLines(d, 'r1', () => 'id')[0].rawText).toBe('400 g spaghetti')
+  })
+})
+
+describe('stated nutrition', () => {
+  const nutrition = { energyKcal: 480, fat: 18, saturates: 4, sugars: 9, salt: 2 }
+  it('goes from the imported recipe through the draft to the saved recipe', () => {
+    const d = draftFromImported({ ...imported, nutrition }, { sourceType: 'url' }, 'en')
+    expect(d.statedNutrition).toEqual(nutrition)
+    expect(toRecipe(d, 'r1').statedNutrition).toEqual(nutrition)
+    expect(toRecipe(draftFromImported(imported, { sourceType: 'url' }, 'en'), 'r1').statedNutrition).toBeUndefined()
+  })
+  it('survives an edit of a stored recipe', () => {
+    const rec = toRecipe(draftFromImported({ ...imported, nutrition }, { sourceType: 'url' }, 'en'), 'r1')
+    expect(toRecipe(draftFromRecipe(rec, [], 'en'), 'r1').statedNutrition).toEqual(nutrition)
+    const typed = toRecipe(draftFromRecipe({ ...rec, userNutrition: { fat: 9 } }, [], 'en'), 'r1')
+    expect(typed.userNutrition).toEqual({ fat: 9 })
   })
 })
 

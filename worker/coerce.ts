@@ -1,6 +1,6 @@
 // Defensive coercion of model output. Never trust the model: coerce or drop bad fields.
 import type { ImportedRecipe, LinkResult, RecipeTags, ScanFind } from '../src/api/contract'
-import { DEVICES, type Effort } from '../src/db/types'
+import { DEVICES, type Effort, type NutritionValues } from '../src/db/types'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -56,6 +56,25 @@ export function coerceTags(v: unknown): RecipeTags {
   const device = DEVICES.find((d) => d.toLowerCase() === key)
   if (device) tags.device = device
   return tags
+}
+
+/** Stated nutrition from page data: all five required values present and plausible, else dropped. */
+export function coerceNutrition(v: unknown): NutritionValues | undefined {
+  if (!isObj(v)) return undefined
+  const n = (x: unknown) => num(x, 0, 5000)
+  const energyKcal = n(v.energyKcal)
+  const fat = n(v.fat)
+  const saturates = n(v.saturates)
+  const sugars = n(v.sugars)
+  const salt = n(v.salt)
+  if (energyKcal === undefined || energyKcal >= 5000 || fat === undefined || saturates === undefined || sugars === undefined || salt === undefined) return undefined
+  const out: NutritionValues = { energyKcal, fat, saturates, sugars, salt }
+  for (const k of ['carbohydrate', 'fibre', 'protein', 'servingWeight'] as const) {
+    const x = n(v[k])
+    if (x !== undefined) out[k] = x
+  }
+  const grams = [fat, saturates, sugars, salt, out.carbohydrate, out.fibre, out.protein]
+  return grams.every((g) => g === undefined || g <= 1000) ? out : undefined
 }
 
 /** Effort from total time when AI is unavailable. */

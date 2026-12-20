@@ -8,6 +8,7 @@ import { MenuSheet } from '../../components/MenuSheet'
 import { MenuIcon } from '../../components/icons'
 import { RecipeThumb } from '../../components/RecipeCard'
 import { formatDate, useT } from '../../i18n'
+import { pastDinners, WeekScore } from '../nutrition'
 import { choiceOf, weekdaysOf } from './helpers'
 import { SomethingElseSheet } from './SomethingElseSheet'
 import type { PastWeekViewProps } from './index'
@@ -56,6 +57,7 @@ export function PastWeekView(p: PastWeekViewProps) {
 
   return (
     <>
+      {p.balance && <WeekScore days={pastDinners(week.plan.days)} balance={p.balance} />}
       <ul className="h-week" aria-label={t('history.overview.title')}>
         {weekdaysOf(locale).map((w) => {
           const d = days.get(w)

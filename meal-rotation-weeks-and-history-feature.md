@@ -56,7 +56,7 @@ Upcoming weeks are filled in from the rotation, and only what the user fixes is 
 
 **Forecast**
 
-- Each weekday continues its list in order: the recipe after this week’s comes next week, the one after that the week after.
+- Each weekday continues its list in order: the recipe after this week’s comes next week, the one after that the week after. The one exception is balanced order, an opt-in setting of the nutrition feature (`meal-rotation-nutrition-feature.md` §8): it may take a weekday’s favourites out of their listed order.
 - A forecast changes when the rotation changes, or when an earlier day is fixed to something else.
 - No recipe is lost. One that gets displaced stays next in line for its weekday, as in the product spec.
 - A recipe served out of turn, for example by a shuffle, skips its next turn, so it does not come round twice in a row.

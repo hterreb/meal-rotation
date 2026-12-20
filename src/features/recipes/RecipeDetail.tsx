@@ -10,6 +10,7 @@ import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
 import { RecipeHistory } from '../history'
+import { NutritionSection } from '../nutrition'
 import { LinkButton, useItemNames } from './LinkPicker'
 import { StorageTraits } from './StorageTraits'
 import { TagsEditor } from './TagsEditor'
@@ -101,6 +102,8 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
       {editingTags ? <TagsEditor tags={recipe.tags} onChange={setTags} /> : null}
 
       <StorageTraits recipe={recipe} lines={lines} onChange={(p) => void updateRecipeStorage(recipe.id, p)} />
+
+      <NutritionSection recipe={recipe} lines={lines} />
 
       <div className="r-ing-head">
         <h3 className="r-section">{t('recipes.field.ingredients')}</h3>

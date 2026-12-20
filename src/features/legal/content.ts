@@ -95,6 +95,10 @@ export function imprintDoc(lang: Language, address: string): Doc {
       { h: 'Kontakt', p: ['E-Mail: siehe oben. Das Angebot wird privat und nicht gewerblich betrieben.'] },
       { h: 'Haftung für Inhalte und Links', p: ['Meal Chaser importiert Rezepte von Seiten, die Sie selbst angeben. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. KI-Ergebnisse (Schlagwörter, Zutaten, Vorrats-Scan) können Fehler enthalten; bitte prüfen Sie sie, besonders bei Allergien.'] },
       { h: 'Essen-bis-Daten', p: ['Die Essen-bis-Daten für Reste sind allgemeine Richtwerte nach öffentlichen Empfehlungen, keine Garantie, dass ein Lebensmittel sicher ist. Sie hängen von Kühlung, Zubereitung und Lagerung ab, die die App nicht kennt. Sie können jedes Datum selbst ändern. Was Sie essen, entscheiden Sie selbst.'] },
+      { h: 'Nährwerte', p: [
+        'Die Nährwert-Kennzeichnung (Leicht, Mittel, Reichhaltig) ist eine Schätzung aus den Zutaten und allgemeine Orientierung für gesunde Erwachsene. Sie ersetzt keine Beratung durch Ärztin, Arzt oder Ernährungsfachkraft und passt nicht für Kinder, Schwangerschaft oder besondere Ernährungsformen.',
+        'Datenquellen: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Lizenz: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): McCance and Widdowson’s Composition of Foods Integrated Dataset (CoFID) 2021, © Crown copyright. U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (gemeinfrei, CC0 1.0). Meal Chaser hat Einträge ausgewählt und Natrium in Salz umgerechnet.',
+      ] },
     ],
   } : {
     title: 'Legal notice',
@@ -103,6 +107,10 @@ export function imprintDoc(lang: Language, address: string): Doc {
       { h: 'Contact', p: ['Email: see above. The service is run privately and not commercially.'] },
       { h: 'Liability for content and links', p: ['Meal Chaser imports recipes from pages that you name yourself. Their operators are responsible for their content. AI results (tags, ingredients, pantry scan) can contain errors; please check them, especially for allergies.'] },
       { h: 'Eat-by dates', p: ['Eat-by dates for leftovers are general guidance taken from public recommendations, not a guarantee that food is safe. They depend on cooling, cooking and storage, which the app cannot know. You can change any date yourself. You decide what you eat.'] },
+      { h: 'Nutrition', p: [
+        'The nutrition label (Light, Medium, Rich) is an estimate from the ingredients and general guidance for healthy adults. It does not replace advice from a doctor or dietitian, and it does not fit children, pregnancy or special diets.',
+        'Data sources: Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): McCance and Widdowson’s Composition of Foods Integrated Dataset (CoFID) 2021, © Crown copyright. Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (public domain, CC0 1.0). Meal Chaser selected entries and converted sodium to salt.',
+      ] },
     ],
   }
 }

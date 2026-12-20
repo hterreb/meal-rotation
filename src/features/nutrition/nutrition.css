@@ -1,0 +1,63 @@
+/* Nutrition: the label capsule, the recipe screen section and the settings block. Colours only from the --signal-* tokens. */
+.n-label { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); font: var(--type-caption) var(--font-text); max-width: 100%; }
+.n-capsule { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1.5px solid var(--pencil); border-radius: var(--radius-round); background: var(--paper); flex: none; }
+.n-dot { width: 10px; height: 10px; border-radius: var(--radius-round); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.n-dot.is-lit { box-shadow: none; }
+.n-capsule--light .n-dot.is-lit { background: var(--signal-green); }
+.n-capsule--medium .n-dot.is-lit { background: var(--signal-amber); }
+.n-capsule--rich .n-dot.is-lit { background: var(--signal-red); }
+.n-word { font-weight: 600; }
+.n-kcal { color: var(--pencil); white-space: nowrap; }
+.n-label--compact { gap: var(--space-1); }
+.n-label--compact .n-capsule { padding: 3px 6px; gap: 4px; }
+.n-label--compact .n-dot { width: 8px; height: 8px; }
+
+/* Recipe screen */
+.n-section { margin: var(--space-6) 0 var(--space-2); }
+.n-section > h3 { margin: 0 0 var(--space-2); font: var(--type-headline) var(--font-text); }
+.n-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); font: var(--type-body) var(--font-text); }
+.n-table { width: 100%; border-collapse: collapse; font: var(--type-callout) var(--font-text); }
+.n-table th, .n-table td { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+.n-table thead th { color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.n-table td:nth-child(2) { white-space: nowrap; }
+.n-table td:nth-child(2), .n-table td:nth-child(3), .n-table th:nth-child(2), .n-table th:nth-child(3) { text-align: right; }
+.n-level { display: inline-flex; align-items: center; gap: var(--space-1); }
+.n-level::before { content: ""; width: 10px; height: 10px; border-radius: var(--radius-round); background: var(--n-level-colour, var(--pencil)); flex: none; }
+.n-level--low { --n-level-colour: var(--signal-green); }
+.n-level--medium { --n-level-colour: var(--signal-amber); }
+.n-level--high { --n-level-colour: var(--signal-red); }
+.n-plus { list-style: none; margin: var(--space-3) 0 0; padding: 0; font: var(--type-callout) var(--font-text); display: grid; gap: var(--space-1); }
+.n-plus b { font-weight: 600; }
+.n-fine { margin: var(--space-3) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.n-notes { margin: var(--space-2) 0 0; padding-left: var(--space-4); color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.n-notes-title { margin: var(--space-3) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); font-weight: 600; }
+.n-edit { margin-top: var(--space-3); }
+.n-empty { margin: 0 0 var(--space-3); font: var(--type-body) var(--font-text); }
+.n-empty strong { display: block; }
+.n-form { display: grid; gap: var(--space-3); }
+
+/* Settings */
+.n-settings { display: grid; gap: var(--space-4); }
+.n-settings h3 { margin: 0; font: var(--type-headline) var(--font-text); }
+.n-statement { margin: 0; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--pencil); border-radius: var(--radius-card); background: var(--paper); font: var(--type-callout) var(--font-text); display: grid; gap: var(--space-2); }
+.n-statement p { margin: 0; }
+.n-checks { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.n-checks legend { padding: 0; margin-bottom: var(--space-2); font: var(--type-headline) var(--font-text); }
+.n-sub { display: grid; gap: var(--space-4); }
+
+/* Week title row and checks list */
+.ws { margin: var(--space-2) 0 var(--space-1); }
+.ws-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); row-gap: var(--space-1); font: var(--type-callout) var(--font-text); }
+.ws-score { font: var(--type-headline) var(--font-text); }
+.ws-split { color: var(--pencil); }
+.ws-checks { min-height: var(--tap-min); padding: 0 var(--space-2); border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ws-basis { margin: 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.ws-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); font: var(--type-callout) var(--font-text); }
+.ws-list li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); }
+.ws-tick { flex: none; color: var(--pencil); }
+.ws-list .is-met .ws-tick { color: var(--ink); }
+.ws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.card-label { margin-top: 2px; align-self: flex-start; }
+.rot-split { display: block; margin-top: 2px; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.rot-gaps { list-style: none; margin: 0 0 var(--space-3); padding: 0; color: var(--pencil); font: var(--type-callout) var(--font-text); display: grid; gap: var(--space-1); }
+.rot-note { margin: var(--space-1) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }

@@ -142,6 +142,7 @@ These features stay inside the rule "no database, no login". Order: smallest cha
 | 4.2 | Rotation nudges | M | Uses the stored swaps and skips. Proposes a rotation change; never changes it without a tap |
 | 4.3 | Lunch and breakfast slots | L | Changes `WeekPlan` from one meal to several meals per day. Needs a Dexie schema version |
 | 4.5 | New recipe recommendations | L | Out of v1 (D5). Decide with beta data, in phase 3 |
+| 4.6 | Nutrition labels and a balanced week (`meal-rotation-nutrition-feature.md`) | L | Built 20 December 2026, opt-in and off by default. No schema version: new fields on `Recipe` and `Settings`. Before release: expert review of thresholds and scoring (§5), legal review of label and suggestion copy (§14), dark-mode amber test against the Tue/Wed magnets (§10), the §4 accuracy test on 50 recipes |
 
 ## Phase 5: Login and paid features
 

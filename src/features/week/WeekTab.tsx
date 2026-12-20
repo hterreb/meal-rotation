@@ -18,7 +18,8 @@ import type { DateKey, IngredientLine, Leftover, Recipe, SuggestionFeedback, Wee
 import { CATALOG } from '../../domain/catalog'
 import { canPlanOn, sortEatNext, thawTonight, useItUp as leftoverSuggestionsFor, type LeftoverSuggestion } from '../../domain/leftovers'
 import { addDays, firstWeekday, hasContent, isFreeDay, isoWeekday, toDateKey } from '../../domain/rotation'
-import { bestDayForRecipe, fillMyWeek, pantryMatch, suggestForFreeDays, type Reason, type SuggestInput, type Suggestion } from '../../domain/suggest'
+import { rotationGaps } from '../../domain/balance'
+import { bestDayForRecipe, fillMyWeek, pantryMatch, proposeSwap, suggestForFreeDays, type Reason, type SuggestInput, type Suggestion } from '../../domain/suggest'
 import { dateOfDay, fixChanged, HORIZON_WEEKS, needsReview, type BoardWeek } from '../../domain/weeks'
 import { formatDate, useT, weekdayName, type TextKey } from '../../i18n'
 import { AwaySheet, PastWeekView, SomethingElseSheet, WeekReviewCard, WeeksOverview } from '../history'
@@ -27,6 +28,7 @@ import { MiniBody, RotationView } from './RotationView'
 import { LeftoverTrayBody, Tray, TrayCardBody, type LeftoverTrayEntry, type TrayEntry, type TraySort } from './Tray'
 import { applyAction, describeAction, eatByLimit, lateLeftover, resolveDrop, shuffleTarget, type Action, type Board, type DragData, type DropCtx, type DropData } from './drag'
 import { buzz, useReducedMotion } from './parts'
+import { WeekScore, formatScore } from '../nutrition'
 import { useWeekData } from './useWeekData'
 import { WeekNav } from './WeekNav'
 import { canFlip, clampOffset, EDGE_FLIP_MS, edgeSide, offsetOf, rangeParts, swipeDirection, titleKey } from './nav'
@@ -47,6 +49,8 @@ interface MenuItem {
 }
 interface MenuSpec {
   title: string
+  /** A plain line under the title (not an action). */
+  note?: string
   items: MenuItem[]
 }
 
@@ -224,6 +228,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
       data && shown && {
         recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: shown, feedback: data.feedback, lastCooked: data.lastCooked,
         firstWeekday: firstWeekday(data.locale), edges, cookedOnWeekday: data.cookedOnWeekday,
+        ...(data.balance && { balance: data.balance }),
         ...(off >= 2 && { farWeek: true }),
         // Use-it-up leftovers: the current and the next week (spec §5).
         ...(off <= 1 && { leftovers: { locale: data.locale, today: toDateKey(data.now), leftovers: openLeftovers, planned: plannedLeftovers } }),
@@ -240,6 +245,22 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     }
     return map
   }, [data, input, shown, suggestHere])
+
+  /**
+   * One swap proposal for the week on show (nutrition spec §8): a recipe day that is planned, not past, not a fixed day of an upcoming week and not a leftover day.
+   * Only with nutrition on; a dismissal is remembered in the feedback, so the next call proposes another pairing.
+   */
+  const swapProposal = useMemo(() => {
+    if (!data || !input?.balance || !shown || !suggestHere) return undefined
+    const first = firstWeekday(data.locale)
+    const today = toDateKey(data.now)
+    const swappable = shown.days
+      .filter((d) => d.recipeId && !d.leftoverId && d.status === 'planned' && (stage === 'upcoming' ? d.origin === 'forecast' : addDays(shown.weekStart, (d.weekday - first + 7) % 7) >= today))
+      .map((d) => d.weekday)
+    return swappable.length ? proposeSwap(input, swappable) : undefined
+  }, [data, input, shown, suggestHere, stage])
+
+  const rotBalance = useMemo(() => (data?.balance ? rotationGaps(data.slots, data.balance) : undefined), [data?.balance, data?.slots])
 
   /** Use-it-up suggestions by weekday (§9): a pencil card on a free day, or a pencil line on the eat-by day's recipe. */
   const leftoverSuggestions = useMemo(() => {
@@ -450,6 +471,20 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     if (leftoverSuggestions.get(weekday)?.kind === 'free') return dismissLeftover(weekday)
     const s = suggestions.get(weekday)
     if (s) await addFeedback([{ weekday, recipeId: s.recipeId, outcome: 'dismissed' }])
+  }
+
+  /** Accept the swap: the day's recipe is replaced through the same commit as a drop, so Undo works. */
+  async function acceptSwap() {
+    const sw = swapProposal
+    if (!sw) return
+    buzz(10)
+    const action: Action = { type: 'place', weekday: sw.weekday, recipeId: sw.toRecipeId }
+    await commit(action, { feedback: [...replacedFeedback(action), { weekday: sw.weekday, recipeId: sw.toRecipeId, outcome: 'accepted' as const }] })
+  }
+
+  async function dismissSwap() {
+    const sw = swapProposal
+    if (sw) await addFeedback([{ weekday: sw.weekday, recipeId: sw.toRecipeId, outcome: 'dismissed' }])
   }
 
   async function fill() {
@@ -712,7 +747,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     items.push({ key: 'skip', label: t('week.menu.skip'), onSelect: () => void run({ type: 'skip', weekday: w }) })
     // ponytail: Remove from day is the pure `clear` action, so Undo restores the board like every other change. It gives the same result as unplanLeftover (db/leftovers.ts).
     items.push({ key: 'remove', label: t(lo ? 'week.menu.removeFromDay' : 'week.menu.remove'), onSelect: () => void run({ type: 'clear', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }) })
-    return { title: name, items }
+    return { title: name, items, note: d.balanced ? t('week.balanced.note') : undefined }
   }
 
   function leftoverTrayMenu(l: Leftover): MenuSpec {
@@ -869,7 +904,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   // ---------- tray ----------
   const daysOn = (id: string) => slots.filter((s) => s.recipeIds.includes(id)).map((s) => s.weekday).sort((a, b) => ((a - first + 7) % 7) - ((b - first + 7) % 7))
   const trayEntries: TrayEntry[] = [...recipes]
-    .map((r) => ({ recipe: r, match: matchOf(r.id), days: daysOn(r.id), best: topFits.has(r.id) }))
+    .map((r) => ({ recipe: r, match: matchOf(r.id), days: daysOn(r.id), best: topFits.has(r.id), capsule: data.nutrition.capsuleOf(r.id) }))
     .sort((a, b) => {
       if (sort === 'pantry') {
         const ra = a.match && a.match.total ? a.match.have / a.match.total : -1
@@ -886,6 +921,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
       : sortEatNext(openLeftovers.filter((l) => !plannedLeftovers.has(l.id) && order.some((w) => canPlanOn(l, dateOf(w), todayKey)))).map((l) => ({
           leftover: l,
           recipe: l.recipeId ? recipeMap.get(l.recipeId) : undefined,
+          capsule: l.recipeId ? data.nutrition.capsuleOf(l.recipeId) : undefined,
           eatBy: l.place === 'freezer' ? t('week.tray.inFreezer') : t('leftovers.eatBy', { day: formatDate(lang, eatByLimit(l) ?? '', { weekday: 'short' }) }),
         }))
 
@@ -946,6 +982,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
             ) : (
               <AppHeader title={t('tab.week')} sub={range} />
             )}
+            {view === 'week' && stage !== 'past' && data.balance && <WeekScore days={plan.days} balance={data.balance} />}
             <div className="board-tools">
               <div className="seg" role="group" aria-label={t('week.view.label')}>
                 {(['week', 'rotation'] as const).map((v) => (
@@ -979,6 +1016,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                 recipes={recipeMap}
                 leftovers={leftoverById}
                 batches={data.batches}
+                balance={data.balance}
                 onOpenRecipe={(id) => setOpenId(id)}
                 onToast={(text, undo) => showToast(text, undo)}
               />
@@ -1011,6 +1049,9 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                 const ghost = ls?.kind === 'free' && lso
                   ? { recipe: lso.recipeId ? recipeMap.get(lso.recipeId) : undefined, title: lso.title, reason: leftoverReasonText(ls), leftover: true }
                   : s && sr ? { recipe: sr, title: sr.title, reason: reasonText(s.reason) } : undefined
+                const capsuleId = d.recipeId ?? lo?.recipeId
+                const sw = swapProposal && swapProposal.weekday === w && recipe ? swapProposal : undefined
+                const swapNames = sw ? { day: dayName(w), from: title(sw.fromRecipeId), to: title(sw.toRecipeId), before: formatScore(sw.scoreBefore, lang), after: formatScore(sw.scoreAfter, lang) } : undefined
                 const swapLine = ls?.kind === 'swap' && lso && recipe ? { title: lso.title, reason: leftoverReasonText(ls) } : undefined
                 return (
                   <DayRow
@@ -1024,6 +1065,10 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     leftover={lo}
                     ghost={ghost}
                     swapLine={swapLine}
+                    capsule={capsuleId ? data.nutrition.capsuleOf(capsuleId) : undefined}
+                    balanceSwap={swapNames && !swapLine ? { text: t('week.swap.line', swapNames), acceptLabel: t('week.swap.accept', swapNames), dismissLabel: t('week.suggest.dismiss', { day: dayName(w) }) } : undefined}
+                    onBalanceAccept={() => void acceptSwap()}
+                    onBalanceDismiss={() => void dismissSwap()}
                     validDrop={!!drag && (crossed && drag.kind === 'day' ? crossValid(drag, w) : resolveDrop(board, drag, { kind: 'day', weekday: w }, dropCtx) !== null)}
                     canTick={stage === 'current' && dateOf(w) <= todayKey && (!!recipe || !!lo) && d.status !== 'skipped' && d.status !== 'other'}
                     thaw={!!lo && d.status === 'planned' && thawTonight(lo, data.allPlans, todayKey, data.locale)}
@@ -1060,6 +1105,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
               bestWeekday={bestWeekday}
               drag={drag}
               settle={settle}
+              balance={rotBalance}
               onOpen={(r) => setOpenId(r.id)}
               onMenu={(r, w) => setMenu(rotMenu(r, w))}
             />
@@ -1120,11 +1166,11 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
           ) : drag && overlayRecipe ? (
             drag.kind === 'tray' ? (
               <div className="tray-card is-lifted">
-                <TrayCardBody entry={{ recipe: overlayRecipe, match: matchOf(overlayRecipe.id), days: daysOn(overlayRecipe.id), best: false }} />
+                <TrayCardBody entry={{ recipe: overlayRecipe, match: matchOf(overlayRecipe.id), days: daysOn(overlayRecipe.id), best: false, capsule: data.nutrition.capsuleOf(overlayRecipe.id) }} />
               </div>
             ) : drag.kind === 'day' ? (
               <div className="card is-lifted">
-                <DayCardBody recipe={overlayRecipe} match={matchOf(overlayRecipe.id)} />
+                <DayCardBody recipe={overlayRecipe} match={matchOf(overlayRecipe.id)} capsule={data.nutrition.capsuleOf(overlayRecipe.id)} />
               </div>
             ) : (
               <div className="mini is-lifted">
@@ -1220,6 +1266,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
       {menu && (
         <MenuSheet title={menu.title} onClose={() => setMenu(null)}>
+          {menu.note && <p className="menu-note">{menu.note}</p>}
           <ul className="menu-list">
             {menu.items.map((it) => (
               <li key={it.key}>

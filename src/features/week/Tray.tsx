@@ -5,6 +5,7 @@ import { ChevronIcon, MenuIcon, StarIcon } from '../../components/icons'
 import { useT, weekdayName } from '../../i18n'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
 import { PlaceTag } from '../leftovers'
+import { NutritionCapsule, type CapsuleProps } from '../nutrition'
 
 export type TraySort = 'fit' | 'pantry'
 
@@ -13,6 +14,7 @@ export interface TrayEntry {
   match?: { have: number; total: number }
   days: Weekday[]
   best: boolean
+  capsule?: CapsuleProps
 }
 
 export function TrayCardBody({ entry }: { entry: TrayEntry }) {
@@ -31,6 +33,7 @@ export function TrayCardBody({ entry }: { entry: TrayEntry }) {
       <span className="card-meta">
         <RecipeMeta recipe={entry.recipe} match={entry.match} />
       </span>
+      {entry.capsule && <NutritionCapsule {...entry.capsule} compact className="card-label" />}
       {entry.days.length > 0 && (
         <span className="tray-days" role="img" aria-label={t('week.tray.onDays', { days: entry.days.map((d) => weekdayName(lang, d)).join(', ') })}>
           {entry.days.map((d) => (
@@ -47,6 +50,7 @@ export interface LeftoverTrayEntry {
   leftover: Leftover
   recipe?: Recipe
   eatBy: string
+  capsule?: CapsuleProps
 }
 
 export function LeftoverTrayBody({ entry }: { entry: LeftoverTrayEntry }) {
@@ -64,6 +68,7 @@ export function LeftoverTrayBody({ entry }: { entry: LeftoverTrayEntry }) {
         <PlaceTag place={l.place} />
       </span>
       <span className="card-meta">{entry.eatBy}</span>
+      {entry.capsule && <NutritionCapsule {...entry.capsule} compact className="card-label" />}
     </>
   )
 }

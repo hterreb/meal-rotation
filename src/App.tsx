@@ -11,6 +11,12 @@ import { PantryTab } from './features/pantry'
 import { LeftoversTab } from './features/leftovers'
 import { RecipesTab, hasSharedUrl } from './features/recipes'
 import { WeekTab } from './features/week'
+import { loadBalanceInput } from './features/nutrition'
+import { setBalanceProvider } from './db/week'
+
+// Balanced order (nutrition spec §8) needs the nutrition context when a week rolls over or the board is read.
+// Registered at module load: a child's effect (ensureWeek) runs before any effect of <App>.
+setBalanceProvider(loadBalanceInput)
 
 export function App() {
   const [tab, setTab] = useState<TabId>(() => (hasSharedUrl() ? 'recipes' : 'week'))

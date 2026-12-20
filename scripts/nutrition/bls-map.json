@@ -1,0 +1,1534 @@
+{
+ "tomato": {
+  "ref": "G561100",
+  "name": "Tomate roh"
+ },
+ "cherry_tomato": {
+  "ref": "G561100",
+  "name": "Tomate roh"
+ },
+ "cucumber": {
+  "ref": "G520100",
+  "name": "Gurke roh"
+ },
+ "bell_pepper": {
+  "ref": "G543100",
+  "name": "Gemüsepaprika rot, roh"
+ },
+ "zucchini": {
+  "ref": "G582100",
+  "name": "Zucchini roh"
+ },
+ "eggplant": {
+  "ref": "G510100",
+  "name": "Aubergine roh"
+ },
+ "carrot": {
+  "ref": "G620100",
+  "name": "Karotte/Möhre, roh"
+ },
+ "onion": {
+  "ref": "G480100",
+  "name": "Speisezwiebel roh"
+ },
+ "spring_onion": {
+  "ref": "G482100",
+  "name": "Frühlingszwiebel/Lauchzwiebel, roh"
+ },
+ "shallot": {
+  "ref": "G485100",
+  "name": "Schalotte roh"
+ },
+ "garlic": {
+  "ref": "G490100",
+  "name": "Knoblauch roh"
+ },
+ "ginger": {
+  "ref": "R211200",
+  "name": "Ingwer/Ingwerwurzel, roh"
+ },
+ "potato": {
+  "ref": "K110100",
+  "name": "Kartoffel geschält, roh"
+ },
+ "sweet_potato": {
+  "ref": "K420100",
+  "name": "Batate/Süßkartoffel, roh"
+ },
+ "broccoli": {
+  "ref": "G312100",
+  "name": "Broccoli roh"
+ },
+ "cauliflower": {
+  "ref": "G311100",
+  "name": "Blumenkohl roh"
+ },
+ "spinach": {
+  "ref": "G211100",
+  "name": "Spinat roh"
+ },
+ "lettuce": {
+  "ref": "G105100",
+  "name": "Kopfsalat roh"
+ },
+ "arugula": {
+  "ref": "G130100",
+  "name": "Rucola roh"
+ },
+ "kale": {
+  "ref": "G322100",
+  "name": "Grünkohl roh"
+ },
+ "white_cabbage": {
+  "ref": "G342100",
+  "name": "Weißkohl roh"
+ },
+ "red_cabbage": {
+  "ref": "G341100",
+  "name": "Rotkohl roh"
+ },
+ "leek": {
+  "ref": "G470100",
+  "name": "Porree/Lauch, roh"
+ },
+ "celery": {
+  "ref": "G220100",
+  "name": "Bleichsellerie roh"
+ },
+ "celeriac": {
+  "ref": "G660100",
+  "name": "Knollensellerie roh"
+ },
+ "fennel": {
+  "ref": "G430100",
+  "name": "Gemüsefenchel roh"
+ },
+ "mushroom": {
+  "ref": "K701100",
+  "name": "Champignon roh"
+ },
+ "green_beans": {
+  "ref": "G710100",
+  "name": "Bohne grün, roh"
+ },
+ "asparagus": {
+  "ref": "G450100",
+  "name": "Spargel roh"
+ },
+ "beetroot": {
+  "ref": "G613100",
+  "name": "Rote Rübe/Rote Bete, roh"
+ },
+ "radish": {
+  "ref": "G691100",
+  "name": "Radieschen roh"
+ },
+ "pumpkin": {
+  "ref": "G581000",
+  "name": "Kürbis Hokkaido (C. maxima) roh"
+ },
+ "butternut_squash": {
+  "ref": "G581100",
+  "name": "Kürbis Pumpkin (C. pepo) roh"
+ },
+ "avocado": {
+  "ref": "F502100",
+  "name": "Avocado roh"
+ },
+ "lemon": {
+  "ref": "F601100",
+  "name": "Zitrone roh"
+ },
+ "lime": {
+  "ref": "F602100",
+  "name": "Limette roh"
+ },
+ "orange": {
+  "ref": "F603100",
+  "name": "Orange roh"
+ },
+ "apple": {
+  "ref": "F110100",
+  "name": "Apfel roh"
+ },
+ "banana": {
+  "ref": "F503100",
+  "name": "Banane roh"
+ },
+ "pear": {
+  "ref": "F130100",
+  "name": "Birne roh"
+ },
+ "grapes": {
+  "ref": "F310100",
+  "name": "Weintraube roh"
+ },
+ "strawberry": {
+  "ref": "F301100",
+  "name": "Erdbeere roh"
+ },
+ "blueberry": {
+  "ref": "F304100",
+  "name": "Heidelbeere roh"
+ },
+ "raspberry": {
+  "ref": "F302100",
+  "name": "Himbeere roh"
+ },
+ "mango": {
+  "ref": "F516100",
+  "name": "Mango roh"
+ },
+ "pineapple": {
+  "ref": "F501100",
+  "name": "Ananas roh"
+ },
+ "peach": {
+  "ref": "F203100",
+  "name": "Pfirsich roh"
+ },
+ "melon": {
+  "ref": "F533100",
+  "name": "Honigmelone roh"
+ },
+ "parsley": {
+  "ref": "G250100",
+  "name": "Petersilienblatt roh"
+ },
+ "basil": {
+  "ref": "G061000",
+  "name": "Basilikum roh"
+ },
+ "chives": {
+  "ref": "G081100",
+  "name": "Schnittlauch roh"
+ },
+ "kohlrabi": {
+  "ref": "G331100",
+  "name": "Kohlrabi roh"
+ },
+ "parsnip": {
+  "ref": "G640100",
+  "name": "Pastinake roh"
+ },
+ "bok_choy": {
+  "ref": "G324100",
+  "name": "Pak Choi roh"
+ },
+ "sprouts": {
+  "ref": "G332100",
+  "name": "Rosenkohl roh"
+ },
+ "beansprouts": {
+  "ref": "H650100",
+  "name": "Mungbohnensprossen/Mungbohnenkeimlinge, roh"
+ },
+ "savoy_cabbage": {
+  "ref": "G343100",
+  "name": "Wirsing roh"
+ },
+ "plum": {
+  "ref": "F220100",
+  "name": "Pflaume roh"
+ },
+ "cherries": {
+  "ref": "F211100",
+  "name": "Süßkirsche roh"
+ },
+ "kiwi": {
+  "ref": "F514100",
+  "name": "Kiwi roh"
+ },
+ "pomegranate": {
+  "ref": "F506100",
+  "name": "Granatapfel roh"
+ },
+ "rhubarb": {
+  "ref": "F081100",
+  "name": "Rhabarber roh"
+ },
+ "lambs_lettuce": {
+  "ref": "G104100",
+  "name": "Feldsalat/Rapunzel, roh"
+ },
+ "chanterelles": {
+  "ref": "K713100",
+  "name": "Pfifferling roh"
+ },
+ "soup_greens": {
+  "ref": "G093100",
+  "name": "Suppengrün/Suppenkraut, roh"
+ },
+ "red_onion": {
+  "ref": "G480100",
+  "name": "Speisezwiebel roh"
+ },
+ "swede": {
+  "ref": "G611100",
+  "name": "Kohlrübe/Steckrübe, roh"
+ },
+ "pointed_cabbage": {
+  "ref": "G344100",
+  "name": "Spitzkohl roh"
+ },
+ "chinese_cabbage": {
+  "ref": "G321100",
+  "name": "Chinakohl roh"
+ },
+ "chard": {
+  "ref": "G230100",
+  "name": "Mangold roh"
+ },
+ "iceberg_lettuce": {
+  "ref": "G103100",
+  "name": "Eisbergsalat roh"
+ },
+ "fresh_peas": {
+  "ref": "G760100",
+  "name": "Erbse grün, roh"
+ },
+ "sugar_snap_peas": {
+  "ref": "G761100",
+  "name": "Zuckererbse roh"
+ },
+ "corn_on_the_cob": {
+  "ref": "G570100",
+  "name": "Zuckermais roh"
+ },
+ "mandarin": {
+  "ref": "F606100",
+  "name": "Mandarine roh"
+ },
+ "grapefruit": {
+  "ref": "F604100",
+  "name": "Grapefruit roh"
+ },
+ "blackberry": {
+  "ref": "F303100",
+  "name": "Brombeere roh"
+ },
+ "redcurrant": {
+  "ref": "F321100",
+  "name": "Johannisbeere rot, roh"
+ },
+ "nectarine": {
+  "ref": "F202100",
+  "name": "Nektarine roh"
+ },
+ "apricot": {
+  "ref": "F201100",
+  "name": "Aprikose roh"
+ },
+ "watermelon": {
+  "ref": "F535100",
+  "name": "Wassermelone roh"
+ },
+ "fig": {
+  "ref": "F505100",
+  "name": "Feige roh"
+ },
+ "persimmon": {
+  "ref": "F507100",
+  "name": "Kaki roh"
+ },
+ "passion_fruit": {
+  "ref": "F508100",
+  "name": "Maracuja/Passionsfrucht, roh"
+ },
+ "turnip": {
+  "ref": "G614100",
+  "name": "Weiße Rübe/Wasserrübe/Herbstrübe, roh"
+ },
+ "chicory": {
+  "ref": "G101100",
+  "name": "Chicoree roh"
+ },
+ "artichoke": {
+  "ref": "G410100",
+  "name": "Artischocke roh"
+ },
+ "bread": {
+  "ref": "B271000",
+  "name": "Roggenmischbrot"
+ },
+ "toast_bread": {
+  "ref": "B314000",
+  "name": "Weizentoastbrot/Buttertoastbrot"
+ },
+ "baguette": {
+  "ref": "B781200",
+  "name": "Weizenbaguette"
+ },
+ "bread_rolls": {
+  "ref": "B511000",
+  "name": "Weizenbrötchen"
+ },
+ "burger_buns": {
+  "ref": "B511000",
+  "name": "Weizenbrötchen"
+ },
+ "tortilla": {
+  "ref": "B783012",
+  "name": "Weizentortilla"
+ },
+ "pita": {
+  "ref": "B782100",
+  "name": "Weizenfladenbrot"
+ },
+ "puff_pastry": {
+  "ref": "D072000",
+  "name": "Blätterteig eifrei, roh"
+ },
+ "pizza_dough": {
+  "ref": "D079000",
+  "name": "Pizzateig (mit Hefe) roh"
+ },
+ "wholemeal_bread": {
+  "ref": "B121000",
+  "name": "Roggenvollkornbrot"
+ },
+ "rye_bread": {
+  "ref": "B221000",
+  "name": "Roggenbrot"
+ },
+ "pretzel": {
+  "ref": "B723100",
+  "name": "Laugengebäck (Hagelsalz entfernt)"
+ },
+ "croissants": {
+  "ref": "D771600",
+  "name": "Croissant (Hefeblätterteig/Plunderteig)"
+ },
+ "crispbread": {
+  "ref": "B6A2000",
+  "name": "Roggenknäckebrot"
+ },
+ "rusks": {
+  "ref": "D038000",
+  "name": "Zwieback eifrei"
+ },
+ "doughnuts": {
+  "ref": "D741600",
+  "name": "Donut (Hefeteig) frittiert"
+ },
+ "pizza_base": {
+  "ref": "D079062",
+  "name": "Pizzateig (mit Hefe) gebacken"
+ },
+ "butterzopf": {
+  "ref": "D4A6100",
+  "name": "Hefezopf mit Sultaninen"
+ },
+ "nussgipfel": {
+  "ref": "D740500",
+  "name": "Nusshörnchen (Hefeteig)"
+ },
+ "birnbrot": {
+  "ref": "D420000",
+  "name": "Feines Früchtebrot (mit Roggenbrotteig zubereitet)"
+ },
+ "chicken_breast": {
+  "ref": "V416100",
+  "name": "Hähnchen Brustfilet, roh"
+ },
+ "chicken_thigh": {
+  "ref": "V4A5100",
+  "name": "Hähnchen Oberschenkel, mit Haut, roh"
+ },
+ "whole_chicken": {
+  "ref": "V414100",
+  "name": "Hähnchen ganz, entbeint, mit Haut, roh"
+ },
+ "minced_beef": {
+  "ref": "U010100",
+  "name": "Rind Hackfleisch, roh"
+ },
+ "minced_meat": {
+  "ref": "U050100",
+  "name": "Rind/Schwein, Hackfleisch gemischt, roh"
+ },
+ "beef": {
+  "ref": "U151100",
+  "name": "Rind Gulasch (Bug) roh"
+ },
+ "beef_steak": {
+  "ref": "U131100",
+  "name": "Rind Steak (Rücken) roh"
+ },
+ "pork": {
+  "ref": "U632100",
+  "name": "Schwein Kamm, roh"
+ },
+ "pork_chop": {
+  "ref": "U522100",
+  "name": "Schwein Stielkotelett, roh"
+ },
+ "bacon": {
+  "ref": "W415000",
+  "name": "Schwein Frühstücksspeck, Rohpökelware, geräuchert"
+ },
+ "ham": {
+  "ref": "W424000",
+  "name": "Schwein Kochschinken, Kochpökelware"
+ },
+ "sausage": {
+  "ref": "W221000",
+  "name": "Rheinische Bratwurst"
+ },
+ "salami": {
+  "ref": "W140000",
+  "name": "Salami"
+ },
+ "turkey": {
+  "ref": "V486100",
+  "name": "Pute Brust, ohne Haut, roh"
+ },
+ "lamb": {
+  "ref": "U867100",
+  "name": "Lamm Bug/Schulter, roh"
+ },
+ "salmon": {
+  "ref": "T410100",
+  "name": "Lachs roh"
+ },
+ "smoked_salmon": {
+  "ref": "T410600",
+  "name": "Lachs geräuchert (Räucherlachs)"
+ },
+ "cod": {
+  "ref": "T204100",
+  "name": "Dorsch/Kabeljau, roh"
+ },
+ "shrimp": {
+  "ref": "T753100",
+  "name": "Garnele/Granat/Krabbe, roh"
+ },
+ "pork_belly": {
+  "ref": "U642100",
+  "name": "Schwein Bauch (wie gewachsen) roh"
+ },
+ "veal": {
+  "ref": "U482100",
+  "name": "Kalb Keule, roh"
+ },
+ "trout": {
+  "ref": "T422100",
+  "name": "Forelle roh"
+ },
+ "mackerel": {
+  "ref": "T107100",
+  "name": "Makrele roh"
+ },
+ "mussels": {
+  "ref": "T792100",
+  "name": "Miesmuschel roh"
+ },
+ "schnitzel": {
+  "ref": "U541100",
+  "name": "Schwein Schnitzel (Oberschale) roh"
+ },
+ "pork_fillet": {
+  "ref": "U611100",
+  "name": "Schwein Filet/Lende, roh"
+ },
+ "frankfurters": {
+  "ref": "W211200",
+  "name": "Wiener Würstchen"
+ },
+ "bacon_lardons": {
+  "ref": "W411300",
+  "name": "Schwein Bauchspeck, Rohpökelware, geräuchert"
+ },
+ "cured_ham": {
+  "ref": "W441000",
+  "name": "Parmaschinken"
+ },
+ "cold_cuts": {
+  "ref": "W231100",
+  "name": "Lyoner/Lyoner Wurst"
+ },
+ "liver_sausage": {
+  "ref": "W310000",
+  "name": "Delikatess Leberwurst/Feine Leberwurst/Gutsleberwurst"
+ },
+ "burger_patties": {
+  "ref": "U010100",
+  "name": "Rind Hackfleisch, roh"
+ },
+ "meatballs": {
+  "ref": "U051100",
+  "name": "Rind/Schwein, Frikadelle, roh"
+ },
+ "herring": {
+  "ref": "T102100",
+  "name": "Hering roh"
+ },
+ "smoked_mackerel": {
+  "ref": "T107600",
+  "name": "Makrele geräuchert"
+ },
+ "chicken_wings": {
+  "ref": "V417100",
+  "name": "Hähnchen Flügel, mit Haut, roh"
+ },
+ "spare_ribs": {
+  "ref": "U564100",
+  "name": "Schwein Dicke Rippe roh"
+ },
+ "squid": {
+  "ref": "T020100",
+  "name": "Tintenfisch roh"
+ },
+ "crab_sticks": {
+  "ref": "T890100",
+  "name": "Surimi (Krebsfleischimitat aus Fischmuskeleiweiß geformt)"
+ },
+ "landjaeger": {
+  "ref": "W191000",
+  "name": "Landjäger"
+ },
+ "cervelat": {
+  "ref": "W132000",
+  "name": "Zervelatwurst"
+ },
+ "kaesekrainer": {
+  "ref": "W255300",
+  "name": "Käsekrainer/Käsewürstchen"
+ },
+ "milk": {
+  "ref": "M111300",
+  "name": "Vollmilch frisch, 3,5 % Fett, pasteurisiert"
+ },
+ "butter": {
+  "ref": "Q630000",
+  "name": "Süßrahmbutter"
+ },
+ "margarine": {
+  "ref": "Q400000",
+  "name": "Pflanzenmargarine Vollfett, angereichert mit Vitaminen"
+ },
+ "egg": {
+  "ref": "E111100",
+  "name": "Hühnerei roh"
+ },
+ "cream": {
+  "ref": "M173800",
+  "name": "Schlagsahne mind. 30 % Fett"
+ },
+ "sour_cream": {
+  "ref": "M172700",
+  "name": "Sauerrahm/Schmand, mind. 20 % Fett"
+ },
+ "creme_fraiche": {
+  "ref": "M176800",
+  "name": "Sauerrahm/Creme fraiche, 30 % Fett"
+ },
+ "yogurt": {
+  "ref": "M141300",
+  "name": "Joghurt mild, mind. 3,5 % Fett"
+ },
+ "greek_yogurt": {
+  "ref": "M141500",
+  "name": "Sahnejoghurt mind. 10 % Fett"
+ },
+ "quark": {
+  "ref": "M713300",
+  "name": "Speisequark Halbfettstufe, 20 % Fett i. Tr."
+ },
+ "cheese": {
+  "ref": "M300600",
+  "name": "Hartkäse mind. 45 % Fett i. Tr."
+ },
+ "parmesan": {
+  "ref": "M306400",
+  "name": "Parmesan mind. 30 % Fett i. Tr."
+ },
+ "mozzarella": {
+  "ref": "M032100",
+  "name": "Mozzarella mind. 45 % Fett i. Tr."
+ },
+ "feta": {
+  "ref": "M012200",
+  "name": "Feta mind. 45 % Fett i. Tr."
+ },
+ "cheddar": {
+  "ref": "M303600",
+  "name": "Chester (Cheddar) mind. 45 % Fett i. Tr."
+ },
+ "gouda": {
+  "ref": "M402600",
+  "name": "Gouda 48 % Fett i. Tr."
+ },
+ "emmental": {
+  "ref": "M304600",
+  "name": "Emmentaler mind. 45 % Fett i. Tr."
+ },
+ "cream_cheese": {
+  "ref": "M710800",
+  "name": "Frischkäsezubereitung Natur, mind. 60 % Fett i. Tr."
+ },
+ "mascarpone": {
+  "ref": "M7A6800",
+  "name": "Mascarpone mind. 80 % Fett i. Tr."
+ },
+ "ricotta": {
+  "ref": "M741600",
+  "name": "Ricotta, Molkeneiweißkäse, mind. 45 % Fett i. Tr."
+ },
+ "halloumi": {
+  "ref": "M524500",
+  "name": "Halloumi Grillkäse"
+ },
+ "goat_cheese": {
+  "ref": "M6A9600",
+  "name": "Weichkäse aus Ziegenmilch, mind. 45 % Fett i. Tr."
+ },
+ "buttermilk": {
+  "ref": "M150000",
+  "name": "Buttermilch"
+ },
+ "oat_milk": {
+  "ref": "C660000",
+  "name": "Haferdrink ungesüßt"
+ },
+ "soy_milk": {
+  "ref": "H841100",
+  "name": "Sojadrink ungesüßt"
+ },
+ "almond_milk": {
+  "ref": "H800000",
+  "name": "Mandeldrink ungesüßt"
+ },
+ "tofu": {
+  "ref": "H861000",
+  "name": "Tofu"
+ },
+ "condensed_milk": {
+  "ref": "M182400",
+  "name": "Kondensmilch mind. 7,5 % Fett"
+ },
+ "ghee": {
+  "ref": "Q683000",
+  "name": "Butterschmalz"
+ },
+ "cottage_cheese": {
+  "ref": "M711300",
+  "name": "Körniger Frischkäse mind. 20 % Fett i. Tr."
+ },
+ "blue_cheese": {
+  "ref": "M5B1600",
+  "name": "Gorgonzola mind. 48 % Fett i. Tr."
+ },
+ "brie": {
+  "ref": "M601700",
+  "name": "Brie mind. 50 % Fett i. Tr."
+ },
+ "whipping_cream": {
+  "ref": "M173900",
+  "name": "Schlagsahne mind. 36 % Fett"
+ },
+ "fruit_yogurt": {
+  "ref": "M241300",
+  "name": "Joghurt mild, max. 3,8 % Fett, mit Fruchtzubereitung, gesüßt"
+ },
+ "skyr": {
+  "ref": "M710100",
+  "name": "Skyr, Frischkäse < 10 % Fett i. Tr."
+ },
+ "kefir": {
+  "ref": "M130300",
+  "name": "Kefir mind. 3,5 % Fett"
+ },
+ "custard": {
+  "ref": "X361163",
+  "name": "Vanillesauce"
+ },
+ "gruyere": {
+  "ref": "M305700",
+  "name": "Greyerzer mind. 50 % Fett i. Tr."
+ },
+ "grated_cheese": {
+  "ref": "M300600",
+  "name": "Hartkäse mind. 45 % Fett i. Tr."
+ },
+ "sliced_cheese": {
+  "ref": "M402500",
+  "name": "Gouda mind. 40 % Fett i. Tr."
+ },
+ "appenzeller": {
+  "ref": "M301700",
+  "name": "Appenzeller mind. 50 % Fett i. Tr."
+ },
+ "raclette_cheese": {
+  "ref": "M307700",
+  "name": "Raclettekäse mind. 45 % Fett i. Tr."
+ },
+ "pasta": {
+  "ref": "E401000",
+  "name": "Teigwaren eifrei, roh"
+ },
+ "spaghetti": {
+  "ref": "E401000",
+  "name": "Teigwaren eifrei, roh"
+ },
+ "penne": {
+  "ref": "E401000",
+  "name": "Teigwaren eifrei, roh"
+ },
+ "lasagne": {
+  "ref": "E401000",
+  "name": "Teigwaren eifrei, roh"
+ },
+ "rice": {
+  "ref": "C352000",
+  "name": "Reis poliert, roh"
+ },
+ "basmati": {
+  "ref": "C352000",
+  "name": "Reis poliert, roh"
+ },
+ "couscous": {
+  "ref": "C119200",
+  "name": "Couscous (Hartweizen) roh"
+ },
+ "quinoa": {
+  "ref": "C118000",
+  "name": "Quinoa weiß, roh"
+ },
+ "oats": {
+  "ref": "C133000",
+  "name": "Hafer Flocken"
+ },
+ "bulgur": {
+  "ref": "C119100",
+  "name": "Bulgur (Hartweizen) roh"
+ },
+ "egg_noodles": {
+  "ref": "E432000",
+  "name": "Eierteigwaren roh"
+ },
+ "rice_noodles": {
+  "ref": "C559000",
+  "name": "Reisnudeln roh"
+ },
+ "lentils": {
+  "ref": "H725100",
+  "name": "Linse reif"
+ },
+ "polenta": {
+  "ref": "C346000",
+  "name": "Mais Grieß"
+ },
+ "muesli": {
+  "ref": "C512300",
+  "name": "Müslimischung mit Trockenfrüchten, ungesüßt"
+ },
+ "gnocchi": {
+  "ref": "K270000",
+  "name": "Gnocchi roh"
+ },
+ "spaetzle": {
+  "ref": "X711512",
+  "name": "Eier-Frischteigwaren Spätzle, selbstgemacht, roh"
+ },
+ "wholewheat_pasta": {
+  "ref": "E510000",
+  "name": "Vollkornteigwaren eifrei, roh"
+ },
+ "wild_rice": {
+  "ref": "C353100",
+  "name": "Wildreis roh"
+ },
+ "barley": {
+  "ref": "C148000",
+  "name": "Gerste Graupen"
+ },
+ "millet": {
+  "ref": "C332000",
+  "name": "Hirse roh"
+ },
+ "semolina": {
+  "ref": "C219300",
+  "name": "Hartweizen Grieß"
+ },
+ "fresh_pasta": {
+  "ref": "E438000",
+  "name": "Eier-Frischteigwaren roh"
+ },
+ "filled_pasta": {
+  "ref": "E603000",
+  "name": "Eier-Frischteigwaren Ravioli (Fleischfüllung) roh"
+ },
+ "fusilli": {
+  "ref": "E401000",
+  "name": "Teigwaren eifrei, roh"
+ },
+ "tagliatelle": {
+  "ref": "E432000",
+  "name": "Eierteigwaren roh"
+ },
+ "risotto_rice": {
+  "ref": "C352000",
+  "name": "Reis poliert, roh"
+ },
+ "brown_rice": {
+  "ref": "C351000",
+  "name": "Reis unpoliert, roh"
+ },
+ "pudding_rice": {
+  "ref": "C352000",
+  "name": "Reis poliert, roh"
+ },
+ "red_lentils": {
+  "ref": "H730000",
+  "name": "Linse rot reif"
+ },
+ "dried_beans": {
+  "ref": "H739400",
+  "name": "Gartenbohne reif"
+ },
+ "dried_chickpeas": {
+  "ref": "G770400",
+  "name": "Kichererbse reif"
+ },
+ "instant_mash": {
+  "ref": "K213000",
+  "name": "Kartoffelpüree Instantpulver"
+ },
+ "granola": {
+  "ref": "C514200",
+  "name": "Knuspermüslimischung, klassisch, gesüßt"
+ },
+ "cornflakes": {
+  "ref": "C515000",
+  "name": "Cornflakes gesüßt"
+ },
+ "microwave_rice": {
+  "ref": "C352032",
+  "name": "Reis poliert, gekocht"
+ },
+ "birchermuesli": {
+  "ref": "C512600",
+  "name": "Müslimischung Bircher Art (mit Trockenfrüchten und Nüssen) ungesüßt"
+ },
+ "canned_tomatoes": {
+  "ref": "G568900",
+  "name": "Tomate geschält, Konserve"
+ },
+ "passata": {
+  "ref": "R161200",
+  "name": "Tomaten passiert/Tomatenpüree"
+ },
+ "tomato_paste": {
+  "ref": "R160000",
+  "name": "Tomatenmark"
+ },
+ "coconut_milk": {
+  "ref": "H154000",
+  "name": "Kokosmilch/Kokosnussmilch"
+ },
+ "chickpeas": {
+  "ref": "H720902",
+  "name": "Kichererbse reif, Konserve, abgetropft"
+ },
+ "kidney_beans": {
+  "ref": "H742132",
+  "name": "Kidneybohne reif, gekocht"
+ },
+ "white_beans": {
+  "ref": "H740902",
+  "name": "Gartenbohne reif, Konserve, abgetropft"
+ },
+ "sweetcorn": {
+  "ref": "G570902",
+  "name": "Zuckermais Konserve, abgetropft"
+ },
+ "tuna": {
+  "ref": "T121902",
+  "name": "Thunfisch im eigenen Saft, Konserve, abgetropft"
+ },
+ "olives": {
+  "ref": "H510802",
+  "name": "Oliven grün, gesäuert, abgetropft"
+ },
+ "capers": {
+  "ref": "G012902",
+  "name": "Kapern gesäuert, abgetropft"
+ },
+ "gherkins": {
+  "ref": "G520802",
+  "name": "Gurke gesäuert (Gewürzgurke) abgetropft"
+ },
+ "pesto": {
+  "ref": "X372012",
+  "name": "Pesto verde"
+ },
+ "tahini": {
+  "ref": "Q901000",
+  "name": "Tahin (Sesammus)"
+ },
+ "peanut_butter": {
+  "ref": "H880200",
+  "name": "Erdnussbutter/Erdnusscreme"
+ },
+ "jam": {
+  "ref": "S132000",
+  "name": "Konfitüre extra"
+ },
+ "vegetable_broth": {
+  "ref": "X416243",
+  "name": "Gemüsebrühe"
+ },
+ "chicken_broth": {
+  "ref": "X411243",
+  "name": "Hühnerbrühe"
+ },
+ "beef_broth": {
+  "ref": "X412053",
+  "name": "Rinderkraftbrühe"
+ },
+ "sun_dried_tomatoes": {
+  "ref": "G560400",
+  "name": "Tomate getrocknet"
+ },
+ "sauerkraut": {
+  "ref": "G345902",
+  "name": "Sauerkraut Konserve, abgetropft"
+ },
+ "hummus": {
+  "ref": "H960000",
+  "name": "Hummus/Kichererbsenmus"
+ },
+ "tomato_sauce": {
+  "ref": "X321813",
+  "name": "Tomatensauce aus Tomaten Konserve"
+ },
+ "baked_beans": {
+  "ref": "H900900",
+  "name": "Bohnen weiß, in Tomatensoße, Konserve"
+ },
+ "anchovies": {
+  "ref": "T104702",
+  "name": "Sardelle in Öl, Konserve, abgetropft"
+ },
+ "artichoke_hearts": {
+  "ref": "G410702",
+  "name": "Artischocke in Öl, Konserve, abgetropft"
+ },
+ "hazelnut_spread": {
+  "ref": "S145000",
+  "name": "Nuss-Nougat-Creme"
+ },
+ "sardines": {
+  "ref": "T105702",
+  "name": "Sardine in Öl, Konserve, abgetropft"
+ },
+ "jarred_red_cabbage": {
+  "ref": "G341900",
+  "name": "Rotkohlgemüse (küchenfertig) Konserve"
+ },
+ "pickled_beetroot": {
+  "ref": "G613802",
+  "name": "Rote Rübe/Rote Bete, gesäuert, abgetropft"
+ },
+ "tinned_fruit": {
+  "ref": "F091902",
+  "name": "Fruchtmischung/Fruchtcocktail, in Fruchtsaft, Konserve, abgetropft"
+ },
+ "apple_sauce": {
+  "ref": "F921900",
+  "name": "Apfelkompott/Apfelmus, gezuckert, Konserve"
+ },
+ "stock_cubes": {
+  "ref": "R810000",
+  "name": "Bouillon/Brühe/Suppe (Brühwürfel, Pulver)"
+ },
+ "liquid_stock": {
+  "ref": "U981700",
+  "name": "Fleischfond Konserve"
+ },
+ "marmalade": {
+  "ref": "S135000",
+  "name": "Marmelade (hergestellt aus Zitrusfrüchten)"
+ },
+ "tinned_vegetables": {
+  "ref": "G992902",
+  "name": "Gemüsemischung Erbsen-Karotten, Konserve, abgetropft"
+ },
+ "tinned_mackerel": {
+  "ref": "T107902",
+  "name": "Makrele im eigenen Saft, Konserve, abgetropft"
+ },
+ "sour_cherries": {
+  "ref": "F213902",
+  "name": "Sauerkirsche ungesüßt, Konserve, abgetropft"
+ },
+ "roasted_peppers": {
+  "ref": "G543702",
+  "name": "Gemüsepaprika rot, gegrillt, in Öl, Konserve, abgetropft"
+ },
+ "powidl": {
+  "ref": "S161000",
+  "name": "Pflaumenmus"
+ },
+ "flour": {
+  "ref": "C214100",
+  "name": "Weizen Mehl, Type 405"
+ },
+ "wholemeal_flour": {
+  "ref": "C211000",
+  "name": "Weizen Vollkornmehl"
+ },
+ "sugar": {
+  "ref": "S111000",
+  "name": "Zucker weiß (Raffinadezucker/Weißzucker)"
+ },
+ "brown_sugar": {
+  "ref": "S112000",
+  "name": "Zucker braun (Kandisfarin/Rohzucker)"
+ },
+ "powdered_sugar": {
+  "ref": "S111100",
+  "name": "Puderzucker"
+ },
+ "baking_powder": {
+  "ref": "R421100",
+  "name": "Backpulver"
+ },
+ "yeast": {
+  "ref": "R459000",
+  "name": "Backhefe frisch (Frischbackhefe)"
+ },
+ "cornstarch": {
+  "ref": "C446000",
+  "name": "Mais Stärke"
+ },
+ "cocoa": {
+  "ref": "S711000",
+  "name": "Kakaopulver schwach entölt"
+ },
+ "chocolate": {
+  "ref": "S530000",
+  "name": "Milchschokolade"
+ },
+ "honey": {
+  "ref": "S120000",
+  "name": "Honig"
+ },
+ "maple_syrup": {
+  "ref": "S151100",
+  "name": "Ahornsirup"
+ },
+ "almonds": {
+  "ref": "H210100",
+  "name": "Mandel süß"
+ },
+ "walnuts": {
+  "ref": "H120100",
+  "name": "Walnuss"
+ },
+ "cashews": {
+  "ref": "H170100",
+  "name": "Cashewkern"
+ },
+ "peanuts": {
+  "ref": "H110600",
+  "name": "Erdnuss geröstet"
+ },
+ "hazelnuts": {
+  "ref": "H130100",
+  "name": "Haselnuss"
+ },
+ "pine_nuts": {
+  "ref": "H320100",
+  "name": "Pinienkern"
+ },
+ "sesame": {
+  "ref": "H420100",
+  "name": "Sesam"
+ },
+ "sunflower_seeds": {
+  "ref": "H430100",
+  "name": "Sonnenblumenkern"
+ },
+ "raisins": {
+  "ref": "F840100",
+  "name": "Rosine/Sultanine (Weinbeere getrocknet)"
+ },
+ "coconut_flakes": {
+  "ref": "H150400",
+  "name": "Kokos Fruchtfleisch, geraspelt, getrocknet"
+ },
+ "breadcrumbs": {
+  "ref": "B821000",
+  "name": "Paniermehl/Semmelbrösel/Semmelmehl"
+ },
+ "biscuits": {
+  "ref": "D630400",
+  "name": "Butterkekse/Butterplätzchen (Mürbeteig)"
+ },
+ "spelt_flour": {
+  "ref": "C234000",
+  "name": "Dinkel Mehl, Type 630"
+ },
+ "pecans": {
+  "ref": "H160100",
+  "name": "Pekannuss"
+ },
+ "pistachios": {
+  "ref": "H250100",
+  "name": "Pistazie"
+ },
+ "dried_apricots": {
+  "ref": "F201400",
+  "name": "Aprikose getrocknet"
+ },
+ "dates": {
+  "ref": "F504400",
+  "name": "Dattel getrocknet"
+ },
+ "poppy_seeds": {
+  "ref": "H450100",
+  "name": "Mohn"
+ },
+ "gelatine": {
+  "ref": "R468000",
+  "name": "Gelatine/Speisegelatine"
+ },
+ "marzipan": {
+  "ref": "S421000",
+  "name": "Marzipan Rohmasse"
+ },
+ "custard_powder": {
+  "ref": "R481100",
+  "name": "Puddingpulver Vanille, ungezuckert"
+ },
+ "bread_flour": {
+  "ref": "C214200",
+  "name": "Weizen Mehl, Type 550"
+ },
+ "rye_flour": {
+  "ref": "C223300",
+  "name": "Roggen Mehl, Type 1150"
+ },
+ "vanilla_sugar": {
+  "ref": "S114000",
+  "name": "Vanillezucker"
+ },
+ "dried_yeast": {
+  "ref": "R458000",
+  "name": "Backhefe getrocknet (Trockenbackhefe)"
+ },
+ "fresh_yeast": {
+  "ref": "R459000",
+  "name": "Backhefe frisch (Frischbackhefe)"
+ },
+ "cooking_chocolate": {
+  "ref": "S560000",
+  "name": "Zartbitter-/Halbbitterschokolade"
+ },
+ "chocolate_chips": {
+  "ref": "S560000",
+  "name": "Zartbitter-/Halbbitterschokolade"
+ },
+ "ground_almonds": {
+  "ref": "H210400",
+  "name": "Mandel süß, gemahlen"
+ },
+ "mixed_nuts": {
+  "ref": "H810000",
+  "name": "Studentenfutter"
+ },
+ "pumpkin_seeds": {
+  "ref": "H310100",
+  "name": "Kürbiskern"
+ },
+ "chia_seeds": {
+  "ref": "H480100",
+  "name": "Chia-Samen"
+ },
+ "linseed": {
+  "ref": "H410100",
+  "name": "Leinsamen"
+ },
+ "dried_cranberries": {
+  "ref": "F414400",
+  "name": "Cranberries getrocknet, gezuckert"
+ },
+ "prunes": {
+  "ref": "F220400",
+  "name": "Pflaume getrocknet"
+ },
+ "crisps": {
+  "ref": "K280100",
+  "name": "Kartoffelchips/Stapelchips, diverse Sorten"
+ },
+ "tortilla_chips": {
+  "ref": "C546000",
+  "name": "Tortillachips (Nachos)"
+ },
+ "popcorn": {
+  "ref": "C533000",
+  "name": "Popcorn ungesüßt"
+ },
+ "pretzel_sticks": {
+  "ref": "D064000",
+  "name": "Salzbrezeln/Salzstangen (Laugendauergebäck)"
+ },
+ "crackers": {
+  "ref": "D050000",
+  "name": "Cracker"
+ },
+ "rice_cakes": {
+  "ref": "C532700",
+  "name": "Reiswaffeln ungesalzen"
+ },
+ "sweets": {
+  "ref": "S361000",
+  "name": "Fruchtgummi (Gummibonbon)"
+ },
+ "cereal_bars": {
+  "ref": "S830000",
+  "name": "Müsli-Riegel"
+ },
+ "sprinkles": {
+  "ref": "S462000",
+  "name": "Zuckerperlen (Liebesperlen)"
+ },
+ "sugar_cubes": {
+  "ref": "S111000",
+  "name": "Zucker weiß (Raffinadezucker/Weißzucker)"
+ },
+ "chestnuts": {
+  "ref": "H230100",
+  "name": "Edelkastanie/Marone"
+ },
+ "dried_figs": {
+  "ref": "F505400",
+  "name": "Feige getrocknet"
+ },
+ "pralines": {
+  "ref": "S610000",
+  "name": "Pralinen"
+ },
+ "liquorice": {
+  "ref": "S410000",
+  "name": "Lakritze"
+ },
+ "peanut_puffs": {
+  "ref": "D041000",
+  "name": "Erdnussflips"
+ },
+ "peas": {
+  "ref": "G760200",
+  "name": "Erbse grün, tiefgefroren"
+ },
+ "frozen_spinach": {
+  "ref": "G211200",
+  "name": "Spinat tiefgefroren"
+ },
+ "frozen_berries": {
+  "ref": "F092100",
+  "name": "Beerenmischung mit Sauerkirschen, ungesüßt, roh"
+ },
+ "frozen_fries": {
+  "ref": "K130200",
+  "name": "Pommes frites tiefgefroren"
+ },
+ "ice_cream": {
+  "ref": "S241000",
+  "name": "Vanilleeis"
+ },
+ "edamame": {
+  "ref": "G750100",
+  "name": "Sojabohne unreif (Edamame) roh"
+ },
+ "fish_fingers": {
+  "ref": "T930100",
+  "name": "Fischstäbchen (Alaska-Seelachs) paniert, tiefgefroren"
+ },
+ "hash_browns": {
+  "ref": "K391200",
+  "name": "Kartoffelrösti tiefgefroren"
+ },
+ "frozen_prawns": {
+  "ref": "T753200",
+  "name": "Garnele/Granat/Krabbe, tiefgefroren"
+ },
+ "frozen_herbs": {
+  "ref": "G250200",
+  "name": "Petersilienblatt tiefgefroren"
+ },
+ "salt": {
+  "ref": "R111000",
+  "name": "Speisesalz/Siedesalz/Tafelsalz"
+ },
+ "black_pepper": {
+  "ref": "R258100",
+  "name": "Pfeffer schwarz, getrocknet"
+ },
+ "gravy": {
+  "ref": "R910000",
+  "name": "Bratensoße Instantpulver"
+ },
+ "olive_oil": {
+  "ref": "Q120000",
+  "name": "Olivenöl"
+ },
+ "vegetable_oil": {
+  "ref": "Q320000",
+  "name": "Sonnenblumenöl"
+ },
+ "sesame_oil": {
+  "ref": "Q230000",
+  "name": "Sesamöl"
+ },
+ "coconut_oil": {
+  "ref": "Q550000",
+  "name": "Kokosöl"
+ },
+ "vinegar": {
+  "ref": "R122000",
+  "name": "Branntweinessig"
+ },
+ "balsamic": {
+  "ref": "R125000",
+  "name": "Balsamicoessig"
+ },
+ "soy_sauce": {
+  "ref": "R143000",
+  "name": "Sojasauce/Sojasoße"
+ },
+ "mustard": {
+  "ref": "R132000",
+  "name": "Senf mittelscharf"
+ },
+ "ketchup": {
+  "ref": "R141100",
+  "name": "Tomatenketchup"
+ },
+ "mayonnaise": {
+  "ref": "Q991000",
+  "name": "Mayonnaise (Fertigprodukt)"
+ },
+ "hot_sauce": {
+  "ref": "R146100",
+  "name": "Sambal Oelek, Würzpaste"
+ },
+ "lemon_juice": {
+  "ref": "F601600",
+  "name": "Zitronensaft"
+ },
+ "miso": {
+  "ref": "H862200",
+  "name": "Miso/Sojabohnenpaste"
+ },
+ "bbq_sauce": {
+  "ref": "R148200",
+  "name": "Feinkostsauce/Grillsauce, Tomaten-Basis"
+ },
+ "horseradish": {
+  "ref": "G898300",
+  "name": "Tafel-Meerrettich Konserve"
+ },
+ "lime_juice": {
+  "ref": "F602600",
+  "name": "Limettensaft"
+ },
+ "rapeseed_oil": {
+  "ref": "Q180000",
+  "name": "Rapsöl/Rüböl"
+ },
+ "cider_vinegar": {
+  "ref": "R123100",
+  "name": "Apfelessig"
+ },
+ "tartare_sauce": {
+  "ref": "Q999000",
+  "name": "Remoulade (Fertigprodukt)"
+ },
+ "pumpkin_seed_oil": {
+  "ref": "Q250000",
+  "name": "Kürbiskernöl"
+ },
+ "white_wine": {
+  "ref": "P210000",
+  "name": "Weißwein trocken"
+ },
+ "red_wine": {
+  "ref": "P2A3000",
+  "name": "Rotwein trocken"
+ },
+ "beer": {
+  "ref": "P163000",
+  "name": "Pilsner Bier"
+ },
+ "orange_juice": {
+  "ref": "F603600",
+  "name": "Orangensaft"
+ },
+ "apple_juice": {
+  "ref": "F110600",
+  "name": "Apfelsaft"
+ },
+ "sparkling_water": {
+  "ref": "N120000",
+  "name": "Natürliches Mineralwasser"
+ },
+ "sparkling_wine": {
+  "ref": "P2A6000",
+  "name": "Qualitätsschaumwein, Sekt, trocken"
+ },
+ "still_water": {
+  "ref": "N128000",
+  "name": "Natürliches Mineralwasser still"
+ },
+ "apple_spritzer": {
+  "ref": "N256000",
+  "name": "Fruchtsaftschorle Apfel"
+ },
+ "fruit_cordial": {
+  "ref": "S154000",
+  "name": "Fruchtsirup"
+ },
+ "cola": {
+  "ref": "N330000",
+  "name": "Colagetränk koffeinhaltig"
+ },
+ "lemonade": {
+  "ref": "N310400",
+  "name": "Zitronenlimonade"
+ },
+ "instant_coffee": {
+  "ref": "N420900",
+  "name": "Instantkaffeepulver"
+ },
+ "hot_chocolate": {
+  "ref": "S740000",
+  "name": "Trinkschokoladenpulver"
+ },
+ "cider": {
+  "ref": "P353100",
+  "name": "Apfelwein"
+ },
+ "spirits": {
+  "ref": "P712000",
+  "name": "Wodka"
+ },
+ "iced_tea": {
+  "ref": "N019000",
+  "name": "Eistee mit Zitronen-/Pfirsichgeschmack, gesüßt"
+ },
+ "fortified_wine": {
+  "ref": "P431000",
+  "name": "Portwein"
+ },
+ "sports_drink": {
+  "ref": "N259000",
+  "name": "Erfrischungsgetränk isotonisch, gesüßt, angereichert mit Vitaminen und Mineralstoffen"
+ },
+ "prepared_stock": {
+  "ref": "X416243",
+  "name": "Gemüsebrühe"
+ }
+}

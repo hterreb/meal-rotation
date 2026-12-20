@@ -2,6 +2,7 @@
 // Stored rows: current = whole week with proposal; upcoming = fixed days only (forecast days are computed, domain/weeks.ts); past = closed.
 import { db } from './db'
 import { canPlanOn } from '../domain/leftovers'
+import { balancedProposal, type BalanceInput } from '../domain/balance'
 import { markDayDone, unmarkDayDone } from './leftovers'
 import type { CookedBatch, DateKey, PlannedDay, RotationSlot, Weekday, WeekPlan } from './types'
 import {
@@ -26,7 +27,7 @@ export function rollWeek(
   slots: readonly RotationSlot[],
   pastPlans: readonly WeekPlan[],
   weekStart: string,
-  opts: { upcoming?: WeekPlan; titleOf?: (recipeId: string) => string | undefined } = {},
+  opts: { upcoming?: WeekPlan; titleOf?: (recipeId: string) => string | undefined; balance?: BalanceInput } = {},
 ): { slots: RotationSlot[]; closed: string[]; closedPlans: WeekPlan[]; plan: WeekPlan } {
   let next = [...slots]
   const closed: string[] = []
@@ -45,7 +46,8 @@ export function rollWeek(
     })
     closedPlans.push({ ...p, stage: 'past', closed: true, days: titled })
   }
-  const proposed = proposeWeek(next, weekStart)
+  // With balance the new week holds the days the forecast showed for it (same slots, same fixed days, same search).
+  const proposed = opts.balance ? balancedProposal(next, weekStart, opts.upcoming?.days ?? [], opts.balance).plan : proposeWeek(next, weekStart)
   const days = proposed.days.map((d) => opts.upcoming?.days.find((u) => u.weekday === d.weekday) ?? d)
   return { slots: next, closed, closedPlans, plan: { ...opts.upcoming, weekStart, days, proposal: proposed.days, stage: 'current' } }
 }
@@ -172,9 +174,26 @@ export async function savePlanAndSlots(plan: WeekPlan | undefined, slots: readon
   })
 }
 
-/** Get or create the plan for the week that contains `now`. Rolls every week that is over into the past on first call (see rollWeek). */
-export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
+/** Where the nutrition context for balanced order comes from (nutrition spec §8). Undefined = balanced order off. Set once by the app; read only when a week rolls over or the board is computed. */
+type BalanceProvider = () => Promise<BalanceInput | undefined>
+let balanceProvider: BalanceProvider | undefined
+export function setBalanceProvider(provider: BalanceProvider | undefined): void {
+  balanceProvider = provider
+}
+
+/**
+ * Get or create the plan for the week that contains `now`. Rolls every week that is over into the past on first call (see rollWeek).
+ * `balance`: the nutrition context for balanced order; without it the registered provider is asked, and only when a week really rolls.
+ */
+export async function ensureWeek(now: Date, locale: string, balance?: BalanceInput): Promise<WeekPlan> {
   const weekStart = weekStartFor(now, locale)
+  if (!balance && balanceProvider) {
+    // The provider reads other tables, so it runs before the transaction below; ask it only when this call will roll a week.
+    const rows = await db.weekPlans.toArray()
+    const current = rows.find((p) => p.weekStart === weekStart)
+    const rolls = !(current && stageOf(current) === 'current') || rows.some((p) => p.weekStart < weekStart && stageOf(p) !== 'past' && !p.closed)
+    if (rolls) balance = await balanceProvider()
+  }
   return db.transaction('rw', db.weekPlans, db.rotationSlots, db.recipes, async () => {
     let plans = await db.weekPlans.toArray()
     // a current row that starts after the new current week start (week start changed) is upcoming now: its days become fixed days
@@ -196,7 +215,7 @@ export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
     const titles = new Map<string, string>()
     const ids = [...new Set(stale.flatMap((p) => p.days.map((d) => d.recipeId).filter((id): id is string => !!id)))]
     for (const r of await db.recipes.bulkGet(ids)) if (r) titles.set(r.id, r.title)
-    const rolled = rollWeek(slots, stale, weekStart, { upcoming: existing && stageOf(existing) === 'upcoming' ? existing : undefined, titleOf: (id) => titles.get(id) })
+    const rolled = rollWeek(slots, stale, weekStart, { upcoming: existing && stageOf(existing) === 'upcoming' ? existing : undefined, titleOf: (id) => titles.get(id), balance })
     if (rolled.closed.length > 0) {
       await db.rotationSlots.clear()
       await db.rotationSlots.bulkPut(rolled.slots.filter((s) => s.recipeIds.length > 0))
@@ -210,18 +229,20 @@ export async function ensureWeek(now: Date, locale: string): Promise<WeekPlan> {
 
 // ---------- the board: any week, computed ----------
 
-const TABLES = () => [db.weekPlans, db.rotationSlots, db.recipes] as const
+// settings, ingredientLines and leftovers: the balance provider reads them from inside these transactions (a second transaction on the same tables would wait for this one).
+const TABLES = () => [db.weekPlans, db.rotationSlots, db.recipes, db.settings, db.ingredientLines, db.leftovers] as const
 
 async function readState(now: Date, locale: string) {
-  const current = await ensureWeek(now, locale)
+  const balance = await balanceProvider?.()
+  const current = await ensureWeek(now, locale, balance)
   const [slots, plans] = await Promise.all([db.rotationSlots.toArray(), db.weekPlans.toArray()])
-  return { slots, plans, current, cur: current.weekStart, today: toDateKey(now) }
+  return { slots, plans, current, cur: current.weekStart, today: toDateKey(now), balance }
 }
 type State = Awaited<ReturnType<typeof readState>>
 
 function weekIn(st: State, weekStart: string): BoardWeek {
   const horizon = Math.max(HORIZON_WEEKS, weeksBetween(st.cur, weekStart))
-  const found = boardWeeks({ slots: st.slots, plans: st.plans, currentWeekStart: st.cur, horizon }).find((w) => w.weekStart === weekStart)
+  const found = boardWeeks({ slots: st.slots, plans: st.plans, currentWeekStart: st.cur, horizon, balance: st.balance }).find((w) => w.weekStart === weekStart)
   return found ?? { weekStart, stage: 'past', noRecord: true, plan: { weekStart, days: [], stage: 'past', closed: true, noRecord: true } }
 }
 
@@ -315,7 +336,7 @@ export async function markAway(from: DateKey, to: DateKey, now = new Date(), loc
     const st = await readState(now, locale) // the current week's change shifts the forecast
     const computed = new Map<string, WeekPlan>()
     const edited = forecastWeeks({
-      slots: st.slots, current: st.current, upcoming: st.plans.filter((p) => p.weekStart > st.cur), weeks: weeksBetween(st.cur, lastWs),
+      slots: st.slots, current: st.current, upcoming: st.plans.filter((p) => p.weekStart > st.cur), weeks: weeksBetween(st.cur, lastWs), balance: st.balance,
       edit: (week) => { computed.set(week.weekStart, week); const days = byWeek.get(week.weekStart); return days ? skipIn(week, days) : week },
     })
     for (const w of edited) {
@@ -373,7 +394,7 @@ export type DayOutcomeChoice = 'cooked' | 'notCooked' | 'planned' | { other: { r
 
 /** The week review "Yes": every unconfirmed recipe day becomes cooked, leftover days are marked eaten (portions come off). Sets reviewedOn. */
 export async function confirmWeek(weekStart: string, now = new Date()): Promise<void> {
-  await db.transaction('rw', [db.weekPlans, db.leftovers, db.cookedBatches, db.rotationSlots, db.recipes], async () => {
+  await db.transaction('rw', [db.weekPlans, db.leftovers, db.cookedBatches, db.rotationSlots, db.recipes, db.settings, db.ingredientLines], async () => {
     const plan = await db.weekPlans.get(weekStart)
     if (!plan) return
     for (const d of plan.days) if (d.leftoverId && d.status === 'planned') await markDayDone(weekStart, d.weekday)

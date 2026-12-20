@@ -17,7 +17,9 @@ Meal Chaser is a lightweight app that pins your favourite recipes to weekdays, s
 | Buy only what is missing | One tap from plan to a merged list in Bring! |
 | Stay light | Four screens, no account needed to start |
 
-**Not in scope for v1:** nutrition or calorie tracking, recipe discovery or social feeds, grocery delivery and prices, barcode scanning and expiry dates, step-by-step cook mode.
+**Not in scope for v1:** tracking what people eat, recipe discovery or social feeds, grocery delivery and prices, barcode scanning and expiry dates, step-by-step cook mode.
+
+**Later release:** nutrition labels and a balanced week. The feature spec is `meal-rotation-nutrition-feature.md`. Tracking what people eat stays out.
 
 ## 2. How it works
 
@@ -202,7 +204,7 @@ The app suggests which recipe fits which day and shows how much of each recipe i
 
 **How a suggestion is scored**
 
-Each recipe gets a fit score for each day, computed on the device from six factors.
+Each recipe gets a fit score for each day, computed on the device from seven factors.
 
 | Factor | Rewards | Signal |
 | --- | --- | --- |
@@ -212,6 +214,7 @@ Each recipe gets a fit score for each day, computed on the device from six facto
 | Shared fresh ingredients | Using up what another planned recipe leaves over | Overlap of perishable items within the week |
 | Time since cooked | Favourites that have not come round lately | Days since last cooked, from history |
 | Habit | What this household accepts on this weekday | Past accepts, swaps and skips, and how often history shows the recipe cooked on this weekday |
+| Balance (later release) | Recipes that raise the week score or meet an open check | Nutrition of the recipe against the rest of the week. See `meal-rotation-nutrition-feature.md` §8 |
 
 - Each weekday has a time budget of quick, normal or slow, set with seven chips in onboarding or settings. Defaults (decided 18 December 2026): Monday to Thursday quick, Friday normal, Saturday and Sunday slow.
 - Every suggestion shows one reason taken from its strongest factor: “Quick for a busy Wednesday” or “Uses the rest of Monday’s spinach”.
@@ -231,7 +234,7 @@ Pantry match, the pantry check and the shopping list all depend on linking each 
 
 **Rules**
 
-- **Suggest, never decide.** Nothing changes on the board or in the rotation without a tap or a drop. The weekly proposal still follows the rotation order.
+- **Suggest, never decide.** Nothing changes on the board or in the rotation without a tap or a drop. The weekly proposal still follows the rotation order. The one exception is balanced order, an opt-in setting of the nutrition feature: it may take a weekday’s favourites out of their listed order, and each favourite still comes up once per round.
 - **AI runs only on demand.** The model is called at import, for tags and for ingredient lines the device cannot link, and on a pantry scan. Scoring runs on the device, so suggestions appear at once, work offline and add no cost per suggestion.
 - **History stays on the device.** The stored pantry state and cooking history are never sent to an AI model. The model sees only recipe text and pictures at import, and pantry photos during a scan.
 - **Dismissals count.** Dismissing a suggestion lowers that recipe-and-day pairing.

@@ -202,3 +202,4 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
   .is-lifted { transform: none; }
   .dock, .zone, .magnet { transition: none; }
 }
+.menu-note { margin: 0 0 var(--space-3); color: var(--pencil); font: var(--type-callout) var(--font-text); }

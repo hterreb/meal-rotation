@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { listsWithoutRecipe, plansWithoutRecipe, slotsWithoutRecipe, withStorage } from './recipes'
+import { cleanUserNutrition, listsWithoutRecipe, plansWithoutRecipe, slotsWithoutRecipe, withStorage } from './recipes'
 import type { Recipe, RotationSlot, ShoppingList, WeekPlan } from './types'
 
 describe('slotsWithoutRecipe', () => {
@@ -82,5 +82,16 @@ describe('withStorage', () => {
     expect(out.roomTempDays).toBe(3)
     expect(out.freezable).toBe('yes')
     expect('containsCookedRice' in out).toBe(false)
+  })
+})
+
+describe('cleanUserNutrition', () => {
+  it('keeps finite numbers of 0 or more and drops the rest', () => {
+    expect(cleanUserNutrition({ energyKcal: 480, fat: 0, salt: -1, fibre: NaN, protein: undefined, sugars: Infinity })).toEqual({ energyKcal: 480, fat: 0 })
+  })
+  it('returns undefined when nothing is left, so the estimate comes back', () => {
+    expect(cleanUserNutrition({})).toBeUndefined()
+    expect(cleanUserNutrition(undefined)).toBeUndefined()
+    expect(cleanUserNutrition({ fat: -2 })).toBeUndefined()
   })
 })

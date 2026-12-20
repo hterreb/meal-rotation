@@ -7,6 +7,7 @@ import { SheetHeader } from '../../components/SheetHeader'
 import { FridgeChips } from './FridgeChips'
 import { TimeBudgetChips } from './TimeBudgetChips'
 import { ClearHistory } from '../history'
+import { NutritionSettingsBlock } from '../nutrition'
 import { LegalSheet, type LegalPage } from '../legal'
 import { imprintReady } from '../../config/legal'
 import './settings.css'
@@ -105,6 +106,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <FridgeChips value={s.fridgeDays} labelledBy="fridge-label" />
           <small>{t(`settings.fridge.note.${s.fridgeDays}`)} {t('leftovers.disclaimer')}</small>
         </section>
+        <NutritionSettingsBlock />
         <ClearHistory />
         {install && (
           <section className="field">

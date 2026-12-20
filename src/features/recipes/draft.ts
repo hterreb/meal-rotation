@@ -2,7 +2,7 @@
 import type { ImportedRecipe } from '../../api/contract'
 import { ingredientHeading, parseIngredientLine, scaleQuantity } from '../../domain/ingredients'
 import { formatAmount, formatQuantity, normalizeUnit, unitLabel, type Lang } from '../../domain/units'
-import type { Effort, IngredientLine, Recipe, RecipeTags, SourceType } from '../../db/types'
+import type { Effort, IngredientLine, NutritionValues, Recipe, RecipeTags, SourceType } from '../../db/types'
 
 export interface LineDraft {
   key: string
@@ -43,6 +43,10 @@ export interface RecipeDraft {
   tags: RecipeTags
   /** Fields the import was unsure about: title, servings, totalTime, ingredients, steps. */
   low: string[]
+  /** Nutrition the recipe's page states; carried from import to the saved recipe unchanged. */
+  statedNutrition?: NutritionValues
+  /** Values the user typed in on the recipe screen; an edit of the recipe keeps them. */
+  userNutrition?: Partial<NutritionValues>
 }
 
 let keySeq = 0
@@ -137,6 +141,7 @@ export function draftFromImported(
     lines: linesFromImported(r.ingredients ?? [], r.servings, lang),
     tags: { ...r.tags },
     low: [...(opts.lowConfidence ?? [])],
+    ...(r.nutrition ? { statedNutrition: { ...r.nutrition } } : {}),
   }
 }
 
@@ -153,6 +158,8 @@ export function draftFromRecipe(r: Recipe, lines: IngredientLine[], lang: Lang):
     lines: lines.map((l) => lineFromRecord(l, r.servings, lang)),
     tags: { ...r.tags },
     low: [],
+    ...(r.statedNutrition ? { statedNutrition: { ...r.statedNutrition } } : {}),
+    ...(r.userNutrition ? { userNutrition: { ...r.userNutrition } } : {}),
   }
 }
 
@@ -202,6 +209,8 @@ export function toRecipe(draft: RecipeDraft, id: string): Recipe {
   if (servings) r.servings = servings
   if (totalTime) r.totalTime = totalTime
   if (draft.sourceUrl.trim()) r.sourceUrl = draft.sourceUrl.trim()
+  if (draft.statedNutrition) r.statedNutrition = draft.statedNutrition
+  if (draft.userNutrition) r.userNutrition = draft.userNutrition
   return r
 }
 

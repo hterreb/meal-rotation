@@ -6,7 +6,7 @@ import { placeInCurrentWeek } from './week'
 import { addRecipe, addDays, firstWeekday, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
 import { parseIngredientLine } from '../domain/ingredients'
 import { STARTERS } from '../domain/starters'
-import type { IngredientLine, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
+import type { IngredientLine, NutritionValues, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
 
 /** Insert or replace a recipe and all its lines in one transaction. */
 export async function saveRecipe(recipe: Recipe, lines: IngredientLine[]): Promise<void> {
@@ -31,6 +31,29 @@ export async function updateRecipeStorage(id: string, partial: Partial<RecipeSto
   await db.transaction('rw', db.recipes, async () => {
     const r = await db.recipes.get(id)
     if (r) await db.recipes.put(withStorage(r, partial))
+  })
+}
+
+const USER_NUTRITION_KEYS = ['energyKcal', 'fat', 'saturates', 'carbohydrate', 'sugars', 'fibre', 'protein', 'salt', 'servingWeight'] as const
+
+/** Keep only finite numbers of 0 or more, for known keys. Empty result = undefined (nothing corrected). Nutrition spec §4 "Editable". */
+export function cleanUserNutrition(values: Partial<Record<keyof NutritionValues, number | undefined>> | undefined): Partial<NutritionValues> | undefined {
+  const out: Partial<NutritionValues> = {}
+  for (const k of USER_NUTRITION_KEYS) {
+    const v = values?.[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = v
+  }
+  return Object.keys(out).length ? out : undefined
+}
+
+/** Store the user's corrected values of one recipe. Undefined or empty goes back to the estimate (the field is removed). */
+export async function setUserNutrition(id: string, values: Partial<Record<keyof NutritionValues, number | undefined>> | undefined): Promise<void> {
+  const clean = cleanUserNutrition(values)
+  await db.transaction('rw', db.recipes, async () => {
+    const r = await db.recipes.get(id)
+    if (!r) return
+    const { userNutrition: _old, ...rest } = r
+    await db.recipes.put(clean ? { ...rest, userNutrition: clean } : rest)
   })
 }
 

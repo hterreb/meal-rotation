@@ -7,6 +7,7 @@ import { STARTERS } from '../../domain/starters'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
+import { NutritionCapsule, useNutrition, type CapsuleProps } from '../nutrition'
 import { pantryMatch } from '../../domain/suggest'
 import { useT } from '../../i18n'
 import { emptyDraft, type RecipeDraft } from './draft'
@@ -35,7 +36,7 @@ const hostOf = (url: string) => {
   }
 }
 
-function RecipeCard({ recipe, match, onOpen }: { recipe: Recipe; match?: { have: number; total: number }; onOpen: () => void }) {
+function RecipeCard({ recipe, match, capsule, onOpen }: { recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; onOpen: () => void }) {
   return (
     <li>
       <button type="button" className="r-card" onClick={onOpen}>
@@ -44,6 +45,7 @@ function RecipeCard({ recipe, match, onOpen }: { recipe: Recipe; match?: { have:
         <span className="r-card-meta">
           <RecipeMeta recipe={recipe} match={match} showEffort />
         </span>
+        {capsule && <NutritionCapsule {...capsule} compact className="r-card-label" />}
       </button>
     </li>
   )
@@ -52,6 +54,7 @@ function RecipeCard({ recipe, match, onOpen }: { recipe: Recipe; match?: { have:
 export function RecipesTab() {
   const { t, lang } = useT()
   const recipes = useLiveQuery(() => db.recipes.orderBy('title').toArray(), [])
+  const nutrition = useNutrition()
   const lines = useLiveQuery(() => db.ingredientLines.toArray(), [])
   const inStock = useLiveQuery(async () => new Set((await db.pantryItems.where('state').equals('in stock').toArray()).map((p) => p.itemId)), [])
   const matchOf = (id: string) => (lines && inStock ? pantryMatch(lines.filter((l) => l.recipeId === id), inStock) : undefined)
@@ -127,7 +130,7 @@ export function RecipesTab() {
         </div>
       ) : null}
       <ul className="r-grid">
-        {shown.map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
+        {shown.map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} capsule={nutrition.capsuleOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
       </ul>
 
       {view.kind === 'add' ? (

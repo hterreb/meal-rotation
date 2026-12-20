@@ -1,0 +1,1458 @@
+{
+ "tomato": {
+  "ref": "13-517",
+  "name": "Tomatoes, standard, raw"
+ },
+ "cherry_tomato": {
+  "ref": "13-519",
+  "name": "Tomatoes, cherry, raw"
+ },
+ "cucumber": {
+  "ref": "13-523",
+  "name": "Cucumber, raw, flesh and skin"
+ },
+ "bell_pepper": {
+  "ref": "13-524",
+  "name": "Pepper, capsicum, red, raw"
+ },
+ "zucchini": {
+  "ref": "13-627",
+  "name": "Courgette, raw"
+ },
+ "eggplant": {
+  "ref": "13-161",
+  "name": "Aubergine, raw"
+ },
+ "carrot": {
+  "ref": "13-496",
+  "name": "Carrots, old, raw"
+ },
+ "onion": {
+  "ref": "13-499",
+  "name": "Onions, raw"
+ },
+ "red_onion": {
+  "ref": "13-499",
+  "name": "Onions, raw"
+ },
+ "spring_onion": {
+  "ref": "13-352",
+  "name": "Spring onions, bulbs and tops, raw"
+ },
+ "shallot": {
+  "ref": "13-342",
+  "name": "Shallots, raw"
+ },
+ "garlic": {
+  "ref": "13-244",
+  "name": "Garlic, raw"
+ },
+ "ginger": {
+  "ref": "13-890",
+  "name": "Ginger, fresh"
+ },
+ "potato": {
+  "ref": "13-489",
+  "name": "Potatoes, old, raw, flesh only"
+ },
+ "sweet_potato": {
+  "ref": "13-463",
+  "name": "Sweet potato, raw, flesh only"
+ },
+ "broccoli": {
+  "ref": "13-502",
+  "name": "Broccoli, green, raw"
+ },
+ "cauliflower": {
+  "ref": "13-512",
+  "name": "Cauliflower, raw"
+ },
+ "spinach": {
+  "ref": "13-572",
+  "name": "Spinach, mature, raw"
+ },
+ "lettuce": {
+  "ref": "13-520",
+  "name": "Lettuce, average, raw"
+ },
+ "iceberg_lettuce": {
+  "ref": "13-520",
+  "name": "Lettuce, average, raw"
+ },
+ "salad_mix": {
+  "ref": "13-520",
+  "name": "Lettuce, average, raw"
+ },
+ "arugula": {
+  "ref": "13-522",
+  "name": "Rocket, raw"
+ },
+ "kale": {
+  "ref": "13-234",
+  "name": "Curly kale, raw"
+ },
+ "white_cabbage": {
+  "ref": "13-509",
+  "name": "Cabbage, white, raw"
+ },
+ "red_cabbage": {
+  "ref": "13-190",
+  "name": "Cabbage, red, raw"
+ },
+ "savoy_cabbage": {
+  "ref": "13-582",
+  "name": "Cabbage, average, raw"
+ },
+ "pointed_cabbage": {
+  "ref": "13-582",
+  "name": "Cabbage, average, raw"
+ },
+ "chinese_cabbage": {
+  "ref": "13-187",
+  "name": "Cabbage, Chinese, raw"
+ },
+ "leek": {
+  "ref": "13-624",
+  "name": "Leeks, raw"
+ },
+ "celery": {
+  "ref": "13-636",
+  "name": "Celery, raw"
+ },
+ "celeriac": {
+  "ref": "13-219",
+  "name": "Celeriac, raw"
+ },
+ "fennel": {
+  "ref": "13-241",
+  "name": "Fennel, Florence, raw"
+ },
+ "mushroom": {
+  "ref": "13-505",
+  "name": "Mushrooms, white, raw"
+ },
+ "green_beans": {
+  "ref": "13-514",
+  "name": "Beans, green, raw"
+ },
+ "asparagus": {
+  "ref": "13-157",
+  "name": "Asparagus, raw"
+ },
+ "beetroot": {
+  "ref": "13-164",
+  "name": "Beetroot, raw"
+ },
+ "radish": {
+  "ref": "13-656",
+  "name": "Radish, red, flesh and skin, raw"
+ },
+ "pumpkin": {
+  "ref": "13-326",
+  "name": "Pumpkin, flesh only, raw"
+ },
+ "butternut_squash": {
+  "ref": "13-355",
+  "name": "Squash, butternut, raw"
+ },
+ "avocado": {
+  "ref": "14-386",
+  "name": "Avocado, Hass, flesh only"
+ },
+ "lemon": {
+  "ref": "14-278",
+  "name": "Lemon juice, fresh, weighed as whole fruit"
+ },
+ "lime": {
+  "ref": "14-132",
+  "name": "Limes, flesh only, weighed with peel and pips"
+ },
+ "orange": {
+  "ref": "14-327",
+  "name": "Oranges, flesh only"
+ },
+ "mandarin": {
+  "ref": "14-327",
+  "name": "Oranges, flesh only"
+ },
+ "apple": {
+  "ref": "14-319",
+  "name": "Apples, eating, raw, flesh and skin"
+ },
+ "banana": {
+  "ref": "14-318",
+  "name": "Bananas, flesh only"
+ },
+ "pear": {
+  "ref": "14-365",
+  "name": "Pears, average, raw, flesh only"
+ },
+ "grapes": {
+  "ref": "14-350",
+  "name": "Grapes, average"
+ },
+ "strawberry": {
+  "ref": "14-324",
+  "name": "Strawberries, raw"
+ },
+ "blueberry": {
+  "ref": "14-325",
+  "name": "Blueberries"
+ },
+ "raspberry": {
+  "ref": "14-375",
+  "name": "Raspberries, raw"
+ },
+ "mango": {
+  "ref": "14-378",
+  "name": "Mangoes, ripe, flesh only, raw"
+ },
+ "pineapple": {
+  "ref": "14-376",
+  "name": "Pineapple, flesh only, raw"
+ },
+ "peach": {
+  "ref": "14-299",
+  "name": "Peaches, raw, flesh and skin"
+ },
+ "melon": {
+  "ref": "14-354",
+  "name": "Melon, flesh only, average"
+ },
+ "watermelon": {
+  "ref": "14-296",
+  "name": "Melon, watermelon, flesh only"
+ },
+ "parsley": {
+  "ref": "13-844",
+  "name": "Parsley, fresh"
+ },
+ "cilantro": {
+  "ref": "13-888",
+  "name": "Coriander leaves, fresh"
+ },
+ "basil": {
+  "ref": "13-804",
+  "name": "Basil, fresh"
+ },
+ "mint": {
+  "ref": "13-836",
+  "name": "Mint, fresh"
+ },
+ "dill": {
+  "ref": "13-824",
+  "name": "Dill, fresh"
+ },
+ "chives": {
+  "ref": "13-887",
+  "name": "Chives, fresh"
+ },
+ "rosemary": {
+  "ref": "13-892",
+  "name": "Rosemary, fresh"
+ },
+ "thyme": {
+  "ref": "13-893",
+  "name": "Thyme, fresh"
+ },
+ "sage": {
+  "ref": "13-853",
+  "name": "Sage, fresh"
+ },
+ "chili_pepper": {
+  "ref": "13-317",
+  "name": "Peppers, capsicum, chilli, red, raw"
+ },
+ "kohlrabi": {
+  "ref": "13-261",
+  "name": "Kohl rabi, raw"
+ },
+ "parsnip": {
+  "ref": "13-312",
+  "name": "Parsnip, raw"
+ },
+ "sprouts": {
+  "ref": "13-177",
+  "name": "Brussels sprouts, raw"
+ },
+ "beansprouts": {
+  "ref": "13-426",
+  "name": "Beansprouts, mung, raw"
+ },
+ "curry_leaves": {
+  "ref": "13-821",
+  "name": "Curry leaves, fresh"
+ },
+ "plum": {
+  "ref": "14-372",
+  "name": "Plums, dessert, flesh and skin, raw"
+ },
+ "cherries": {
+  "ref": "14-382",
+  "name": "Cherries, flesh and skin, raw"
+ },
+ "kiwi": {
+  "ref": "14-371",
+  "name": "Kiwi fruit, flesh only, raw"
+ },
+ "pomegranate": {
+  "ref": "14-226",
+  "name": "Pomegranate, flesh and pips"
+ },
+ "rhubarb": {
+  "ref": "14-252",
+  "name": "Rhubarb, stems only, raw"
+ },
+ "swede": {
+  "ref": "13-359",
+  "name": "Swede, flesh only, raw"
+ },
+ "chard": {
+  "ref": "13-223",
+  "name": "Chard, Swiss, raw"
+ },
+ "sugar_snap_peas": {
+  "ref": "13-143",
+  "name": "Peas, sugar-snap, raw"
+ },
+ "fresh_peas": {
+  "ref": "13-438",
+  "name": "Peas, raw"
+ },
+ "corn_on_the_cob": {
+  "ref": "13-622",
+  "name": "Sweetcorn, kernels, raw"
+ },
+ "grapefruit": {
+  "ref": "14-384",
+  "name": "Grapefruit, flesh only, raw"
+ },
+ "blackberry": {
+  "ref": "14-388",
+  "name": "Blackberries, raw"
+ },
+ "redcurrant": {
+  "ref": "14-249",
+  "name": "Redcurrants, raw"
+ },
+ "nectarine": {
+  "ref": "14-380",
+  "name": "Nectarines, flesh and skin, raw"
+ },
+ "apricot": {
+  "ref": "14-025",
+  "name": "Apricots, raw, flesh and skin"
+ },
+ "fig": {
+  "ref": "14-091",
+  "name": "Figs, whole green fruit, raw"
+ },
+ "persimmon": {
+  "ref": "14-259",
+  "name": "Sharon fruit, flesh only"
+ },
+ "passion_fruit": {
+  "ref": "14-178",
+  "name": "Passion fruit, flesh and pips"
+ },
+ "coconut": {
+  "ref": "14-816",
+  "name": "Coconut, flesh only, fresh"
+ },
+ "turnip": {
+  "ref": "13-389",
+  "name": "Turnip, flesh only, raw"
+ },
+ "chicory": {
+  "ref": "13-225",
+  "name": "Chicory, pale variety, raw"
+ },
+ "artichoke": {
+  "ref": "13-153",
+  "name": "Artichoke, globe, raw"
+ },
+ "peas": {
+  "ref": "13-527",
+  "name": "Peas, frozen, raw"
+ },
+ "bread": {
+  "ref": "11-980",
+  "name": "Bread, white, sliced"
+ },
+ "toast_bread": {
+  "ref": "11-980",
+  "name": "Bread, white, sliced"
+ },
+ "baguette": {
+  "ref": "11-978",
+  "name": "Bread, white, French stick"
+ },
+ "bread_rolls": {
+  "ref": "11-1006",
+  "name": "Bread rolls, white, soft"
+ },
+ "burger_buns": {
+  "ref": "11-1006",
+  "name": "Bread rolls, white, soft"
+ },
+ "tortilla": {
+  "ref": "11-925",
+  "name": "Tortilla, wheat, soft"
+ },
+ "pita": {
+  "ref": "11-974",
+  "name": "Bread, pitta, white"
+ },
+ "naan": {
+  "ref": "11-973",
+  "name": "Bread, naan, retail"
+ },
+ "puff_pastry": {
+  "ref": "11-852",
+  "name": "Pastry, flaky/puff, retail, uncooked"
+ },
+ "shortcrust_pastry": {
+  "ref": "11-851",
+  "name": "Pastry, shortcrust, retail, uncooked"
+ },
+ "wholemeal_bread": {
+  "ref": "11-981",
+  "name": "Bread, wholemeal, average"
+ },
+ "croissants": {
+  "ref": "11-988",
+  "name": "Croissants"
+ },
+ "crispbread": {
+  "ref": "11-822",
+  "name": "Crispbread, rye"
+ },
+ "bagels": {
+  "ref": "11-970",
+  "name": "Bagels, plain"
+ },
+ "pizza_dough": {
+  "ref": "11-1016",
+  "name": "Pizza base, raw"
+ },
+ "pizza_base": {
+  "ref": "11-1016",
+  "name": "Pizza base, raw"
+ },
+ "muffins": {
+  "ref": "11-738",
+  "name": "Muffins, American, not chocolate, retail"
+ },
+ "danish_pastries": {
+  "ref": "11-841",
+  "name": "Pastries, Danish, retail"
+ },
+ "rusks": {
+  "ref": "11-940",
+  "name": "Rusks"
+ },
+ "chicken_breast": {
+  "ref": "18-290",
+  "name": "Chicken, light meat, raw"
+ },
+ "chicken_thigh": {
+  "ref": "18-289",
+  "name": "Chicken, dark meat, raw"
+ },
+ "whole_chicken": {
+  "ref": "18-297",
+  "name": "Chicken, whole, raw, meat and skin"
+ },
+ "chicken_wings": {
+  "ref": "18-295",
+  "name": "Chicken, wing quarter, raw, meat and skin"
+ },
+ "minced_beef": {
+  "ref": "18-469",
+  "name": "Beef, mince, raw"
+ },
+ "beef_steak": {
+  "ref": "18-065",
+  "name": "Beef, sirloin steak, raw, lean and fat"
+ },
+ "pork_chop": {
+  "ref": "18-536",
+  "name": "Pork, loin chops, raw, lean and fat"
+ },
+ "pork_belly": {
+  "ref": "18-557",
+  "name": "Pork, belly joint/slices, raw, lean and fat"
+ },
+ "pork_fillet": {
+  "ref": "18-511",
+  "name": "Pork, fillet medallions, raw, lean and fat"
+ },
+ "spare_ribs": {
+  "ref": "18-609",
+  "name": "Pork, spare ribs, raw, lean and fat"
+ },
+ "bacon": {
+  "ref": "19-497",
+  "name": "Bacon rashers, back, raw"
+ },
+ "bacon_lardons": {
+  "ref": "19-497",
+  "name": "Bacon rashers, back, raw"
+ },
+ "ham": {
+  "ref": "19-496",
+  "name": "Ham"
+ },
+ "cured_ham": {
+  "ref": "19-496",
+  "name": "Ham"
+ },
+ "sausage": {
+  "ref": "19-510",
+  "name": "Sausages, pork, raw"
+ },
+ "salami": {
+  "ref": "19-517",
+  "name": "Salami"
+ },
+ "chorizo": {
+  "ref": "19-516",
+  "name": "Chorizo"
+ },
+ "frankfurters": {
+  "ref": "19-495",
+  "name": "Frankfurter"
+ },
+ "liver_sausage": {
+  "ref": "19-106",
+  "name": "Liver sausage"
+ },
+ "turkey": {
+  "ref": "18-349",
+  "name": "Turkey, light meat, raw"
+ },
+ "lamb": {
+  "ref": "18-478",
+  "name": "Lamb, average, raw, lean and fat"
+ },
+ "minced_lamb": {
+  "ref": "18-481",
+  "name": "Lamb, mince, raw"
+ },
+ "veal": {
+  "ref": "18-486",
+  "name": "Veal, escalope, raw"
+ },
+ "duck_breast": {
+  "ref": "18-489",
+  "name": "Duck, meat only, raw"
+ },
+ "burger_patties": {
+  "ref": "19-651",
+  "name": "Burger, beef, 62-85% beef, raw"
+ },
+ "salmon": {
+  "ref": "16-356",
+  "name": "Salmon, farmed, flesh only, raw"
+ },
+ "smoked_salmon": {
+  "ref": "16-412",
+  "name": "Salmon, smoked (cold-smoked)"
+ },
+ "cod": {
+  "ref": "16-372",
+  "name": "Cod, flesh only, raw"
+ },
+ "shrimp": {
+  "ref": "16-387",
+  "name": "Prawns, king, raw"
+ },
+ "sea_bass": {
+  "ref": "16-385",
+  "name": "Bass, sea, flesh only, raw"
+ },
+ "trout": {
+  "ref": "16-395",
+  "name": "Trout, rainbow, flesh only, raw"
+ },
+ "mackerel": {
+  "ref": "16-393",
+  "name": "Mackerel, flesh only, raw"
+ },
+ "smoked_mackerel": {
+  "ref": "16-414",
+  "name": "Mackerel, flesh only, smoked"
+ },
+ "herring": {
+  "ref": "16-175",
+  "name": "Herring, flesh only, raw"
+ },
+ "mussels": {
+  "ref": "16-497",
+  "name": "Mussels, raw"
+ },
+ "squid": {
+  "ref": "16-263",
+  "name": "Squid, raw"
+ },
+ "milk": {
+  "ref": "12-596",
+  "name": "Milk, whole, pasteurised, average"
+ },
+ "butter": {
+  "ref": "17-685",
+  "name": "Butter, salted"
+ },
+ "margarine": {
+  "ref": "12-500",
+  "name": "Baking fat and margarine (75-90% fat), hard block"
+ },
+ "egg": {
+  "ref": "12-937",
+  "name": "Eggs, chicken, whole, raw"
+ },
+ "cream": {
+  "ref": "12-332",
+  "name": "Cream, fresh, single"
+ },
+ "whipping_cream": {
+  "ref": "12-333",
+  "name": "Cream, fresh, whipping"
+ },
+ "creme_fraiche": {
+  "ref": "12-335",
+  "name": "Creme fraiche, full fat"
+ },
+ "yogurt": {
+  "ref": "12-184",
+  "name": "Yogurt, whole milk, plain"
+ },
+ "greek_yogurt": {
+  "ref": "12-555",
+  "name": "Yogurt, Greek style, plain"
+ },
+ "fruit_yogurt": {
+  "ref": "12-375",
+  "name": "Yogurt, whole milk, fruit"
+ },
+ "quark": {
+  "ref": "12-174",
+  "name": "Cheese, Quark"
+ },
+ "cheese": {
+  "ref": "12-346",
+  "name": "Cheese, Cheddar, English"
+ },
+ "cheddar": {
+  "ref": "12-346",
+  "name": "Cheese, Cheddar, English"
+ },
+ "parmesan": {
+  "ref": "12-526",
+  "name": "Cheese, Parmesan, fresh"
+ },
+ "mozzarella": {
+  "ref": "12-360",
+  "name": "Cheese, Mozzarella, fresh"
+ },
+ "feta": {
+  "ref": "12-525",
+  "name": "Cheese, Feta"
+ },
+ "gouda": {
+  "ref": "12-358",
+  "name": "Cheese, Gouda"
+ },
+ "emmental": {
+  "ref": "12-493",
+  "name": "Cheese, Emmental"
+ },
+ "gruyere": {
+  "ref": "12-164",
+  "name": "Cheese, Gruyere"
+ },
+ "mascarpone": {
+  "ref": "12-490",
+  "name": "Cheese, Mascarpone"
+ },
+ "ricotta": {
+  "ref": "12-176",
+  "name": "Cheese, Ricotta"
+ },
+ "halloumi": {
+  "ref": "12-496",
+  "name": "Cheese, Halloumi"
+ },
+ "goat_cheese": {
+  "ref": "12-357",
+  "name": "Cheese, goats milk, full fat, soft, white rind"
+ },
+ "cottage_cheese": {
+  "ref": "12-539",
+  "name": "Cheese, cottage, plain"
+ },
+ "blue_cheese": {
+  "ref": "12-367",
+  "name": "Cheese, Stilton, blue"
+ },
+ "brie": {
+  "ref": "12-344",
+  "name": "Cheese, Brie, with outer rind removed"
+ },
+ "sliced_cheese": {
+  "ref": "12-527",
+  "name": "Cheese, processed, plain"
+ },
+ "soy_milk": {
+  "ref": "12-524",
+  "name": "Milk, soya, non-dairy alternative to milk, unsweetened, fortified"
+ },
+ "tofu": {
+  "ref": "13-570",
+  "name": "Tofu, soya bean, steamed"
+ },
+ "condensed_milk": {
+  "ref": "12-520",
+  "name": "Milk, condensed, whole, sweetened"
+ },
+ "ghee": {
+  "ref": "17-640",
+  "name": "Ghee, butter"
+ },
+ "custard": {
+  "ref": "12-543",
+  "name": "Custard, ready to eat, canned and tetra-pak"
+ },
+ "ice_cream": {
+  "ref": "12-508",
+  "name": "Ice cream, dairy, vanilla, soft scoop"
+ },
+ "garlic_bread": {
+  "ref": "11-937",
+  "name": "Bread, garlic and herb, retail"
+ },
+ "pasta": {
+  "ref": "11-716",
+  "name": "Pasta, white, dried, raw"
+ },
+ "spaghetti": {
+  "ref": "11-716",
+  "name": "Pasta, white, dried, raw"
+ },
+ "penne": {
+  "ref": "11-716",
+  "name": "Pasta, white, dried, raw"
+ },
+ "lasagne": {
+  "ref": "11-716",
+  "name": "Pasta, white, dried, raw"
+ },
+ "fusilli": {
+  "ref": "11-716",
+  "name": "Pasta, white, dried, raw"
+ },
+ "wholewheat_pasta": {
+  "ref": "11-718",
+  "name": "Pasta, wholewheat, spaghetti, dried, raw"
+ },
+ "fresh_pasta": {
+  "ref": "11-726",
+  "name": "Pasta, egg, fresh, raw"
+ },
+ "tagliatelle": {
+  "ref": "11-715",
+  "name": "Pasta, egg, white, dried, raw"
+ },
+ "rice": {
+  "ref": "11-861",
+  "name": "Rice, white, long grain, raw"
+ },
+ "basmati": {
+  "ref": "11-857",
+  "name": "Rice, white, basmati, raw"
+ },
+ "brown_rice": {
+  "ref": "11-868",
+  "name": "Rice, brown, wholegrain, raw"
+ },
+ "risotto_rice": {
+  "ref": "11-878",
+  "name": "Rice, white, Italian Arborio risotto, raw"
+ },
+ "pudding_rice": {
+  "ref": "11-865",
+  "name": "Rice, white, pudding, raw"
+ },
+ "wild_rice": {
+  "ref": "11-872",
+  "name": "Rice, wild, raw"
+ },
+ "microwave_rice": {
+  "ref": "11-884",
+  "name": "Rice, ready-cooked, \"plain\", re-heated"
+ },
+ "couscous": {
+  "ref": "11-901",
+  "name": "Couscous, plain, raw"
+ },
+ "quinoa": {
+  "ref": "14-843",
+  "name": "Quinoa, raw"
+ },
+ "oats": {
+  "ref": "11-788",
+  "name": "Porridge oats, unfortified"
+ },
+ "bulgur": {
+  "ref": "11-904",
+  "name": "Wheat, bulgur, raw"
+ },
+ "egg_noodles": {
+  "ref": "11-719",
+  "name": "Noodles, egg, dried, raw"
+ },
+ "lentils": {
+  "ref": "13-089",
+  "name": "Lentils, green and brown, whole, dried, raw"
+ },
+ "red_lentils": {
+  "ref": "13-657",
+  "name": "Lentils, red, split, dried, raw"
+ },
+ "polenta": {
+  "ref": "11-011",
+  "name": "Cornmeal, sifted"
+ },
+ "muesli": {
+  "ref": "11-780",
+  "name": "Muesli, Swiss style, unfortified"
+ },
+ "barley": {
+  "ref": "11-002",
+  "name": "Barley, pearl, raw"
+ },
+ "semolina": {
+  "ref": "11-903",
+  "name": "Semolina, raw"
+ },
+ "dried_beans": {
+  "ref": "13-086",
+  "name": "Beans, haricot, whole, dried, raw"
+ },
+ "dried_chickpeas": {
+  "ref": "13-074",
+  "name": "Beans, chick peas, Kabuli, whole, dried, raw"
+ },
+ "instant_mash": {
+  "ref": "13-598",
+  "name": "Potato powder, instant, raw"
+ },
+ "cornflakes": {
+  "ref": "11-742",
+  "name": "Breakfast cereal, cornflakes, fortified"
+ },
+ "wheat_biscuits": {
+  "ref": "11-773",
+  "name": "Breakfast cereal, wheat biscuits, Weetabix type, fortified"
+ },
+ "canned_tomatoes": {
+  "ref": "13-530",
+  "name": "Tomatoes, canned, whole contents"
+ },
+ "tomato_paste": {
+  "ref": "13-531",
+  "name": "Tomato puree"
+ },
+ "coconut_milk": {
+  "ref": "14-889",
+  "name": "Coconut milk, retail"
+ },
+ "chickpeas": {
+  "ref": "13-670",
+  "name": "Beans, chick peas, canned, re-heated, drained"
+ },
+ "kidney_beans": {
+  "ref": "13-660",
+  "name": "Beans, red kidney, canned in water, re-heated, drained"
+ },
+ "white_beans": {
+  "ref": "13-666",
+  "name": "Beans, cannellini, canned, re-heated, drained"
+ },
+ "sweetcorn": {
+  "ref": "13-529",
+  "name": "Sweetcorn kernels, canned in water, drained"
+ },
+ "tuna": {
+  "ref": "16-416",
+  "name": "Tuna, canned in brine, drained"
+ },
+ "olives": {
+  "ref": "14-340",
+  "name": "Olives, green, in brine, drained, flesh and skin"
+ },
+ "gherkins": {
+  "ref": "13-246",
+  "name": "Gherkins, pickled, drained"
+ },
+ "pesto": {
+  "ref": "17-622",
+  "name": "Pesto, green"
+ },
+ "tahini": {
+  "ref": "14-847",
+  "name": "Tahini paste"
+ },
+ "peanut_butter": {
+  "ref": "14-892",
+  "name": "Peanut butter, smooth"
+ },
+ "jam": {
+  "ref": "17-073",
+  "name": "Jam, fruit with edible seeds"
+ },
+ "stock_cubes": {
+  "ref": "17-727",
+  "name": "Stock cubes, vegetable"
+ },
+ "chicken_broth": {
+  "ref": "17-681",
+  "name": "Stock, chicken, ready made, retail"
+ },
+ "liquid_stock": {
+  "ref": "17-681",
+  "name": "Stock, chicken, ready made, retail"
+ },
+ "sauerkraut": {
+  "ref": "13-336",
+  "name": "Sauerkraut"
+ },
+ "hummus": {
+  "ref": "13-556",
+  "name": "Houmous"
+ },
+ "baked_beans": {
+  "ref": "13-532",
+  "name": "Baked beans, canned in tomato sauce"
+ },
+ "anchovies": {
+  "ref": "16-448",
+  "name": "Anchovies, canned in oil, drained"
+ },
+ "hazelnut_spread": {
+  "ref": "17-687",
+  "name": "Chocolate nut spread"
+ },
+ "sardines": {
+  "ref": "16-440",
+  "name": "Sardines, canned in olive oil, drained"
+ },
+ "pickled_beetroot": {
+  "ref": "13-166",
+  "name": "Beetroot, pickled, drained"
+ },
+ "tinned_fruit": {
+  "ref": "14-097",
+  "name": "Fruit cocktail, canned in syrup, whole contents"
+ },
+ "tinned_soup": {
+  "ref": "17-712",
+  "name": "Soup, vegetable, canned"
+ },
+ "marmalade": {
+  "ref": "17-078",
+  "name": "Marmalade"
+ },
+ "yeast_extract": {
+  "ref": "17-517",
+  "name": "Yeast extract"
+ },
+ "lemon_curd": {
+  "ref": "17-762",
+  "name": "Lemon curd"
+ },
+ "flour": {
+  "ref": "11-886",
+  "name": "Flour, wheat, white, plain, soft"
+ },
+ "wholemeal_flour": {
+  "ref": "11-889",
+  "name": "Flour, wheat, wholemeal"
+ },
+ "self_raising_flour": {
+  "ref": "11-888",
+  "name": "Flour, wheat, white, self raising"
+ },
+ "bread_flour": {
+  "ref": "11-887",
+  "name": "Flour, wheat, bread/strong, white"
+ },
+ "rye_flour": {
+  "ref": "11-897",
+  "name": "Flour, rye"
+ },
+ "sugar": {
+  "ref": "17-063",
+  "name": "Sugar, white"
+ },
+ "brown_sugar": {
+  "ref": "17-060",
+  "name": "Sugar, brown"
+ },
+ "powdered_sugar": {
+  "ref": "17-062",
+  "name": "Sugar, icing"
+ },
+ "baking_powder": {
+  "ref": "17-355",
+  "name": "Baking powder"
+ },
+ "baking_soda": {
+  "ref": "17-356",
+  "name": "Bicarbonate of soda"
+ },
+ "yeast": {
+  "ref": "17-379",
+  "name": "Yeast, dried"
+ },
+ "dried_yeast": {
+  "ref": "17-379",
+  "name": "Yeast, dried"
+ },
+ "fresh_yeast": {
+  "ref": "17-378",
+  "name": "Yeast, bakers, compressed"
+ },
+ "cocoa": {
+  "ref": "12-545",
+  "name": "Cocoa powder"
+ },
+ "chocolate": {
+  "ref": "17-491",
+  "name": "Chocolate, plain"
+ },
+ "cooking_chocolate": {
+  "ref": "17-491",
+  "name": "Chocolate, plain"
+ },
+ "honey": {
+  "ref": "17-050",
+  "name": "Honey"
+ },
+ "golden_syrup": {
+  "ref": "17-065",
+  "name": "Syrup, golden"
+ },
+ "almonds": {
+  "ref": "14-896",
+  "name": "Almonds, whole kernels"
+ },
+ "ground_almonds": {
+  "ref": "14-870",
+  "name": "Almonds, flaked and ground"
+ },
+ "walnuts": {
+  "ref": "14-879",
+  "name": "Walnuts, kernel only"
+ },
+ "cashews": {
+  "ref": "14-811",
+  "name": "Cashew nuts, kernel only, plain"
+ },
+ "peanuts": {
+  "ref": "14-877",
+  "name": "Peanuts, kernel only, plain, unsalted"
+ },
+ "hazelnuts": {
+  "ref": "14-874",
+  "name": "Hazelnuts, kernel only"
+ },
+ "pine_nuts": {
+  "ref": "14-839",
+  "name": "Pine nuts, kernel only"
+ },
+ "pecans": {
+  "ref": "14-837",
+  "name": "Pecan nuts, kernel only"
+ },
+ "sesame": {
+  "ref": "14-844",
+  "name": "Sesame seeds"
+ },
+ "sunflower_seeds": {
+  "ref": "14-845",
+  "name": "Sunflower seeds"
+ },
+ "pumpkin_seeds": {
+  "ref": "14-842",
+  "name": "Pumpkin seeds"
+ },
+ "poppy_seeds": {
+  "ref": "13-849",
+  "name": "Poppy seeds"
+ },
+ "raisins": {
+  "ref": "14-393",
+  "name": "Raisins, dried"
+ },
+ "coconut_flakes": {
+  "ref": "14-873",
+  "name": "Coconut, desiccated"
+ },
+ "biscuits": {
+  "ref": "11-796",
+  "name": "Biscuits, short, sweet"
+ },
+ "dried_apricots": {
+  "ref": "14-031",
+  "name": "Apricots, dried"
+ },
+ "dates": {
+  "ref": "14-394",
+  "name": "Dates, dried, flesh and skin"
+ },
+ "prunes": {
+  "ref": "14-231",
+  "name": "Prunes, flesh and skin"
+ },
+ "dried_figs": {
+  "ref": "14-092",
+  "name": "Figs, whole fruit, dried"
+ },
+ "chestnuts": {
+  "ref": "14-813",
+  "name": "Chestnuts, kernel only, raw"
+ },
+ "gelatine": {
+  "ref": "17-360",
+  "name": "Gelatine"
+ },
+ "marzipan": {
+  "ref": "14-875",
+  "name": "Marzipan, white and yellow, retail"
+ },
+ "custard_powder": {
+  "ref": "11-1138",
+  "name": "Custard powder"
+ },
+ "crisps": {
+  "ref": "17-671",
+  "name": "Potato crisps, fried in sunflower oil"
+ },
+ "tortilla_chips": {
+  "ref": "17-644",
+  "name": "Tortilla chips fried in sunflower oil"
+ },
+ "popcorn": {
+  "ref": "17-692",
+  "name": "Popcorn, salted, retail"
+ },
+ "crackers": {
+  "ref": "11-820",
+  "name": "Cream crackers"
+ },
+ "sweets": {
+  "ref": "17-101",
+  "name": "Sweets, boiled"
+ },
+ "liquorice": {
+  "ref": "17-777",
+  "name": "Liquorice allsorts"
+ },
+ "cereal_bars": {
+  "ref": "11-819",
+  "name": "Cereal bars, with fruit and/or nuts, no chocolate, unfortified"
+ },
+ "salt": {
+  "ref": "17-367",
+  "name": "Salt"
+ },
+ "black_pepper": {
+  "ref": "13-880",
+  "name": "Pepper, black"
+ },
+ "paprika_powder": {
+  "ref": "13-879",
+  "name": "Paprika"
+ },
+ "smoked_paprika": {
+  "ref": "13-879",
+  "name": "Paprika"
+ },
+ "chili_flakes": {
+  "ref": "13-873",
+  "name": "Chilli powder"
+ },
+ "cayenne": {
+  "ref": "13-873",
+  "name": "Chilli powder"
+ },
+ "cumin": {
+  "ref": "13-889",
+  "name": "Cumin seeds"
+ },
+ "ground_coriander": {
+  "ref": "13-875",
+  "name": "Coriander seeds"
+ },
+ "turmeric": {
+  "ref": "13-861",
+  "name": "Turmeric, ground"
+ },
+ "cinnamon": {
+  "ref": "13-874",
+  "name": "Cinnamon, ground"
+ },
+ "nutmeg": {
+  "ref": "13-877",
+  "name": "Nutmeg, ground"
+ },
+ "oregano": {
+  "ref": "13-878",
+  "name": "Oregano, dried, ground"
+ },
+ "bay_leaf": {
+  "ref": "13-806",
+  "name": "Bay leaf, dried"
+ },
+ "curry_powder": {
+  "ref": "13-876",
+  "name": "Curry powder"
+ },
+ "garam_masala": {
+  "ref": "13-829",
+  "name": "Garam masala"
+ },
+ "garlic_powder": {
+  "ref": "13-830",
+  "name": "Garlic powder"
+ },
+ "italian_herbs": {
+  "ref": "13-884",
+  "name": "Mixed herbs, dried"
+ },
+ "dried_thyme": {
+  "ref": "13-883",
+  "name": "Thyme, dried, ground"
+ },
+ "cardamom": {
+  "ref": "13-809",
+  "name": "Cardamom, ground"
+ },
+ "caraway": {
+  "ref": "13-808",
+  "name": "Caraway seeds"
+ },
+ "saffron": {
+  "ref": "13-852",
+  "name": "Saffron"
+ },
+ "ground_ginger": {
+  "ref": "13-832",
+  "name": "Ginger, ground"
+ },
+ "fennel_seeds": {
+  "ref": "13-827",
+  "name": "Fennel seeds"
+ },
+ "mustard_seeds": {
+  "ref": "13-839",
+  "name": "Mustard seeds"
+ },
+ "allspice": {
+  "ref": "13-801",
+  "name": "Allspice, ground"
+ },
+ "cloves": {
+  "ref": "13-816",
+  "name": "Cloves, dried"
+ },
+ "marjoram": {
+  "ref": "13-835",
+  "name": "Marjoram, dried"
+ },
+ "gravy": {
+  "ref": "17-724",
+  "name": "Gravy instant granules"
+ },
+ "olive_oil": {
+  "ref": "17-038",
+  "name": "Oil, olive"
+ },
+ "vegetable_oil": {
+  "ref": "17-686",
+  "name": "Oil, vegetable, average"
+ },
+ "sesame_oil": {
+  "ref": "17-043",
+  "name": "Oil, sesame"
+ },
+ "coconut_oil": {
+  "ref": "17-031",
+  "name": "Oil, coconut"
+ },
+ "rapeseed_oil": {
+  "ref": "17-041",
+  "name": "Oil, rapeseed"
+ },
+ "vinegar": {
+  "ref": "17-339",
+  "name": "Vinegar"
+ },
+ "cider_vinegar": {
+  "ref": "17-339",
+  "name": "Vinegar"
+ },
+ "soy_sauce": {
+  "ref": "17-721",
+  "name": "Soy sauce, light and dark varieties"
+ },
+ "mustard": {
+  "ref": "17-364",
+  "name": "Mustard, smooth"
+ },
+ "ketchup": {
+  "ref": "17-709",
+  "name": "Tomato ketchup"
+ },
+ "mayonnaise": {
+  "ref": "17-654",
+  "name": "Mayonnaise, standard, retail"
+ },
+ "worcestershire": {
+  "ref": "17-723",
+  "name": "Worcestershire sauce"
+ },
+ "hot_sauce": {
+  "ref": "17-719",
+  "name": "Chilli sauce"
+ },
+ "bbq_sauce": {
+  "ref": "17-705",
+  "name": "Barbecue sauce"
+ },
+ "horseradish": {
+  "ref": "17-314",
+  "name": "Horseradish sauce"
+ },
+ "tartare_sauce": {
+  "ref": "17-722",
+  "name": "Tartare sauce"
+ },
+ "salad_dressing": {
+  "ref": "17-701",
+  "name": "Dressing, French"
+ },
+ "lemon_juice": {
+  "ref": "14-277",
+  "name": "Lemon juice, fresh"
+ },
+ "lime_juice": {
+  "ref": "14-279",
+  "name": "Lime juice, fresh"
+ },
+ "white_wine": {
+  "ref": "17-755",
+  "name": "Wine, white, dry"
+ },
+ "red_wine": {
+  "ref": "17-752",
+  "name": "Wine, red"
+ },
+ "rose_wine": {
+  "ref": "17-754",
+  "name": "Wine, rose, medium"
+ },
+ "sparkling_wine": {
+  "ref": "17-757",
+  "name": "Wine, white, sparkling"
+ },
+ "fortified_wine": {
+  "ref": "17-236",
+  "name": "Sherry, medium"
+ },
+ "beer": {
+  "ref": "17-749",
+  "name": "Lager, standard"
+ },
+ "cider": {
+  "ref": "17-222",
+  "name": "Cider, dry"
+ },
+ "spirits": {
+  "ref": "17-247",
+  "name": "Spirits, 40% volume"
+ },
+ "liqueur": {
+  "ref": "17-245",
+  "name": "Liqueurs, low-medium strength"
+ },
+ "orange_juice": {
+  "ref": "14-329",
+  "name": "Orange juice, chilled"
+ },
+ "apple_juice": {
+  "ref": "14-331",
+  "name": "Apple juice, clear, ambient and chilled"
+ },
+ "coffee": {
+  "ref": "17-833",
+  "name": "Coffee, infusion, average"
+ },
+ "instant_coffee": {
+  "ref": "17-158",
+  "name": "Coffee, powder, instant"
+ },
+ "tea": {
+  "ref": "17-165",
+  "name": "Tea, black, infusion, average"
+ },
+ "green_tea": {
+  "ref": "17-171",
+  "name": "Tea, green, infusion"
+ },
+ "herbal_tea": {
+  "ref": "17-172",
+  "name": "Tea, herbal, infusion"
+ },
+ "hot_chocolate": {
+  "ref": "17-498",
+  "name": "Drinking chocolate, powder"
+ },
+ "fruit_cordial": {
+  "ref": "17-738",
+  "name": "Fruit juice drink/squash, undiluted"
+ },
+ "smoothie": {
+  "ref": "17-747",
+  "name": "Smoothies"
+ },
+ "cola": {
+  "ref": "17-175",
+  "name": "Cola"
+ },
+ "lemonade": {
+  "ref": "17-179",
+  "name": "Lemonade"
+ },
+ "energy_drink": {
+  "ref": "17-672",
+  "name": "Energy drink, carbonated"
+ },
+ "tonic_water": {
+  "ref": "17-736",
+  "name": "Tonic water"
+ },
+ "passata": {
+  "ref": "13-530",
+  "name": "Tomatoes, canned, whole contents"
+ },
+ "sugar_cubes": {
+  "ref": "17-063",
+  "name": "Sugar, white"
+ },
+ "prepared_stock": {
+  "ref": "17-681",
+  "name": "Stock, chicken, ready made, retail"
+ }
+}

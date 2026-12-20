@@ -134,3 +134,4 @@ textarea.r-input { resize: vertical; }
 .r-switch input:focus-visible, .r-days input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .r-days { display: grid; gap: var(--space-1); }
 .r-days input { max-width: 6rem; }
+.r-card-label { align-self: flex-start; padding: 0 var(--space-1); }

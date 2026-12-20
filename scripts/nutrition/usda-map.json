@@ -1,0 +1,1742 @@
+{
+ "agave_syrup": {
+  "ref": "170277",
+  "name": "Sweetener, syrup, agave"
+ },
+ "allspice": {
+  "ref": "171315",
+  "name": "Spices, allspice, ground"
+ },
+ "almond_milk": {
+  "ref": "174832",
+  "name": "Beverages, almond milk, unsweetened, shelf stable"
+ },
+ "almonds": {
+  "ref": "170567",
+  "name": "Nuts, almonds"
+ },
+ "anchovies": {
+  "ref": "174183",
+  "name": "Fish, anchovy, european, canned in oil, drained solids"
+ },
+ "appenzeller": {
+  "ref": "171251",
+  "name": "Cheese, swiss"
+ },
+ "apple": {
+  "ref": "171688",
+  "name": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)"
+ },
+ "apple_juice": {
+  "ref": "173933",
+  "name": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid"
+ },
+ "apple_sauce": {
+  "ref": "167772",
+  "name": "Applesauce, canned, unsweetened, with added ascorbic acid"
+ },
+ "apricot": {
+  "ref": "171697",
+  "name": "Apricots, raw"
+ },
+ "artichoke": {
+  "ref": "169205",
+  "name": "Artichokes, (globe or french), raw"
+ },
+ "arugula": {
+  "ref": "169387",
+  "name": "Arugula, raw"
+ },
+ "asparagus": {
+  "ref": "168389",
+  "name": "Asparagus, raw"
+ },
+ "avocado": {
+  "ref": "171705",
+  "name": "Avocados, raw, all commercial varieties"
+ },
+ "bacon": {
+  "ref": "168277",
+  "name": "Pork, cured, bacon, unprepared"
+ },
+ "bacon_lardons": {
+  "ref": "168277",
+  "name": "Pork, cured, bacon, unprepared"
+ },
+ "bagels": {
+  "ref": "175049",
+  "name": "Bagels, plain, enriched, without calcium propionate (includes onion, poppy, sesame)"
+ },
+ "baguette": {
+  "ref": "172675",
+  "name": "Bread, french or vienna (includes sourdough)"
+ },
+ "baked_beans": {
+  "ref": "175185",
+  "name": "Beans, baked, canned, with pork"
+ },
+ "baking_powder": {
+  "ref": "172804",
+  "name": "Leavening agents, baking powder, double-acting, straight phosphate"
+ },
+ "baking_soda": {
+  "ref": "175040",
+  "name": "Leavening agents, baking soda"
+ },
+ "balsamic": {
+  "ref": "172241",
+  "name": "Vinegar, balsamic"
+ },
+ "banana": {
+  "ref": "173944",
+  "name": "Bananas, raw"
+ },
+ "barley": {
+  "ref": "170284",
+  "name": "Barley, pearled, raw"
+ },
+ "basil": {
+  "ref": "172232",
+  "name": "Basil, fresh"
+ },
+ "basmati": {
+  "ref": "168877",
+  "name": "Rice, white, long-grain, regular, raw, enriched"
+ },
+ "bay_leaf": {
+  "ref": "170917",
+  "name": "Spices, bay leaf"
+ },
+ "bbq_sauce": {
+  "ref": "174523",
+  "name": "Sauce, barbecue"
+ },
+ "beansprouts": {
+  "ref": "169957",
+  "name": "Mung beans, mature seeds, sprouted, raw"
+ },
+ "beef": {
+  "ref": "169483",
+  "name": "Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8\" fat, all grades, raw"
+ },
+ "beef_broth": {
+  "ref": "171538",
+  "name": "Soup, beef broth or bouillon canned, ready-to-serve"
+ },
+ "beef_steak": {
+  "ref": "168726",
+  "name": "Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8\" fat, all grades, raw"
+ },
+ "beer": {
+  "ref": "168746",
+  "name": "Alcoholic beverage, beer, regular, all"
+ },
+ "beetroot": {
+  "ref": "169145",
+  "name": "Beets, raw"
+ },
+ "bell_pepper": {
+  "ref": "170108",
+  "name": "Peppers, sweet, red, raw"
+ },
+ "biscuits": {
+  "ref": "174950",
+  "name": "Cookies, butter, commercially prepared, enriched"
+ },
+ "black_beans": {
+  "ref": "175188",
+  "name": "Beans, black turtle, mature seeds, canned"
+ },
+ "black_pepper": {
+  "ref": "170931",
+  "name": "Spices, pepper, black"
+ },
+ "blackberry": {
+  "ref": "173946",
+  "name": "Blackberries, raw"
+ },
+ "blue_cheese": {
+  "ref": "172175",
+  "name": "Cheese, blue"
+ },
+ "blueberry": {
+  "ref": "171711",
+  "name": "Blueberries, raw"
+ },
+ "bok_choy": {
+  "ref": "170390",
+  "name": "Cabbage, chinese (pak-choi), raw"
+ },
+ "bread": {
+  "ref": "174924",
+  "name": "Bread, white, commercially prepared (includes soft bread crumbs)"
+ },
+ "bread_flour": {
+  "ref": "790146",
+  "name": "Flour, bread, white, enriched, unbleached"
+ },
+ "bread_rolls": {
+  "ref": "172795",
+  "name": "Rolls, french"
+ },
+ "breadcrumbs": {
+  "ref": "174928",
+  "name": "Bread, crumbs, dry, grated, plain"
+ },
+ "brie": {
+  "ref": "172177",
+  "name": "Cheese, brie"
+ },
+ "broccoli": {
+  "ref": "170379",
+  "name": "Broccoli, raw"
+ },
+ "brown_rice": {
+  "ref": "169703",
+  "name": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+ },
+ "brown_sugar": {
+  "ref": "168833",
+  "name": "Sugars, brown"
+ },
+ "buendnerfleisch": {
+  "ref": "170604",
+  "name": "Beef, cured, dried"
+ },
+ "bulgur": {
+  "ref": "170688",
+  "name": "Bulgur, dry"
+ },
+ "burger_buns": {
+  "ref": "172796",
+  "name": "Rolls, hamburger or hotdog, plain"
+ },
+ "burger_patties": {
+  "ref": "174036",
+  "name": "Beef, ground, 80% lean meat / 20% fat, raw"
+ },
+ "butter": {
+  "ref": "173410",
+  "name": "Butter, salted"
+ },
+ "buttermilk": {
+  "ref": "170874",
+  "name": "Milk, buttermilk, fluid, cultured, lowfat"
+ },
+ "butternut_squash": {
+  "ref": "169295",
+  "name": "Squash, winter, butternut, raw"
+ },
+ "butterzopf": {
+  "ref": "172673",
+  "name": "Bread, egg"
+ },
+ "canned_tomatoes": {
+  "ref": "170051",
+  "name": "Tomatoes, red, ripe, canned, packed in tomato juice"
+ },
+ "capers": {
+  "ref": "172238",
+  "name": "Capers, canned"
+ },
+ "caraway": {
+  "ref": "170918",
+  "name": "Spices, caraway seed"
+ },
+ "cardamom": {
+  "ref": "170919",
+  "name": "Spices, cardamom"
+ },
+ "carrot": {
+  "ref": "170393",
+  "name": "Carrots, raw"
+ },
+ "cashews": {
+  "ref": "170162",
+  "name": "Nuts, cashew nuts, raw"
+ },
+ "cauliflower": {
+  "ref": "169986",
+  "name": "Cauliflower, raw"
+ },
+ "cayenne": {
+  "ref": "170932",
+  "name": "Spices, pepper, red or cayenne"
+ },
+ "celeriac": {
+  "ref": "170400",
+  "name": "Celeriac, raw"
+ },
+ "celery": {
+  "ref": "169988",
+  "name": "Celery, raw"
+ },
+ "cervelat": {
+  "ref": "172940",
+  "name": "Thuringer, cervelat, summer sausage, beef, pork"
+ },
+ "chanterelles": {
+  "ref": "168422",
+  "name": "Mushrooms, Chanterelle, raw"
+ },
+ "chard": {
+  "ref": "169991",
+  "name": "Chard, swiss, raw"
+ },
+ "cheddar": {
+  "ref": "170899",
+  "name": "Cheese, cheddar, sharp, sliced"
+ },
+ "cheese": {
+  "ref": "170899",
+  "name": "Cheese, cheddar, sharp, sliced"
+ },
+ "cherries": {
+  "ref": "171719",
+  "name": "Cherries, sweet, raw"
+ },
+ "cherry_tomato": {
+  "ref": "170457",
+  "name": "Tomatoes, red, ripe, raw, year round average"
+ },
+ "chestnuts": {
+  "ref": "170575",
+  "name": "Nuts, chestnuts, european, raw, peeled"
+ },
+ "chia_seeds": {
+  "ref": "170554",
+  "name": "Seeds, chia seeds, dried"
+ },
+ "chicken_breast": {
+  "ref": "171077",
+  "name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"
+ },
+ "chicken_broth": {
+  "ref": "174536",
+  "name": "Soup, chicken broth, ready-to-serve"
+ },
+ "chicken_nuggets": {
+  "ref": "172111",
+  "name": "Chicken, nuggets, dark and white meat, precooked, frozen, not reheated"
+ },
+ "chicken_thigh": {
+  "ref": "173627",
+  "name": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw"
+ },
+ "chicken_wings": {
+  "ref": "172390",
+  "name": "Chicken, broilers or fryers, wing, meat and skin, raw"
+ },
+ "chickpeas": {
+  "ref": "173800",
+  "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids"
+ },
+ "chicory": {
+  "ref": "170404",
+  "name": "Chicory, witloof, raw"
+ },
+ "chili_flakes": {
+  "ref": "170932",
+  "name": "Spices, pepper, red or cayenne"
+ },
+ "chili_pepper": {
+  "ref": "170106",
+  "name": "Peppers, hot chili, red, raw"
+ },
+ "chinese_cabbage": {
+  "ref": "169979",
+  "name": "Cabbage, chinese (pe-tsai), raw"
+ },
+ "chives": {
+  "ref": "169994",
+  "name": "Chives, raw"
+ },
+ "chocolate": {
+  "ref": "167587",
+  "name": "Candies, milk chocolate"
+ },
+ "chocolate_chips": {
+  "ref": "167976",
+  "name": "Candies, semisweet chocolate"
+ },
+ "chorizo": {
+  "ref": "173859",
+  "name": "Sausage, pork, chorizo, link or ground, raw"
+ },
+ "cider": {
+  "ref": "174146",
+  "name": "Beverages, AMBER, hard cider"
+ },
+ "cider_vinegar": {
+  "ref": "173469",
+  "name": "Vinegar, cider"
+ },
+ "cilantro": {
+  "ref": "169997",
+  "name": "Coriander (cilantro) leaves, raw"
+ },
+ "cinnamon": {
+  "ref": "171320",
+  "name": "Spices, cinnamon, ground"
+ },
+ "cloves": {
+  "ref": "171321",
+  "name": "Spices, cloves, ground"
+ },
+ "cocoa": {
+  "ref": "169593",
+  "name": "Cocoa, dry powder, unsweetened"
+ },
+ "coconut": {
+  "ref": "170169",
+  "name": "Nuts, coconut meat, raw"
+ },
+ "coconut_flakes": {
+  "ref": "170170",
+  "name": "Nuts, coconut meat, dried (desiccated), not sweetened"
+ },
+ "coconut_milk": {
+  "ref": "170173",
+  "name": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)"
+ },
+ "coconut_oil": {
+  "ref": "171412",
+  "name": "Oil, coconut"
+ },
+ "cod": {
+  "ref": "171955",
+  "name": "Fish, cod, Atlantic, raw"
+ },
+ "coffee": {
+  "ref": "171890",
+  "name": "Beverages, coffee, brewed, prepared with tap water"
+ },
+ "coffee_pods": {
+  "ref": "171890",
+  "name": "Beverages, coffee, brewed, prepared with tap water"
+ },
+ "cola": {
+  "ref": "174852",
+  "name": "Beverages, carbonated, cola, regular"
+ },
+ "condensed_milk": {
+  "ref": "171275",
+  "name": "Milk, canned, condensed, sweetened"
+ },
+ "cooking_chocolate": {
+  "ref": "170271",
+  "name": "Chocolate, dark, 45- 59% cacao solids"
+ },
+ "corn_on_the_cob": {
+  "ref": "169998",
+  "name": "Corn, sweet, yellow, raw"
+ },
+ "cornflakes": {
+  "ref": "174648",
+  "name": "Cereals ready-to-eat, RALSTON Corn Flakes"
+ },
+ "cornstarch": {
+  "ref": "169698",
+  "name": "Cornstarch"
+ },
+ "cottage_cheese": {
+  "ref": "172179",
+  "name": "Cheese, cottage, creamed, large or small curd"
+ },
+ "couscous": {
+  "ref": "169699",
+  "name": "Couscous, dry"
+ },
+ "crab_sticks": {
+  "ref": "173702",
+  "name": "Fish, surimi"
+ },
+ "crackers": {
+  "ref": "174985",
+  "name": "Crackers, wheat, regular"
+ },
+ "cream": {
+  "ref": "170859",
+  "name": "Cream, fluid, heavy whipping"
+ },
+ "cream_cheese": {
+  "ref": "173418",
+  "name": "Cheese, cream"
+ },
+ "crispbread": {
+  "ref": "172739",
+  "name": "Crackers, crispbread, rye"
+ },
+ "crisps": {
+  "ref": "169677",
+  "name": "Snacks, potato chips, plain, salted"
+ },
+ "croissants": {
+  "ref": "174987",
+  "name": "Croissants, butter"
+ },
+ "cucumber": {
+  "ref": "168409",
+  "name": "Cucumber, with peel, raw"
+ },
+ "cumin": {
+  "ref": "170923",
+  "name": "Spices, cumin seed"
+ },
+ "cured_ham": {
+  "ref": "167875",
+  "name": "Pork, cured, ham, whole, separable lean and fat, unheated"
+ },
+ "curry_powder": {
+  "ref": "170924",
+  "name": "Spices, curry powder"
+ },
+ "danish_pastries": {
+  "ref": "172754",
+  "name": "Danish pastry, cheese"
+ },
+ "dates": {
+  "ref": "171726",
+  "name": "Dates, deglet noor"
+ },
+ "deli_salad": {
+  "ref": "169269",
+  "name": "Potato salad, home-prepared"
+ },
+ "dill": {
+  "ref": "172233",
+  "name": "Dill weed, fresh"
+ },
+ "doughnuts": {
+  "ref": "174992",
+  "name": "Doughnuts, cake-type, plain, sugared or glazed"
+ },
+ "dried_apricots": {
+  "ref": "173941",
+  "name": "Apricots, dried, sulfured, uncooked"
+ },
+ "dried_beans": {
+  "ref": "175202",
+  "name": "Beans, white, mature seeds, raw"
+ },
+ "dried_chickpeas": {
+  "ref": "173756",
+  "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+ },
+ "dried_cranberries": {
+  "ref": "171723",
+  "name": "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)"
+ },
+ "dried_figs": {
+  "ref": "174665",
+  "name": "Figs, dried, uncooked"
+ },
+ "dried_thyme": {
+  "ref": "170938",
+  "name": "Spices, thyme, dried"
+ },
+ "dried_yeast": {
+  "ref": "175043",
+  "name": "Leavening agents, yeast, baker's, active dry"
+ },
+ "duck_breast": {
+  "ref": "172410",
+  "name": "Duck, domesticated, meat only, raw"
+ },
+ "edamame": {
+  "ref": "168410",
+  "name": "Edamame, frozen, unprepared"
+ },
+ "egg": {
+  "ref": "171287",
+  "name": "Egg, whole, raw, fresh"
+ },
+ "egg_noodles": {
+  "ref": "169731",
+  "name": "Noodles, egg, dry, enriched"
+ },
+ "eggplant": {
+  "ref": "169228",
+  "name": "Eggplant, raw"
+ },
+ "emmental": {
+  "ref": "171251",
+  "name": "Cheese, swiss"
+ },
+ "energy_drink": {
+  "ref": "174171",
+  "name": "Beverages, Energy drink, AMP"
+ },
+ "fennel": {
+  "ref": "169385",
+  "name": "Fennel, bulb, raw"
+ },
+ "fennel_seeds": {
+  "ref": "171323",
+  "name": "Spices, fennel seed"
+ },
+ "feta": {
+  "ref": "173420",
+  "name": "Cheese, feta"
+ },
+ "fig": {
+  "ref": "173021",
+  "name": "Figs, raw"
+ },
+ "fish_fingers": {
+  "ref": "174195",
+  "name": "Fish, fish sticks, frozen, prepared"
+ },
+ "fish_sauce": {
+  "ref": "174531",
+  "name": "Sauce, fish, ready-to-serve"
+ },
+ "flour": {
+  "ref": "168936",
+  "name": "Wheat flour, white, all-purpose, enriched, unbleached"
+ },
+ "fondue_mix": {
+  "ref": "171251",
+  "name": "Cheese, swiss"
+ },
+ "fortified_wine": {
+  "ref": "173176",
+  "name": "Alcoholic beverage, wine, dessert, sweet"
+ },
+ "frankfurters": {
+  "ref": "172968",
+  "name": "Frankfurter, meat"
+ },
+ "fresh_pasta": {
+  "ref": "169727",
+  "name": "Pasta, fresh-refrigerated, plain, as purchased"
+ },
+ "fresh_peas": {
+  "ref": "170419",
+  "name": "Peas, green, raw"
+ },
+ "fresh_yeast": {
+  "ref": "175042",
+  "name": "Leavening agents, yeast, baker's, compressed"
+ },
+ "frozen_berries": {
+  "ref": "173950",
+  "name": "Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)"
+ },
+ "frozen_fish": {
+  "ref": "174191",
+  "name": "Fish, cod, Pacific, raw (may have been previously frozen)"
+ },
+ "frozen_fries": {
+  "ref": "170118",
+  "name": "Potatoes, french fried, all types, salt not added in processing, frozen, oven-heated"
+ },
+ "frozen_pizza": {
+  "ref": "170373",
+  "name": "Pizza, cheese topping, thin crust, frozen, cooked"
+ },
+ "frozen_prawns": {
+  "ref": "175179",
+  "name": "Crustaceans, shrimp, raw"
+ },
+ "frozen_spinach": {
+  "ref": "169287",
+  "name": "Spinach, frozen, chopped or leaf, unprepared (Includes foods for USDA's Food Distribution Program)"
+ },
+ "frozen_vegetables": {
+  "ref": "170471",
+  "name": "Vegetables, mixed, frozen, unprepared"
+ },
+ "fruit_yogurt": {
+  "ref": "171286",
+  "name": "Yogurt, fruit, low fat, 11g protein/8 oz"
+ },
+ "fusilli": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "garlic": {
+  "ref": "169230",
+  "name": "Garlic, raw"
+ },
+ "garlic_bread": {
+  "ref": "167939",
+  "name": "Garlic bread, frozen"
+ },
+ "garlic_powder": {
+  "ref": "171325",
+  "name": "Spices, garlic powder"
+ },
+ "gelatine": {
+  "ref": "169599",
+  "name": "Gelatins, dry powder, unsweetened"
+ },
+ "ghee": {
+  "ref": "171314",
+  "name": "Butter, Clarified butter (ghee)"
+ },
+ "gherkins": {
+  "ref": "169379",
+  "name": "Pickles, cucumber, sour"
+ },
+ "ginger": {
+  "ref": "169231",
+  "name": "Ginger root, raw"
+ },
+ "goat_cheese": {
+  "ref": "173435",
+  "name": "Cheese, goat, soft type"
+ },
+ "golden_syrup": {
+  "ref": "167743",
+  "name": "Syrup, Cane"
+ },
+ "gouda": {
+  "ref": "171241",
+  "name": "Cheese, gouda"
+ },
+ "granola": {
+  "ref": "171646",
+  "name": "Cereals ready-to-eat, granola, homemade"
+ },
+ "grapefruit": {
+  "ref": "174676",
+  "name": "Grapefruit, raw, white, all areas"
+ },
+ "grapes": {
+  "ref": "174683",
+  "name": "Grapes, red or green (European type, such as Thompson seedless), raw"
+ },
+ "grated_cheese": {
+  "ref": "171247",
+  "name": "Cheese, parmesan, grated"
+ },
+ "gravy": {
+  "ref": "171565",
+  "name": "Gravy, brown, dry"
+ },
+ "greek_yogurt": {
+  "ref": "171304",
+  "name": "Yogurt, Greek, plain, whole milk"
+ },
+ "green_beans": {
+  "ref": "169961",
+  "name": "Beans, snap, green, raw"
+ },
+ "green_tea": {
+  "ref": "171917",
+  "name": "Beverages, tea, green, brewed, regular"
+ },
+ "ground_almonds": {
+  "ref": "170567",
+  "name": "Nuts, almonds"
+ },
+ "ground_coriander": {
+  "ref": "170922",
+  "name": "Spices, coriander seed"
+ },
+ "ground_ginger": {
+  "ref": "170926",
+  "name": "Spices, ginger, ground"
+ },
+ "gruyere": {
+  "ref": "171251",
+  "name": "Cheese, swiss"
+ },
+ "ham": {
+  "ref": "173864",
+  "name": "Ham, sliced, regular (approximately 11% fat)"
+ },
+ "hash_browns": {
+  "ref": "170043",
+  "name": "Potatoes, hash brown, frozen, plain, unprepared"
+ },
+ "hazelnut_spread": {
+  "ref": "168000",
+  "name": "Chocolate-flavored hazelnut spread"
+ },
+ "hazelnuts": {
+  "ref": "170581",
+  "name": "Nuts, hazelnuts or filberts"
+ },
+ "herbal_tea": {
+  "ref": "171946",
+  "name": "Beverages, tea, hibiscus, brewed"
+ },
+ "herring": {
+  "ref": "175116",
+  "name": "Fish, herring, Atlantic, raw"
+ },
+ "hoisin_sauce": {
+  "ref": "172886",
+  "name": "Sauce, hoisin, ready-to-serve"
+ },
+ "honey": {
+  "ref": "169640",
+  "name": "Honey"
+ },
+ "horseradish": {
+  "ref": "173472",
+  "name": "Horseradish, prepared"
+ },
+ "hot_chocolate": {
+  "ref": "171277",
+  "name": "Milk, chocolate beverage, hot cocoa, homemade"
+ },
+ "hot_sauce": {
+  "ref": "174527",
+  "name": "Sauce, ready-to-serve, pepper or hot"
+ },
+ "hummus": {
+  "ref": "174289",
+  "name": "Hummus, commercial"
+ },
+ "ice_cream": {
+  "ref": "167575",
+  "name": "Ice creams, vanilla"
+ },
+ "ice_cubes": {
+  "ref": "173647",
+  "name": "Beverages, water, tap, drinking"
+ },
+ "ice_lollies": {
+  "ref": "168813",
+  "name": "Frozen novelties, ice type, pop"
+ },
+ "iceberg_lettuce": {
+  "ref": "169248",
+  "name": "Lettuce, iceberg (includes crisphead types), raw"
+ },
+ "instant_coffee": {
+  "ref": "171893",
+  "name": "Beverages, coffee, instant, regular, powder"
+ },
+ "instant_mash": {
+  "ref": "170445",
+  "name": "Potatoes, mashed, dehydrated, flakes without milk, dry form"
+ },
+ "instant_noodles": {
+  "ref": "171177",
+  "name": "Soup, ramen noodle, any flavor, dry"
+ },
+ "jam": {
+  "ref": "169641",
+  "name": "Jams and preserves"
+ },
+ "jam_sugar": {
+  "ref": "169655",
+  "name": "Sugars, granulated"
+ },
+ "kaesekrainer": {
+  "ref": "172955",
+  "name": "Sausage, pork and beef, with cheddar cheese, smoked"
+ },
+ "kale": {
+  "ref": "168421",
+  "name": "Kale, raw"
+ },
+ "kefir": {
+  "ref": "170904",
+  "name": "Kefir, lowfat, plain, LIFEWAY"
+ },
+ "ketchup": {
+  "ref": "168556",
+  "name": "Catsup"
+ },
+ "kidney_beans": {
+  "ref": "174285",
+  "name": "Beans, kidney, red, mature seeds, canned, drained solids"
+ },
+ "kiwi": {
+  "ref": "168153",
+  "name": "Kiwifruit, green, raw"
+ },
+ "kohlrabi": {
+  "ref": "168424",
+  "name": "Kohlrabi, raw"
+ },
+ "lamb": {
+  "ref": "174374",
+  "name": "Lamb, leg, shank half, separable lean and fat, trimmed to 1/8\" fat, choice, raw"
+ },
+ "lasagne": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "leek": {
+  "ref": "169246",
+  "name": "Leeks, (bulb and lower leaf-portion), raw"
+ },
+ "lemon": {
+  "ref": "167746",
+  "name": "Lemons, raw, without peel"
+ },
+ "lemon_curd": {
+  "ref": "167706",
+  "name": "Jams, preserves, marmalade, reduced sugar"
+ },
+ "lemon_juice": {
+  "ref": "167748",
+  "name": "Lemon juice from concentrate, canned or bottled"
+ },
+ "lemongrass": {
+  "ref": "168573",
+  "name": "Lemon grass (citronella), raw"
+ },
+ "lentils": {
+  "ref": "172420",
+  "name": "Lentils, raw"
+ },
+ "lettuce": {
+  "ref": "169249",
+  "name": "Lettuce, green leaf, raw"
+ },
+ "lime": {
+  "ref": "168155",
+  "name": "Limes, raw"
+ },
+ "lime_juice": {
+  "ref": "168157",
+  "name": "Lime juice, canned or bottled, unsweetened"
+ },
+ "linseed": {
+  "ref": "169414",
+  "name": "Seeds, flaxseed"
+ },
+ "liquid_stock": {
+  "ref": "174536",
+  "name": "Soup, chicken broth, ready-to-serve"
+ },
+ "liver_sausage": {
+  "ref": "173870",
+  "name": "Liver sausage, liverwurst, pork"
+ },
+ "mackerel": {
+  "ref": "175119",
+  "name": "Fish, mackerel, Atlantic, raw"
+ },
+ "mandarin": {
+  "ref": "169105",
+  "name": "Tangerines, (mandarin oranges), raw"
+ },
+ "mango": {
+  "ref": "169910",
+  "name": "Mangos, raw"
+ },
+ "maple_syrup": {
+  "ref": "169661",
+  "name": "Syrups, maple"
+ },
+ "margarine": {
+  "ref": "172346",
+  "name": "Margarine, regular, 80% fat, composite, stick, with salt"
+ },
+ "marjoram": {
+  "ref": "170928",
+  "name": "Spices, marjoram, dried"
+ },
+ "marmalade": {
+  "ref": "168819",
+  "name": "Marmalade, orange"
+ },
+ "marzipan": {
+  "ref": "170160",
+  "name": "Nuts, almond paste"
+ },
+ "mayonnaise": {
+  "ref": "171009",
+  "name": "Salad dressing, mayonnaise, regular"
+ },
+ "meatballs": {
+  "ref": "171638",
+  "name": "Meatballs, frozen, Italian style"
+ },
+ "melon": {
+  "ref": "169092",
+  "name": "Melons, cantaloupe, raw"
+ },
+ "microwave_rice": {
+  "ref": "168878",
+  "name": "Rice, white, long-grain, regular, enriched, cooked"
+ },
+ "milk": {
+  "ref": "171265",
+  "name": "Milk, whole, 3.25% milkfat, with added vitamin D"
+ },
+ "millet": {
+  "ref": "169702",
+  "name": "Millet, raw"
+ },
+ "minced_beef": {
+  "ref": "174036",
+  "name": "Beef, ground, 80% lean meat / 20% fat, raw"
+ },
+ "minced_chicken": {
+  "ref": "171116",
+  "name": "Chicken, ground, raw"
+ },
+ "minced_lamb": {
+  "ref": "174370",
+  "name": "Lamb, ground, raw"
+ },
+ "minced_meat": {
+  "ref": "174036",
+  "name": "Beef, ground, 80% lean meat / 20% fat, raw"
+ },
+ "minced_turkey": {
+  "ref": "171505",
+  "name": "Turkey, Ground, raw"
+ },
+ "mint": {
+  "ref": "173475",
+  "name": "Spearmint, fresh"
+ },
+ "miso": {
+  "ref": "172442",
+  "name": "Miso"
+ },
+ "mixed_nuts": {
+  "ref": "170585",
+  "name": "Nuts, mixed nuts, dry roasted, with peanuts, without salt added"
+ },
+ "mozzarella": {
+  "ref": "170845",
+  "name": "Cheese, mozzarella, whole milk"
+ },
+ "muesli": {
+  "ref": "169075",
+  "name": "Cereals ready-to-eat, ALPEN"
+ },
+ "muffins": {
+  "ref": "172765",
+  "name": "Muffins, blueberry, commercially prepared (Includes mini-muffins)"
+ },
+ "mushroom": {
+  "ref": "169251",
+  "name": "Mushrooms, white, raw"
+ },
+ "mussels": {
+  "ref": "174216",
+  "name": "Mollusks, mussel, blue, raw"
+ },
+ "mustard": {
+  "ref": "172234",
+  "name": "Mustard, prepared, yellow"
+ },
+ "mustard_seeds": {
+  "ref": "170929",
+  "name": "Spices, mustard seed, ground"
+ },
+ "naan": {
+  "ref": "171845",
+  "name": "Bread, naan, plain, commercially prepared, refrigerated"
+ },
+ "nectarine": {
+  "ref": "169914",
+  "name": "Nectarines, raw"
+ },
+ "nutmeg": {
+  "ref": "171326",
+  "name": "Spices, nutmeg, ground"
+ },
+ "oat_milk": {
+  "ref": "2257046",
+  "name": "Oat milk, unsweetened, plain, refrigerated"
+ },
+ "oats": {
+  "ref": "173904",
+  "name": "Cereals, oats, regular and quick, not fortified, dry"
+ },
+ "oil_spray": {
+  "ref": "171430",
+  "name": "Oil, PAM cooking spray, original"
+ },
+ "olive_oil": {
+  "ref": "171413",
+  "name": "Oil, olive, salad or cooking"
+ },
+ "olives": {
+  "ref": "169094",
+  "name": "Olives, ripe, canned (small-extra large)"
+ },
+ "onion": {
+  "ref": "170000",
+  "name": "Onions, raw"
+ },
+ "orange": {
+  "ref": "169097",
+  "name": "Oranges, raw, all commercial varieties"
+ },
+ "orange_juice": {
+  "ref": "169100",
+  "name": "Orange juice, chilled, includes from concentrate"
+ },
+ "oregano": {
+  "ref": "171328",
+  "name": "Spices, oregano, dried"
+ },
+ "oyster_sauce": {
+  "ref": "174529",
+  "name": "Sauce, oyster, ready-to-serve"
+ },
+ "paprika_powder": {
+  "ref": "171329",
+  "name": "Spices, paprika"
+ },
+ "parmesan": {
+  "ref": "170848",
+  "name": "Cheese, parmesan, hard"
+ },
+ "parsley": {
+  "ref": "170416",
+  "name": "Parsley, fresh"
+ },
+ "parsnip": {
+  "ref": "170417",
+  "name": "Parsnips, raw"
+ },
+ "part_baked_rolls": {
+  "ref": "172795",
+  "name": "Rolls, french"
+ },
+ "passata": {
+  "ref": "170546",
+  "name": "Tomato products, canned, puree, with salt added"
+ },
+ "passion_fruit": {
+  "ref": "169108",
+  "name": "Passion-fruit, (granadilla), purple, raw"
+ },
+ "pasta": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "peach": {
+  "ref": "169928",
+  "name": "Peaches, yellow, raw"
+ },
+ "peanut_butter": {
+  "ref": "172471",
+  "name": "Peanut butter with omega-3, creamy"
+ },
+ "peanuts": {
+  "ref": "172430",
+  "name": "Peanuts, all types, raw"
+ },
+ "pear": {
+  "ref": "169118",
+  "name": "Pears, raw"
+ },
+ "peas": {
+  "ref": "170016",
+  "name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)"
+ },
+ "pecans": {
+  "ref": "170182",
+  "name": "Nuts, pecans"
+ },
+ "penne": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "persimmon": {
+  "ref": "169941",
+  "name": "Persimmons, japanese, raw"
+ },
+ "pesto": {
+  "ref": "171579",
+  "name": "Sauce, pesto, ready-to-serve, refrigerated"
+ },
+ "pickled_beetroot": {
+  "ref": "170480",
+  "name": "Beets, pickled, canned, solids and liquids"
+ },
+ "pine_nuts": {
+  "ref": "170591",
+  "name": "Nuts, pine nuts, dried"
+ },
+ "pineapple": {
+  "ref": "169124",
+  "name": "Pineapple, raw, all varieties"
+ },
+ "pistachios": {
+  "ref": "170184",
+  "name": "Nuts, pistachio nuts, raw"
+ },
+ "pita": {
+  "ref": "174915",
+  "name": "Bread, pita, white, enriched"
+ },
+ "plum": {
+  "ref": "169949",
+  "name": "Plums, raw"
+ },
+ "pointed_cabbage": {
+  "ref": "169335",
+  "name": "Cabbage, common (danish, domestic, and pointed types), freshly harvest, raw"
+ },
+ "polenta": {
+  "ref": "169697",
+  "name": "Cornmeal, whole-grain, yellow"
+ },
+ "pomegranate": {
+  "ref": "169134",
+  "name": "Pomegranates, raw"
+ },
+ "popcorn": {
+  "ref": "167959",
+  "name": "Snacks, popcorn, air-popped"
+ },
+ "poppy_seeds": {
+  "ref": "171330",
+  "name": "Spices, poppy seed"
+ },
+ "pork": {
+  "ref": "167818",
+  "name": "Pork, fresh, loin, whole, separable lean and fat, raw"
+ },
+ "pork_belly": {
+  "ref": "167812",
+  "name": "Pork, fresh, belly, raw"
+ },
+ "pork_chop": {
+  "ref": "167839",
+  "name": "Pork, fresh, loin, top loin (chops), boneless, separable lean and fat, raw"
+ },
+ "pork_fillet": {
+  "ref": "168312",
+  "name": "Pork, fresh, loin, tenderloin, separable lean and fat, raw"
+ },
+ "potato": {
+  "ref": "170026",
+  "name": "Potatoes, flesh and skin, raw"
+ },
+ "powdered_sugar": {
+  "ref": "169656",
+  "name": "Sugars, powdered"
+ },
+ "prepared_stock": {
+  "ref": "174536",
+  "name": "Soup, chicken broth, ready-to-serve"
+ },
+ "pretzel": {
+  "ref": "169064",
+  "name": "Pretzels, soft"
+ },
+ "pretzel_sticks": {
+  "ref": "167555",
+  "name": "Snacks, pretzels, hard, plain, salted"
+ },
+ "prunes": {
+  "ref": "168162",
+  "name": "Plums, dried (prunes), uncooked"
+ },
+ "pudding_rice": {
+  "ref": "168931",
+  "name": "Rice, white, short-grain, raw, unenriched"
+ },
+ "puff_pastry": {
+  "ref": "172790",
+  "name": "Puff pastry, frozen, ready-to-bake"
+ },
+ "pumpkin": {
+  "ref": "168448",
+  "name": "Pumpkin, raw"
+ },
+ "pumpkin_seeds": {
+  "ref": "170556",
+  "name": "Seeds, pumpkin and squash seed kernels, dried"
+ },
+ "quark": {
+  "ref": "170903",
+  "name": "Yogurt, Greek, plain, lowfat"
+ },
+ "quinoa": {
+  "ref": "168874",
+  "name": "Quinoa, uncooked"
+ },
+ "raclette_cheese": {
+  "ref": "171251",
+  "name": "Cheese, swiss"
+ },
+ "radish": {
+  "ref": "169276",
+  "name": "Radishes, raw"
+ },
+ "raisins": {
+  "ref": "168165",
+  "name": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)"
+ },
+ "ramen_noodles": {
+  "ref": "168908",
+  "name": "Noodles, japanese, somen, dry"
+ },
+ "rapeseed_oil": {
+  "ref": "172336",
+  "name": "Oil, canola"
+ },
+ "raspberry": {
+  "ref": "167755",
+  "name": "Raspberries, raw"
+ },
+ "red_cabbage": {
+  "ref": "169977",
+  "name": "Cabbage, red, raw"
+ },
+ "red_lentils": {
+  "ref": "174284",
+  "name": "Lentils, pink or red, raw"
+ },
+ "red_onion": {
+  "ref": "170000",
+  "name": "Onions, raw"
+ },
+ "red_wine": {
+  "ref": "173190",
+  "name": "Alcoholic beverage, wine, table, red"
+ },
+ "redcurrant": {
+  "ref": "173964",
+  "name": "Currants, red and white, raw"
+ },
+ "rhubarb": {
+  "ref": "167758",
+  "name": "Rhubarb, raw"
+ },
+ "rice": {
+  "ref": "168877",
+  "name": "Rice, white, long-grain, regular, raw, enriched"
+ },
+ "rice_cakes": {
+  "ref": "168107",
+  "name": "Rice cake, cracker (include hain mini rice cakes)"
+ },
+ "rice_noodles": {
+  "ref": "169742",
+  "name": "Rice noodles, dry"
+ },
+ "ricotta": {
+  "ref": "170851",
+  "name": "Cheese, ricotta, whole milk"
+ },
+ "risotto_rice": {
+  "ref": "168931",
+  "name": "Rice, white, short-grain, raw, unenriched"
+ },
+ "roasted_peppers": {
+  "ref": "168546",
+  "name": "Peppers, sweet, red, canned, solids and liquids"
+ },
+ "rose_wine": {
+  "ref": "171908",
+  "name": "Alcoholic beverages, wine, rose"
+ },
+ "rosemary": {
+  "ref": "173473",
+  "name": "Rosemary, fresh"
+ },
+ "rusks": {
+  "ref": "174981",
+  "name": "Crackers, rusk toast"
+ },
+ "rye_bread": {
+  "ref": "172684",
+  "name": "Bread, rye"
+ },
+ "rye_flour": {
+  "ref": "168886",
+  "name": "Rye flour, medium"
+ },
+ "saffron": {
+  "ref": "170934",
+  "name": "Spices, saffron"
+ },
+ "sage": {
+  "ref": "170935",
+  "name": "Spices, sage, ground"
+ },
+ "salad_dressing": {
+  "ref": "171019",
+  "name": "Salad dressing, italian dressing, commercial, regular"
+ },
+ "salad_mix": {
+  "ref": "169249",
+  "name": "Lettuce, green leaf, raw"
+ },
+ "salami": {
+  "ref": "172938",
+  "name": "Salami, dry or hard, pork"
+ },
+ "salmon": {
+  "ref": "175167",
+  "name": "Fish, salmon, Atlantic, farmed, raw"
+ },
+ "salsa": {
+  "ref": "174524",
+  "name": "Sauce, salsa, ready-to-serve"
+ },
+ "salt": {
+  "ref": "173468",
+  "name": "Salt, table"
+ },
+ "sardines": {
+  "ref": "175139",
+  "name": "Fish, sardine, Atlantic, canned in oil, drained solids with bone"
+ },
+ "sauerkraut": {
+  "ref": "169279",
+  "name": "Sauerkraut, canned, solids and liquids"
+ },
+ "sausage": {
+  "ref": "172934",
+  "name": "Pork sausage, link/patty, unprepared"
+ },
+ "savoy_cabbage": {
+  "ref": "170388",
+  "name": "Cabbage, savoy, raw"
+ },
+ "sea_bass": {
+  "ref": "175142",
+  "name": "Fish, sea bass, mixed species, raw"
+ },
+ "self_raising_flour": {
+  "ref": "168895",
+  "name": "Wheat flour, white, all-purpose, self-rising, enriched"
+ },
+ "semolina": {
+  "ref": "168933",
+  "name": "Semolina, unenriched"
+ },
+ "sesame": {
+  "ref": "170150",
+  "name": "Seeds, sesame seeds, whole, dried"
+ },
+ "sesame_oil": {
+  "ref": "171016",
+  "name": "Oil, sesame, salad or cooking"
+ },
+ "shallot": {
+  "ref": "170499",
+  "name": "Shallots, raw"
+ },
+ "shortcrust_pastry": {
+  "ref": "175065",
+  "name": "Pie crust, standard-type, frozen, ready-to-bake, unenriched"
+ },
+ "shrimp": {
+  "ref": "175179",
+  "name": "Crustaceans, shrimp, raw"
+ },
+ "skyr": {
+  "ref": "170903",
+  "name": "Yogurt, Greek, plain, lowfat"
+ },
+ "sliced_cheese": {
+  "ref": "170899",
+  "name": "Cheese, cheddar, sharp, sliced"
+ },
+ "smoked_paprika": {
+  "ref": "171329",
+  "name": "Spices, paprika"
+ },
+ "smoked_salmon": {
+  "ref": "171985",
+  "name": "Fish, salmon, chinook, smoked, (lox), regular"
+ },
+ "soba": {
+  "ref": "168906",
+  "name": "Noodles, japanese, soba, dry"
+ },
+ "sour_cherries": {
+  "ref": "167769",
+  "name": "Cherries, sour, canned, water pack, drained"
+ },
+ "sour_cream": {
+  "ref": "171257",
+  "name": "Cream, sour, cultured"
+ },
+ "soy_milk": {
+  "ref": "172446",
+  "name": "Soymilk, original and vanilla, unfortified"
+ },
+ "soy_sauce": {
+  "ref": "174277",
+  "name": "Soy sauce made from soy and wheat (shoyu)"
+ },
+ "spaghetti": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "spare_ribs": {
+  "ref": "167853",
+  "name": "Pork, fresh, spareribs, separable lean and fat, raw"
+ },
+ "sparkling_water": {
+  "ref": "174842",
+  "name": "Beverages, carbonated, club soda"
+ },
+ "spelt_flour": {
+  "ref": "2003587",
+  "name": "Flour, spelt, whole grain"
+ },
+ "spinach": {
+  "ref": "168462",
+  "name": "Spinach, raw"
+ },
+ "spirits": {
+  "ref": "174815",
+  "name": "Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof"
+ },
+ "spring_onion": {
+  "ref": "170005",
+  "name": "Onions, spring or scallions (includes tops and bulb), raw"
+ },
+ "sprouts": {
+  "ref": "170383",
+  "name": "Brussels sprouts, raw"
+ },
+ "squid": {
+  "ref": "174223",
+  "name": "Mollusks, squid, mixed species, raw"
+ },
+ "still_water": {
+  "ref": "174158",
+  "name": "Water, bottled, generic"
+ },
+ "stock_cubes": {
+  "ref": "171563",
+  "name": "Soup, chicken broth cubes, dry"
+ },
+ "strawberry": {
+  "ref": "167762",
+  "name": "Strawberries, raw"
+ },
+ "sugar": {
+  "ref": "169655",
+  "name": "Sugars, granulated"
+ },
+ "sugar_cubes": {
+  "ref": "169655",
+  "name": "Sugars, granulated"
+ },
+ "sugar_snap_peas": {
+  "ref": "170010",
+  "name": "Peas, edible-podded, raw"
+ },
+ "sun_dried_tomatoes": {
+  "ref": "168567",
+  "name": "Tomatoes, sun-dried"
+ },
+ "sunflower_seeds": {
+  "ref": "170562",
+  "name": "Seeds, sunflower seed kernels, dried"
+ },
+ "swede": {
+  "ref": "168454",
+  "name": "Rutabagas, raw"
+ },
+ "sweet_chili_sauce": {
+  "ref": "174066",
+  "name": "Sauce, sweet and sour, ready-to-serve"
+ },
+ "sweet_potato": {
+  "ref": "168482",
+  "name": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)"
+ },
+ "sweetcorn": {
+  "ref": "169214",
+  "name": "Corn, sweet, yellow, canned, whole kernel, drained solids"
+ },
+ "tagliatelle": {
+  "ref": "169736",
+  "name": "Pasta, dry, enriched"
+ },
+ "tahini": {
+  "ref": "170189",
+  "name": "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)"
+ },
+ "tartare_sauce": {
+  "ref": "171826",
+  "name": "Sauce, tartar, ready-to-serve"
+ },
+ "tea": {
+  "ref": "173227",
+  "name": "Beverages, tea, black, brewed, prepared with tap water"
+ },
+ "teriyaki_sauce": {
+  "ref": "171167",
+  "name": "Sauce, teriyaki, ready-to-serve"
+ },
+ "thyme": {
+  "ref": "173470",
+  "name": "Thyme, fresh"
+ },
+ "tinned_fruit": {
+  "ref": "168178",
+  "name": "Fruit cocktail, canned, heavy syrup, drained"
+ },
+ "tinned_mackerel": {
+  "ref": "175121",
+  "name": "Fish, mackerel, jack, canned, drained solids"
+ },
+ "tinned_vegetables": {
+  "ref": "170065",
+  "name": "Vegetables, mixed, canned, drained solids"
+ },
+ "toast_bread": {
+  "ref": "174924",
+  "name": "Bread, white, commercially prepared (includes soft bread crumbs)"
+ },
+ "tofu": {
+  "ref": "172475",
+  "name": "Tofu, raw, firm, prepared with calcium sulfate"
+ },
+ "tomato": {
+  "ref": "170457",
+  "name": "Tomatoes, red, ripe, raw, year round average"
+ },
+ "tomato_paste": {
+  "ref": "170459",
+  "name": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)"
+ },
+ "tomato_sauce": {
+  "ref": "170054",
+  "name": "Tomato products, canned, sauce"
+ },
+ "tonic_water": {
+  "ref": "171869",
+  "name": "Beverages, carbonated, tonic water"
+ },
+ "tortilla": {
+  "ref": "2758996",
+  "name": "Tortilla, wheat flour, shelf stable"
+ },
+ "tortilla_chips": {
+  "ref": "173143",
+  "name": "Tortilla chips, yellow, plain, salted"
+ },
+ "trout": {
+  "ref": "173717",
+  "name": "Fish, trout, rainbow, farmed, raw"
+ },
+ "tuna": {
+  "ref": "175158",
+  "name": "Fish, tuna, white, canned in water, drained solids"
+ },
+ "turkey": {
+  "ref": "171098",
+  "name": "Turkey, whole, breast, meat only, raw"
+ },
+ "turmeric": {
+  "ref": "172231",
+  "name": "Spices, turmeric, ground"
+ },
+ "turnip": {
+  "ref": "170465",
+  "name": "Turnips, raw"
+ },
+ "udon": {
+  "ref": "168908",
+  "name": "Noodles, japanese, somen, dry"
+ },
+ "vanilla": {
+  "ref": "173471",
+  "name": "Vanilla extract"
+ },
+ "vanilla_extract": {
+  "ref": "173471",
+  "name": "Vanilla extract"
+ },
+ "vanilla_sugar": {
+  "ref": "169655",
+  "name": "Sugars, granulated"
+ },
+ "veal": {
+  "ref": "175268",
+  "name": "Veal, leg (top round), separable lean and fat, raw"
+ },
+ "vegetable_broth": {
+  "ref": "171583",
+  "name": "Soup, vegetable broth, ready to serve"
+ },
+ "vegetable_oil": {
+  "ref": "172370",
+  "name": "Oil, vegetable, soybean, refined"
+ },
+ "veggie_burgers": {
+  "ref": "174287",
+  "name": "Veggie burgers or soyburgers, unprepared"
+ },
+ "vinegar": {
+  "ref": "172237",
+  "name": "Vinegar, distilled"
+ },
+ "walnuts": {
+  "ref": "170187",
+  "name": "Nuts, walnuts, english"
+ },
+ "watermelon": {
+  "ref": "167765",
+  "name": "Watermelon, raw"
+ },
+ "wheat_biscuits": {
+  "ref": "173910",
+  "name": "Cereals ready-to-eat, POST, Shredded Wheat, original big biscuit"
+ },
+ "whipping_cream": {
+  "ref": "170859",
+  "name": "Cream, fluid, heavy whipping"
+ },
+ "white_beans": {
+  "ref": "175204",
+  "name": "Beans, white, mature seeds, canned"
+ },
+ "white_cabbage": {
+  "ref": "169975",
+  "name": "Cabbage, raw"
+ },
+ "white_wine": {
+  "ref": "174837",
+  "name": "Alcoholic beverage, wine, table, white"
+ },
+ "whole_chicken": {
+  "ref": "171447",
+  "name": "Chicken, broilers or fryers, meat and skin, raw"
+ },
+ "wholemeal_bread": {
+  "ref": "172688",
+  "name": "Bread, whole-wheat, commercially prepared"
+ },
+ "wholemeal_flour": {
+  "ref": "168893",
+  "name": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)"
+ },
+ "wholewheat_pasta": {
+  "ref": "2759000",
+  "name": "Pasta, dry, whole grain, spaghetti "
+ },
+ "wild_rice": {
+  "ref": "169726",
+  "name": "Wild rice, raw"
+ },
+ "worcestershire": {
+  "ref": "171610",
+  "name": "Sauce, worcestershire"
+ },
+ "yeast": {
+  "ref": "175043",
+  "name": "Leavening agents, yeast, baker's, active dry"
+ },
+ "yeast_extract": {
+  "ref": "167717",
+  "name": "Yeast extract spread"
+ },
+ "yogurt": {
+  "ref": "171284",
+  "name": "Yogurt, plain, whole milk"
+ },
+ "zucchini": {
+  "ref": "169291",
+  "name": "Squash, summer, zucchini, includes skin, raw"
+ }
+}

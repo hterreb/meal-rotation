@@ -28,6 +28,7 @@ const cases: Record<string, string> = {
   'no-recipe page of "<" characters': rep('<'),
   'no-recipe page of unclosed blocks': rep('<header><form><svg>'),
   '"<title" starts, no ">"': rep('<title'),
+  'JSON-LD nutrition values of digits and separators': `${LD_OPEN}${JSON.stringify({ '@type': 'Recipe', name: 'A', recipeIngredient: ['x'], nutrition: { calories: '1,'.repeat(1_000_000), fatContent: '1 '.repeat(900_000) + 'g', sodiumContent: '0.'.repeat(900_000) } })}</script>`,
   // parseMicrodata's per-token work must not grow with the depth of unclosed elements.
   'unclosed "<b>" with text': MICRO + rep('<b>x'),
   'deep stack, then void tags': MICRO + '<a>'.repeat(200_000) + '<br>'.repeat(199_000),

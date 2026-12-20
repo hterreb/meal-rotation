@@ -38,6 +38,81 @@ export interface Recipe {
   roomTempDays?: number
   containsCookedRice?: boolean
   storageNote?: string
+  /** Nutrition of one serving as the recipe's own page states it (nutrition spec §4, source 2). */
+  statedNutrition?: NutritionValues
+  /** Values the user typed in (source 1). Each one overrides the other sources for that value only. */
+  userNutrition?: Partial<NutritionValues>
+}
+
+// ---------- nutrition (nutrition spec §11) ----------
+
+/** Food group of a catalog item. Potatoes are 'other' (they do not count towards 5 A Day). */
+export const FOOD_GROUPS = ['vegetable', 'fruit', 'pulse', 'fish', 'oilyFish', 'meat', 'processedMeat', 'wholegrain', 'other'] as const
+export type FoodGroup = (typeof FOOD_GROUPS)[number]
+
+export const COMPOSITION_TABLES = ['cofid', 'bls', 'usda'] as const
+export type CompositionTable = (typeof COMPOSITION_TABLES)[number]
+
+/** Values of one serving. Grams, except energyKcal. */
+export interface NutritionValues {
+  energyKcal: number
+  fat: number
+  saturates: number
+  carbohydrate?: number
+  sugars: number
+  fibre?: number
+  protein?: number
+  salt: number
+  /** Cooked weight of one serving, grams. The per-100 g levels need it. */
+  servingWeight?: number
+}
+
+/** Why a line counted the way it did; listed under the table on the recipe screen (§4, §12). */
+export interface NutritionNote {
+  lineId: string
+  /** assumed: no amount, a default was used (grams set). notCounted: "to taste" and the like. noWeight: matched, but no gram weight known. unmatched: no catalog item. */
+  kind: 'assumed' | 'notCounted' | 'noWeight' | 'unmatched'
+  grams?: number
+}
+
+/** Computed, never stored: per serving, from the best source per value (user > recipe > calculated). Group grams always come from the calculation. */
+export interface NutritionFacts extends NutritionValues {
+  recipeId: string
+  vegetableGrams: number
+  meatGrams: number
+  fishGrams: number
+  pulseGrams: number
+  wholegrainGrams: number
+  /** The highest-ranked source that gave any value. */
+  origin: 'calculated' | 'recipe' | 'user'
+  /** 0..1, share of the ingredient weight that was matched to table values. */
+  coverage: number
+  assumptions: NutritionNote[]
+  /** Stated and calculated energy differ by more than 25% (§12). */
+  calculationDiffers?: boolean
+}
+
+export const BALANCE_CHECKS = ['vegetables', 'fish', 'pulses', 'meat', 'wholegrain', 'variety'] as const
+export type BalanceCheck = (typeof BALANCE_CHECKS)[number]
+
+export interface NutritionSettings {
+  /** Opt-in (§9): everything nutrition is hidden while false. */
+  enabled: boolean
+  showCaloriesOnCards: boolean
+  /** Hides calorie numbers everywhere; labels stay. */
+  hideCalories: boolean
+  balancedOrder: boolean
+  checksOff: BalanceCheck[]
+  /** Unset = follow the language: de -> bls, else cofid. USDA fills gaps in either. */
+  table?: CompositionTable
+}
+
+export const DEFAULT_NUTRITION_SETTINGS: NutritionSettings = {
+  enabled: false,
+  showCaloriesOnCards: false,
+  hideCalories: false,
+  balancedOrder: true, // spec §15 default: on, with a line that explains it
+  checksOff: [],
 }
 
 export interface IngredientLine {
@@ -101,6 +176,8 @@ export interface PlannedDay {
   portionsTaken?: number
   /** Computed only, never stored. 'forecast' = filled from the rotation; 'fixed' = a stored day of an upcoming week. */
   origin?: 'forecast' | 'fixed'
+  /** Computed only, never stored. A forecast day that balanced order moved ahead of its list order (nutrition spec §8): "Moved ahead to balance the week". */
+  balanced?: true
   /** Status 'other': what was cooked instead (a recipe from the library, or a typed name). */
   cookedInstead?: { recipeId?: string; title: string }
   /** The recipe's title when the week ended or the recipe was deleted (history keeps it). */
@@ -199,6 +276,8 @@ export interface Settings {
   /** Fridge limit in days (leftovers spec §6): 2 UK, 3 DE/CH, 4 US. */
   fridgeDays: 2 | 3 | 4
   leftoversIntroSeen: boolean
+  /** Nutrition labels and a balanced week (nutrition spec §11). Replace the whole object on update. */
+  nutrition: NutritionSettings
 }
 
 export const SETTINGS_ID = 'app'
@@ -210,6 +289,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   onboardingDone: false,
   fridgeDays: 3, // Normal (legal review, 19 December 2026)
   leftoversIntroSeen: false,
+  nutrition: DEFAULT_NUTRITION_SETTINGS,
 }
 
 /** A remembered ingredient-link correction (spec §6, §7). `key` is the normalised ingredient text; `itemId` null means "not a grocery item". */

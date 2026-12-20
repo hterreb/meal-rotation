@@ -77,6 +77,12 @@ export const weekEn = {
   'week.reason.oftenAccepted': 'You often pick it on {weekday}',
   'week.reason.variesNeighbours': 'A change from the days around it',
   'week.reason.goodFit': 'A good fit',
+  'week.reason.addsFish': 'Adds fish to the week',
+  'week.reason.addsPulses': 'Adds pulses to the week',
+  'week.reason.addsVegetables': 'Adds vegetables to the week',
+  'week.reason.addsWholegrain': 'Adds a wholegrain dinner',
+  'week.reason.addsVariety': 'Adds variety to the week',
+  'week.reason.lighterThanWeek': 'Lighter than the rest of the week',
   'week.done.cooked': 'Cooked',
   'week.done.eaten': 'Eaten',
   'week.done.markedCooked': '{recipe} marked as cooked',
@@ -140,6 +146,9 @@ export const weekEn = {
   'week.instead.saved': '{title} marked as cooked instead',
   'week.planned.saved': '{recipe} is back on the plan',
   'week.dev.seed': 'Load sample recipes',
+  'week.swap.line': 'Swap {day}’s {from} for {to}? Week {before} to {after}.',
+  'week.swap.accept': 'Swap {day}’s {from} for {to}. Week {before} to {after}.',
+  'week.balanced.note': 'Moved ahead to balance the week.',
 } as const
 
 export const weekDe = {
@@ -221,6 +230,12 @@ export const weekDe = {
   'week.reason.oftenAccepted': 'Du wählst es oft am {weekday}',
   'week.reason.variesNeighbours': 'Mal etwas anderes als an den Tagen davor und danach',
   'week.reason.goodFit': 'Passt gut',
+  'week.reason.addsFish': 'Bringt Fisch in die Woche',
+  'week.reason.addsPulses': 'Bringt Hülsenfrüchte in die Woche',
+  'week.reason.addsVegetables': 'Bringt Gemüse in die Woche',
+  'week.reason.addsWholegrain': 'Bringt ein Vollkorn-Abendessen dazu',
+  'week.reason.addsVariety': 'Bringt Abwechslung in die Woche',
+  'week.reason.lighterThanWeek': 'Leichter als der Rest der Woche',
   'week.done.cooked': 'Gekocht',
   'week.done.eaten': 'Gegessen',
   'week.done.markedCooked': '{recipe} als gekocht markiert',
@@ -284,4 +299,7 @@ export const weekDe = {
   'week.instead.saved': '{title} als stattdessen gekocht markiert',
   'week.planned.saved': '{recipe} steht wieder im Plan',
   'week.dev.seed': 'Beispielrezepte laden',
+  'week.swap.line': '{day}: {from} gegen {to} tauschen? Woche {before} auf {after}.',
+  'week.swap.accept': '{day}: {from} gegen {to} tauschen. Woche {before} auf {after}.',
+  'week.balanced.note': 'Vorgezogen, damit die Woche ausgewogener wird.',
 } as const

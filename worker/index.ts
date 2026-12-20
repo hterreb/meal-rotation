@@ -7,7 +7,7 @@ import * as Sentry from '@sentry/cloudflare'
 import { sentryOptions } from './sentry'
 import { aiExtractFromImages, aiExtractFromText, aiLink, aiScan, aiTags } from './ai'
 import { deeplinkFor, renderBringPage, renderGone, signToken, verifyToken, decodePayload } from './bring'
-import { strings, str, num, withEffortFallback } from './coerce'
+import { coerceNutrition, strings, str, num, withEffortFallback } from './coerce'
 import type { Env } from './env'
 import { extractStructuredRecipe, ogImages, visibleText, type RawRecipe } from './extract'
 import { HttpError, checkFetchUrl, errorResponse, fail, json, readBodyCapped, safeFetch, toBase64 } from './http'
@@ -208,6 +208,8 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     if (servings !== undefined) recipe.servings = Math.round(servings)
     const time = num(raw.totalTime, 1, 60 * 24 * 3)
     if (time !== undefined) recipe.totalTime = Math.round(time)
+    const nutrition = coerceNutrition(raw.nutrition)
+    if (nutrition) recipe.nutrition = nutrition
     recipe.image = await fetchRecipeImage([...(raw.images ?? []), ...ogImages(html)], page.url)
     try {
       recipe.tags = await aiTags(env, recipe.title, recipe.ingredients, lang)

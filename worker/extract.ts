@@ -1,6 +1,8 @@
 // Pure HTML -> recipe extraction: schema.org Recipe from JSON-LD (incl. @graph, arrays) and microdata,
 // plus visible-text extraction for the AI fallback. No DOM: regex tokenizer, safe on hostile input.
 
+import type { NutritionValues } from '../src/db/types'
+
 export interface RawRecipe {
   title: string
   ingredients: string[]
@@ -12,6 +14,8 @@ export interface RawRecipe {
   image?: string
   /** Every image the structured data names, best first (the first one is `image`). */
   images?: string[]
+  /** Nutrition of one serving as the page states it (schema.org NutritionInformation), only when complete and plausible. */
+  nutrition?: NutritionValues
 }
 
 type Json = unknown
@@ -331,6 +335,71 @@ export function parseDurationMinutes(v: Json): number | undefined {
   return minutes > 0 ? Math.round(minutes) : undefined
 }
 
+/** First number in a short text (decimal comma allowed) and the unit word after it. Linear: the text is cut to 60 characters. */
+function quantityOf(v: Json): { n: number; unit: string } | undefined {
+  const first = asArray(v)[0]
+  if (typeof first === 'number') return Number.isFinite(first) ? { n: first, unit: '' } : undefined
+  const text = (isObj(first) ? textOf(first) : typeof first === 'string' ? first : '').slice(0, 60)
+  const m = text.match(/(-?\d+(?:[.,]\d+)?)\s*([a-zA-Zµ]*)/)
+  if (!m) return undefined
+  const n = parseFloat(m[1].replace(',', '.'))
+  return Number.isFinite(n) ? { n, unit: m[2].toLowerCase() } : undefined
+}
+
+/** Grams from "12 g", "420 mg", "12"; undefined for other units. */
+function gramsOf(v: Json, bareUnit: 'g' | 'mg' = 'g'): number | undefined {
+  const q = quantityOf(v)
+  if (!q) return undefined
+  const unit = q.unit || bareUnit
+  if (unit === 'g' || unit === 'gram' || unit === 'gramm' || unit === 'grams') return q.n
+  if (unit === 'mg') return q.n / 1000
+  if (unit === 'µg' || unit === 'mcg') return q.n / 1e6
+  return undefined
+}
+
+function kcalOf(v: Json): number | undefined {
+  const first = asArray(v)[0]
+  if (typeof first === 'number') return first
+  const text = (typeof first === 'string' ? first : isObj(first) ? textOf(first) : '').slice(0, 60)
+  const kcal = text.match(/(-?\d+(?:[.,]\d+)?)\s*kcal/i)
+  if (kcal) return parseFloat(kcal[1].replace(',', '.'))
+  const q = quantityOf(text)
+  if (!q) return undefined
+  if (q.unit === 'kj') return q.n / 4.184
+  return q.unit === '' || q.unit === 'cal' || q.unit === 'kalorien' || q.unit === 'calories' ? q.n : undefined
+}
+
+/** schema.org `nutrition` (per serving). Null unless energy, fat, saturates, sugars and salt are all present and plausible. */
+export function nutritionOf(v: Json): NutritionValues | undefined {
+  const node = asArray(v).find(isObj)
+  if (!node) return undefined
+  const energy = kcalOf(node.calories)
+  const fat = gramsOf(node.fatContent)
+  const saturates = gramsOf(node.saturatedFatContent)
+  const sugars = gramsOf(node.sugarContent)
+  const carbohydrate = gramsOf(node.carbohydrateContent)
+  const fibre = gramsOf(node.fiberContent)
+  const protein = gramsOf(node.proteinContent)
+  // A bare sodium number is mg when it is 10 or more (pages write "420"), else g.
+  const sodiumQ = quantityOf(node.sodiumContent)
+  const sodium = sodiumQ ? gramsOf(node.sodiumContent, sodiumQ.n >= 10 ? 'mg' : 'g') : undefined
+  const salt = gramsOf(node.saltContent) ?? (sodium !== undefined ? sodium * 2.5 : undefined)
+  if (energy === undefined || fat === undefined || saturates === undefined || sugars === undefined || salt === undefined) return undefined
+  const out: NutritionValues = { energyKcal: energy, fat, saturates, sugars, salt }
+  if (carbohydrate !== undefined) out.carbohydrate = carbohydrate
+  if (fibre !== undefined) out.fibre = fibre
+  if (protein !== undefined) out.protein = protein
+  const weight = quantityOf(node.servingSize)
+  if (weight && (weight.unit === 'g' || weight.unit === 'gram' || weight.unit === 'grams') && weight.n > 0 && weight.n <= 3000) out.servingWeight = weight.n
+  return plausibleNutrition(out) ? out : undefined
+}
+
+/** Non-negative, energy under 5000 kcal and no mass over 1000 g per serving. */
+export function plausibleNutrition(n: NutritionValues): boolean {
+  const grams = [n.fat, n.saturates, n.carbohydrate, n.sugars, n.fibre, n.protein, n.salt]
+  return Number.isFinite(n.energyKcal) && n.energyKcal >= 0 && n.energyKcal < 5000 && grams.every((g) => g === undefined || (Number.isFinite(g) && g >= 0 && g <= 1000))
+}
+
 function servingsOf(v: Json): number | undefined {
   for (const x of asArray(v)) {
     const m = String(isObj(x) ? textOf(x) : x).match(/\d+/)
@@ -363,6 +432,7 @@ export function normalizeRecipeNode(node: Obj): RawRecipe | null {
   const steps = stepsOf(node.recipeInstructions)
   const total = parseDurationMinutes(node.totalTime) ?? ((parseDurationMinutes(node.prepTime) ?? 0) + (parseDurationMinutes(node.cookTime) ?? 0) || undefined)
   const images = imagesOf(node.image)
+  const nutrition = nutritionOf(node.nutrition)
   return {
     title,
     ingredients,
@@ -371,6 +441,7 @@ export function normalizeRecipeNode(node: Obj): RawRecipe | null {
     totalTime: total,
     image: images[0],
     images,
+    ...(nutrition ? { nutrition } : {}),
   }
 }
 

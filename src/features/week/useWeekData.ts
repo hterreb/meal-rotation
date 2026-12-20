@@ -4,7 +4,9 @@ import { db } from '../../db/db'
 import { useSettings, type SettingsValues } from '../../db/settings'
 import { cookedByWeekday, ensureWeek, lastCookedFrom } from '../../db/week'
 import type { CookedBatch, DayProfile, IngredientLine, Leftover, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
+import type { BalanceInput } from '../../domain/balance'
 import { toDateKey, weekStartFor } from '../../domain/rotation'
+import { balanceFrom, useNutrition, type UseNutrition } from '../nutrition'
 import { boardWeeks, HORIZON_WEEKS, weeksBetween, type BoardWeek } from '../../domain/weeks'
 
 export interface WeekData {
@@ -30,12 +32,17 @@ export interface WeekData {
   batches: CookedBatch[]
   /** Oldest first: the first recorded week ... as far ahead as asked for (at least HORIZON_WEEKS, and past the furthest stored row). Upcoming weeks have computed days. */
   weeks: BoardWeek[]
+  /** One useNutrition for the screen. */
+  nutrition: UseNutrition
+  /** Nutrition context for suggestions, the week score and the swap: set when nutrition is on and the tables are loaded. Balanced order uses it only with `balancedOrder`. */
+  balance?: BalanceInput
 }
 
 /** Everything the Week tab reads, live. Returns undefined until the first load has finished. */
 /** `horizon` = weeks to compute ahead; there is no limit, the board asks for one more than it shows. */
 export function useWeekData(horizon = HORIZON_WEEKS): WeekData | undefined {
   const settings = useSettings()
+  const nutrition = useNutrition()
   const locale = typeof navigator === 'undefined' ? 'en' : navigator.language
   const [now, setNow] = useState(() => new Date())
   const weekStart = weekStartFor(now, locale)
@@ -68,14 +75,24 @@ export function useWeekData(horizon = HORIZON_WEEKS): WeekData | undefined {
   const batches = useLiveQuery(() => db.cookedBatches.toArray(), [])
 
   const { suggestionsOn, planningDay } = settings
+  const { on: nutritionOn, ready: nutritionReady, settings: nutritionSettings } = nutrition
+  const balance = useMemo<BalanceInput | undefined>(
+    () => (nutritionOn && nutritionReady && recipes && leftovers
+      ? balanceFrom({ ratingOf: nutrition.ratingOf, factsOf: nutrition.factsOf, recipes, leftovers, checksOff: nutritionSettings.checksOff })
+      : undefined),
+    // `nutrition` changes with every rating change; its parts are the dependencies that matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nutrition, recipes, leftovers],
+  )
+  const boardBalance = balance && nutritionSettings.balancedOrder ? balance : undefined
   return useMemo(() => {
     if (!plan || !slots || !recipes || !lines || !pantry || !profiles || !feedback || !allPlans || !leftovers || !batches) return undefined
     return {
-      settings: { ...settings, suggestionsOn, planningDay }, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, allPlans, batches, lastCooked: lastCookedFrom(allPlans, now, locale, batches),
+      settings: { ...settings, suggestionsOn, planningDay }, nutrition, balance, now, locale, plan, slots, recipes, lines, profiles, feedback, leftovers, allPlans, batches, lastCooked: lastCookedFrom(allPlans, now, locale, batches),
       cookedOnWeekday: cookedByWeekday(allPlans, now, locale),
-      weeks: boardWeeks({ slots, plans: allPlans, currentWeekStart: weekStart, horizon: Math.max(horizon, HORIZON_WEEKS, ...allPlans.map((p) => weeksBetween(weekStart, p.weekStart))) }),
+      weeks: boardWeeks({ slots, plans: allPlans, currentWeekStart: weekStart, horizon: Math.max(horizon, HORIZON_WEEKS, ...allPlans.map((p) => weeksBetween(weekStart, p.weekStart))), balance: boardBalance }),
       inStock: new Set(pantry.map((p) => p.itemId)),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans, batches, horizon])
+  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans, batches, horizon, nutrition, balance, boardBalance])
 }

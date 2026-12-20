@@ -9,7 +9,8 @@ import { addDays, firstWeekday, hasContent, isoWeekday, toDateKey, weekStartFor 
 import { fixChanged } from '../domain/weeks'
 import { canPlanOn, canStore, guidanceEatBy, isRiceDish, moveLeftover, profileFor, userEatBy } from '../domain/leftovers'
 
-const TABLES = [db.leftovers, db.weekPlans, db.rotationSlots, db.recipes]
+// settings and ingredientLines: loadWeek (editable) may call the balance provider, which reads them (week.ts TABLES).
+const TABLES = [db.leftovers, db.weekPlans, db.rotationSlots, db.recipes, db.settings, db.ingredientLines]
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const defaultLocale = () => (typeof navigator === 'undefined' ? 'en' : navigator.language)
 const isPortions = (n: number) => Number.isInteger(n) && n >= 1 && n <= 20

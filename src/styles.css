@@ -18,6 +18,11 @@
   --on-ink: #FFFFFF;
   --lettering: #17224D; /* text on magnets, both modes */
 
+  /* Signal colours: for the nutrition label only. Never on a magnet. */
+  --signal-green: #12806A;
+  --signal-amber: #A86400;
+  --signal-red: #C0362C;
+
   --tomato: #FF6B4A;     /* Monday */
   --carrot: #FF9A2E;     /* Tuesday */
   --corn: #FFD23F;       /* Wednesday */
@@ -68,6 +73,9 @@
     --shadow-lifted: 0 18px 36px rgba(0, 0, 0, .60), 0 4px 10px rgba(0, 0, 0, .40);
     --shadow-magnet: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .50);
     --scrim: rgba(0, 0, 0, .60);
+    --signal-green: #4FD1B5;
+    --signal-amber: #F5B041;
+    --signal-red: #FF8577;
   }
 }
 

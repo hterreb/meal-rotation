@@ -1,9 +1,10 @@
 // On-device suggestion scoring (spec §7). Pure; no network, no Dexie, no React.
 import { DEFAULT_TIME_BUDGETS } from '../db/types'
 import { isFreeDay } from './rotation'
+import { round1, weekValue, type BalanceInput } from './balance'
 import { useItUp, type LeftoverSuggestion, type UseItUpInput } from './leftovers'
 import type {
-  Effort, IngredientLine, PlannedDay, Recipe, SuggestionFeedback, TimeBudget, Weekday, WeekPlan,
+  BalanceCheck, Effort, IngredientLine, PlannedDay, Recipe, SuggestionFeedback, TimeBudget, Weekday, WeekPlan,
 } from '../db/types'
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7]
@@ -17,6 +18,7 @@ export const WEIGHTS = {
   variety: 1.5,
   shared: 2,
   time: 1,
+  balance: 1.5,
 } as const
 
 export type Factor = keyof typeof WEIGHTS
@@ -32,6 +34,12 @@ export const REASON_KEYS = [
   'reason.oftenAccepted', // params: { weekday }
   'reason.variesNeighbours', // params: { weekday }
   'reason.goodFit', // params: {}
+  'reason.addsFish', // params: {} (balance, nutrition spec §8)
+  'reason.addsPulses', // params: {}
+  'reason.addsVegetables', // params: {}
+  'reason.addsWholegrain', // params: {}
+  'reason.addsVariety', // params: {}
+  'reason.lighterThanWeek', // params: {}
 ] as const
 export type ReasonKey = (typeof REASON_KEYS)[number]
 
@@ -75,6 +83,8 @@ export interface SuggestInput {
   edges?: { before?: string; after?: string }
   /** How often each recipe was cooked on a weekday (history), keyed `${recipeId}:${weekday}`. Feeds Habit next to the feedback signal. */
   cookedOnWeekday?: Readonly<Record<string, number>>
+  /** Nutrition context (spec §8). Without it there is no balance factor and everything stays as before. */
+  balance?: BalanceInput
 }
 
 // ---------- pantry match ----------
@@ -223,6 +233,33 @@ function habitFit(p: Prepared, r: Recipe, weekday: Weekday): number {
   return Math.min(1, Math.max(0, 0.5 + 0.25 * net + 0.125 * cooked))
 }
 
+/** Replace one day's content of a plan by a recipe, or by nothing. */
+function placed(plan: WeekPlan, weekday: Weekday, recipeId?: string): PlannedDay[] {
+  const day: PlannedDay = { weekday, ...(recipeId && { recipeId }), status: 'planned' }
+  return plan.days.some((d) => d.weekday === weekday) ? plan.days.map((d) => (d.weekday === weekday ? day : d)) : [...plan.days, day]
+}
+
+const BALANCE_REASON: Partial<Record<BalanceCheck, ReasonKey>> = {
+  fish: 'reason.addsFish', pulses: 'reason.addsPulses', vegetables: 'reason.addsVegetables', wholegrain: 'reason.addsWholegrain', variety: 'reason.addsVariety',
+}
+
+/**
+ * Balance factor (0..1, 0.5 = no effect): what the recipe does to the week score and to the open checks when it takes `weekday`.
+ * `reason` names the gain. A recipe that is too slow for the day gets at most 0.5: balance never makes it more attractive (spec §8).
+ */
+function balanceFit(b: BalanceInput, r: Recipe, weekday: Weekday, plan: WeekPlan, effort: number): { score: number; reason?: Reason } {
+  const before = weekValue(placed(plan, weekday), b)
+  const after = weekValue(placed(plan, weekday, r.id), b)
+  const gain = Math.max(-1, Math.min(1, (after.avg - before.avg) / 1.5))
+  const newly = after.met.filter((c) => !before.met.includes(c))
+  const lost = before.met.filter((c) => !after.met.includes(c))
+  const net = Math.max(-2, Math.min(2, newly.length - lost.length))
+  const raw = Math.max(0, Math.min(1, 0.5 + 0.3 * gain + 0.2 * net))
+  const score = effort < 1 ? Math.min(0.5, raw) : raw
+  const key = newly.map((c) => BALANCE_REASON[c]).find((k) => k) ?? (gain > 0 ? 'reason.lighterThanWeek' : undefined)
+  return { score, ...(key && { reason: { key, params: {} } }) }
+}
+
 // ---------- scoring ----------
 
 function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Suggestion {
@@ -249,6 +286,11 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
     f.time = time.score
     f.habit = habitFit(p, r, weekday)
   }
+  let balance: ReturnType<typeof balanceFit> | undefined
+  if (p.input.balance) {
+    balance = balanceFit(p.input.balance, r, weekday, plan, f.effort!)
+    f.balance = balance.score
+  }
 
   let sum = 0
   let weights = 0
@@ -263,6 +305,7 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
     if (k === 'effort' && !(budget === 'quick' && (effortOf(r) === 'quick' || handsOff(r)))) continue
     if (k === 'variety' && near.length === 0) continue
     if (k === 'time' && time!.days === 0) continue // never cooked: no "not cooked lately" claim
+    if (k === 'balance' && !balance!.reason) continue // no gain to name
     const contribution = WEIGHTS[k] * (v - 0.5)
     if (contribution > bestVal) {
       bestVal = contribution
@@ -294,6 +337,9 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
         break
       case 'variety':
         reason = { key: 'reason.variesNeighbours', params: { weekday } }
+        break
+      case 'balance':
+        if (balance!.reason) reason = balance!.reason
         break
     }
   }
@@ -374,4 +420,51 @@ export function fillMyWeek(input: SuggestInput): { plan: WeekPlan; added: Sugges
   const added = suggestForFreeDays({ ...input, plan })
   for (const s of added) plan = withRecipe(plan, s.weekday, s.recipeId)
   return { plan, added, addedLeftovers }
+}
+
+// ---------- swap proposal (nutrition spec §8) ----------
+
+export interface SwapProposal {
+  weekday: Weekday
+  fromRecipeId: string
+  toRecipeId: string
+  /** Week score before and after, to one decimal ("Week 6.3 to 7.2"): the average of the rated planned dinners. */
+  scoreBefore: number
+  scoreAfter: number
+}
+
+/**
+ * At most one swap for a week that is Rich (score below 5) or has an open check and no free day. Without `input.balance` there is none.
+ * `swappable`: the weekdays the caller allows (the caller leaves out cooked, fixed and past days). Candidates are library recipes not yet in the week.
+ * The swap must raise the week (score plus checks) without lowering the score, must not be too slow for the day, and must not be a pairing the user
+ * dismissed before. The best swap wins; ties go to the earlier weekday. A second proposal is for the caller to ask for after the first is answered:
+ * a dismissal is recorded as SuggestionFeedback and removes that pairing from the next call.
+ */
+export function proposeSwap(input: SuggestInput, swappable: readonly Weekday[]): SwapProposal | undefined {
+  const b = input.balance
+  if (!b) return undefined
+  const p = prepare(input)
+  const plan = input.plan
+  const now = weekValue(plan.days, b)
+  const rated = plan.days.filter((d) => d.status !== 'skipped' && b.recipeIdOf(d) && b.ratingOf(b.recipeIdOf(d)!)).length
+  const rich = rated >= 3 && round1(now.avg) < 5
+  const noFreeDay = !WEEKDAYS.some((w) => isFreeDay(dayAt(plan, w)))
+  if (!(rich || (now.open.length > 0 && noFreeDay))) return undefined
+  const inWeek = new Set(plan.days.filter((d) => d.status !== 'skipped').map((d) => b.recipeIdOf(d)).filter((id): id is string => !!id))
+  const dismissed = new Set((input.feedback ?? []).filter((f) => f.outcome === 'dismissed').map((f) => `${f.recipeId}:${f.weekday}`))
+  let best: { swap: SwapProposal; value: number } | undefined
+  for (const w of [...swappable].sort((x, y) => x - y)) {
+    const day = dayAt(plan, w)
+    if (!day?.recipeId || day.status !== 'planned') continue // free, skipped, cooked and leftover days are not swapped
+    const budget = p.budget.get(w) ?? DEFAULT_TIME_BUDGETS[w]
+    for (const r of input.recipes) {
+      if (inWeek.has(r.id) || dismissed.has(`${r.id}:${w}`) || effortFit(r, budget) < 1) continue
+      const after = weekValue(placed(plan, w, r.id), b)
+      if (after.avg < now.avg - 1e-9 || after.value <= now.value + 1e-9) continue
+      if (!best || after.value > best.value + 1e-9) {
+        best = { value: after.value, swap: { weekday: w, fromRecipeId: day.recipeId, toRecipeId: r.id, scoreBefore: round1(now.avg), scoreAfter: round1(after.avg) } }
+      }
+    }
+  }
+  return best?.swap
 }
