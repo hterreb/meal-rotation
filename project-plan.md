@@ -35,7 +35,7 @@ Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (
 | 2.10 | `ecbe4ba` | Org token `meal-chaser-ci-sourcemaps` in the GitHub environment `production`. Test error MEAL-CHASER-2 showed source lines (`src/domain/rotation.ts:22`), then resolved |
 | 2.4 | none | 39 of 40 real links (20 EN, 20 DE) import with no ingredient edits: 98% (target 85%). With schema.org data 30 of 30; AI path 9 of 10. Run on a local Worker against Workers AI, 20 December 2026 |
 | 2.5 | none | 20 free pictures: modern sources 9 of 13 = 69% (target 70%; EN print 5/5, EN handwriting 1/2, screenshots 3/6). Historic German (Fraktur, Kurrent) 0 of 7, 6 of them flagged low confidence. Fixable: section headings come through as ingredient lines |
-| 2.6 | none | 30 free fridge, pantry and counter photos: precision of pre-selected items 60% (target 90%), recall 58%, median 3.8 s (6 of 30 over 15 s). The AI adds typical staples that are not in the photo. Fix still to choose |
+| 2.6 | none | 30 free fridge, pantry and counter photos: precision of pre-selected items 60% (target 90%), recall 58%, median 3.8 s (6 of 30 over 15 s). The AI adds typical staples that are not in the photo. An evidence prompt did not help (59%). Since 20 Dec 2026 nothing is pre-selected; other Workers AI vision models are next |
 | 2.12 | branch `leftover-limits` | Limits per profile set 20 December 2026 (spec v0.3 §6): rice 1/1/3 days, thawed 1/2/3 days, freezer 2/3/4 months (Strict/Normal/Relaxed). Settings shows the chosen profile's limits; leftovers store the rice flag and freezer months |
 
 Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).

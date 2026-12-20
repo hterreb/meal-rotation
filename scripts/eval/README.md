@@ -34,5 +34,5 @@ The AI Gateway rate limit answers `ai_busy` (503) when calls come too fast. Both
 
 ## Scoring
 
-- URL and picture import: a test passes when each expected ingredient line has an imported line with a similarity of 0.8 or more, and each imported line has an expected line with 0.8 or more (`difflib`, after lower case, Unicode NFKC and fraction clean-up).
-- Pantry scan: the app pre-selects a find at a confidence of 0.75 or more. Precision = pre-selected finds that are in `sure` (or in `sure` or `maybe`) divided by all pre-selected finds. Recall = pre-selected finds in `sure` divided by all `sure` items. The results keep all finds with their confidence, so you can test other thresholds without a new run.
+- URL and picture import: a test passes when each expected ingredient line has an imported line with a similarity of 0.8 or more, and each imported line has an expected line with 0.8 or more (`difflib`, after lower case, Unicode NFKC and fraction clean-up). Picture import does not count section headings: the app keeps them as groups (`heading()` uses the same rule as `ingredientHeading()`).
+- Pantry scan: a find with a confidence of 0.75 or more counts as a pick (the app pre-selected these until 20 December 2026). Precision = picks that are in `sure` (or in `sure` or `maybe`) divided by all picks. Recall = picks in `sure` divided by all `sure` items. The results keep all finds with their confidence, so you can test other thresholds without a new run.

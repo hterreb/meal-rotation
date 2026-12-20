@@ -34,11 +34,11 @@ test('scan: photos -> review -> confirm adds the ticked items only', async ({ pa
   await scan.getByRole('button', { name: 'Scan', exact: true }).click()
 
   const review = page.getByRole('dialog', { name: 'What we found' })
-  await expect(review.getByRole('checkbox', { name: 'Butter' })).toBeChecked()
-  await expect(review.getByRole('checkbox', { name: 'Eggs' })).toBeChecked()
-  await expect(review.getByRole('checkbox', { name: 'Lime' })).not.toBeChecked() // uncertain finds start unticked
+  for (const name of ['Butter', 'Eggs', 'Lime']) await expect(review.getByRole('checkbox', { name })).not.toBeChecked() // nothing starts ticked
   await expect(review.getByText('Nothing changes until you confirm.')).toBeVisible()
   await expect(page.getByRole('switch', { name: /^Butter:/ })).toHaveCount(0) // nothing changed unseen
+  await review.getByRole('checkbox', { name: 'Butter' }).check()
+  await review.getByRole('checkbox', { name: 'Eggs' }).check()
 
   await review.getByRole('button', { name: 'Add 2 items' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)

@@ -21,7 +21,7 @@ describe('pantry search', () => {
 
 describe('scan review', () => {
   const known = new Set(['a', 'b', 'c', 'd'])
-  it('pre-selects confident finds, recipe items first, drops unknown ids, dedupes', () => {
+  it('lists confident finds first, recipe items first, drops unknown ids, dedupes', () => {
     const r = buildReview(
       [
         { itemId: 'a', confidence: 0.8 },

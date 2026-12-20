@@ -171,7 +171,7 @@ A photo of a shelf, cupboard or fridge fills the pantry without typing: the app 
 
 1. The user taps Scan on the Pantry tab and takes up to six photos, or picks them from the photo library.
 2. A vision model reads labels and recognises loose produce, then links each find to a canonical item (section 7).
-3. A review screen lists the finds. Confident finds are pre-selected, with items the user’s recipes use listed first; uncertain finds sit below, unselected.
+3. A review screen lists the finds, all unselected. Confident finds come first, with items the user’s recipes use listed first; uncertain finds sit below. (Decided 20 December 2026: on the test set only 59–60% of confident finds were correct. Pre-selection returns when a model reaches the acceptance target below.)
 4. The user ticks or unticks, adds anything missed and confirms. Confirmed items become in stock.
 
 - **Scan only adds.** A scan sets items to in stock. An item the photo does not show keeps its state, because it may sit behind something else.

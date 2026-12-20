@@ -80,9 +80,9 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
     try {
       const small = await Promise.all(files.map((f) => downscale(f, UPLOAD_EDGE)))
       const result = await scanPantry(small, lang)
-      const r = buildReview(result, new Set(), new Set(byId.keys()))
       setFinds(result)
-      setSelected(new Set(r.confident.map((f) => f.itemId)))
+      // Nothing starts ticked: the test set showed 59% precision for confident finds (target 90%, spec §6).
+      setSelected(new Set())
       setAdded([])
       setStep('review')
     } catch (e) {

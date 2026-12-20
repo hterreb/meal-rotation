@@ -64,7 +64,7 @@ export function aisleOrder(aisle: string): number {
   return i < 0 ? AISLES.length - 1 : i
 }
 
-/** Finds at or above this confidence are pre-selected in the review. */
+/** Finds at or above this confidence are listed first in the review (none is pre-selected, spec §6). */
 export const SCAN_CONFIDENT = 0.75
 
 export interface ReviewFind {
@@ -75,7 +75,7 @@ export interface ReviewFind {
 }
 
 /**
- * Split scan finds into confident (pre-selected) and uncertain (unselected).
+ * Split scan finds into confident (listed first) and uncertain.
  * Repeats keep the best confidence. Items the recipes use come first; then higher confidence.
  * Unknown ids (not in `knownIds`) are dropped.
  */
