@@ -24,6 +24,14 @@ function round(n: number): number {
   return Math.round((n + Number.EPSILON) * 1000) / 1000
 }
 
+/** "For the sauce:" -> "For the sauce". A short line that ends with a colon and has no digit is a section heading, not an ingredient. */
+export function ingredientHeading(raw: string): string | undefined {
+  const t = raw.trim()
+  if (t.length < 2 || t.length > 40 || !t.endsWith(':') || /\d/.test(t)) return undefined
+  const text = t.slice(0, -1).trim()
+  return text && !text.includes(':') ? text : undefined
+}
+
 /** Parses "2", "1,5", "1/2", "½", "1 ½", "1 1/2". NaN when the text is not a number. */
 function parseNumber(s: string): number {
   const t = s.trim()

@@ -127,6 +127,7 @@ Both import paths end on the same review screen, where every field can be correc
 
 - Each ingredient line is split into quantity, unit, item and note: “2 tbsp olive oil, extra virgin” becomes 2 · tbsp · olive oil · extra virgin.
 - A line that cannot be parsed is kept as raw text, never dropped.
+- A section heading such as “For the sauce:” is not an ingredient line. A short line that ends with a colon and has no digit is a heading. The lines after it keep it as their group. The recipe screen shows the heading above the group, and the review screen lets the user edit it. Headings do not reach the shopping list or the Bring! export.
 - Changing servings on the review screen scales the amounts.
 - Imported recipes are stored for personal use with their source link.
 
@@ -295,7 +296,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 | Object | Purpose | Key fields |
 | --- | --- | --- |
 | Recipe | A saved favourite | title, image, servings, steps, totalTime, sourceUrl, sourceType (url, picture, manual), tags (dishType, mainIngredient, cuisine, effort, device) |
-| IngredientLine | One ingredient of a recipe | recipeId, rawText (always kept), quantity, unit, itemId, matchConfidence, note |
+| IngredientLine | One ingredient of a recipe | recipeId, rawText (always kept), quantity, unit, itemId, matchConfidence, note, group (the section heading the line sits under) |
 | Item | Canonical grocery item shared by ingredients, pantry and list | name, aisle, synonyms |
 | RotationSlot | One weekday’s ordered favourites | weekday, recipeIds, pointer to the next recipe, servedOutOfTurn |
 | DayProfile | A weekday’s time budget | weekday, timeBudget (quick, normal, slow) |

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError, sendToBring } from '../../api/client'
 import { db } from '../../db/db'
@@ -114,10 +114,13 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
       </div>
       <ul className="r-ing">
         {texts.map((tx, i) => (
-          <li key={lines[i].id}>
-            {tx}
-            <LinkButton text={lines[i].itemText ?? ''} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
-          </li>
+          <Fragment key={lines[i].id}>
+            {lines[i].group && lines[i].group !== lines[i - 1]?.group ? <li className="r-ing-group"><h4>{lines[i].group}</h4></li> : null}
+            <li>
+              {tx}
+              <LinkButton text={lines[i].itemText ?? ''} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
+            </li>
+          </Fragment>
         ))}
       </ul>
 

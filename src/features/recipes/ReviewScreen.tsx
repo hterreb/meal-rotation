@@ -1,5 +1,5 @@
 // One review screen for link import, picture import and typing a recipe in (spec §5).
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { loadOverrides } from '../../db/links'
 import { setRecipeOnWeekday } from '../../db/recipes'
@@ -117,8 +117,21 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
     )
   }
 
-  const lineRows = draft.lines.map((l) => (
-    <li key={l.key} className="r-line">
+  const setGroup = (index: number, text: string) =>
+    setDraft((d) => {
+      const old = d.lines[index].group
+      let end = index
+      while (d.lines[end + 1]?.group === old) end++
+      // ponytail: '' keeps the field while the user retypes; toLines drops an empty group on save.
+      return { ...d, lines: d.lines.map((l, i) => (i >= index && i <= end ? { ...l, group: text } : l)) }
+    })
+
+  const lineRows = draft.lines.map((l, i) => (
+    <Fragment key={l.key}>
+    {l.group !== undefined && l.group !== draft.lines[i - 1]?.group ? (
+      <li className="r-line-group"><input className="r-input r-group-in" aria-label={t('recipes.line.group')} placeholder={t('recipes.line.group')} value={l.group} onChange={(e) => setGroup(i, e.target.value)} /></li>
+    ) : null}
+    <li className="r-line">
       <div className="r-line-row">
         <input className="r-input r-qty" inputMode="decimal" aria-label={t('recipes.line.quantity')} placeholder={t('recipes.line.quantity')} value={l.qty} onChange={(e) => setDraft((d) => withQty(d, l.key, e.target.value))} />
         <input className="r-input r-unit" aria-label={t('recipes.line.unit')} placeholder={t('recipes.line.unit')} value={l.unit} onChange={(e) => setLine(l.key, { unit: e.target.value })} />
@@ -130,6 +143,7 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
       {l.item.trim() ? <LinkButton text={l.item} itemId={linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId} name={itemName(linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId)} /> : null}
       <input className="r-input r-note-in" aria-label={t('recipes.line.note')} placeholder={t('recipes.line.note')} value={l.note} onChange={(e) => setLine(l.key, { note: e.target.value })} />
     </li>
+    </Fragment>
   ))
 
   return (

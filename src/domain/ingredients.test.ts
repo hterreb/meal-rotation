@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseIngredientLine, scaleQuantity } from './ingredients'
+import { ingredientHeading, parseIngredientLine, scaleQuantity } from './ingredients'
 
 describe('parseIngredientLine', () => {
   it('splits the spec example', () => {
@@ -87,5 +87,20 @@ describe('scaleQuantity', () => {
     expect(scaleQuantity(200, undefined, 2)).toBe(200)
     expect(scaleQuantity(200, 0, 2)).toBe(200)
     expect(scaleQuantity(undefined, 4, 2)).toBeUndefined()
+  })
+})
+
+describe('ingredientHeading', () => {
+  it('finds section headings in English and German', () => {
+    expect(ingredientHeading('Streusel:')).toBe('Streusel')
+    expect(ingredientHeading('  Für die Soße: ')).toBe('Für die Soße')
+    expect(ingredientHeading('For the dressing:')).toBe('For the dressing')
+  })
+  it('leaves ingredient lines alone', () => {
+    expect(ingredientHeading('Zucker: 100 g')).toBeUndefined()
+    expect(ingredientHeading('1 EL Öl:')).toBeUndefined()
+    expect(ingredientHeading('Salz')).toBeUndefined()
+    expect(ingredientHeading(':')).toBeUndefined()
+    expect(ingredientHeading('Mix everything together well and then leave it to rest for a while:')).toBeUndefined()
   })
 })

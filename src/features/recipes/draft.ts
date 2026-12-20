@@ -1,6 +1,6 @@
 // Editable recipe draft shared by manual entry, link import and picture import (pure logic, no React).
 import type { ImportedRecipe } from '../../api/contract'
-import { parseIngredientLine, scaleQuantity } from '../../domain/ingredients'
+import { ingredientHeading, parseIngredientLine, scaleQuantity } from '../../domain/ingredients'
 import { formatAmount, formatQuantity, normalizeUnit, unitLabel, type Lang } from '../../domain/units'
 import type { Effort, IngredientLine, Recipe, RecipeTags, SourceType } from '../../db/types'
 
@@ -14,6 +14,8 @@ export interface LineDraft {
   unit: string
   item: string
   note: string
+  /** Section heading the line sits under. */
+  group?: string
   /** Quantity and servings the amount was last typed or parsed at; servings changes scale from here. */
   baseQty?: number
   baseServings?: number
@@ -100,8 +102,22 @@ export function lineFromRecord(l: IngredientLine, servings: number | undefined, 
     itemId: l.itemId,
     matchConfidence: l.matchConfidence,
     matchedText: item,
+    ...(l.group ? { group: l.group } : {}),
   }
   return { ...d, sig0: sig(d) }
+}
+
+/** Heading lines ("For the sauce:") set the group of the lines after them and are not lines themselves. */
+function linesFromImported(raws: readonly string[], servings: number | undefined, lang: Lang): LineDraft[] {
+  const out: LineDraft[] = []
+  let group: string | undefined
+  for (const s of raws) {
+    if (!s.trim()) continue
+    const heading = ingredientHeading(s)
+    if (heading) group = heading
+    else out.push({ ...lineFromRaw(s, servings, lang), ...(group ? { group } : {}) })
+  }
+  return out
 }
 
 export function draftFromImported(
@@ -118,7 +134,7 @@ export function draftFromImported(
     sourceUrl: opts.sourceUrl ?? r.sourceUrl ?? '',
     sourceType: opts.sourceType,
     steps: (r.steps ?? []).join('\n'),
-    lines: (r.ingredients ?? []).filter((s) => s.trim()).map((s) => lineFromRaw(s, r.servings, lang)),
+    lines: linesFromImported(r.ingredients ?? [], r.servings, lang),
     tags: { ...r.tags },
     low: [...(opts.lowConfidence ?? [])],
   }
@@ -201,6 +217,7 @@ export function toLines(draft: RecipeDraft, recipeId: string, newId: () => strin
       if (quantity !== undefined) line.quantity = quantity
       if (unit) line.unit = unit
       if (l.note.trim()) line.note = l.note.trim()
+      if (l.group?.trim()) line.group = l.group.trim()
       if (l.itemId) line.itemId = l.itemId
       if (l.matchConfidence !== undefined) line.matchConfidence = l.matchConfidence
       return line

@@ -17,7 +17,7 @@
 
 ## Progress on 19 December 2026
 
-Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (optional).
+Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.25).
 
 | Item | Commit | Note |
 | --- | --- | --- |
@@ -28,15 +28,17 @@ Done: phase 0 and phase 1 (0.1 to 0.3, 1.1 to 1.22, 1.24, 1.25). Skipped: 1.23 (
 | 1.11 | `1e2f69f` | Shared `SheetHeader` with a leading Close. No sheet needs a trailing Done (all save in their footer). The menu action sheet keeps Cancel at the bottom |
 | 1.21 | `e4b956f` | `prefers-contrast: more` sets Pencil to 7:1 or more and stronger Wash fills. `--rule` stays: it is also a fill behind Ink text. In the design doc too |
 | 1.22 | `e26342f` | With no line ticked, the shop-done button reads "Mark all as bought". Spec §6 updated |
+| 1.23 | `ce40b71` | Step 1 has one practice magnet and day card, by tap or keyboard. Saves nothing |
 | 1.24 | `508c144` | Spec updated |
 | 0.3 | `978b5c1` | `security-audit.md`: 4 findings fixed or accepted (A1, shared AI allocation), CodeQL triaged |
 | 2.8 | none | Checked against the official Bring! Import developer guide: `url`, `source=web`, `baseQuantity` and `requestedQuantity` match `worker/bring.ts`. The page has the required JSON-LD fields. No change |
 | 2.9 | none | No app named Meal Chaser or MealChaser in the App Store or Google Play (by script), and no trademark for the name in TMview (by hand). Search record, not legal advice |
 | 2.10 | `ecbe4ba` | Org token `meal-chaser-ci-sourcemaps` in the GitHub environment `production`. Test error MEAL-CHASER-2 showed source lines (`src/domain/rotation.ts:22`), then resolved |
 | 2.4 | none | 39 of 40 real links (20 EN, 20 DE) import with no ingredient edits: 98% (target 85%). With schema.org data 30 of 30; AI path 9 of 10. Run on a local Worker against Workers AI, 20 December 2026 |
-| 2.5 | none | 20 free pictures: modern sources 9 of 13 = 69% (target 70%; EN print 5/5, EN handwriting 1/2, screenshots 3/6). Historic German (Fraktur, Kurrent) 0 of 7, 6 of them flagged low confidence. Fixable: section headings come through as ingredient lines |
+| 2.5 | none | 20 free pictures: modern sources 9 of 13 = 69% (target 70%; EN print 5/5, EN handwriting 1/2, screenshots 3/6). Historic German (Fraktur, Kurrent) 0 of 7, 6 of them flagged low confidence. Section headings now stay as groups, not ingredient lines (20 Dec 2026; pictures 1 to 15 re-measured with no loss, the picture with headings runs next) |
 | 2.6 | none | 30 free fridge, pantry and counter photos: precision of pre-selected items 60% (target 90%), recall 58%, median 3.8 s (6 of 30 over 15 s). The AI adds typical staples that are not in the photo. An evidence prompt did not help (59%). Since 20 Dec 2026 nothing is pre-selected; other Workers AI vision models are next |
-| 2.12 | branch `leftover-limits` | Limits per profile set 20 December 2026 (spec v0.3 §6): rice 1/1/3 days, thawed 1/2/3 days, freezer 2/3/4 months (Strict/Normal/Relaxed). Settings shows the chosen profile's limits; leftovers store the rice flag and freezer months |
+| 2.13 | `8bd2233` | Leftovers is the fifth tab. Tab labels stop at 14 px so five fit at 375 px and 200% text (kept, 20 December 2026) |
+| 2.12 | `7aecb3a` | Limits per profile set 20 December 2026 (spec v0.3 §6): rice 1/1/3 days, thawed 1/2/3 days, freezer 2/3/4 months (Strict/Normal/Relaxed). Settings shows the chosen profile's limits; leftovers store the rice flag and freezer months |
 
 Decided: `--pencil` is `#5A6474`. The design doc follows the code (`e4b956f`).
 

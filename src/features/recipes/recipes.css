@@ -56,6 +56,9 @@ a.r-btn { text-decoration: none; }
 .r-ing, .r-steps { margin: 0; padding: 0 0 0 var(--space-4); }
 .r-ing { list-style: none; padding: 0; }
 .r-ing li { padding: var(--space-2) 0; }
+.r-ing li.r-ing-group { padding-bottom: 0; }
+.r-ing-group h4 { margin: var(--space-2) 0 0; font-size: inherit; font-weight: 600; }
+.r-line-group { margin-bottom: var(--space-1); }
 .r-steps li { padding: var(--space-1) 0; }
 .r-link { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--ink); font: 600 calc(15rem / 17)/1.33 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .r-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { draftFromImported, effortFromTime, lineText, parseNum, toLines, withQty, withServings } from './draft'
+import { draftFromImported, draftFromRecipe, effortFromTime, lineText, parseNum, toLines, withQty, withServings } from './draft'
 
 const imported = { title: 'Pasta', servings: 4, ingredients: ['200 g spaghetti', '2 tbsp olive oil, extra virgin', 'salt'], steps: ['Boil.', 'Eat.'], tags: {} }
 
@@ -52,5 +52,15 @@ describe('lineText', () => {
     const d = draftFromImported(imported, { sourceType: 'manual' }, 'en')
     const l = toLines(d, 'r1', () => 'id')[1]
     expect(lineText(l, 4, 2, 'en')).toBe('1 tbsp olive oil, extra virgin')
+  })
+})
+
+describe('ingredient section headings', () => {
+  it('become the group of the following lines and are not lines', () => {
+    const d = draftFromImported({ ...imported, ingredients: ['200 g flour', 'Für die Soße:', '1 EL Öl', 'Salz'] }, { sourceType: 'picture' }, 'de')
+    expect(d.lines.map((l) => [l.item, l.group])).toEqual([['flour', undefined], ['Öl', 'Für die Soße'], ['Salz', 'Für die Soße']])
+    const lines = toLines(d, 'r1', () => 'id')
+    expect(lines.map((l) => l.group)).toEqual([undefined, 'Für die Soße', 'Für die Soße'])
+    expect(draftFromRecipe({ id: 'r1', title: 'x', steps: [], sourceType: 'picture', tags: {} }, lines, 'de').lines.map((l) => l.group)).toEqual([undefined, 'Für die Soße', 'Für die Soße'])
   })
 })

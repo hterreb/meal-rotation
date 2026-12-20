@@ -53,6 +53,8 @@ export interface IngredientLine {
   /** 0..1 */
   matchConfidence?: number
   note?: string
+  /** Section heading the line sits under ("For the sauce"). Headings are not stored as lines. */
+  group?: string
 }
 
 export interface Item {
