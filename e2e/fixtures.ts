@@ -190,6 +190,8 @@ export const test = base.extend<Fixtures>({
   openSeeded: async ({ page }, use) => {
     await use(async (seed = BOARD_SEED) => {
       await page.goto('/')
+      // Chromium shares one clipboard across a worker's tests: a link left there turns "From a link" into "From this link".
+      await page.evaluate(() => navigator.clipboard.writeText(''))
       await page.waitForFunction(async () => (await indexedDB.databases()).some((d) => d.name === 'meal-rotation'))
       await page.getByRole('heading', { level: 1 }).first().waitFor()
       await seedStorage(page, seed)
