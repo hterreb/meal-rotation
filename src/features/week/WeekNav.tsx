@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { OpenSettingsContext } from '../../components/AppHeader'
-import { ChevronIcon, MenuIcon } from '../../components/icons'
+import { ChevronIcon, MenuIcon, TodayIcon } from '../../components/icons'
 import { SettingsButton } from '../settings'
 import { useT } from '../../i18n'
 
@@ -35,12 +35,6 @@ export function WeekNav(p: WeekNavProps) {
         <span className="week-nav-sr">{p.dates}</span>
       </div>
       <div className="app-head-actions">
-        <button type="button" className="icon-btn nav-arrow nav-arrow--prev" aria-label={t('week.nav.prev')} disabled={!p.canPrev} onClick={p.onPrev}>
-          <ChevronIcon />
-        </button>
-        <button type="button" className="icon-btn nav-arrow nav-arrow--next" aria-label={t('week.nav.next')} disabled={!p.canNext} onClick={p.onNext}>
-          <ChevronIcon />
-        </button>
         {p.onMenu ? (
           <button type="button" className="icon-btn" aria-label={t('week.nav.menu')} onClick={p.onMenu}>
             <MenuIcon />
@@ -51,10 +45,19 @@ export function WeekNav(p: WeekNavProps) {
         <SettingsButton onClick={openSettings} />
       </div>
       <div className="week-nav-sub">
-        <p className="app-head-sub">{p.dates}</p>
+        <div className="week-nav-arrows">
+          <button type="button" className="icon-btn nav-arrow nav-arrow--prev" aria-label={t('week.nav.prev')} disabled={!p.canPrev} onClick={p.onPrev}>
+            <ChevronIcon />
+          </button>
+          <button type="button" className="icon-btn nav-arrow nav-arrow--next" aria-label={t('week.nav.next')} disabled={!p.canNext} onClick={p.onNext}>
+            <ChevronIcon />
+          </button>
+        </div>
+        <p className="app-head-sub" aria-hidden="true">{p.dates}</p>
         {p.onToday && (
-          <button type="button" className="pencil-btn today-btn" onClick={p.onToday}>
-            {t('week.nav.today')}
+          <button type="button" className="pencil-btn today-btn" aria-label={t('week.nav.today')} onClick={p.onToday}>
+            <span className="today-text">{t('week.nav.today')}</span>
+            <TodayIcon />
           </button>
         )}
       </div>

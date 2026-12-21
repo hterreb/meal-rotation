@@ -176,12 +176,21 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .week-nav .app-head-actions { margin-left: 0; }
 .week-nav-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .week-nav-slot { visibility: hidden; pointer-events: none; }
-.week-nav-sub { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); }
-.week-nav-sub .app-head-sub { margin: 0; white-space: nowrap; }
+.week-nav-sub { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
+.week-nav-arrows { display: flex; flex: none; margin-left: calc(-1 * var(--space-2)); }
+.week-nav-sub .app-head-sub { flex: 1; min-width: 0; margin: 0; white-space: nowrap; }
 .title-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: var(--tap-min); }
 .nav-arrow--prev svg { transform: rotate(-90deg); }
 .nav-arrow--next svg { transform: rotate(90deg); }
-.today-btn { flex: none; white-space: nowrap; }
+.today-btn { position: relative; flex: none; margin-left: auto; white-space: nowrap; }
+.today-btn svg { display: none; }
+/* Narrow phones: the title is one size smaller and "This week" is a 44 px icon button. */
+@media (max-width: 379px) { .app-head.week-nav .display { font-size: calc(26rem / 17); } }
+@media (max-width: 399px) {
+  .today-btn { width: var(--tap-min); padding: 0; justify-content: center; border-radius: 50%; }
+  .today-btn .today-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .today-btn svg { display: block; width: 22px; height: 22px; }
+}
 .week-body { touch-action: pan-y; }
 .card--forecast { background: var(--paper); border: 1.5px solid var(--pencil); box-shadow: none; }
 .card-note { display: block; font: var(--type-caption) var(--font-text); color: var(--pencil); }

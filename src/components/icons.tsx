@@ -25,6 +25,14 @@ export const MenuIcon = () =>
       <circle cx="12" cy="18" r="1.2" fill="currentColor" />
     </>,
   )
+export const TodayIcon = () =>
+  svg(
+    <>
+      <rect x="4" y="5.5" width="16" height="14" rx="3" />
+      <path d="M4 10h16M8.5 3.5v3M15.5 3.5v3" />
+      <circle cx="12" cy="14.5" r="1.4" fill="currentColor" />
+    </>,
+  )
 export const CloseIcon = () => svg(<path d="M6 6l12 12M18 6L6 18" />)
 export const ChevronIcon = () => svg(<path d="M6 14l6-6 6 6" />)
 export const WandIcon = () =>

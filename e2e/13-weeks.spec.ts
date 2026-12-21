@@ -147,3 +147,37 @@ test('the header and toolbar stay put from week to week, and the dates sit on th
   await expect(page.locator('.week-nav-sub')).toContainText('7 to 13 Dec')
   expect(await measure()).toEqual(first)
 })
+
+for (const lang of ['en', 'de'] as const) {
+  for (const width of [360, 375, 390, 399, 400, 412]) {
+    test(`no title is clipped and row two does not overlap (${lang}, ${width} px)`, async ({ page, openSeeded }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await openSeeded({ ...BOARD_SEED, language: lang })
+      await seedPastWeek(page)
+      const checks = async () => {
+        const r = await page.evaluate(() => {
+          const t = document.querySelector('.week-nav .display')!
+          const boxes = ['.nav-arrow--prev', '.nav-arrow--next', '.week-nav-sub .app-head-sub', '.today-btn']
+            .map((s) => document.querySelector(s)?.getBoundingClientRect())
+            .filter((b): b is DOMRect => !!b)
+          const sub = document.querySelector('.week-nav-sub')!.getBoundingClientRect()
+          const sp = document.querySelector('.week-nav-sub .app-head-sub') as HTMLElement
+          return { clipped: t.scrollWidth > t.clientWidth, subClipped: sp.scrollWidth > sp.clientWidth, boxes: boxes.map((b) => [b.left, b.right]), subRight: sub.right, subLeft: sub.left }
+        })
+        expect(r.clipped).toBe(false)
+        expect(r.subClipped).toBe(false)
+        for (let i = 1; i < r.boxes.length; i++) expect(r.boxes[i][0]).toBeGreaterThanOrEqual(r.boxes[i - 1][1])
+        expect(r.boxes.at(-1)![1]).toBeLessThanOrEqual(r.subRight + 0.5)
+      }
+      await page.locator('.nav-arrow--prev').click()
+      await checks()
+      for (let i = 0; i < 5; i++) {
+        await page.locator('.nav-arrow--next').click()
+        await checks()
+      }
+      // Worst German title: 12 weeks ahead.
+      for (let i = 0; i < 9; i++) await page.locator('.nav-arrow--next').click()
+      await checks()
+    })
+  }
+}
