@@ -4,6 +4,10 @@ const URL_RE = /https?:\/\/[^\s"<>]+/i
 /** First http(s) link in a text, such as the clipboard; undefined when none. */
 export const firstUrl = (text: string): string | undefined => text.match(URL_RE)?.[0]
 
+/** Id of the library recipe that was imported from exactly this link; undefined when none. */
+export const knownRecipeId = (recipes: { id: string; sourceUrl?: string }[] | undefined, url: string): string | undefined =>
+  recipes?.find((r) => r.sourceUrl === url)?.id
+
 /** First http(s) link among the share, url and text parameters; undefined when none. */
 export function sharedUrl(search: string): string | undefined {
   const p = new URLSearchParams(search)

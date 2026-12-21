@@ -53,3 +53,21 @@ test('a shared link opens the link import on the Recipes tab, also from another 
   await page.getByRole('dialog', { name: 'Recipe saved' }).getByRole('button', { name: 'Done' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Recipes' })).toBeVisible()
 })
+
+const KNOWN = { title: 'Known Soup', sourceUrl: LINK }
+
+test('a copied link that is already in the library opens that recipe', async ({ page, api, openSeeded }) => {
+  await openSeeded({ recipes: [KNOWN], suggestionsOn: false })
+  const sheet = await openIdeas(page)
+  await page.evaluate((u) => navigator.clipboard.writeText(u), LINK)
+  await sheet.getByRole('button', { name: 'Import copied link' }).click()
+  await expect(page.getByRole('dialog', { name: 'Known Soup' })).toBeVisible()
+  expect(api.callsTo('/api/import/url')).toHaveLength(0)
+})
+
+test('a shared link that is already in the library opens that recipe', async ({ page, api, openSeeded }) => {
+  await openSeeded({ recipes: [KNOWN], suggestionsOn: false })
+  await page.goto(`/?share&url=${encodeURIComponent(LINK)}`)
+  await expect(page.getByRole('dialog', { name: 'Known Soup' })).toBeVisible()
+  expect(api.callsTo('/api/import/url')).toHaveLength(0)
+})

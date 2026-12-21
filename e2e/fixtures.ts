@@ -94,6 +94,8 @@ export interface SeedRecipe {
   lines?: [string, string?, number?, string?][]
   /** ISO weekdays (1 = Monday) whose rotation holds this recipe. */
   days?: number[]
+  /** Link the recipe was imported from. */
+  sourceUrl?: string
 }
 
 export interface Seed {
@@ -144,7 +146,7 @@ async function seedStorage(page: Page, seed: Seed) {
       for (const s of stores) tx.objectStore(s).clear()
       const slots = new Map<number, string[]>()
       for (const r of d.recipes) {
-        tx.objectStore('recipes').put({ id: r.id, title: r.title, steps: [], totalTime: r.time, servings: r.servings, sourceType: 'manual', tags: r.effort ? { effort: r.effort } : {} })
+        tx.objectStore('recipes').put({ id: r.id, title: r.title, steps: [], totalTime: r.time, servings: r.servings, sourceType: 'manual', sourceUrl: r.sourceUrl, tags: r.effort ? { effort: r.effort } : {} })
         ;(r.lines ?? []).forEach((l, j) => {
           const [rawText, itemId, quantity, unit] = l
           tx.objectStore('ingredientLines').put({ id: `${r.id}-${String(j).padStart(3, '0')}`, recipeId: r.id, rawText, itemText: rawText, itemId, quantity, unit, matchConfidence: itemId ? 1 : undefined })

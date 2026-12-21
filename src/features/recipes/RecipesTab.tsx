@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { seedStarters } from '../../db/recipes'
@@ -14,7 +14,7 @@ import { emptyDraft, type RecipeDraft } from './draft'
 import { ImportLinkSheet, ImportPictureSheet } from './ImportSheets'
 import { RecipeDetail } from './RecipeDetail'
 import { ReviewScreen } from './ReviewScreen'
-import { clearSharedUrl, consumeSharedUrl, firstUrl } from './share'
+import { clearSharedUrl, consumeSharedUrl, firstUrl, knownRecipeId } from './share'
 import { RECIPE_SOURCES } from './sources'
 import { icons, Sheet } from './ui'
 import './recipes.css'
@@ -58,10 +58,16 @@ export function RecipesTab() {
   const lines = useLiveQuery(() => db.ingredientLines.toArray(), [])
   const inStock = useLiveQuery(async () => new Set((await db.pantryItems.where('state').equals('in stock').toArray()).map((p) => p.itemId)), [])
   const matchOf = (id: string) => (lines && inStock ? pantryMatch(lines.filter((l) => l.recipeId === id), inStock) : undefined)
-  const [view, setView] = useState<View>(() => {
-    const url = consumeSharedUrl()
-    return url ? { kind: 'link', url } : { kind: 'none' }
-  })
+  const [view, setView] = useState<View>({ kind: 'none' })
+  // A shared link waits for the library to load: a known link opens its recipe, a new one starts the import.
+  const [pendingShare, setPendingShare] = useState(() => consumeSharedUrl())
+  useEffect(() => {
+    if (!pendingShare || !recipes) return
+    const id = knownRecipeId(recipes, pendingShare)
+    setView(id ? { kind: 'detail', id } : { kind: 'link', url: pendingShare })
+    if (id) clearSharedUrl()
+    setPendingShare(undefined)
+  }, [pendingShare, recipes])
   const close = () => {
     clearSharedUrl()
     setView({ kind: 'none' })
@@ -80,19 +86,20 @@ export function RecipesTab() {
       (text) => {
         const clip = firstUrl(text)
         // A link that is already in the library is not offered again.
-        if (clip && !recipes?.some((r) => r.sourceUrl === clip)) setView((v) => (v.kind === 'add' ? { kind: 'add', clip } : v))
+        if (clip && !knownRecipeId(recipes, clip)) setView((v) => (v.kind === 'add' ? { kind: 'add', clip } : v))
       },
       () => undefined,
     )
   }
   // Ideas sheet: import the copied link. Read inside the tap (iOS shows its Paste bubble, Chrome may ask once).
-  // A link that is already in the library is imported again: the owner asked for it with this tap.
+  // A link that is already in the library opens its recipe instead.
   const [noLink, setNoLink] = useState(false)
   const importCopied = async () => {
     setNoLink(false)
     try {
       const url = firstUrl(await navigator.clipboard.readText())
-      if (url) setView({ kind: 'link', url })
+      const id = url && knownRecipeId(recipes, url)
+      if (url) setView(id ? { kind: 'detail', id } : { kind: 'link', url })
       else setNoLink(true)
     } catch {
       setNoLink(true)
