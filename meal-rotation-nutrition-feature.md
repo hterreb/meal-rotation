@@ -1,6 +1,6 @@
 # Meal Rotation — feature spec: nutrition labels and a balanced week
 
-Draft v0.1 · 20 December 2026 · extends the product spec (v0.9)
+Draft v0.2 · 21 December 2026 · extends the product spec (v0.9) · v0.2: the owner's answers to the expert-review questions (§15), pending the expert's review
 
 Every recipe gets a three-step label, Light, Medium or Rich, worked out from its calories, fat, saturates, sugars and salt per serving. The week gets a score from the average, and the app uses both to suggest a more varied, better balanced week.
 
@@ -58,7 +58,7 @@ Nutrition per serving is an estimate calculated from the ingredient list, and th
 - **Grams.** Amounts such as “1 onion” or “2 tbsp oil” are converted to grams. The totals are divided by the number of servings.
 - **AI at import only.** The model links ingredients to table entries and converts units in the same call that imports the recipe. Viewing a label costs nothing.
 - **Cooked weight.** Levels per 100 g need the weight of the finished dish. Dry pasta, rice and pulses are converted to their cooked weight, and added water and stock count.
-- **Assumed amounts.** “Oil for frying” without an amount counts as one tablespoon. “Salt to taste” is not counted, and the salt row says so.
+- **Assumed amounts.** “Oil for frying” without an amount counts as one tablespoon. “Salt to taste”, or salt without an amount, counts as 0.5 g per serving, and the notes under the table say so. Pepper to taste is not counted.
 - **Not included.** Sides the recipe only mentions, such as “serve with rice”, and drinks.
 
 | Table | Market | Licence, as documented by projects that bundle it |
@@ -69,7 +69,7 @@ Nutrition per serving is an estimate calculated from the ingredient list, and th
 
 **Showing the result**
 
-- **Coverage.** If less than 80% of the ingredient weight could be matched, the recipe gets no label and reads “Not enough data”.
+- **Coverage.** If less than 70% of the ingredient weight could be matched, the recipe gets no label and reads “Not enough data”.
 - **Rounded.** Energy is rounded to 10 kcal, grams to whole numbers and salt to 0.1 g, each with the word “about”.
 - **Source line.** The recipe screen says which of the three sources the values come from.
 - **Editable.** The user can correct any value. A corrected recipe is marked “Your values”.
@@ -78,20 +78,20 @@ Nutrition per serving is an estimate calculated from the ingredient list, and th
 
 ## 5. Rating a recipe
 
-The four nutrient levels follow the UK’s published front-of-pack criteria. The energy level, the plus points and the way everything combines into one score are this spec’s own proposal.
+The four nutrient levels follow the UK’s published front-of-pack criteria per 100 g. The UK per-portion red limits (21 g fat, 6 g saturates, 27 g sugars, 1.8 g salt) are not used: on a dinner of 400 to 700 g they made nearly every dish red, and the energy level already catches large portions. The energy level, the plus points and the way everything combines into one score are this spec’s own proposal.
 
 | Measure | Low (green) | Medium (amber) | High (red) | Basis |
 | --- | --- | --- | --- | --- |
 | Energy | Up to 600 kcal per serving | 601 to 800 kcal | Over 800 kcal | UK rule of thumb of about 600 kcal for dinner, 30% of 2,000 kcal. The 800 kcal line is ours. |
-| Fat | 3.0 g or less per 100 g | Over 3.0 g to 17.5 g per 100 g | Over 17.5 g per 100 g, or over 21 g per serving | UK front-of-pack criteria |
-| Saturates | 1.5 g or less per 100 g | Over 1.5 g to 5.0 g per 100 g | Over 5.0 g per 100 g, or over 6 g per serving | UK front-of-pack criteria |
-| Sugars | 5.0 g or less per 100 g | Over 5.0 g to 22.5 g per 100 g | Over 22.5 g per 100 g, or over 27 g per serving | UK front-of-pack criteria |
-| Salt | 0.3 g or less per 100 g | Over 0.3 g to 1.5 g per 100 g | Over 1.5 g per 100 g, or over 1.8 g per serving | UK front-of-pack criteria |
+| Fat | 3.0 g or less per 100 g | Over 3.0 g to 17.5 g per 100 g | Over 17.5 g per 100 g | UK front-of-pack criteria |
+| Saturates | 1.5 g or less per 100 g | Over 1.5 g to 5.0 g per 100 g | Over 5.0 g per 100 g | UK front-of-pack criteria |
+| Sugars | 5.0 g or less per 100 g | Over 5.0 g to 22.5 g per 100 g | Over 22.5 g per 100 g | UK front-of-pack criteria |
+| Salt | 0.3 g or less per 100 g | Over 0.3 g to 1.5 g per 100 g | Over 1.5 g per 100 g | UK front-of-pack criteria |
 
 | Plus point | Earned when one serving has | Basis |
 | --- | --- | --- |
 | Fibre | 9 g of fibre or more | 30% of the 30 g a day in the DGE’s reference values. The 30% share is ours. |
-| Vegetables | 160 g or more of vegetables, fruit or pulses | Two 80 g portions of the UK’s 5 A Day. Two at dinner is ours. |
+| Vegetables | 160 g or more of vegetables, fruit or pulses. Juice and smoothies count for at most 80 g. | Two 80 g portions of the UK’s 5 A Day, which counts juice as one portion at most. Two at dinner is ours. |
 
 **From levels to a label**
 
@@ -106,10 +106,10 @@ Example, with illustrative numbers rather than measured values:
 | --- | --- | --- | --- | --- | --- |
 | Chickpea dal with rice | None | None | 2 | 10 | Light |
 | Fish tacos | Fat, salt | None | 0 | 8 | Light |
-| Lemon chicken traybake | None | Fat | 0 | 8 | Medium |
-| Mushroom risotto | Fat, salt | Saturates | 0 | 6 | Medium |
-| Spinach lasagne | Energy | Fat, saturates, salt | 0 | 3 | Rich |
-| Homemade pizza | Energy | Fat, saturates, salt | 0 | 3 | Rich |
+| Lemon chicken traybake | Fat | None | 0 | 9 | Light |
+| Mushroom risotto | Fat, saturates, salt | None | 0 | 7 | Medium |
+| Spinach lasagne | Energy, fat, saturates, salt | None | 0 | 6 | Medium |
+| Homemade pizza | Fat, salt | Energy, saturates | 0 | 4 | Rich |
 
 **Limits of this rating**
 
@@ -136,9 +136,9 @@ The week is judged on its planned dinners only, and the app says so once on the 
 
 - **Average.** The week score is the average of the scores of all planned dinners, to one decimal. Leftover dinners count with their recipe’s score. Skipped and free days are left out.
 - **Label.** 8.0 or more is a Light week, 5.0 to 7.9 a Medium week, below 5.0 a Rich week.
-- **Where.** In the title row of the week, as the score, the capsule and the split: “6.3, 2 light, 2 medium, 2 rich”.
+- **Where.** In the title row of the week, as the score, the capsule and the split: “7.3, 3 light, 2 medium, 1 rich”.
 - **Minimum.** A week needs three labelled dinners to get a score. Below that it reads “Not enough dinners to score”.
-- **Example.** The six dinners in section 5 average 6.3, a Medium week.
+- **Example.** The six dinners in section 5 average 7.3, a Medium week.
 
 **Balance checks**
 
@@ -148,7 +148,7 @@ A week can score well and still be lopsided, so six checks look at what the dinn
 | --- | --- | --- |
 | Vegetables | The planned dinners average at least two portions (160 g) of vegetables, fruit or pulses per serving | UK 5 A Day with 80 g portions. Two at dinner is ours. |
 | Fish | At least one fish dinner | UK: two portions of fish a week, one of them oily. DGE: fish once or twice a week. |
-| Pulses | At least one dinner built on beans, lentils or chickpeas | DGE: pulses at least once a week |
+| Pulses | At least one dinner built on beans, lentils, chickpeas, tofu or hummus | DGE: pulses at least once a week |
 | Meat | Meat and sausage in the planned dinners add up to no more than 300 g per person | DGE: no more than 300 g of meat and sausage a week |
 | Wholegrain | At least two dinners use a wholegrain staple, such as brown rice or wholewheat pasta | Both guides advise choosing wholegrain. The number is ours. |
 | Variety | At least four different main ingredients, and none more than twice | Ours |
@@ -162,9 +162,9 @@ A week can score well and still be lopsided, so six checks look at what the dinn
 Balance becomes a new suggestion factor and can reorder the rotation. Everything stays a proposal: nothing changes without a tap or a drop.
 
 - **Balance factor.** For a free day, recipes that raise the week score or meet an open check rank higher. The reason names the gain: “Adds fish to the week” or “Lighter than the rest of the week”.
-- **One swap at a time.** In a Rich week, or when a check is open and no day is free, one pencil line proposes a swap: “Swap Friday’s pizza for fish tacos? Week 6.3 to 7.2.” A second proposal appears only after the first is answered.
+- **One swap at a time.** In a Rich week, or when a check is open and no day is free, one pencil line proposes a swap: “Swap Friday’s pizza for fish tacos? Week 7.3 to 8.0.” A second proposal appears only after the first is answered.
 - **Fill my week.** It fills free days for the best week score and the most checks met.
-- **Balanced order.** With this setting on, the forecast may take a weekday’s favourites out of their listed order. It picks, for each weekday, any favourite that has not yet had its turn in the current round, so that the seven days together give the best week. Every favourite still comes up once per round.
+- **Balanced order.** A separate setting, off by default. When the user switches nutrition on, the app asks once whether to balance the order too. With this setting on, the forecast may take a weekday’s favourites out of their listed order. It picks, for each weekday, any favourite that has not yet had its turn in the current round, so that the seven days together give the best week. Every favourite still comes up once per round.
 - **Example of balanced order.** Monday’s list is lasagne, shepherd’s pie, veg curry. If next week already holds pizza and risotto, veg curry moves ahead for that Monday, and the other two follow in the weeks after.
 - **Explained on the card.** A day moved by balanced order says so in its detail: “Moved ahead to balance the week.”
 - **Gaps in the rotation.** The Rotation view shows the split of each weekday’s list and names what the favourites cannot provide, for example “No fish dish among your favourites”.
@@ -182,7 +182,7 @@ Balance becomes a new suggestion factor and can reorder the rotation. Everything
 
 Calories and food ratings are not welcome or helpful for everyone, so the feature is built to be quiet and easy to leave.
 
-- **Opt-in.** Labels, the week score and balanced order are off until the user switches them on.
+- **Opt-in.** Labels and the week score are off until the user switches them on. Balanced order is a second choice, offered once at that moment and off until the user says yes.
 - **Hide calories.** Calorie numbers can be hidden everywhere while the labels stay.
 - **No personal targets.** The app has no calorie budget, weight, body data or goals, and never compares the user with anyone.
 - **No pressure.** No notifications, streaks, badges or warnings about nutrition. A Rich week is shown the same way as a Light one.
@@ -266,12 +266,21 @@ These targets are proposals to validate, not benchmarks.
 
 Each line states the default this spec assumes.
 
-- [ ] **Which scheme.** UK traffic-light criteria everywhere, or Nutri-Score in Germany? Nutri-Score is a registered trademark with its own conditions of use and is aimed at food brands. Default: UK criteria everywhere.
-- [ ] **Energy lines.** Are 600 and 800 kcal the right lines for a dinner? Default: yes, pending expert review.
-- [ ] **Score formula.** Are one and two points, and two plus points, the right weights? Default: as written, pending expert review.
-- [ ] **Meat limit.** 300 g a week as in Germany, or the UK’s 70 g of red and processed meat a day? Default: 300 g.
-- [ ] **Household profiles.** Should the reference values adapt to children or to people who need more energy? Default: one adult reference.
-- [ ] **Balanced order by default.** On as soon as nutrition is switched on, or a separate choice? Default: on, with a line that explains it.
+The owner answered the expert-review questions on 21 December 2026. These answers are in the app now. The expert review (§5) can still change any of them.
+
+- [x] **Which scheme.** UK front-of-pack criteria everywhere. Nutri-Score is a registered trademark with its own conditions of use and is aimed at food brands.
+- [x] **Per-serving red limits.** Not used. Levels are per 100 g only (§5).
+- [x] **Energy lines.** 600 and 800 kcal.
+- [x] **Score formula.** As written in §5.
+- [x] **Plus points.** Fibre 9 g, vegetables 160 g. Fruit counts; juice and smoothies count for at most 80 g a serving.
+- [x] **Week score.** The mean of the planned dinners, with the lines in §7. A leftover dinner counts with its recipe’s score.
+- [x] **Check thresholds.** Fish 50 g, pulses 80 g cooked, wholegrain 50 g cooked in two dinners, variety four main ingredients.
+- [x] **Meat limit.** 300 g a week, poultry included.
+- [x] **Food groups.** Tofu and hummus count as pulses. Anchovies do not count as oily fish. Plain bread is not wholegrain.
+- [x] **Coverage.** 70% of the ingredient weight (§4). The 25% line for stated values stays.
+- [x] **Salt to taste.** Counts as 0.5 g per serving (§4).
+- [x] **Household profiles.** One adult reference. A family reference that the user can set is a later feature (project plan 4.7).
+- [x] **Balanced order by default.** A separate choice, off by default, offered once when nutrition is switched on (§8, §9).
 - [ ] **Vitamins and minerals.** “Complete” here means balance across food groups. Should micronutrients ever be rated? Default: no.
 - [ ] **Licences.** The licences in section 4 come from projects that bundle the tables. Default: read each licence text before shipping.
 - [ ] **Phase.** Default: after the MVP, once smart tags and ingredient matching have proved accurate.

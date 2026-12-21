@@ -27,17 +27,18 @@ export function rowsOf(facts: NutritionFacts, rating: Rating): Row[] {
 
 export { REFERENCE_INTAKE }
 
-export type NoteView = { kind: 'saltNotCounted' } | { kind: NutritionNote['kind']; line: string; grams?: number }
+export type NoteView = { kind: 'saltAssumed' } | { kind: NutritionNote['kind']; line: string; grams?: number }
 
-/** Notes in reading order. Salt and pepper lines that are not counted collapse into one sentence. */
-export function notesOf(facts: NutritionFacts, lines: readonly IngredientLine[], saltNotCounted: boolean): NoteView[] {
+/** Notes in reading order. Salt to taste collapses into one sentence; pepper to taste is not mentioned. */
+export function notesOf(facts: NutritionFacts, lines: readonly IngredientLine[], saltAssumed: boolean): NoteView[] {
   const text = new Map(lines.map((l) => [l.id, l.rawText]))
   const out: NoteView[] = []
-  if (saltNotCounted) out.push({ kind: 'saltNotCounted' })
+  if (saltAssumed) out.push({ kind: 'saltAssumed' })
   for (const n of facts.assumptions) {
     const line = text.get(n.lineId)
     if (!line) continue
     if (n.kind === 'notCounted' && /\b(salt|salz|pepper|pfeffer)\b/i.test(line)) continue
+    if (n.kind === 'assumed' && saltAssumed && /\b(salt|salz)\b/i.test(line)) continue
     out.push({ kind: n.kind, line, grams: n.grams })
   }
   return out

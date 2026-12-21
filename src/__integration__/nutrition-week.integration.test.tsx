@@ -9,7 +9,8 @@ import { balanceFrom } from '../features/nutrition'
 import { rateRecipe } from '../domain/nutrition'
 import { renderApp, seed, type Seed } from './helpers'
 
-const RICH: Partial<NutritionValues> = { energyKcal: 900, fat: 40, saturates: 15, sugars: 4, salt: 3, servingWeight: 400 }
+// Red per 100 g on 250 g: fat, saturates, salt; plus energy over 800 kcal. Score 2.
+const RICH: Partial<NutritionValues> = { energyKcal: 900, fat: 50, saturates: 15, sugars: 4, salt: 4, servingWeight: 250 }
 const LIGHT: Partial<NutritionValues> = { energyKcal: 400, fat: 5, saturates: 1, sugars: 4, salt: 0.5, servingWeight: 400, fibre: 10 }
 
 // Wed, Thu, Fri are planned (today is Wednesday 16 December 2026); Chickpea dal is in no list.

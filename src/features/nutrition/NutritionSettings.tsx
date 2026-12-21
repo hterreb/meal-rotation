@@ -25,7 +25,9 @@ export function NutritionSettingsBlock() {
         <div className="n-statement" role="status">
           <p>{t('nutrition.statement')}</p>
           <p>{t('nutrition.statement.special')}</p>
-          <button type="button" className="btn" onClick={() => setStatement(false)}>{t('nutrition.statement.ok')}</button>
+          <p>{t('nutrition.statement.order')}</p>
+          <button type="button" className="btn" onClick={() => { setStatement(false); void set({ balancedOrder: true }) }}>{t('nutrition.statement.orderYes')}</button>{' '}
+          <button type="button" className="btn btn-quiet" onClick={() => setStatement(false)}>{t('nutrition.statement.orderNo')}</button>
         </div>
       )}
       {n.enabled && (

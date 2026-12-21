@@ -19,13 +19,14 @@ describe('rowsOf', () => {
 })
 
 describe('notesOf', () => {
-  it('lists assumed amounts and unmatched lines, and one sentence for salt not counted', () => {
+  it('lists assumed amounts and unmatched lines, and one sentence for salt to taste', () => {
     const f = facts({ assumptions: [
-      { lineId: 'a', kind: 'assumed', grams: 15 }, { lineId: 'b', kind: 'notCounted' }, { lineId: 'c', kind: 'unmatched' }, { lineId: 'gone', kind: 'noWeight' },
+      { lineId: 'a', kind: 'assumed', grams: 15 }, { lineId: 'b', kind: 'assumed', grams: 2 }, { lineId: 'p', kind: 'notCounted' },
+      { lineId: 'c', kind: 'unmatched' }, { lineId: 'gone', kind: 'noWeight' },
     ] })
-    const out = notesOf(f, [line('a', 'oil for frying'), line('b', 'salt to taste'), line('c', 'some herbs')], true)
+    const out = notesOf(f, [line('a', 'oil for frying'), line('b', 'salt to taste'), line('p', 'pepper to taste'), line('c', 'some herbs')], true)
     expect(out).toEqual([
-      { kind: 'saltNotCounted' },
+      { kind: 'saltAssumed' },
       { kind: 'assumed', line: 'oil for frying', grams: 15 },
       { kind: 'unmatched', line: 'some herbs', grams: undefined },
     ])

@@ -111,7 +111,7 @@ export const DEFAULT_NUTRITION_SETTINGS: NutritionSettings = {
   enabled: false,
   showCaloriesOnCards: false,
   hideCalories: false,
-  balancedOrder: true, // spec §15 default: on, with a line that explains it
+  balancedOrder: false, // off: the household turns it on, when nutrition is switched on or later (owner's decision 21 December 2026, expert review Q13)
   checksOff: [],
 }
 

@@ -33,7 +33,7 @@ export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: rea
   } else {
     const capsule = n.capsuleOf(recipe.id)
     const rows = rowsOf(facts, rating)
-    const notes = notesOf(facts, lines, !!entry.saltNotCounted)
+    const notes = notesOf(facts, lines, !!entry.saltAssumed)
     const fibre = facts.fibre
     body = (
       <>
@@ -83,8 +83,8 @@ export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: rea
             <ul className="n-notes">
               {notes.map((x, i) => (
                 <li key={i}>
-                  {x.kind === 'saltNotCounted'
-                    ? t('nutrition.note.saltNotCounted')
+                  {x.kind === 'saltAssumed'
+                    ? t('nutrition.note.saltAssumed')
                     : t(`nutrition.note.${x.kind}` as TextKey, { line: 'line' in x ? x.line : '', n: 'grams' in x && x.grams !== undefined ? roundSalt(x.grams) : '' })}
                 </li>
               ))}

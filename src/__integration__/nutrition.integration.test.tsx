@@ -36,6 +36,10 @@ describe('nutrition', () => {
     expect(within(settings).getByText(/does not replace advice from a doctor or dietitian/)).toBeTruthy()
     expect(within(settings).getByRole('switch', { name: /Hide calories everywhere/ })).toBeTruthy()
     expect((await db.settings.get('app'))?.nutrition.enabled).toBe(true)
+    // Balanced order is off until the household says yes (expert review Q13).
+    expect((await db.settings.get('app'))?.nutrition.balancedOrder).toBe(false)
+    await user.click(within(settings).getByRole('button', { name: 'Balance the order' }))
+    await waitFor(async () => expect((await db.settings.get('app'))?.nutrition.balancedOrder).toBe(true))
     await user.click(within(settings).getByRole('button', { name: 'Close' }))
 
     await goTab(user, 'Recipes')
@@ -49,7 +53,7 @@ describe('nutrition', () => {
     expect(await within(sheet).findByText('Nutrition per serving')).toBeTruthy()
     for (const m of ['Energy', 'Fat', 'Saturates', 'Sugars', 'Salt']) expect(within(sheet).getByRole('rowheader', { name: m })).toBeTruthy()
     expect(within(sheet).getByText(/Estimated from the ingredients\. Table: CoFID/)).toBeTruthy()
-    expect(within(sheet).getByText('Salt to taste is not counted.')).toBeTruthy()
+    expect(within(sheet).getByText('Salt to taste is counted as 0.5 g per serving.')).toBeTruthy()
   })
 
   it('hide calories keeps the label and drops the numbers; corrected values are marked as the user\'s and can be reset', async () => {

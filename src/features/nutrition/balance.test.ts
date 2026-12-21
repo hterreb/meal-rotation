@@ -21,7 +21,7 @@ describe('loadBalanceInput', () => {
   })
 
   it('rates recipes with the same code as the screens and resolves a leftover day to its recipe', async () => {
-    await set({ enabled: true, checksOff: ['fish'] })
+    await set({ enabled: true, balancedOrder: true, checksOff: ['fish'] })
     await db.recipes.put({ id: 'r1', title: 'Dal', steps: [], servings: 4, sourceType: 'manual', tags: {}, userNutrition: { energyKcal: 400, fat: 5, saturates: 1, sugars: 4, salt: 0.5, servingWeight: 400 } })
     await db.leftovers.put({ id: 'l1', recipeId: 'r1', title: 'Dal' } as never)
     const b = (await loadBalanceInput())!

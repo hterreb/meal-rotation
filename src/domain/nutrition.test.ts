@@ -21,6 +21,7 @@ const data: NutritionData = {
     prepared_stock: { group: 'other' },
     foil: { group: 'other', nonFood: true },
     mystery: { group: 'other' },
+    orange_juice: { group: 'fruit', juice: true },
   },
   table: {
     items: {
@@ -30,6 +31,8 @@ const data: NutritionData = {
       lentils: { v: [300, 1, 0.1, 50, 2, 10, 24, null] },
       chicken: { v: [120, 2, 0.5, 0, 0, 0, 22, 0.2] },
       prepared_stock: { v: [2, 0, 0, 0, 0, 0, 0.1, 0.6] },
+      salt: { v: [0, 0, 0, 0, 0, 0, 0, 98] },
+      orange_juice: { v: [45, 0, 0, 10, 9, 0, 0.5, 0] },
     },
   },
   fallback: { items: { cod: { v: [80, 0.7, 0.1, 0, 0, 0, 18, 0.2] }, lentils: { v: [999, 9, 9, 9, 9, 9, 9, 0.05] } } },
@@ -70,12 +73,22 @@ describe('calculateNutrition', () => {
       line({ id: '5', itemId: 'salt', itemText: 'salt', rawText: 'salt' }),
     ], data)!
     expect(c.values.energyKcal).toBeCloseTo((700 + 88) / 2)
-    expect(c.servingWeight).toBeCloseTo((500 + 220 + 500) / 2)
+    expect(c.servingWeight).toBeCloseTo((500 + 220 + 500 + 1) / 2)
     expect(c.wholegrainGrams).toBe(250)
     expect(c.vegetableGrams).toBe(110)
     expect(c.coverage).toBe(1)
-    expect(c.saltNotCounted).toBe(true)
-    expect(c.notes.map((n) => n.kind)).toEqual(['notCounted'])
+    // Salt to taste: 0.5 g per serving (expert review Q11).
+    expect(c.saltAssumed).toBe(true)
+    expect(c.values.salt).toBeCloseTo((200 * 0.0002 + 1 * 0.98) / 2)
+    expect(c.notes).toEqual([{ lineId: '5', kind: 'assumed', grams: 1 }])
+  })
+  it('counts juice towards vegetables up to 80 g per serving', () => {
+    const c = calculateNutrition(recipe, [
+      line({ id: '1', itemId: 'orange_juice', quantity: 400, unit: 'ml' }),
+      line({ id: '2', itemId: 'onion', quantity: 1 }),
+    ], data)!
+    expect(c.vegetableGrams).toBe(80 + 55)
+    expect(c.saltAssumed).toBe(false)
   })
   it('uses the fallback table per missing value, prepared stock and pulses at cooked weight', () => {
     const c = calculateNutrition(recipe, [
@@ -120,6 +133,9 @@ describe('nutritionFacts', () => {
   it('reports no servings and not enough data', () => {
     expect(nutritionFacts(rec({ servings: undefined }), lines, data).status).toBe('noServings')
     expect(nutritionFacts(rec(), [line({ id: '1', itemId: 'mystery', quantity: 100, unit: 'g' })], data).status).toBe('notEnoughData')
+    // 75% matched is enough from 70% (expert review Q10).
+    const most = [line({ id: '1', itemId: 'chicken', quantity: 300, unit: 'g' }), line({ id: '2', itemId: 'mystery', quantity: 100, unit: 'g' })]
+    expect(nutritionFacts(rec(), most, data).status).toBe('ok')
   })
   it('lets stated values stand in for low coverage and user values win', () => {
     const stated: NutritionValues = { energyKcal: 500, fat: 20, saturates: 5, sugars: 4, salt: 1.2, servingWeight: 350 }
@@ -142,7 +158,7 @@ describe('nutritionFacts', () => {
   })
 })
 
-// 400 g servings: fat amber 12..21 g, red above 21 g; saturates amber 6..; salt amber 1.2..1.8
+// 400 g servings, per 100 g only (expert review Q1): fat amber 12..70 g; saturates amber 6..20 g; sugars amber 20..90 g; salt amber 1.2..6 g
 const v = (o: Partial<NutritionValues> = {}): NutritionValues => ({ energyKcal: 500, fat: 8, saturates: 2, sugars: 8, salt: 0.8, servingWeight: 400, ...o })
 
 describe('rateRecipe (spec §5 examples)', () => {
@@ -162,22 +178,28 @@ describe('rateRecipe (spec §5 examples)', () => {
     expect(r.score).toBe(8)
     expect(r.label).toBe('light')
   })
-  it('lemon chicken: red fat, 8, Medium', () => {
+  it('lemon chicken: 25 g fat is amber per 100 g, no per-serving red, 9, Light', () => {
     const r = rateRecipe(v({ fat: 25, saturates: 4, sugars: 16, salt: 1 }))!
-    expect(r.levels.fat).toBe('high')
-    expect(r.score).toBe(8)
+    expect(r.levels.fat).toBe('medium')
+    expect(r.score).toBe(9)
+    expect(r.label).toBe('light')
+  })
+  it('risotto: fat, saturates, salt amber, 7, Medium', () => {
+    const r = rateRecipe(v({ fat: 14, saturates: 7, sugars: 16, salt: 1.4 }))!
+    expect(r.levels).toMatchObject({ fat: 'medium', saturates: 'medium', salt: 'medium', sugars: 'low' })
+    expect(r.score).toBe(7)
     expect(r.label).toBe('medium')
   })
-  it('risotto: fat, salt amber, saturates red, 6, Medium', () => {
-    const r = rateRecipe(v({ fat: 14, saturates: 7, sugars: 16, salt: 1.4 }))!
-    expect(r.levels.saturates).toBe('high')
+  it('lasagne: energy, fat, saturates, salt amber, 6, Medium', () => {
+    const r = rateRecipe(v({ energyKcal: 700, fat: 25, saturates: 8, sugars: 16, salt: 2 }))!
+    expect(r.levels).toMatchObject({ energy: 'medium', fat: 'medium', saturates: 'medium', salt: 'medium' })
     expect(r.score).toBe(6)
     expect(r.label).toBe('medium')
   })
-  it('lasagne and pizza: energy amber, fat, saturates, salt red, 3, Rich', () => {
-    const r = rateRecipe(v({ energyKcal: 700, fat: 25, saturates: 8, sugars: 16, salt: 2 }))!
-    expect(r.levels).toMatchObject({ energy: 'medium', fat: 'high', saturates: 'high', salt: 'high' })
-    expect(r.score).toBe(3)
+  it('pizza: energy and saturates red, fat and salt amber, 4, Rich', () => {
+    const r = rateRecipe(v({ energyKcal: 850, fat: 30, saturates: 16, sugars: 10, salt: 4.2, servingWeight: 300 }))!
+    expect(r.levels).toMatchObject({ energy: 'high', fat: 'medium', saturates: 'high', sugars: 'low', salt: 'medium' })
+    expect(r.score).toBe(4)
     expect(r.label).toBe('rich')
   })
   it('per 100 g red and clamp at 0', () => {
@@ -193,10 +215,10 @@ const rating = (score: number, label: Rating['label']): Rating => ({
 
 describe('weekNutrition', () => {
   const days = (n: number): PlannedDay[] => Array.from({ length: n }, (_, i) => ({ weekday: i as PlannedDay['weekday'], status: 'planned', recipeId: `r${i}` }))
-  const ratings = [rating(10, 'light'), rating(8, 'light'), rating(8, 'medium'), rating(6, 'medium'), rating(3, 'rich'), rating(3, 'rich')]
-  it('averages the six §5 dinners to 6.3, Medium', () => {
+  const ratings = [rating(10, 'light'), rating(8, 'light'), rating(9, 'light'), rating(7, 'medium'), rating(6, 'medium'), rating(4, 'rich')]
+  it('averages the six §5 dinners to 7.3, Medium', () => {
     const w = weekNutrition({ days: days(6), recipeIdOf: (d) => d.recipeId, ratingOf: (id) => ratings[Number(id.slice(1))] })
-    expect(w).toMatchObject({ score: 6.3, label: 'medium', labelled: 6, split: { light: 2, medium: 2, rich: 2 } })
+    expect(w).toMatchObject({ score: 7.3, label: 'medium', labelled: 6, split: { light: 3, medium: 2, rich: 1 } })
   })
   it('needs three labelled dinners, skips skipped days, counts leftover days', () => {
     const ds = days(4)
@@ -205,7 +227,7 @@ describe('weekNutrition', () => {
     const idOf = (d: PlannedDay) => d.recipeId ?? (d.leftoverId ? 'r1' : undefined)
     const w = weekNutrition({ days: ds, recipeIdOf: idOf, ratingOf: (id) => ratings[Number(id.slice(1))] })
     expect(w.labelled).toBe(3)
-    expect(w.score).toBe(Math.round(((8 + 8 + 6) / 3) * 10) / 10)
+    expect(w.score).toBe(Math.round(((8 + 9 + 7) / 3) * 10) / 10)
     expect(weekNutrition({ days: days(2), recipeIdOf: (d) => d.recipeId, ratingOf: () => rating(5, 'medium') }).score).toBeUndefined()
   })
   it('labels by the rounded score', () => {

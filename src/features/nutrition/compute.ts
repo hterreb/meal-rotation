@@ -10,7 +10,7 @@ export interface NutritionEntry {
   status: NutritionStatus
   facts?: NutritionFacts
   rating?: Rating
-  saltNotCounted?: boolean
+  saltAssumed?: boolean
 }
 
 export function computeEntries(recipes: readonly Recipe[], lines: readonly IngredientLine[], data: NutritionData): Map<string, NutritionEntry> {
@@ -26,7 +26,7 @@ export function computeEntries(recipes: readonly Recipe[], lines: readonly Ingre
     if (res.status !== 'ok') { map.set(r.id, { status: res.status }); continue }
     const rating = rateRecipe(res.facts, res.facts.vegetableGrams)
     // No serving weight: the per-100 g levels cannot be worked out, so there is no label (§5).
-    map.set(r.id, rating ? { status: 'ok', facts: res.facts, rating, saltNotCounted: res.saltNotCounted } : { status: 'notEnoughData' })
+    map.set(r.id, rating ? { status: 'ok', facts: res.facts, rating, saltAssumed: res.saltAssumed } : { status: 'notEnoughData' })
   }
   return map
 }

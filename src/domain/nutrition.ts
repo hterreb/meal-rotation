@@ -17,6 +17,8 @@ export interface ItemNutritionInfo {
   /** Grams per ml; 1 when missing. */
   density?: number
   nonFood?: true
+  /** Juice or smoothie: counts towards vegetables up to JUICE_CAP_G per serving. */
+  juice?: true
 }
 
 export interface NutritionTableData {
@@ -38,6 +40,11 @@ type NoteKind = NutritionNote['kind']
 const ML_PER_UNIT: Record<string, number> = { ml: 1, l: 1000, tsp: 5, tbsp: 15, cup: 240, dash: 1 }
 /** "To taste" and optional lines are not counted (§4). */
 const NOT_COUNTED = /to taste|nach geschmack|zum abschmecken|nach bedarf|optional|zum bestreuen|for serving|zum servieren/i
+const SALT = /\b(salt|salz)\b/i
+/** Salt to taste, or salt without an amount: counted as this much per serving (owner's decision 21 December 2026, expert review Q11). */
+export const SALT_TO_TASTE_G = 0.5
+/** Juice and smoothies count towards vegetables up to one 80 g portion per serving, as 5 A Day caps juice (expert review Q5). */
+export const JUICE_CAP_G = 80
 const SALT_PEPPER = /\b(salt|salz|pepper|pfeffer)\b/i
 const FAT_OIL = /\b(oil|butter|ghee|lard|margarine|butterschmalz|schmalz)\b|\böl\b/i
 /** Assumed amount for a fat or oil without an amount: 1 tbsp (§4). */
@@ -84,8 +91,8 @@ export interface Calculated {
   /** 0..1 */
   coverage: number
   notes: NutritionNote[]
-  /** A salt or pepper line without an amount was left out: the salt row says so (§4). */
-  saltNotCounted: boolean
+  /** Salt to taste was counted as SALT_TO_TASTE_G per serving: the salt row says so (§4). */
+  saltAssumed: boolean
 }
 
 const KEYS = ['energyKcal', 'fat', 'saturates', 'carbohydrate', 'sugars', 'fibre', 'protein', 'salt'] as const
@@ -95,25 +102,30 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
   const servings = recipe.servings
   if (!servings || servings <= 0) return undefined
   const sum = KEYS.map(() => 0)
-  const g = { vegetable: 0, meat: 0, fish: 0, pulse: 0, wholegrain: 0 }
+  const g = { vegetable: 0, juice: 0, meat: 0, fish: 0, pulse: 0, wholegrain: 0 }
   let cooked = 0
   let covered = 0
   let uncovered = 0
   const notes: NutritionNote[] = []
-  let saltNotCounted = false
+  let saltAssumed = false
 
   for (const line of lines) {
     const water = !line.itemId && WATER.test(line.itemText?.trim() ?? '')
     // A stock cube measured in ml or l is made stock, not the cube (§4).
     const stock = line.itemId === 'stock_cubes' && (line.unit === 'ml' || line.unit === 'l')
-    const id = stock ? 'prepared_stock' : line.itemId
-    const info = id ? data.items[id] : undefined
+    let id = stock ? 'prepared_stock' : line.itemId
+    let info = id ? data.items[id] : undefined
     if (info?.nonFood) continue
-    const { grams, note } = lineGrams(line, info ?? undefined)
-    if (note) {
-      notes.push({ lineId: line.id, kind: note === 'noWeight' && !info && !water ? 'unmatched' : note, ...(grams !== undefined ? { grams } : {}) })
-      if (note === 'notCounted' && SALT_PEPPER.test(wordsOf(line))) saltNotCounted = true
+    let { grams, note } = lineGrams(line, info ?? undefined)
+    if (note === 'notCounted' && SALT.test(wordsOf(line))) {
+      // ponytail: "salt and pepper to taste" counts the salt only; pepper adds nothing worth weighing.
+      id = 'salt'
+      info = data.items.salt
+      grams = SALT_TO_TASTE_G * servings
+      note = 'assumed'
+      saltAssumed = true
     }
+    if (note) notes.push({ lineId: line.id, kind: note === 'noWeight' && !info && !water ? 'unmatched' : note, ...(grams !== undefined ? { grams } : {}) })
     if (grams === undefined) continue
     if (water) {
       covered += grams
@@ -134,7 +146,8 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     KEYS.forEach((_, i) => { sum[i] += (grams / 100) * (entry.v[i] ?? 0) })
     const cookedG = grams * (info.cooked ?? 1)
     switch (info.group) {
-      case 'vegetable': case 'fruit': g.vegetable += grams; break
+      case 'vegetable': g.vegetable += grams; break
+      case 'fruit': if (info.juice) g.juice += grams; else g.vegetable += grams; break
       case 'pulse': g.vegetable += cookedG; g.pulse += cookedG; break
       case 'meat': case 'processedMeat': g.meat += grams; break
       case 'fish': case 'oilyFish': g.fish += grams; break
@@ -148,24 +161,24 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
   return {
     values: Object.fromEntries(KEYS.map((k, i) => [k, per(sum[i])])) as Calculated['values'],
     servingWeight: cooked > 0 ? per(cooked) : undefined,
-    vegetableGrams: per(g.vegetable),
+    vegetableGrams: per(g.vegetable) + Math.min(per(g.juice), JUICE_CAP_G),
     meatGrams: per(g.meat),
     fishGrams: per(g.fish),
     pulseGrams: per(g.pulse),
     wholegrainGrams: per(g.wholegrain),
     coverage: total > 0 ? covered / total : 0,
     notes,
-    saltNotCounted,
+    saltAssumed,
   }
 }
 
 /** Below this share of matched ingredient weight a recipe gets no label (§4). */
-export const MIN_COVERAGE = 0.8
+export const MIN_COVERAGE = 0.7 // owner's decision 21 December 2026 (expert review Q10); the spec started at 0.8
 /** Stated and calculated energy differ by more than this: say so (§12). */
 export const DIFFERS_SHARE = 0.25
 const RATED = ['energyKcal', 'fat', 'saturates', 'sugars', 'salt'] as const
 
-export type FactsResult = { status: 'ok'; facts: NutritionFacts; saltNotCounted: boolean } | { status: 'noServings' | 'notEnoughData' }
+export type FactsResult = { status: 'ok'; facts: NutritionFacts; saltAssumed: boolean } | { status: 'noServings' | 'notEnoughData' }
 
 /** Best source per value: user > recipe-stated > calculated (§4). */
 export function nutritionFacts(recipe: Pick<Recipe, 'id' | 'servings' | 'statedNutrition' | 'userNutrition'>, lines: readonly IngredientLine[], data: NutritionData): FactsResult {
@@ -197,7 +210,7 @@ export function nutritionFacts(recipe: Pick<Recipe, 'id' | 'servings' | 'statedN
   }
   if (stated?.energyKcal !== undefined && calcOk && calc.values.energyKcal > 0
     && Math.abs(stated.energyKcal - calc.values.energyKcal) / stated.energyKcal > DIFFERS_SHARE) facts.calculationDiffers = true
-  return { status: 'ok', facts, saltNotCounted: calc.saltNotCounted }
+  return { status: 'ok', facts, saltAssumed: calc.saltAssumed }
 }
 
 // ---------- rating a recipe (§5) ----------
@@ -213,12 +226,13 @@ export interface Rating {
   label: NutritionLabel
 }
 
-// [low up to, medium up to] per 100 g; red also when one serving is over the cap.
-const PER_100: Record<Exclude<Measure, 'energy'>, { low: number; medium: number; servingCap: number }> = {
-  fat: { low: 3, medium: 17.5, servingCap: 21 },
-  saturates: { low: 1.5, medium: 5, servingCap: 6 },
-  sugars: { low: 5, medium: 22.5, servingCap: 27 },
-  salt: { low: 0.3, medium: 1.5, servingCap: 1.8 },
+// [low up to, medium up to] per 100 g. The UK per-portion red limits are not used: on a 400-700 g dinner they made almost
+// every dish red; the energy line catches big portions (owner's decision 21 December 2026, expert review Q1).
+const PER_100: Record<Exclude<Measure, 'energy'>, { low: number; medium: number }> = {
+  fat: { low: 3, medium: 17.5 },
+  saturates: { low: 1.5, medium: 5 },
+  sugars: { low: 5, medium: 22.5 },
+  salt: { low: 0.3, medium: 1.5 },
 }
 const ENERGY_LOW = 600
 const ENERGY_MEDIUM = 800
@@ -234,9 +248,8 @@ export function rateRecipe(values: NutritionValues, vegetableGrams = 0): Rating 
   } as Record<Measure, Level>
   for (const m of ['fat', 'saturates', 'sugars', 'salt'] as const) {
     const t = PER_100[m]
-    const perServing = values[m]
-    const per100 = (perServing / w) * 100
-    levels[m] = perServing > t.servingCap || per100 > t.medium ? 'high' : per100 > t.low ? 'medium' : 'low'
+    const per100 = (values[m] / w) * 100
+    levels[m] = per100 > t.medium ? 'high' : per100 > t.low ? 'medium' : 'low'
   }
   const all = Object.values(levels)
   const amber = all.filter((l) => l === 'medium').length
