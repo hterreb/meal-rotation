@@ -1,7 +1,8 @@
 // Sentry error reporting. Off unless VITE_SENTRY_DSN is set at build time (dev and tests need nothing).
-// Errors only: no tracing, no session replay, no feedback widget, no personal data (see scrub.ts).
+// Errors and user feedback: no tracing, no session replay, no personal data (see scrub.ts).
+// The feedback form loads on first use from Settings (feedback.ts).
 import * as Sentry from '@sentry/react'
-import { scrubBreadcrumb, scrubEvent } from './scrub'
+import { scrubBreadcrumb, scrubEvent, scrubFeedback } from './scrub'
 
 // SDK v11 has no sendDefaultPii option; dataCollection replaces it. Everything personal is off.
 export const dataCollection = {
@@ -25,4 +26,6 @@ export function initMonitoring(): void {
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
   })
+  // beforeSend runs for error events only; feedback events take this path.
+  Sentry.addEventProcessor((event) => (event.type === 'feedback' ? scrubFeedback(event) : event))
 }

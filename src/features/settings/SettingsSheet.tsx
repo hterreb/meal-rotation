@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { closeFeedback, feedbackEnabled, openFeedback } from '../../monitoring/feedback'
 import { updateSettings, useSettings } from '../../db/settings'
 import type { Weekday } from '../../db/types'
 import { useSheet } from '../../components/sheetStack'
@@ -40,6 +41,26 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
         <circle cx="16" cy="18" r="2" />
       </svg>
     </button>
+  )
+}
+
+const FEEDBACK_TEXTS = [
+  'formTitle', 'messageLabel', 'messagePlaceholder', 'emailLabel', 'emailPlaceholder', 'isRequiredLabel',
+  'submitButtonLabel', 'cancelButtonLabel', 'successMessageText', 'errorEmptyMessageText', 'errorNoClientText',
+  'errorTimeoutText', 'errorForbiddenText', 'errorGenericText',
+] as const
+
+/** Opens Sentry's feedback form (a native modal dialog above the sheet). Hidden when Sentry is off (no DSN in the build). */
+function FeedbackSection() {
+  const { t } = useT()
+  useEffect(() => closeFeedback, []) // the Back gesture can close Settings while the form is open
+  if (!feedbackEnabled()) return null
+  const open = () => void openFeedback(Object.fromEntries(FEEDBACK_TEXTS.map((k) => [k, t(`settings.feedback.${k}`)])))
+  return (
+    <section className="field">
+      <span>{t('settings.feedback')}</span>
+      <button type="button" className="btn" onClick={open}>{t('settings.feedback.button')}</button>
+    </section>
   )
 }
 
@@ -123,6 +144,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </small>
           </section>
         )}
+        <FeedbackSection />
         <p className="fine">{t('settings.privacy')}</p>
         <button type="button" className="btn legal-link" onClick={() => setLegal('privacy')}>{t('legal.privacy.link')}</button>
         {imprintReady() && <button type="button" className="btn legal-link" onClick={() => setLegal('imprint')}>{t('legal.imprint.link')}</button>}

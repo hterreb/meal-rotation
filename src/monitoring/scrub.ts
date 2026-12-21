@@ -1,6 +1,6 @@
 // Removes personal data from Sentry events and breadcrumbs before they leave the device.
 // Pure functions: no Sentry runtime import, so they are unit-tested without the SDK.
-import type { Breadcrumb, ErrorEvent } from '@sentry/react'
+import type { Breadcrumb, ErrorEvent, Event } from '@sentry/react'
 
 // Share-target links carry the user's own URL in the query string. A URL keeps scheme, host and path only.
 const URL_TAIL = /(https?:\/\/[^\s?#"'<>]*)[?#][^\s"'<>]*/gi
@@ -44,5 +44,13 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
       delete f.vars
     }
   }
+  return event
+}
+
+/** Feedback events skip beforeSend. Same scrub; the user's own message and email stay, the page URL loses its query. */
+export function scrubFeedback(event: Event): Event {
+  scrubEvent(event as ErrorEvent)
+  const fb = event.contexts?.feedback as { url?: string } | undefined
+  if (fb?.url) fb.url = stripOne(fb.url)
   return event
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { ErrorEvent } from '@sentry/react'
-import { scrubBreadcrumb, scrubEvent, stripUrlTail } from './scrub'
+import type { ErrorEvent, Event } from '@sentry/react'
+import { scrubBreadcrumb, scrubEvent, scrubFeedback, stripUrlTail } from './scrub'
 
 describe('Sentry scrubber', () => {
   it('removes query strings and fragments from URLs', () => {
@@ -25,6 +25,19 @@ describe('Sentry scrubber', () => {
     expect(out).not.toMatch(/Lasagne|Mehl|Zucker|1\.2\.3\.4|cookie|\?v=1|title=/)
     expect(out).toContain('/api/tags')
     expect(out).toContain('"status_code":200')
+  })
+
+  it('scrubs a feedback event but keeps the message and email', () => {
+    const event = {
+      type: 'feedback',
+      user: { ip_address: '1.2.3.4' },
+      request: { url: 'https://meal.chaser.page/?title=Omas%20Lasagne' },
+      contexts: { feedback: { message: 'Drag is slow', contact_email: 'a@example.com', url: 'https://meal.chaser.page/?share&text=Omas%20Lasagne' } },
+      breadcrumbs: [{ category: 'console', message: 'Omas Lasagne' }],
+    } as Event
+    const out = scrubFeedback(event)
+    expect(JSON.stringify(out)).not.toMatch(/Lasagne|1\.2\.3\.4/)
+    expect(out.contexts?.feedback).toMatchObject({ message: 'Drag is slow', contact_email: 'a@example.com', url: 'https://meal.chaser.page/' })
   })
 
   it('drops console and click breadcrumbs', () => {
