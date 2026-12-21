@@ -27,11 +27,11 @@ Keep the data folder private. Do not commit photos, pages or answer keys to this
 3. Run one test:
    - `python3 -I scripts/eval/run_urls.py ~/meal-chaser-eval`
    - `python3 -I scripts/eval/run_images.py ~/meal-chaser-eval pictures`
-   - `python3 -I scripts/eval/run_images.py ~/meal-chaser-eval pantry 60 -evidence`
+   - `python3 -I scripts/eval/run_images.py ~/meal-chaser-eval pantry 150 -evidence`
 
-`run_images.py` arguments: data folder, set (`pictures` or `pantry`), seconds between AI calls (default 60), and a tag for the results file (`results<tag>.json`; no tag overwrites `results.json`).
+`run_images.py` arguments: data folder, set (`pictures` or `pantry`), seconds between AI calls (default 150), and a tag for the results file (`results<tag>.json`; no tag overwrites `results.json`).
 
-The AI Gateway rate limit answers `ai_busy` (503) when calls come too fast. Both scripts wait 60 seconds between calls and retry once after 2 minutes. A full run takes about 40 minutes.
+The AI Gateway allows 30 AI calls per hour for all users together, live users included. Above that it answers `ai_busy` (503; the Worker log shows `2003: Rate limited`). Both scripts wait 150 seconds between calls (24 per hour, 6 stay free for live users) and retry once after 2 minutes. A run of 30 photos takes about 75 minutes. Run tests at night, when few people use the app.
 
 ## Nutrition accuracy (nutrition spec §4)
 

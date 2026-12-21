@@ -2,7 +2,7 @@
 # Usage: run_images.py <eval dir> pictures|pantry. Images are downsized like the client (long edge 1600, JPEG 85).
 import json, sys, time, re, unicodedata, html, difflib, urllib.request, subprocess, os, uuid
 S, mode = sys.argv[1], sys.argv[2]
-PACE = int(sys.argv[3]) if len(sys.argv) > 3 else 60  # seconds between AI calls
+PACE = int(sys.argv[3]) if len(sys.argv) > 3 else 150  # seconds between AI calls: the AI Gateway allows 30 calls per hour for all users together
 TAG = sys.argv[4] if len(sys.argv) > 4 else ''  # results{TAG}.json, keeps earlier runs
 cases = json.load(open(f'{S}/{mode}/{mode}.json'))
 os.makedirs(f'{S}/resized/{mode}', exist_ok=True)

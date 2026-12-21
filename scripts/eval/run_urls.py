@@ -1,5 +1,5 @@
 # URL import test (plan 2.4): runs each link through the local Worker's real import and compares
-# the imported ingredient lines with the page's own list. Paced for the AI limiter (10 per minute).
+# the imported ingredient lines with the page's own list. Paced for the AI Gateway (30 AI calls per hour for all users together).
 import json, sys, time, re, unicodedata, html, difflib, urllib.request
 S = sys.argv[1]
 cases = json.load(open(f'{S}/urls/urls.json'))
@@ -33,7 +33,7 @@ for i, c in enumerate(cases):
     out.append(row)
     print(f"{i:2} {'S' if c['hasSchemaRecipe'] else 'AI'} {c['lang']} {secs:5}s {'OK ' if row.get('ok') else 'ERR' if err else 'EDIT'} {c['url'][:70]} {err or ''}", flush=True)
     json.dump(out, open(f'{S}/urls/results.json', 'w'), ensure_ascii=False, indent=1)
-    time.sleep(max(0, 7 - secs))
+    time.sleep(max(0, 150 - secs))
 ok = [r for r in out if r.get('ok')]
 print('TOTAL', len(out), 'ok', len(ok), 'rate', round(len(ok) / len(out) * 100), '%')
 for k in (True, False):
