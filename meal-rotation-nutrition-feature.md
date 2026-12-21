@@ -196,20 +196,20 @@ These follow the UI/UX design document, with one deliberate exception.
 
 - **A second colour system.** The design document reserves strong colour for the seven weekday magnets. The label adds three signal colours, used nowhere else.
 - **Kept apart from magnets.** The label is a capsule, never a circle, and it never sits where a magnet sits. Position, not colour, carries the meaning.
-- **Dark mode risk.** The amber is close to the Tuesday and Wednesday magnets in dark mode. This needs a design test.
+- **Dark-mode test (done 21 December 2026).** The first dark amber and red looked like small Tuesday and Monday magnets (CIEDE2000 8.8 and 8.2). They are now deeper and duller, at least 14 from every magnet. The unlit dots have a Pencil outline, so the lit position shows without colour (WCAG 1.4.11). A check on a real phone is still to do.
 - **Still to draw:** the capsule in its three states, the week title row with score and checks, the measures table on the recipe screen, the checks list and the swap line.
 
 | Signal colour | Light mode | Contrast on Paper | Dark mode | Contrast on Paper |
 | --- | --- | --- | --- | --- |
 | Green | #12806A | 4.9 : 1 | #4FD1B5 | 7.9 : 1 |
-| Amber | #A86400 | 4.7 : 1 | #F5B041 | 8.0 : 1 |
-| Red | #C0362C | 5.5 : 1 | #FF8577 | 6.3 : 1 |
+| Amber | #A86400 | 4.7 : 1 | #A88B36 | 4.6 : 1 |
+| Red | #C0362C | 5.5 : 1 | #D17376 | 4.6 : 1 |
 
 | Where | Write | Not |
 | --- | --- | --- |
 | Label | Light, Medium, Rich | Healthy, unhealthy, good, bad |
 | Calories | About 480 kcal per serving | 483 kcal |
-| Swap proposal | Swap Friday’s pizza for fish tacos? Week 6.3 to 7.2. | Your week is unhealthy |
+| Swap proposal | Swap Friday’s pizza for fish tacos? Week 7.3 to 8.0. | Your week is unhealthy |
 | Reason on a suggestion | Adds fish to the week | You have not eaten fish |
 | Estimate | Estimated from the ingredients | Nutrition facts |
 

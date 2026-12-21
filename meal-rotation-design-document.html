@@ -10,9 +10,9 @@
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
   --text:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --code:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--enamel:#0F1532;--paper:#1A2350;--ink:#EEF1F7;--pencil:#A9B2C7;--rule:#2E3A6E;--alert:#FF8A7A;--on-ink:#17224D;--wash:rgba(238,241,247,.10);--shadow-pinned:0 1px 1px rgba(0,0,0,.30),0 2px 6px rgba(0,0,0,.30);--shadow-tray:0 -6px 24px rgba(0,0,0,.45);--shadow-lifted:0 18px 36px rgba(0,0,0,.60),0 4px 10px rgba(0,0,0,.40);--shadow-magnet:inset 0 0 0 1px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.50);--scrim:rgba(0,0,0,.60);--signal-green:#4FD1B5;--signal-amber:#F5B041;--signal-red:#FF8577;}}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--enamel:#0F1532;--paper:#1A2350;--ink:#EEF1F7;--pencil:#A9B2C7;--rule:#2E3A6E;--alert:#FF8A7A;--on-ink:#17224D;--wash:rgba(238,241,247,.10);--shadow-pinned:0 1px 1px rgba(0,0,0,.30),0 2px 6px rgba(0,0,0,.30);--shadow-tray:0 -6px 24px rgba(0,0,0,.45);--shadow-lifted:0 18px 36px rgba(0,0,0,.60),0 4px 10px rgba(0,0,0,.40);--shadow-magnet:inset 0 0 0 1px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.50);--scrim:rgba(0,0,0,.60);--signal-green:#4FD1B5;--signal-amber:#A88B36;--signal-red:#D17376;}}
 .app-light{color-scheme:light;--enamel:#EDF1F0;--paper:#FFFFFF;--ink:#17224D;--pencil:#5A6474;--rule:#D3DAD8;--alert:#B42318;--on-ink:#FFFFFF;--wash:rgba(23,34,77,.07);--shadow-pinned:0 1px 1px rgba(23,34,77,.06),0 2px 6px rgba(23,34,77,.08);--shadow-tray:0 -6px 24px rgba(23,34,77,.12);--shadow-lifted:0 18px 36px rgba(23,34,77,.26),0 4px 10px rgba(23,34,77,.14);--shadow-magnet:inset 0 0 0 1px rgba(23,34,77,.22),0 1px 2px rgba(23,34,77,.28);--scrim:rgba(23,34,77,.45);}
-.app-dark{color-scheme:dark;--enamel:#0F1532;--paper:#1A2350;--ink:#EEF1F7;--pencil:#A9B2C7;--rule:#2E3A6E;--alert:#FF8A7A;--on-ink:#17224D;--wash:rgba(238,241,247,.10);--shadow-pinned:0 1px 1px rgba(0,0,0,.30),0 2px 6px rgba(0,0,0,.30);--shadow-tray:0 -6px 24px rgba(0,0,0,.45);--shadow-lifted:0 18px 36px rgba(0,0,0,.60),0 4px 10px rgba(0,0,0,.40);--shadow-magnet:inset 0 0 0 1px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.50);--scrim:rgba(0,0,0,.60);--signal-green:#4FD1B5;--signal-amber:#F5B041;--signal-red:#FF8577;}
+.app-dark{color-scheme:dark;--enamel:#0F1532;--paper:#1A2350;--ink:#EEF1F7;--pencil:#A9B2C7;--rule:#2E3A6E;--alert:#FF8A7A;--on-ink:#17224D;--wash:rgba(238,241,247,.10);--shadow-pinned:0 1px 1px rgba(0,0,0,.30),0 2px 6px rgba(0,0,0,.30);--shadow-tray:0 -6px 24px rgba(0,0,0,.45);--shadow-lifted:0 18px 36px rgba(0,0,0,.60),0 4px 10px rgba(0,0,0,.40);--shadow-magnet:inset 0 0 0 1px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.50);--scrim:rgba(0,0,0,.60);--signal-green:#4FD1B5;--signal-amber:#A88B36;--signal-red:#D17376;}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -386,9 +386,9 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
   <p>Three signal colours exist for the nutrition label only. The label is a capsule, never a circle, and it never sits where a magnet sits. The capsule shape and its position keep the signal colours apart from the magnets. A signal colour never appears on a magnet.</p>
   <div class="tbl-wrap"><table class="tbl plain">
     <thead><tr><th>Token</th><th>Light</th><th>Dark</th></tr></thead>
-    <tbody><tr><td>--signal-green</td><td>#12806A</td><td>#4FD1B5</td></tr><tr><td>--signal-amber</td><td>#A86400</td><td>#F5B041</td></tr><tr><td>--signal-red</td><td>#C0362C</td><td>#FF8577</td></tr></tbody>
+    <tbody><tr><td>--signal-green</td><td>#12806A</td><td>#4FD1B5</td></tr><tr><td>--signal-amber</td><td>#A86400</td><td>#A88B36</td></tr><tr><td>--signal-red</td><td>#C0362C</td><td>#D17376</td></tr></tbody>
   </table></div>
-  <p>Open risk: in dark mode the amber is close to the Tuesday and Wednesday magnets. This needs a design test.</p>
+  <p>Dark-mode test (21 December 2026): the first dark amber (#F5B041) and red (#FF8577) looked like small Tuesday and Monday magnets (CIEDE2000 8.8 and 8.2). The deeper, duller colours above keep a distance of at least 14 from every magnet and 4.6 : 1 contrast on Paper. The unlit dots of the capsule have a Pencil outline (3 : 1 or more in both modes), so the position of the lit dot can be seen without the colour.</p>
 
   <h3>Contrast</h3>
   <p>Every text pairing clears the WCAG AA threshold of 4.5 : 1. The weakest pairing measures 4.9 : 1.</p>
@@ -776,8 +776,8 @@ pre.tokens{background:var(--paper);border:1px solid var(--rule);border-radius:12
     --shadow-magnet: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .50);
     --scrim: rgba(0, 0, 0, .60);
     --signal-green: #4FD1B5;
-    --signal-amber: #F5B041;
-    --signal-red: #FF8577;
+    --signal-amber: #A88B36;
+    --signal-red: #D17376;
   }
 }
 

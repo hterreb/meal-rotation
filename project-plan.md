@@ -142,7 +142,7 @@ These features stay inside the rule "no database, no login". Order: smallest cha
 | 4.2 | Rotation nudges | M | Uses the stored swaps and skips. Proposes a rotation change; never changes it without a tap |
 | 4.3 | Lunch and breakfast slots | L | Changes `WeekPlan` from one meal to several meals per day. Needs a Dexie schema version |
 | 4.5 | New recipe recommendations | L | Out of v1 (D5). Decide with beta data, in phase 3 |
-| 4.6 | Nutrition labels and a balanced week (`meal-rotation-nutrition-feature.md`) | L | Built 20 December 2026, opt-in and off by default. No schema version: new fields on `Recipe` and `Settings`. Before release: expert review of thresholds and scoring (§5), legal review of label and suggestion copy (§14), dark-mode amber test against the Tue/Wed magnets (§10), the §4 accuracy test on 50 recipes. The owner answered the 13 expert-review questions on 21 December 2026 (spec §15) |
+| 4.6 | Nutrition labels and a balanced week (`meal-rotation-nutrition-feature.md`) | L | Built 20 December 2026, opt-in and off by default. No schema version: new fields on `Recipe` and `Settings`. Before release: expert review of thresholds and scoring (§5), legal review of label and suggestion copy (§14), a dark-mode check on a real phone (§10; the computed test and the colour fix were done 21 December 2026), the §4 accuracy test on 50 recipes. The owner answered the 13 expert-review questions on 21 December 2026 (spec §15) |
 | 4.7 | Family nutrition reference | M | The user sets a typical family (adults, children, higher energy needs) and the reference intake and energy lines follow it. Today: one adult reference (nutrition spec §15). Needs the expert's advice on reference values for children |
 
 ## Phase 5: Login and paid features
