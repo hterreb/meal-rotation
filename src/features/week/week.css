@@ -170,11 +170,18 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .toast button { min-height: var(--tap-min); padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
 
 /* weeks ahead */
-.week-nav { flex-wrap: wrap; }
+.app-head.week-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--tap-min) var(--tap-min); align-items: center; gap: 0 var(--space-3); }
+.week-nav-title { position: relative; min-width: 0; }
+.app-head.week-nav .display { overflow-wrap: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week-nav .app-head-actions { margin-left: 0; }
+.week-nav-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.week-nav-slot { visibility: hidden; pointer-events: none; }
+.week-nav-sub { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-min); }
+.week-nav-sub .app-head-sub { margin: 0; white-space: nowrap; }
 .title-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: var(--tap-min); }
 .nav-arrow--prev svg { transform: rotate(-90deg); }
 .nav-arrow--next svg { transform: rotate(90deg); }
-.today-btn { margin-top: var(--space-1); }
+.today-btn { flex: none; white-space: nowrap; }
 .week-body { touch-action: pan-y; }
 .card--forecast { background: var(--paper); border: 1.5px solid var(--pencil); box-shadow: none; }
 .card-note { display: block; font: var(--type-caption) var(--font-text); color: var(--pencil); }

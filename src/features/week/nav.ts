@@ -13,7 +13,15 @@ export const offsetOf = (currentWeekStart: string, weekStart: string): number =>
 /** Keep an offset inside the board: back to the first recorded week, ahead to the horizon. */
 export const clampOffset = (offset: number, min: number, max: number): number => Math.min(Math.max(offset, min), max)
 
-/** The title of a week: a name for the three near weeks, else null (the caller shows the dates). */
+/** The title of a week by its distance: a fixed key for last, this and next week; "In N weeks" / "N weeks ago" (plural keys with a count) for the others. */
+export function weekTitle(offset: number): { key: 'week.title.this' | 'week.title.next' | 'week.title.last'; count?: undefined } | { key: 'week.title.ahead' | 'week.title.ago'; count: number } {
+  if (offset === 0) return { key: 'week.title.this' }
+  if (offset === 1) return { key: 'week.title.next' }
+  if (offset === -1) return { key: 'week.title.last' }
+  return offset > 0 ? { key: 'week.title.ahead', count: offset } : { key: 'week.title.ago', count: -offset }
+}
+
+/** The name of a near week, else null. Prefer `weekTitle`. */
 export const titleKey = (offset: number): 'week.title.this' | 'week.title.next' | 'week.title.last' | null =>
   offset === 0 ? 'week.title.this' : offset === 1 ? 'week.title.next' : offset === -1 ? 'week.title.last' : null
 

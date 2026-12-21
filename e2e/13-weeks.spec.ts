@@ -122,3 +122,28 @@ test('holding a dragged card at the right edge flips to next week; dropping move
   await expect(toastText(page, /Lemon chicken moved to Wednesday, Next week/)).toBeVisible()
   await expect(dayCard(page, 'Wednesday', 'Lemon chicken')).toBeVisible()
 })
+
+test('the header and toolbar stay put from week to week, and the dates sit on the second line', async ({ page }) => {
+  await seedPastWeek(page)
+  await expect(dayCard(page, 'Monday', 'Spinach lasagne')).toBeVisible()
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!
+  const head = () => box('.week-nav')
+  const measure = async () => ({ next: await box('.nav-arrow--next'), prev: await box('.nav-arrow--prev'), tools: await box('.board-tools'), head: await head() })
+  const first = await measure()
+  const steps: Array<[string, string]> = [['Next week', '21 to 27 Dec'], ['In 2 weeks', '28 Dec to 3 Jan'], ['In 3 weeks', '4 to 10 Jan']]
+  for (const [name, dates] of steps) {
+    await next(page).click()
+    await title(page, name)
+    await expect(page.locator('.week-nav-sub')).toContainText(dates)
+    expect(await measure()).toEqual(first)
+  }
+  for (const name of ['In 2 weeks', 'Next week', 'This week']) {
+    await prev(page).click()
+    await title(page, name)
+    expect(await measure()).toEqual(first)
+  }
+  await prev(page).click()
+  await title(page, 'Last week')
+  await expect(page.locator('.week-nav-sub')).toContainText('7 to 13 Dec')
+  expect(await measure()).toEqual(first)
+})

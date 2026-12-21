@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from 'react'
+import { useContext } from 'react'
 import { OpenSettingsContext } from '../../components/AppHeader'
 import { ChevronIcon, MenuIcon } from '../../components/icons'
 import { SettingsButton } from '../settings'
@@ -6,7 +6,8 @@ import { useT } from '../../i18n'
 
 export interface WeekNavProps {
   title: string
-  sub?: ReactNode
+  /** The week's dates, for example "4 to 10 Jan": always on the second row. */
+  dates: string
   /** Tap on the title opens the weeks overview. */
   onTitle: () => void
   canPrev: boolean
@@ -25,13 +26,13 @@ export function WeekNav(p: WeekNavProps) {
   const openSettings = useContext(OpenSettingsContext)
   return (
     <div className="app-head week-nav">
-      <div className="app-head-main" aria-live="polite" aria-atomic="true">
+      <div className="week-nav-title" aria-live="polite" aria-atomic="true">
         <h1 className="display">
-          <button type="button" className="title-btn" aria-label={t('week.nav.overview', { title: p.title })} onClick={p.onTitle}>
+          <button type="button" className="title-btn" aria-label={t('week.nav.overviewDates', { title: p.title, dates: p.dates })} onClick={p.onTitle}>
             {p.title}
           </button>
         </h1>
-        {p.sub ? <p className="app-head-sub">{p.sub}</p> : null}
+        <span className="week-nav-sr">{p.dates}</span>
       </div>
       <div className="app-head-actions">
         <button type="button" className="icon-btn nav-arrow nav-arrow--prev" aria-label={t('week.nav.prev')} disabled={!p.canPrev} onClick={p.onPrev}>
@@ -40,18 +41,23 @@ export function WeekNav(p: WeekNavProps) {
         <button type="button" className="icon-btn nav-arrow nav-arrow--next" aria-label={t('week.nav.next')} disabled={!p.canNext} onClick={p.onNext}>
           <ChevronIcon />
         </button>
-        {p.onMenu && (
+        {p.onMenu ? (
           <button type="button" className="icon-btn" aria-label={t('week.nav.menu')} onClick={p.onMenu}>
             <MenuIcon />
           </button>
+        ) : (
+          <span className="icon-btn week-nav-slot" aria-hidden="true" />
         )}
         <SettingsButton onClick={openSettings} />
       </div>
-      {p.onToday && (
-        <button type="button" className="pencil-btn today-btn" onClick={p.onToday}>
-          {t('week.nav.today')}
-        </button>
-      )}
+      <div className="week-nav-sub">
+        <p className="app-head-sub">{p.dates}</p>
+        {p.onToday && (
+          <button type="button" className="pencil-btn today-btn" onClick={p.onToday}>
+            {t('week.nav.today')}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canFlip, clampOffset, edgeSide, offsetOf, rangeParts, swipeDirection, titleKey } from './nav'
+import { canFlip, clampOffset, edgeSide, offsetOf, rangeParts, swipeDirection, titleKey, weekTitle } from './nav'
 
 describe('week navigation helpers', () => {
   it('offsetOf counts weeks from the current week start', () => {
@@ -18,6 +18,14 @@ describe('week navigation helpers', () => {
     expect(titleKey(-1)).toBe('week.title.last')
     expect(titleKey(2)).toBeNull()
     expect(titleKey(-2)).toBeNull()
+  })
+  it('weekTitle names a week by its distance', () => {
+    expect(weekTitle(0)).toEqual({ key: 'week.title.this' })
+    expect(weekTitle(1)).toEqual({ key: 'week.title.next' })
+    expect(weekTitle(-1)).toEqual({ key: 'week.title.last' })
+    expect(weekTitle(2)).toEqual({ key: 'week.title.ahead', count: 2 })
+    expect(weekTitle(12)).toEqual({ key: 'week.title.ahead', count: 12 })
+    expect(weekTitle(-3)).toEqual({ key: 'week.title.ago', count: 3 })
   })
   it('rangeParts tells when both dates share a month', () => {
     expect(rangeParts('2027-01-04', '2027-01-10').sameMonth).toBe(true)

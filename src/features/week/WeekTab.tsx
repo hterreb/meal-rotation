@@ -31,7 +31,7 @@ import { buzz, useReducedMotion } from './parts'
 import { WeekScore, formatScore } from '../nutrition'
 import { useWeekData } from './useWeekData'
 import { WeekNav } from './WeekNav'
-import { canFlip, clampOffset, EDGE_FLIP_MS, edgeSide, offsetOf, rangeParts, swipeDirection, titleKey } from './nav'
+import { canFlip, clampOffset, EDGE_FLIP_MS, edgeSide, offsetOf, rangeParts, swipeDirection, weekTitle } from './nav'
 import './week.css'
 
 const PERISHABLE = new Set(CATALOG.filter((c) => c.perishable).map((c) => c.id))
@@ -580,10 +580,13 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   }
 
   // ---------- weeks ahead ----------
-  /** The name of a week: This week, Next week, Last week, else its dates. */
+  /** The name of a week by its distance: This week, Next week, In 3 weeks, 2 weeks ago. */
   const weekName = (ws: string): string => {
-    const k = titleKey(offsetOf(data.plan.weekStart, ws))
-    if (k) return t(k)
+    const k = weekTitle(offsetOf(data.plan.weekStart, ws))
+    return k.count === undefined ? t(k.key) : plural(k.key, k.count)
+  }
+  /** The dates of a week: "4 to 10 Jan" (the first date has no month when both dates share one). */
+  const weekDates = (ws: string): string => {
     const end = addDays(ws, 6)
     const from = rangeParts(ws, end).sameMonth ? t('week.range.day', { d: formatDate(lang, ws, { day: 'numeric' }) }) : formatDate(lang, ws, { day: 'numeric', month: 'short' })
     return t('week.range', { from, to: formatDate(lang, end, { day: 'numeric', month: 'short' }) })
@@ -933,7 +936,6 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   }
 
   const range = `${formatDate(lang, plan.weekStart, { day: 'numeric', month: 'short' })} – ${formatDate(lang, addDays(plan.weekStart, 6), { day: 'numeric', month: 'short' })}`
-  const nameKey = titleKey(off)
   const showNudge = view === 'week' && off === 0 && isPlanningTime(data.now, plan.weekStart, settings.planningDay, data.locale) && slots.length > 0
   const lastWeek = data.weeks.find((w) => w.weekStart === addDays(data.plan.weekStart, -7))
   const shopWeek = view === 'rotation' ? data.plan.weekStart : plan.weekStart
@@ -970,7 +972,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
             {view === 'week' ? (
               <WeekNav
                 title={weekName(plan.weekStart)}
-                sub={nameKey ? range : undefined}
+                dates={weekDates(plan.weekStart)}
                 onTitle={() => setOverview(true)}
                 canPrev={off > minOffset}
                 canNext

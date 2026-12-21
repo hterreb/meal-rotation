@@ -3,6 +3,7 @@ import type { DayOutcomeChoice } from '../../db/week'
 import type { WeekSummary } from '../../domain/weeks'
 import { firstWeekday } from '../../domain/rotation'
 import { translate, type Language } from '../../i18n/core'
+import { dateLocale } from '../../i18n/format'
 
 const ORDER = ['cooked', 'leftovers', 'other', 'notCooked', 'skipped', 'planned'] as const
 
@@ -14,7 +15,7 @@ export function summaryLine(sum: WeekSummary, lang: Language): string {
 
 /** "4–10 Jan" for the week that starts on `weekStart`. */
 export function weekRange(lang: Language, weekStart: string, endKey: string): string {
-  const f = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' })
+  const f = new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'short' })
   return f.formatRange(new Date(`${weekStart}T00:00:00`), new Date(`${endKey}T00:00:00`))
 }
 

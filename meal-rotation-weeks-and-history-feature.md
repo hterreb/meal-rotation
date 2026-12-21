@@ -41,8 +41,8 @@ The week board moves through time: upcoming weeks are pencilled in from the rota
 ## 4. Moving between weeks
 
 - **Swipe or arrows.** A sideways swipe on the board, or the arrows beside the title, moves one week back or forward.
-- **Title.** The board is titled This week, Next week or Last week. Any other week is titled with its dates, for example “4 to 10 Jan”.
-- **Back to now.** Away from the current week, a This week button returns in one tap.
+- **Title.** The board is titled This week, Next week or Last week. Any other week is titled by its distance, for example “In 2 weeks” or “3 weeks ago”. The dates, for example “4 to 10 Jan”, are always on the line below the title.
+- **Back to now.** Away from the current week, a This week button returns in one tap. It sits on the same line as the dates, so the header keeps its height.
 - **View switch.** The switch on the Week tab reads Week and Rotation, because the first view is no longer only this week.
 - **Weeks overview.** Tapping the title opens a list of weeks: past weeks above, the current week marked, upcoming weeks below. Each row shows the dates, seven small pictures under the seven magnets, and a one-line summary such as “5 cooked, 1 skipped, 1 leftovers”. A tap opens that week.
 - **Range.** The board goes back to the first recorded week and ahead without a limit.
