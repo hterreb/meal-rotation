@@ -139,6 +139,8 @@ Both import paths end on the same review screen, where every field can be correc
 - Every starter ingredient links to a catalog item on the device, so the shopping list works without an AI call.
 - When the library uses two or more appliances, the Recipes tab shows a filter by appliance above the grid.
 - Add recipe offers “Find recipe ideas”: one recommended site per language (BBC Good Food in English, Chefkoch in German), both with schema.org recipe data, and a collection page for each appliance.
+- The ideas sheet has an “Import copied link” button. One tap reads the clipboard. With a link, the link import starts at once, also when the library holds the link already. Without a link, or when the browser refuses the read, the sheet says “No link copied. Copy the recipe's link first.” The button shows only where the browser can read the clipboard.
+- The ideas sheet has a hint. On Android it says: tap Share, then Meal Chaser, and the recipe opens in the app, ready to import. Android browsers show the app in the Share list because it is a share target (§5). On other platforms the hint says: copy the link, then tap “Import copied link”.
 
 **Acceptance (starting targets):** 85% of URL imports and 70% of picture imports save with no edits to the ingredient list; median processing time under 10 seconds.
 

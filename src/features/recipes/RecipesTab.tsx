@@ -85,6 +85,22 @@ export function RecipesTab() {
       () => undefined,
     )
   }
+  // Ideas sheet: import the copied link. Read inside the tap (iOS shows its Paste bubble, Chrome may ask once).
+  // A link that is already in the library is imported again: the owner asked for it with this tap.
+  const [noLink, setNoLink] = useState(false)
+  const importCopied = async () => {
+    setNoLink(false)
+    try {
+      const url = firstUrl(await navigator.clipboard.readText())
+      if (url) setView({ kind: 'link', url })
+      else setNoLink(true)
+    } catch {
+      setNoLink(true)
+    }
+  }
+  // ponytail: UA sniffing. Only Android Chrome offers installed web apps as share targets; Android browsers that hide "Android" in the UA get the copy hint.
+  const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
+  const canPaste = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function'
   const [seeding, setSeeding] = useState(false)
   const addStarters = async () => {
     setSeeding(true)
@@ -148,7 +164,7 @@ export function RecipesTab() {
             </li>
             <li><button type="button" className="r-choice" onClick={() => setView({ kind: 'pictures' })}>{icons.camera}<span>{t('recipes.add.picture')}</span></button></li>
             <li><button type="button" className="r-choice" onClick={typeIt}>{icons.pencil}<span>{t('recipes.add.type')}</span></button></li>
-            <li><button type="button" className="r-choice" onClick={() => setView({ kind: 'ideas' })}>{icons.search}<span>{t('recipes.add.ideas')}</span></button></li>
+            <li><button type="button" className="r-choice" onClick={() => { setNoLink(false); setView({ kind: 'ideas' }) }}>{icons.search}<span>{t('recipes.add.ideas')}</span></button></li>
           </ul>
         </Sheet>
       ) : null}
@@ -162,7 +178,11 @@ export function RecipesTab() {
               <li key={d}><a className="r-link" href={source.byDevice[d]} target="_blank" rel="noopener noreferrer">{t(`recipes.device.${d}`)}</a></li>
             ))}
           </ul>
-          <p className="r-note">{t('recipes.ideas.hint')}</p>
+          <p className="r-note">{t(android ? 'recipes.ideas.hintAndroid' : 'recipes.ideas.hint')}</p>
+          {canPaste ? (
+            <button type="button" className="r-btn r-btn--quiet r-btn--block" onClick={() => void importCopied()}>{t('recipes.ideas.importCopied')}</button>
+          ) : null}
+          {noLink ? <p className="r-note" role="status">{t('recipes.ideas.noLink')}</p> : null}
         </Sheet>
       ) : null}
       {view.kind === 'link' ? <ImportLinkSheet initialUrl={view.url} onClose={close} onDraft={draftToReview} onTypeIt={typeIt} /> : null}
