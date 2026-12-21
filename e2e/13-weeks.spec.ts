@@ -149,7 +149,7 @@ test('the header and toolbar stay put from week to week, and the dates sit on th
 })
 
 for (const lang of ['en', 'de'] as const) {
-  for (const width of [360, 375, 390, 399, 400, 412]) {
+  for (const width of [360, 375, 390, 412, 430, 479, 480]) {
     test(`no title is clipped and row two does not overlap (${lang}, ${width} px)`, async ({ page, openSeeded }) => {
       await page.setViewportSize({ width, height: 844 })
       await openSeeded({ ...BOARD_SEED, language: lang })

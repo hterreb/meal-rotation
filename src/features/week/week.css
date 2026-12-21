@@ -184,9 +184,11 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .nav-arrow--next svg { transform: rotate(90deg); }
 .today-btn { position: relative; flex: none; margin-left: auto; white-space: nowrap; }
 .today-btn svg { display: none; }
-/* Narrow phones: the title is one size smaller and "This week" is a 44 px icon button. */
+/* Narrow phones: the title is one size smaller. Phones: "This week" is a 44 px icon button. */
 @media (max-width: 379px) { .app-head.week-nav .display { font-size: calc(26rem / 17); } }
-@media (max-width: 399px) {
+/* ponytail: the dates use the system font, so their width differs per device (Linux CI draws German about 5 % wider
+   than macOS). Below 480 px the text button is never safe next to German dates; a JS fit check would be exact. */
+@media (max-width: 479px) {
   .today-btn { width: var(--tap-min); padding: 0; justify-content: center; border-radius: 50%; }
   .today-btn .today-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .today-btn svg { display: block; width: 22px; height: 22px; }
