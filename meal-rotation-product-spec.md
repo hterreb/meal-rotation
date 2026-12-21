@@ -235,7 +235,7 @@ Pantry match, the pantry check and the shopping list all depend on linking each 
 **Rules**
 
 - **Suggest, never decide.** Nothing changes on the board or in the rotation without a tap or a drop. The weekly proposal still follows the rotation order. The one exception is balanced order, an opt-in setting of the nutrition feature: it may take a weekday’s favourites out of their listed order, and each favourite still comes up once per round.
-- **AI runs only on demand.** The model is called at import, for tags and for ingredient lines the device cannot link, and on a pantry scan. Scoring runs on the device, so suggestions appear at once, work offline and add no cost per suggestion.
+- **AI runs only on demand.** The model is called at import, for tags and for ingredient lines the device cannot link, on a pantry scan, and when the user taps “Match ingredients again” on a recipe’s nutrition section (the same link call, for the lines that are still not linked; nutrition spec §6). Scoring runs on the device, so suggestions appear at once, work offline and add no cost per suggestion.
 - **History stays on the device.** The stored pantry state and cooking history are never sent to an AI model. The model sees only recipe text and pictures at import, and pantry photos during a scan.
 - **Dismissals count.** Dismissing a suggestion lowers that recipe-and-day pairing.
 - **Off switch.** With suggestions switched off, the app behaves as described in section 4.

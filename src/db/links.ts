@@ -31,6 +31,13 @@ export function linkLine(text: string, context: MatchContext | undefined, overri
   return { ...matchIngredient(text, context), overridden: false }
 }
 
+/** Store links found for single lines (Match again on the recipe screen). Not remembered as corrections. */
+export async function setLineLinks(links: readonly { id: string; itemId: string; confidence: number }[]): Promise<void> {
+  await db.transaction('rw', db.ingredientLines, async () => {
+    for (const l of links) await db.ingredientLines.update(l.id, { itemId: l.itemId, matchConfidence: l.confidence })
+  })
+}
+
 /** Store a correction and apply it to every IngredientLine in every recipe with the same normalised text. */
 export async function setLinkOverride(text: string, itemId: string | null): Promise<number> {
   const key = linkKey(text)

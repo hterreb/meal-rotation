@@ -125,7 +125,8 @@ Example, with illustrative numbers rather than measured values:
 - **Where it shows.** On recipe cards in the grid and the tray, on day cards in the week, and on the recipe screen with the full table.
 - **Recipe screen.** Five rows, one per measure: the amount per serving, its share of the adult reference intake (2,000 kcal, 70 g fat, 20 g saturates, 90 g sugars, 6 g salt) and the level in words. Plus points and the source line follow.
 - **Calories.** The recipe screen shows “about 480 kcal per serving”. Cards show calories only if the user switches that on.
-- **No label.** A recipe without enough data shows “Not enough data” on its screen and nothing on its card.
+- **No label.** A recipe without enough data shows “Not enough data” on its screen and nothing on its card. The screen lists the lines that are not counted and says how to fix them: link the line to a food, or give it an amount in grams.
+- **Match again.** When a line that is not counted has no food linked, the nutrition section offers “Match ingredients again”. It tries the device matcher, then the same AI link call as at import, for those lines only. A line the user marked “not a grocery item” is left alone. The result says how many lines were matched, or why matching is not available (offline, daily limit). The label follows at once. The same button shows under a label whose notes name unlinked lines, for a label that looks wrong.
 - **Screen readers.** The label is read as words: “Light. About 480 kilocalories per serving.”
 
 ## 7. The week
@@ -229,6 +230,7 @@ These follow the UI/UX design document, with one deliberate exception.
 | Case | Behaviour |
 | --- | --- |
 | Ingredient without an amount | The assumed amount is used and listed under the table |
+| Ingredient line not linked to a food | Listed as not counted. “Match ingredients again” retries the link; the line’s link button sets it by hand |
 | Servings missing | The recipe gets no label until the user sets them |
 | Servings changed | Per-serving values and the label are recalculated |
 | Stated and calculated values differ by more than 25% | The stated values are shown, with a note that the calculation differs |

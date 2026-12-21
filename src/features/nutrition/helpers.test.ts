@@ -24,7 +24,7 @@ describe('notesOf', () => {
       { lineId: 'a', kind: 'assumed', grams: 15 }, { lineId: 'b', kind: 'assumed', grams: 2 }, { lineId: 'p', kind: 'notCounted' },
       { lineId: 'c', kind: 'unmatched' }, { lineId: 'gone', kind: 'noWeight' },
     ] })
-    const out = notesOf(f, [line('a', 'oil for frying'), line('b', 'salt to taste'), line('p', 'pepper to taste'), line('c', 'some herbs')], true)
+    const out = notesOf(f.assumptions, [line('a', 'oil for frying'), line('b', 'salt to taste'), line('p', 'pepper to taste'), line('c', 'some herbs')], true)
     expect(out).toEqual([
       { kind: 'saltAssumed' },
       { kind: 'assumed', line: 'oil for frying', grams: 15 },

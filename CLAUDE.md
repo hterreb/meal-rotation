@@ -15,7 +15,7 @@
 
 ## Fixed decisions (from the spec)
 
-- On-device suggestion scoring. AI runs only at import (tags, ingredient links) and on a pantry scan.
+- On-device suggestion scoring. AI runs only at import (tags, ingredient links), on a pantry scan, and on a tap on "Match ingredients again" (ingredient links for still unlinked lines; decided 21 December 2026).
 - Pantry state is in stock or out. There are no quantities.
 - Bring! export is one way only, through the recipe-import deeplink. Do not use the unofficial bring-api.
 - Every drag has a tap alternative (WCAG 2.2 SC 2.5.7). Respect reduced motion.

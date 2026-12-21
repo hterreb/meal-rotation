@@ -3,7 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { db } from '../db/db'
-import { goTab, renderApp, seed, type Seed } from './helpers'
+import { goTab, mockApi, renderApp, seed, type Seed } from './helpers'
 
 const SEED: Seed = {
   recipes: [
@@ -78,5 +78,33 @@ describe('nutrition', () => {
     await user.click(await screen.findByRole('button', { name: 'Back to the estimate' }))
     await waitFor(async () => expect((await db.recipes.get('r1'))?.userNutrition).toBeUndefined())
     expect(await within(sheet).findByText(/Estimated from the ingredients/)).toBeTruthy()
+  })
+
+  it('not enough data names the lines that are not counted; Match again tries the AI link and the label follows', async () => {
+    await seed(SEED)
+    await db.settings.update('app', { nutrition: { enabled: true, showCaloriesOnCards: false, hideCalories: false, balancedOrder: false, checksOff: [] } })
+    let quota = true
+    const api = mockApi({
+      '/api/link': (c) => quota
+        ? { status: 503, json: { error: 'ai_quota_exhausted' } }
+        : { json: { links: (c.body as { lines: { id: string }[] }).lines.map((l) => ({ id: l.id, itemId: 'spinach', confidence: 0.9 })) } },
+    })
+    const { user } = renderApp()
+    await goTab(user, 'Recipes')
+    await user.click(await screen.findByRole('button', { name: /Mystery stew/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Mystery stew' })
+    expect(await within(sheet).findByText('Not enough data')).toBeTruthy()
+    expect(within(sheet).getByText('Not matched to a food table: 1 handful zorp')).toBeTruthy()
+
+    await user.click(within(sheet).getByRole('button', { name: 'Match ingredients again' }))
+    expect((await within(sheet).findByRole('alert')).textContent).toMatch(/free matching limit is reached/)
+    expect(api.to('/api/link')[0].body).toMatchObject({ lines: [{ text: 'zorp' }] })
+
+    quota = false
+    await user.click(within(sheet).getByRole('button', { name: 'Match ingredients again' }))
+    expect(await within(sheet).findByText('Matched 1 of 1 lines.')).toBeTruthy()
+    await waitFor(async () => expect((await db.ingredientLines.where('recipeId').equals('r2').first())?.itemId).toBe('spinach'))
+    expect(await within(sheet).findByRole('rowheader', { name: 'Energy' })).toBeTruthy()
+    expect(within(sheet).queryByRole('button', { name: 'Match ingredients again' })).toBeNull()
   })
 })

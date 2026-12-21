@@ -1,18 +1,28 @@
 // The nutrition block of the recipe screen (nutrition spec §6): label, five rows, plus points, source line, notes.
 import { useState } from 'react'
-import type { IngredientLine, Recipe } from '../../db/types'
+import { ApiError } from '../../api/client'
+import type { IngredientLine, NutritionNote, Recipe } from '../../db/types'
 import { roundEnergy, roundGrams, roundSalt } from '../../domain/nutrition'
 import { useT, type TextKey } from '../../i18n'
-import { MEASURES, notesOf, rowsOf } from './helpers'
+import { MEASURES, notesOf, rowsOf, type NoteView } from './helpers'
 import { NutritionCapsule } from './NutritionCapsule'
 import { NutritionEditSheet } from './NutritionEditSheet'
 import { useNutrition } from './useNutrition'
 import './nutrition.css'
 
-export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: readonly IngredientLine[] }) {
+type MatchResult = { matched: number; tried: number }
+
+/** `onMatchAgain`: links the lines that have no food yet (the recipes feature supplies it; it may call the AI). */
+export function NutritionSection({ recipe, lines, onMatchAgain }: {
+  recipe: Recipe
+  lines: readonly IngredientLine[]
+  onMatchAgain?: () => Promise<MatchResult>
+}) {
   const { t } = useT()
   const n = useNutrition()
   const [editing, setEditing] = useState(false)
+  const [matching, setMatching] = useState(false)
+  const [matchMsg, setMatchMsg] = useState<{ text: string; alert?: boolean }>()
   const entry = n.entryOf(recipe.id)
   if (!n.on || entry.status === 'off' || entry.status === 'loading') return null
   const hide = n.settings.hideCalories
@@ -20,20 +30,68 @@ export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: rea
   const edit = (
     <button type="button" className="r-link n-edit" onClick={() => setEditing(true)}>{t('nutrition.edit')}</button>
   )
+  const noteList = (views: NoteView[]) => (
+    <ul className="n-notes">
+      {views.map((x, i) => (
+        <li key={i}>
+          {x.kind === 'saltAssumed'
+            ? t('nutrition.note.saltAssumed')
+            : t(`nutrition.note.${x.kind}` as TextKey, { line: 'line' in x ? x.line : '', n: 'grams' in x && x.grams !== undefined ? roundSalt(x.grams) : '' })}
+        </li>
+      ))}
+    </ul>
+  )
+  // Match again: only when a line that could not be counted has no food linked yet.
+  const rawNotes: readonly NutritionNote[] = facts?.assumptions ?? entry.notes ?? []
+  const blockedIds = new Set(rawNotes.filter((x) => x.kind === 'unmatched' || x.kind === 'noWeight').map((x) => x.lineId))
+  const canMatch = !!onMatchAgain && lines.some((l) => blockedIds.has(l.id) && !l.itemId)
+  async function matchAgain() {
+    setMatching(true)
+    setMatchMsg(undefined)
+    try {
+      const r = await onMatchAgain!()
+      setMatchMsg({ text: r.matched ? t('nutrition.matchAgain.done', { n: r.matched, total: r.tried }) : t('nutrition.matchAgain.none') })
+    } catch (e) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+      const key = offline ? 'nutrition.matchAgain.offline' : e instanceof ApiError && e.code === 'ai_quota_exhausted' ? 'nutrition.matchAgain.quota' : 'nutrition.matchAgain.failed'
+      setMatchMsg({ text: t(key), alert: true })
+    } finally {
+      setMatching(false)
+    }
+  }
+  const match = (canMatch || matchMsg) && (
+    <div className="n-match">
+      {canMatch && (
+        <button type="button" className="btn" disabled={matching} onClick={() => void matchAgain()}>
+          {t(matching ? 'nutrition.matchAgain.busy' : 'nutrition.matchAgain')}
+        </button>
+      )}
+      {matchMsg && <p role={matchMsg.alert ? 'alert' : 'status'}>{matchMsg.text}</p>}
+    </div>
+  )
   let body
   if (entry.status === 'noServings') {
     body = <p className="n-empty">{t('nutrition.noServings')}</p>
   } else if (!facts || !rating) {
+    const blocked = notesOf(entry.notes ?? [], lines, false).filter((x) => x.kind === 'unmatched' || x.kind === 'noWeight')
     body = (
       <>
         <p className="n-empty"><strong>{t('nutrition.notEnough.title')}</strong>{t('nutrition.notEnough.body')}</p>
+        {blocked.length > 0 && (
+          <>
+            <p className="n-notes-title">{t('nutrition.notEnough.lines')}</p>
+            {noteList(blocked)}
+            <p className="n-fine">{t('nutrition.notEnough.fix')}</p>
+          </>
+        )}
+        {match}
         {edit}
       </>
     )
   } else {
     const capsule = n.capsuleOf(recipe.id)
     const rows = rowsOf(facts, rating)
-    const notes = notesOf(facts, lines, !!entry.saltAssumed)
+    const notes = notesOf(facts.assumptions, lines, !!entry.saltAssumed)
     const fibre = facts.fibre
     body = (
       <>
@@ -80,17 +138,10 @@ export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: rea
         {notes.length > 0 && (
           <>
             <p className="n-notes-title">{t('nutrition.notes.title')}</p>
-            <ul className="n-notes">
-              {notes.map((x, i) => (
-                <li key={i}>
-                  {x.kind === 'saltAssumed'
-                    ? t('nutrition.note.saltAssumed')
-                    : t(`nutrition.note.${x.kind}` as TextKey, { line: 'line' in x ? x.line : '', n: 'grams' in x && x.grams !== undefined ? roundSalt(x.grams) : '' })}
-                </li>
-              ))}
-            </ul>
+            {noteList(notes)}
           </>
         )}
+        {match}
         {edit}
       </>
     )

@@ -9,6 +9,7 @@ import { effortOf } from '../../domain/suggest'
 import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
+import { matchAgain } from './save'
 import { RecipeHistory } from '../history'
 import { NutritionSection } from '../nutrition'
 import { LinkButton, useItemNames } from './LinkPicker'
@@ -103,7 +104,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
 
       <StorageTraits recipe={recipe} lines={lines} onChange={(p) => void updateRecipeStorage(recipe.id, p)} />
 
-      <NutritionSection recipe={recipe} lines={lines} />
+      <NutritionSection recipe={recipe} lines={lines} onMatchAgain={() => matchAgain(lines, lang)} />
 
       <div className="r-ing-head">
         <h3 className="r-section">{t('recipes.field.ingredients')}</h3>

@@ -4,11 +4,11 @@ import { db } from '../../db/db'
 import { saveRecipe } from '../../db/recipes'
 import type { Language } from '../../i18n/core'
 import { CATALOG } from '../../domain/catalog'
-import { linkLine, loadOverrides } from '../../db/links'
+import { linkLine, loadOverrides, setLineLinks } from '../../db/links'
 import { MATCH_THRESHOLD } from '../../domain/match'
 import { weekStartFor } from '../../domain/rotation'
 import { bestDayForRecipe, type Suggestion } from '../../domain/suggest'
-import type { RecipeTags, WeekPlan } from '../../db/types'
+import type { IngredientLine, RecipeTags, WeekPlan } from '../../db/types'
 import { effortFromTime, toLines, toRecipe, type RecipeDraft } from './draft'
 
 const CATALOG_IDS = new Set(CATALOG.map((c) => c.id))
@@ -86,6 +86,31 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
   lines.forEach((l, i) => { l.id = `${id}-${String(i).padStart(3, '0')}` })
   await saveRecipe(recipe, lines)
   return id
+}
+
+/**
+ * Match again (nutrition: a label that could not be worked out, or looks wrong). Lines without a link get the local matcher,
+ * then the same AI link call as at save. A line a correction marked "not a grocery item" stays as it is.
+ * Throws when the AI call fails, so the screen can say why; local matches are stored first.
+ */
+export async function matchAgain(lines: readonly IngredientLine[], lang: Language): Promise<{ matched: number; tried: number }> {
+  const overrides = await loadOverrides()
+  const open = lines.filter((l) => !l.itemId && (l.itemText ?? '').trim() && !linkLine(l.itemText!, undefined, overrides).overridden)
+  const found: { id: string; itemId: string; confidence: number }[] = []
+  const rest: { id: string; text: string }[] = []
+  for (const l of open) {
+    const m = linkLine(l.itemText!, { unit: l.unit, note: l.note }, overrides)
+    if (m.itemId) found.push({ id: l.id, itemId: m.itemId, confidence: m.confidence })
+    else rest.push({ id: l.id, text: l.itemText! })
+  }
+  await setLineLinks(found)
+  if (rest.length) {
+    const links = await withTimeout(linkIngredients(rest, lang))
+    const ai = links.filter((k) => k.itemId && k.confidence >= MATCH_THRESHOLD && CATALOG_IDS.has(k.itemId) && rest.some((r) => r.id === k.id))
+    await setLineLinks(ai.map((k) => ({ id: k.id, itemId: k.itemId!, confidence: k.confidence })))
+    found.push(...ai.map((k) => ({ id: k.id, itemId: k.itemId!, confidence: k.confidence })))
+  }
+  return { matched: found.length, tried: open.length }
 }
 
 /** Best weekday of the current week for a recipe, with its reason. */

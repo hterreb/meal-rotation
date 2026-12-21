@@ -111,7 +111,8 @@ describe('calculateNutrition', () => {
     ], data)!
     expect(c.coverage).toBeCloseTo(0.75)
     expect(c.meatGrams).toBe(150)
-    expect(c.notes).toEqual([{ lineId: '3', kind: 'unmatched' }])
+    // The weighed line without table values is named too: it is what pulls the coverage down.
+    expect(c.notes).toEqual([{ lineId: '2', kind: 'unmatched', grams: 100 }, { lineId: '3', kind: 'unmatched' }])
   })
   it('has nothing without servings', () => {
     expect(calculateNutrition({}, [], data)).toBeUndefined()
@@ -132,7 +133,9 @@ describe('nutritionFacts', () => {
   })
   it('reports no servings and not enough data', () => {
     expect(nutritionFacts(rec({ servings: undefined }), lines, data).status).toBe('noServings')
-    expect(nutritionFacts(rec(), [line({ id: '1', itemId: 'mystery', quantity: 100, unit: 'g' })], data).status).toBe('notEnoughData')
+    expect(nutritionFacts(rec(), [line({ id: '1', itemId: 'mystery', quantity: 100, unit: 'g' })], data)).toEqual({
+      status: 'notEnoughData', notes: [{ lineId: '1', kind: 'unmatched', grams: 100 }],
+    })
     // 75% matched is enough from 70% (expert review Q10).
     const most = [line({ id: '1', itemId: 'chicken', quantity: 300, unit: 'g' }), line({ id: '2', itemId: 'mystery', quantity: 100, unit: 'g' })]
     expect(nutritionFacts(rec(), most, data).status).toBe('ok')

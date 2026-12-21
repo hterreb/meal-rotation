@@ -32,6 +32,9 @@
 .n-notes { margin: var(--space-2) 0 0; padding-left: var(--space-4); color: var(--pencil); font: var(--type-caption) var(--font-text); }
 .n-notes-title { margin: var(--space-3) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); font-weight: 600; }
 .n-edit { margin-top: var(--space-3); }
+.n-match { margin-top: var(--space-3); }
+.n-match p { margin: var(--space-2) 0 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.n-match p[role="alert"] { color: var(--alert); }
 .n-empty { margin: 0 0 var(--space-3); font: var(--type-body) var(--font-text); }
 .n-empty strong { display: block; }
 .n-form { display: grid; gap: var(--space-3); }

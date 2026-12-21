@@ -139,6 +139,8 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     const entry = own || fb ? { v: KEYS.map((_, i) => own?.v[i] ?? fb?.v[i] ?? null) } : undefined
     if (!info || !entry || entry.v[0] == null) {
       uncovered += grams
+      // A weighed line without table values pulls the coverage down: say which one, so the user can fix it.
+      if (!note) notes.push({ lineId: line.id, kind: 'unmatched', grams })
       continue
     }
     covered += grams
@@ -178,7 +180,10 @@ export const MIN_COVERAGE = 0.7 // owner's decision 21 December 2026 (expert rev
 export const DIFFERS_SHARE = 0.25
 const RATED = ['energyKcal', 'fat', 'saturates', 'sugars', 'salt'] as const
 
-export type FactsResult = { status: 'ok'; facts: NutritionFacts; saltAssumed: boolean } | { status: 'noServings' | 'notEnoughData' }
+export type FactsResult =
+  | { status: 'ok'; facts: NutritionFacts; saltAssumed: boolean }
+  | { status: 'notEnoughData'; notes: NutritionNote[] }
+  | { status: 'noServings' }
 
 /** Best source per value: user > recipe-stated > calculated (§4). */
 export function nutritionFacts(recipe: Pick<Recipe, 'id' | 'servings' | 'statedNutrition' | 'userNutrition'>, lines: readonly IngredientLine[], data: NutritionData): FactsResult {
@@ -194,7 +199,7 @@ export function nutritionFacts(recipe: Pick<Recipe, 'id' | 'servings' | 'statedN
     const v = pick(k)
     if (v !== undefined) values[k] = v
   }
-  if (RATED.some((k) => values[k] === undefined)) return { status: 'notEnoughData' }
+  if (RATED.some((k) => values[k] === undefined)) return { status: 'notEnoughData', notes: calc.notes }
   const has = (o?: Partial<NutritionValues>) => !!o && Object.values(o).some((v) => typeof v === 'number')
   const facts: NutritionFacts = {
     ...(values as NutritionValues),
