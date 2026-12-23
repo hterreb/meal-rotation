@@ -77,6 +77,25 @@ describe('parseIngredientLine: multipacks', () => {
   })
 })
 
+describe('parseIngredientLine: sized containers and dual units', () => {
+  it('multiplies the count by the container size', () => {
+    expect(parseIngredientLine('3 15oz. cans pinto beans, divided')).toEqual({ quantity: 1276, unit: 'g', item: 'pinto beans', note: '3 cans, divided' })
+    expect(parseIngredientLine('1 (15 oz.) can cannellini beans, drained')).toEqual({ quantity: 425, unit: 'g', item: 'cannellini beans', note: '1 can, drained' })
+    expect(parseIngredientLine('2 14-ounce cans coconut milk')).toEqual({ quantity: 794, unit: 'g', item: 'coconut milk', note: '2 cans' })
+    expect(parseIngredientLine('2 400 g Dosen Tomaten')).toEqual({ quantity: 800, unit: 'g', item: 'Tomaten', note: '2 Dosen' })
+  })
+  it('keeps the metric amount and moves the imperial one into the note', () => {
+    expect(parseIngredientLine('400g/14oz can creamed corn')).toEqual({ quantity: 400, unit: 'g', item: 'can creamed corn', note: '14oz' })
+    expect(parseIngredientLine('100 g / 3.5 oz dried rice noodles')).toEqual({ quantity: 100, unit: 'g', item: 'dried rice noodles', note: '3.5 oz' })
+    expect(parseIngredientLine('1 litre/1¾ pints vegetable stock')).toEqual({ quantity: 1, unit: 'l', item: 'vegetable stock', note: '1¾ pints' })
+    expect(parseIngredientLine('150 - 180 g/ 5 - 6 oz chicken breast')).toEqual({ quantity: 180, unit: 'g', item: 'chicken breast', note: '150 - 180, 5 - 6 oz' })
+  })
+  it('leaves a plain count and a plain unit alone', () => {
+    expect(parseIngredientLine('2 cans chickpeas')).toEqual({ quantity: 2, unit: 'tin', item: 'chickpeas' })
+    expect(parseIngredientLine('1 15 cm cinnamon stick').item).toBe('15 cm cinnamon stick')
+  })
+})
+
 describe('scaleQuantity', () => {
   it('scales by servings and rounds to two decimals', () => {
     expect(scaleQuantity(200, 4, 2)).toBe(100)

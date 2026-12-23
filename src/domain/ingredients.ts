@@ -19,6 +19,8 @@ const NUM = `(?:\\d+\\s*${FRAC}|\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?|${
 const RANGE_SEP = '(?:\\s*[-–—]\\s*|\\s+(?:to|bis)\\s+)'
 const RANGE_RE = new RegExp(`^(${NUM})${RANGE_SEP}(${NUM})(?![\\d/])`, 'i')
 const NUM_RE = new RegExp(`^(${NUM})(?![\\d/])`)
+const PACK = 'tins?|cans?|dosen|dose|jars?|gl[aä]ser|glas|packs?|packungen|packung|packets?|packages?|bottles?|flaschen|flasche'
+const MEASURED = new Set(['g', 'kg', 'ml', 'l'])
 
 function round(n: number): number {
   return Math.round((n + Number.EPSILON) * 1000) / 1000
@@ -137,8 +139,22 @@ function parse(raw: string): ParsedIngredient {
       if (pack) rest = rest.slice(pack[0].length)
     }
   }
+  // Sized containers "1 (15 oz.) can", "3 15oz. cans", "2 14-ounce cans beans": count x size, the count goes into the note.
+  const sized = quantity !== undefined && !unit && !range
+    ? rest.match(new RegExp(`^\\s*\\(?\\s*(${NUM})\\s*-?\\s*([A-Za-z]+)\\.?\\s*\\)?\\s*(${PACK})(?=\\s|$)`, 'i'))
+    : null
+  if (sized) {
+    const each = parseNumber(sized[1] ?? '')
+    const norm = Number.isNaN(each) ? undefined : normalizeAmount(each * (quantity as number), sized[2] ?? '')
+    if (norm?.unit && MEASURED.has(norm.unit)) {
+      notes.push(`${quantity} ${sized[3]}`)
+      quantity = norm.quantity
+      unit = norm.unit
+      rest = rest.slice(sized[0].length)
+    }
+  }
   if (quantity !== undefined && !unit) {
-    const u = rest.match(/^\s*([A-Za-zÄÖÜäöüß]+)\.?(?=[\s,(]|$)/)
+    const u = rest.match(/^\s*([A-Za-zÄÖÜäöüß]+)\.?(?=[\s,(/]|$)/)
     const norm = u ? normalizeAmount(quantity, u[1]) : undefined
     if (u && norm) {
       quantity = norm.quantity
@@ -146,6 +162,14 @@ function parse(raw: string): ParsedIngredient {
       rest = rest.slice(u[0].length)
     }
     rest = rest.replace(/^\s*(?:of|von|vom)\s+/i, '')
+  }
+  // Metric and imperial together, "400g/14oz can", "150 - 180 g/ 5 - 6 oz": the second amount goes into the note.
+  if (unit) {
+    const alt = rest.match(new RegExp(`^\\s*/\\s*(${NUM}(?:${RANGE_SEP}${NUM})?\\s*[A-Za-z]+\\.?)(?=[\\s,(]|$)`))
+    if (alt) {
+      notes.push(cleanSpaces(alt[1]))
+      rest = rest.slice(alt[0].length)
+    }
   }
 
   const item = splitNotes(rest, notes)

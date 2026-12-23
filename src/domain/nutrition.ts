@@ -4,7 +4,7 @@ import type {
   BalanceCheck, CompositionTable, FoodGroup, IngredientLine, NutritionFacts, NutritionNote, NutritionSettings,
   NutritionValues, PlannedDay, Recipe,
 } from '../db/types'
-import type { Lang } from './units'
+import { normalizeUnit, type Lang } from './units'
 
 // ---------- data shapes (what the JSON files in src/domain/nutrition-data/ hold) ----------
 
@@ -41,6 +41,7 @@ const ML_PER_UNIT: Record<string, number> = { ml: 1, l: 1000, tsp: 5, tbsp: 15, 
 /** "To taste" and optional lines are not counted (§4). */
 const NOT_COUNTED = /to taste|nach geschmack|zum abschmecken|nach bedarf|optional|zum bestreuen|for serving|zum servieren/i
 const SALT = /\b(salt|salz)\b/i
+const COOKED = /\b(cooked|gekocht\w*|gegart\w*)\b/i
 /** Salt to taste, or salt without an amount: counted as this much per serving (owner's decision 21 December 2026, expert review Q11). */
 export const SALT_TO_TASTE_G = 0.5
 /** Juice and smoothies count towards vegetables up to one 80 g portion per serving, as 5 A Day caps juice (expert review Q5). */
@@ -51,6 +52,20 @@ const FAT_OIL = /\b(oil|butter|ghee|lard|margarine|butterschmalz|schmalz)\b|\bö
 const ASSUMED_FAT_ML = 15
 
 const wordsOf = (line: Pick<IngredientLine, 'itemId' | 'itemText'>): string => `${(line.itemId ?? '').replace(/_/g, ' ')} ${line.itemText ?? ''}`
+
+/** A unit named in the item text, "6 garlic cloves", "2 Knoblauchzehen": the unit of a word or of a word's end (German compounds). */
+function unitInText(text: string, units: Partial<Record<string, number>>): string | undefined {
+  for (const w of text.toLowerCase().split(/[^a-zäöüß]+/)) {
+    for (let i = 0; i + 4 <= w.length; i++) {
+      const u = normalizeUnit(w.slice(i))
+      if (u && u !== 'piece' && units[u] !== undefined) return u
+    }
+  }
+  return undefined
+}
+/** A weight the line states in its note, "(about 800g)", "(ca. 400 g)"; "à 400 g" or "each 400g" is per piece. */
+const NOTE_WEIGHT = /(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i
+const PER_PIECE = /(?:^|\s)(?:à|je|each|per)\s*\d|\d\s*k?g\s+(?:each|je|pro stück)\b/i
 
 /** Grams of one line, and why it was odd. No grams and no note = nothing to count. Nutrition spec §4. */
 export function lineGrams(
@@ -67,7 +82,14 @@ export function lineGrams(
     return { note: 'noWeight' }
   }
   const q = quantity ?? 1
-  const own = unit ? info?.units?.[unit] : info?.units?.piece
+  // A weight in the note beats a guess from a count or a spoon (not a weighed or measured amount).
+  const stated = unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'l' ? null : (line.note ?? '').match(NOTE_WEIGHT)
+  if (stated) {
+    const w = Number(stated[1].replace(',', '.')) * (stated[2].toLowerCase() === 'kg' ? 1000 : 1)
+    return { grams: PER_PIECE.test(line.note ?? '') ? w * q : w }
+  }
+  const named = !unit && info?.units ? unitInText(line.itemText ?? '', info.units) : undefined
+  const own = unit ? info?.units?.[unit] : info?.units?.[named ?? 'piece']
   if (unit === 'g') return { grams: q }
   if (unit === 'kg') return { grams: q * 1000 }
   if (own !== undefined && unit !== 'ml' && unit !== 'l') return { grams: q * own }
@@ -127,6 +149,8 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     }
     if (note) notes.push({ lineId: line.id, kind: note === 'noWeight' && !info && !water ? 'unmatched' : note, ...(grams !== undefined ? { grams } : {}) })
     if (grams === undefined) continue
+    // "4 cups cooked rice": the table is per 100 g dry, so a cooked amount counts as its dry weight.
+    if (info?.cooked && COOKED.test(`${line.itemText ?? ''} ${line.note ?? ''}`)) grams = grams / info.cooked
     if (water) {
       covered += grams
       cooked += grams
