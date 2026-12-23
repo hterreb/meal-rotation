@@ -1,7 +1,8 @@
 # AI import and scan tests (plan 2.4, 2.5, 2.6)
 
-> summary: Two scripts that measure the real AI of a local Worker against fixed test sets.
+> summary: Scripts that measure the real AI of a local Worker, and the nutrition calculation, against fixed test sets.
 > `run_urls.py`: URL import (40 recipe links). `run_images.py`: picture import (20 recipe pictures) and pantry scan (30 fridge and pantry photos).
+> `nutrition.eval.ts` with `link_nutrition.py`: nutrition accuracy (50 recipe pages that state calories per serving; nutrition spec §4).
 > The test sets (answer keys, photos, saved pages, results) are NOT in this repo: they have their own licences. They are in a private folder, by default `~/meal-chaser-eval`.
 > Results of the first runs: `project-plan.md`, items 2.4, 2.5 and 2.6.
 
@@ -31,6 +32,18 @@ Keep the data folder private. Do not commit photos, pages or answer keys to this
 `run_images.py` arguments: data folder, set (`pictures` or `pantry`), seconds between AI calls (default 60), and a tag for the results file (`results<tag>.json`; no tag overwrites `results.json`).
 
 The AI Gateway rate limit answers `ai_busy` (503) when calls come too fast. Both scripts wait 60 seconds between calls and retry once after 2 minutes. A full run takes about 40 minutes.
+
+## Nutrition accuracy (nutrition spec §4)
+
+Set: `nutrition/set.json` (`url`, `lang`, `site`, `file` relative to the data folder). Each page has schema.org Recipe JSON-LD with ingredients, servings and `nutrition.calories` per serving.
+
+1. `npx vitest run --config scripts/eval/vitest.nutrition.mjs` (Node 24). It runs the app's path (page, `extractStructuredRecipe`, draft lines, local link, `calculateNutrition` without the page's own values) and writes `nutrition/unmatched.json` and `nutrition/results<TAG>.json`.
+2. Lines the device cannot link go to the AI, as at save: one call per recipe with the lines of that recipe. Start the dev server, then `PORT=<port> python3 -I scripts/eval/link_nutrition.py ~/meal-chaser-eval [seconds between calls]`. Use 60 to 90 seconds: the AI Gateway rate limit answers `ai_busy`. A recipe that fails 3 times is skipped; run the script again later. It caches the answers in `nutrition/links.json`, so a second run sends only the missing lines.
+3. Run step 1 again. It prints one line per recipe and two summaries: `local` (device links only) and `ai` (with the cached AI links, as in the app).
+
+Targets: 85% of the recipes get a label; energy per serving within 15% of the stated value for 80% of them. `SHOW=<part of a title>` (or `*` for all) prints the grams and kcal of each line of that recipe. `TAG=<tag>` keeps earlier results.
+
+The reference is the page's own value, which the publisher also estimated. A difference is not always our error.
 
 ## Scoring
 

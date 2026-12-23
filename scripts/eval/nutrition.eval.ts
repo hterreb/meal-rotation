@@ -1,0 +1,127 @@
+// Nutrition accuracy test (nutrition spec §4 acceptance): energy per serving calculated from the ingredients,
+// against the energy the recipe page states. Runs the app's own path: page -> extractStructuredRecipe -> draft lines ->
+// local link (and the AI links cached by link_nutrition.py) -> calculateNutrition. The page's stated values are left out.
+// Data: private folder (EVAL_DIR, default ~/meal-chaser-eval), file nutrition/set.json. See README.md.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { it } from 'vitest'
+import { extractStructuredRecipe, parseJsonLdBlocks } from '../../worker/extract'
+import { draftFromImported, toLines } from '../../src/features/recipes/draft'
+import { linkLine } from '../../src/db/links'
+import { MATCH_THRESHOLD } from '../../src/domain/match'
+import { CATALOG } from '../../src/domain/catalog'
+import { lineGrams, nutritionFacts, rateRecipe, tableFor, type NutritionData } from '../../src/domain/nutrition'
+import type { IngredientLine } from '../../src/db/types'
+import items from '../../src/domain/nutrition-data/items.json'
+import cofid from '../../src/domain/nutrition-data/cofid.json'
+import bls from '../../src/domain/nutrition-data/bls.json'
+import usda from '../../src/domain/nutrition-data/usda.json'
+
+const DIR = process.env.EVAL_DIR ?? join(homedir(), 'meal-chaser-eval')
+const TAG = process.env.TAG ?? ''
+const TABLES = { cofid, bls, usda } as const
+const CATALOG_IDS = new Set(CATALOG.map((c) => c.id))
+
+type Entry = { url: string; lang: 'en' | 'de'; site: string; file: string }
+type Link = { itemId: string | null; confidence: number }
+
+/** schema.org calories of one serving: "452 calories", "980 kcal", "405". */
+function statedKcal(html: string): number | undefined {
+  const nodes: unknown[] = []
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(walk)
+    else if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>
+      const t = o['@type']
+      if (t === 'Recipe' || (Array.isArray(t) && t.includes('Recipe'))) nodes.push(o)
+      if (o['@graph']) walk(o['@graph'])
+    }
+  }
+  walk(parseJsonLdBlocks(html))
+  for (const n of nodes) {
+    const cal = ((n as Record<string, unknown>).nutrition as Record<string, unknown> | undefined)?.calories
+    const m = String(cal ?? '').replace(',', '.').match(/\d+(\.\d+)?/)
+    if (m) return Number(m[0])
+  }
+  return undefined
+}
+
+it('nutrition accuracy', () => {
+  const set: Entry[] = JSON.parse(readFileSync(join(DIR, 'nutrition/set.json'), 'utf8'))
+  const linksFile = join(DIR, 'nutrition/links.json')
+  const links: Record<string, Link> = existsSync(linksFile) ? JSON.parse(readFileSync(linksFile, 'utf8')) : {}
+  const unmatched = new Map<string, { recipe: string; lang: string; text: string }>()
+  const rows = []
+
+  for (const e of set) {
+    const html = readFileSync(join(DIR, e.file), 'utf8')
+    const raw = extractStructuredRecipe(html)
+    const kcal = statedKcal(html)
+    if (!raw || !kcal || !raw.servings) { rows.push({ ...e, skipped: !raw ? 'no recipe' : !kcal ? 'no calories' : 'no servings' }); continue }
+    const draft = draftFromImported({ title: raw.title, ingredients: raw.ingredients, servings: raw.servings, steps: [], tags: {} }, { sourceType: 'url' }, e.lang)
+    let n = 0
+    const base = toLines(draft, 'r', () => `l${n++}`)
+    const data: NutritionData = { items: items as never, table: TABLES[tableFor({}, e.lang)] as never, fallback: usda as never }
+
+    const run = (withAi: boolean) => {
+      const lines: IngredientLine[] = base.map((l) => {
+        const m = linkLine(l.itemText ?? '', { unit: l.unit, note: l.note }, new Map())
+        if (m.itemId) return { ...l, itemId: m.itemId }
+        const text = (l.itemText ?? '').trim()
+        if (text) unmatched.set(`${e.file}|${text}`, { recipe: e.file, lang: e.lang, text })
+        const ai = withAi ? links[`${e.lang}|${text}`] : undefined
+        return ai?.itemId && ai.confidence >= MATCH_THRESHOLD && CATALOG_IDS.has(ai.itemId) ? { ...l, itemId: ai.itemId } : { ...l }
+      })
+      if (withAi && process.env.SHOW && (process.env.SHOW === '*' || raw.title.toLowerCase().includes(process.env.SHOW.toLowerCase()))) {
+        console.log(`--- ${raw.title} (${raw.servings} servings, stated ${kcal} kcal)`)
+        for (const l of lines) {
+          const info = l.itemId ? data.items[l.itemId] : undefined
+          const g = lineGrams(l, info)
+          const v = l.itemId ? (data.table.items[l.itemId]?.v[0] ?? data.fallback?.items[l.itemId]?.v[0]) : undefined
+          const k = g.grams !== undefined && v != null ? Math.round((g.grams * v) / 100 / raw.servings) : '-'
+          console.log(`  ${l.rawText.slice(0, 60).padEnd(60)} | q ${l.quantity ?? '-'} ${l.unit ?? ''} | ${l.itemId ?? '(none)'} | ${g.grams ?? '-'} g ${g.note ?? ''} | ${k} kcal/serving`)
+        }
+      }
+      const res = nutritionFacts({ id: 'r', servings: raw.servings }, lines, data)
+      if (res.status !== 'ok') return { status: res.status, notes: res.status === 'notEnoughData' ? res.notes.length : 0 }
+      const f = res.facts
+      const rating = rateRecipe(f, f.vegetableGrams)
+      return {
+        status: rating ? 'ok' : 'notEnoughData',
+        kcal: Math.round(f.energyKcal),
+        err: Math.round(((f.energyKcal - kcal) / kcal) * 1000) / 10,
+        coverage: Math.round(f.coverage * 100) / 100,
+        label: rating?.label,
+        notCounted: f.assumptions.filter((x) => x.kind === 'unmatched' || x.kind === 'noWeight')
+          .map((x) => `${x.kind === 'noWeight' ? 'no weight' : 'unmatched'}: ${lines.find((l) => l.id === x.lineId)?.rawText}`),
+        unlinked: lines.filter((l) => !l.itemId).length,
+      }
+    }
+    rows.push({ ...e, title: raw.title, servings: raw.servings, stated: kcal, lines: base.length, local: run(false), ai: run(true) })
+  }
+
+  writeFileSync(join(DIR, 'nutrition/unmatched.json'), JSON.stringify([...unmatched.values()], null, 1))
+  writeFileSync(join(DIR, `nutrition/results${TAG}.json`), JSON.stringify(rows, null, 1))
+
+  const tested = rows.filter((r) => !('skipped' in r)) as Extract<(typeof rows)[number], { local: unknown }>[]
+  const summary = (k: 'local' | 'ai') => {
+    const ok = tested.filter((r) => r[k].status === 'ok')
+    const errs = ok.map((r) => (r[k] as { err: number }).err).sort((a, b) => a - b)
+    const within = errs.filter((x) => Math.abs(x) <= 15).length
+    const med = (a: number[]) => (a.length ? a[Math.floor(a.length / 2)] : NaN)
+    return `${k.padEnd(5)} labelled ${ok.length}/${tested.length} (${Math.round((100 * ok.length) / tested.length)}%, target 85%)` +
+      ` | within ±15%: ${within}/${tested.length} (${Math.round((100 * within) / tested.length)}%, target 80%)` +
+      ` | median error ${med(errs)}% | median |error| ${med(errs.map(Math.abs).sort((a, b) => a - b))}%`
+  }
+  for (const r of rows) {
+    if ('skipped' in r) { console.log(`SKIP ${r.lang} ${r.site} ${r.file}: ${r.skipped}`); continue }
+    const a = r.ai as Record<string, unknown>
+    console.log(`${r.lang} ${r.site.padEnd(20).slice(0, 20)} ${String(r.title).padEnd(42).slice(0, 42)} stated ${String(r.stated).padStart(4)}` +
+      ` calc ${String(a.kcal ?? '-').padStart(4)} err ${String(a.err ?? '-').padStart(6)}% cov ${a.coverage ?? '-'} ${a.status}` +
+      `${(a.notCounted as string[] | undefined)?.length ? ` | ${(a.notCounted as string[]).join('; ')}` : ''}`)
+  }
+  console.log(`\n${tested.length} recipes tested, ${rows.length - tested.length} skipped`)
+  console.log(summary('local'))
+  console.log(summary('ai'))
+}, 120_000)

@@ -114,7 +114,7 @@ Example, with illustrative numbers rather than measured values:
 **Limits of this rating**
 
 - **Made for packs, used for plates.** The UK criteria were written for packaged food and give no overall grade. Using them for home-cooked dinners and adding them up is an adaptation.
-- **Expert review.** A registered dietitian or nutritionist reviews the thresholds, the plus points and the scoring before release.
+- **Expert review.** A registered dietitian or nutritionist reviewed the thresholds, the plus points and the scoring (done 21 December 2026).
 - **Adults only.** The reference values are those for an average adult.
 
 ## 6. The label
@@ -268,7 +268,7 @@ These targets are proposals to validate, not benchmarks.
 
 Each line states the default this spec assumes.
 
-The owner answered the expert-review questions on 21 December 2026. These answers are in the app now. The expert review (§5) can still change any of them.
+The owner answered the expert-review questions on 21 December 2026. These answers are in the app now. The expert review (§5) was done the same day.
 
 - [x] **Which scheme.** UK front-of-pack criteria everywhere. Nutri-Score is a registered trademark with its own conditions of use and is aimed at food brands.
 - [x] **Per-serving red limits.** Not used. Levels are per 100 g only (§5).
