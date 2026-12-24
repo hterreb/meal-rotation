@@ -180,7 +180,8 @@ export interface UseItUpInput {
 export function useItUp(input: UseItUpInput): LeftoverSuggestion[] {
   const { plan, locale, today } = input
   const planned = new Set(input.planned)
-  for (const d of plan.days) if (d.leftoverId) planned.add(d.leftoverId)
+  // a day that is over does not hold its leftover
+  for (const d of plan.days) if (d.leftoverId && dateOf(plan.weekStart, d.weekday, locale) >= today) planned.add(d.leftoverId)
   const week = WEEKDAYS.map((weekday) => ({ weekday, date: dateOf(plan.weekStart, weekday, locale), day: plan.days.find((d) => d.weekday === weekday) }))
     .sort((a, b) => a.date.localeCompare(b.date))
   const taken = new Set<Weekday>()

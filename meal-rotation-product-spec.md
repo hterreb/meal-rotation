@@ -73,7 +73,7 @@ Each weekday holds an ordered list of favourites, and the app serves them in tur
 - **Swap** replaces a day’s recipe when another card is dropped onto it.
 - **Skip** marks a day as no cooking and removes it from the shopping list.
 - Shuffle, swap and skip change the week on show only. The rotation itself changes in the Rotation view.
-- A weekday with no recipes shows as a free day with a suggested recipe (section 7). With suggestions off, it shows a “Drag a favourite here” prompt.
+- A weekday with no recipes shows as a free day with a suggested recipe (section 7). With suggestions off, it shows a “Drag a favourite here” prompt. A day that is over gets neither: it is an empty row.
 - Next week is always visible, pencilled in from the rotation. The user’s planning day (default Saturday) is the day the app nudges: “Next week is pencilled in. Have a look?” (weeks-and-history feature §6).
 
 **Acceptance:** with at least one recipe on each weekday, a new week is fully proposed with zero taps, and no recipe repeats on the same weekday until that day’s list has cycled.
@@ -135,7 +135,7 @@ Both import paths end on the same review screen, where every field can be correc
 
 **Starter recipes and recipe ideas**
 
-- The last onboarding step lists seven starter dinners in the app language, one for each weekday, sized to the default time budgets and spread over stove, oven, air fryer and slow cooker. All are ticked; the user unticks what they do not want. The ticked ones are saved and put on their weekday in the rotation. Skip saves none; an empty Recipes tab offers them later.
+- The last onboarding step lists seven starter dinners in the app language, one for each weekday, sized to the default time budgets and spread over stove, oven, air fryer and slow cooker. All are ticked; the user unticks what they do not want. The ticked ones are saved and put on their weekday in the rotation. The first week gets them from today on; an earlier day stays free. Skip saves none; an empty Recipes tab offers them later.
 - Every starter ingredient links to a catalog item on the device, so the shopping list works without an AI call.
 - When the library uses two or more appliances, the Recipes tab shows a filter by appliance above the grid.
 - Add recipe offers “Find recipe ideas”: one recommended site per language (BBC Good Food in English, Chefkoch in German), both with schema.org recipe data, and a collection page for each appliance.
@@ -200,8 +200,8 @@ The app suggests which recipe fits which day and shows how much of each recipe i
 | --- | --- | --- |
 | Smart tags | Recipe card and detail screen | Labels each recipe at import with dish type, main ingredient, cuisine, effort (quick, normal, slow) and appliance (stove, oven, air fryer, slow cooker, pressure cooker, grill, no cooking). Tags can be edited. |
 | Suggested day | Save confirmation; board during a drag | Names the weekday a recipe fits best, with one reason. While a card is dragged, the best-fitting day carries a small star. |
-| Suggested recipe | Free days in This week; top of the tray | Puts a ghost card on each free day and marks the three best fits in the tray. A tap accepts; dropping any other card overrides. |
-| Fill my week | Week tab, when a day is free | Fills every free day in one tap. Cards the user placed are never moved, and Undo all restores the board. |
+| Suggested recipe | Free days in This week, from today on; top of the tray | Puts a ghost card on each free day and marks the three best fits in the tray. A tap accepts; dropping any other card overrides. |
+| Fill my week | Week tab, when a day from today on is free | Fills every free day from today on in one tap. Cards the user placed are never moved, and Undo all restores the board. |
 | Pantry match | Every recipe card | Shows coverage such as “7 of 9 at home” and lets the tray sort by it. |
 
 **How a suggestion is scored**

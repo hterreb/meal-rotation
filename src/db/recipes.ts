@@ -2,7 +2,7 @@
 // also removes it from the rotation and from the plans that are still ahead.
 import { db } from './db'
 import { linkLine, loadOverrides } from './links'
-import { placeInCurrentWeek } from './week'
+import { ensureWeek, placeInCurrentWeek } from './week'
 import { addRecipe, addDays, firstWeekday, removeRecipe, toDateKey, WEEKDAYS } from '../domain/rotation'
 import { parseIngredientLine } from '../domain/ingredients'
 import { STARTERS } from '../domain/starters'
@@ -127,6 +127,8 @@ export async function setRecipeOnWeekday(recipeId: string, weekday: Weekday, on:
 /** Save the picked starter recipes in one language and put each on its weekday (onboarding, empty library). */
 export async function seedStarters(keys: readonly string[], lang: 'en' | 'de'): Promise<void> {
   const overrides = await loadOverrides()
+  // The week exists before the slots are filled, so a user who starts mid-week gets no dinners on the days before today.
+  await ensureWeek(new Date(), typeof navigator === 'undefined' ? 'en' : navigator.language)
   await db.transaction('rw', [db.recipes, db.ingredientLines, db.rotationSlots, db.weekPlans], async () => {
     for (const s of STARTERS.filter((x) => keys.includes(x.key))) {
       const text = s[lang]

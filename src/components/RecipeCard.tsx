@@ -10,7 +10,10 @@ type T = (key: TextKey, params?: Record<string, string | number>) => string
 
 export function minutesText(t: T, minutes: number | undefined): string | undefined {
   if (!minutes) return undefined
-  return minutes >= 60 && minutes % 60 === 0 ? t('week.hours', { n: minutes / 60 }) : t('week.minutes', { n: minutes })
+  if (minutes < 60) return t('week.minutes', { n: minutes })
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m === 0 ? t('week.hours', { n: h }) : t('week.hoursMinutes', { h, m })
 }
 
 function useObjectUrl(blob: Blob | undefined): string | undefined {

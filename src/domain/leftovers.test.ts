@@ -165,6 +165,11 @@ describe('useItUp', () => {
     const out = useItUp({ ...base, today: '2026-12-15', plan: p, leftovers: [leftover({ id: 'a' }), leftover({ id: 'b', title: 'Soup' })] })
     expect(out.map((s) => [s.leftoverId, s.weekday])).toEqual([['a', 3]]) // the only free day in range; b gets nothing
   })
+  it('suggests a leftover again when its planned day is over', () => {
+    const p = plan([{ weekday: 1, leftoverId: 'l1', portionsPlanned: 2 }])
+    expect(useItUp({ ...base, plan: p, leftovers: [leftover()] })).toEqual([])
+    expect(useItUp({ ...base, today: '2026-12-15', plan: p, leftovers: [leftover()] })).toMatchObject([{ leftoverId: 'l1', weekday: 2 }])
+  })
   it('suggests a swap on the eat-by day when no free day exists, and nothing when that day is not a recipe', () => {
     const full = plan(([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((weekday) => ({ weekday, recipeId: `r${weekday}` })))
     const swap = useItUp({ ...base, plan: full, leftovers: [leftover()] })

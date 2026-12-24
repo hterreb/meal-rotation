@@ -80,8 +80,8 @@ Example: Monday’s list is lasagne, shepherd’s pie, veg curry, and this Monda
 
 **Suggestions**
 
-- **Near weeks only.** Suggestions for free days appear in the current week and next week. Further out, pantry and leftovers say nothing useful yet, so a free day simply reads “Free day”.
-- **Fill my week.** It works on any upcoming week. Beyond next week it uses effort fit, variety and time since cooked only.
+- **Near weeks only.** Suggestions for free days appear in the current week (from today on) and next week. Further out, pantry and leftovers say nothing useful yet, so a free day simply reads “Free day”.
+- **Fill my week.** It never fills a day that is over, and the button hides when no free day is left from today on. It works on any upcoming week. Beyond next week it uses effort fit, variety and time since cooked only.
 - **Week boundary.** Variety looks across it: Sunday and the following Monday count as neighbours.
 
 **Shopping**
@@ -155,7 +155,7 @@ These follow the UI/UX design document.
 | Where | Write | Not |
 | --- | --- | --- |
 | Planning-day nudge | Next week is pencilled in. Have a look? | Weekly plan generated |
-| Forecast day, detail | From your rotation. It may still move. | Tentative assignment |
+| Upcoming week, once above the board (screen readers hear it on each forecast card) | From your rotation. It may still move. | Tentative assignment |
 | Week review | Last week: all cooked? | Please confirm completion status |
 | No history yet | Your first week will show up here when it ends. | No data |
 

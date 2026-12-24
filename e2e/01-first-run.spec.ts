@@ -34,10 +34,12 @@ test('onboarding seeds the staples and the starter recipes, and the week is fill
   await page.getByRole('checkbox', { name: /^Sausage and potato tray bake/ }).uncheck()
   await page.getByRole('button', { name: 'Start planning' }).click()
 
-  // Week tab: the six ticked starters sit on their days, Friday stays free.
+  // Week tab: the ticked starters sit on their days from today on, Friday has none.
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Week' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('group', { name: /^Monday\b.*Chickpea and spinach curry/ })).toBeVisible()
-  await expect(page.getByRole('group', { name: /^Friday\b.*Free day/ })).toBeVisible()
+  // The clock is a Wednesday: the starters of Monday and Tuesday wait for their next turn (audit N34).
+  await expect(page.getByRole('group', { name: /^Wednesday\b.*Creamy tomato pasta/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: /^Monday\b.*Free day/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: /^Friday\b.*Sausage/ })).toHaveCount(0)
 
   // Recipes tab: the appliance filter narrows the grid to the air-fryer salmon.
   await page.getByRole('navigation').getByRole('button', { name: 'Recipes' }).click()

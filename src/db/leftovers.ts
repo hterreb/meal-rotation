@@ -240,7 +240,8 @@ export async function planLeftover(
     const there = plan.days.find((d) => d.weekday === weekday)
     // a forecast day is only pencilled in: a leftover may take it. A fixed day (or a day of the current week) holding something is taken.
     if (hasContent(there) && there?.origin !== 'forecast') throw new Error('This day is taken')
-    if ((await db.weekPlans.toArray()).some((p) => p.days.some((d) => d.leftoverId === leftoverId && d.status === 'planned'))) throw new Error('Already planned on another day')
+    // only days from today on: an older day that was never ticked does not block
+    if ((await db.weekPlans.toArray()).some((p) => p.days.some((d) => d.leftoverId === leftoverId && d.status === 'planned' && addDays(p.weekStart, (d.weekday - firstWeekday(locale) + 7) % 7) >= today))) throw new Error('Already planned on another day')
     await save(withDay(plan, { weekday, leftoverId, portionsPlanned: portions, status: 'planned' }))
   })
 }
@@ -272,7 +273,8 @@ export async function markDayDone(weekStart: string, weekday: Weekday): Promise<
   await db.transaction('rw', TABLES, async () => {
     const plan = await planOf(weekStart)
     const day = plan.days.find((d) => d.weekday === weekday)
-    if (!day || day.status !== 'planned') return
+    // a free day also reads 'planned': closing a leftover can free a later day of the week that is being confirmed
+    if (!day || day.status !== 'planned' || !hasContent(day)) return
     const l = day.leftoverId ? await db.leftovers.get(day.leftoverId) : undefined
     const open = l && !l.closedAt ? l : undefined
     const taken = open ? Math.min(day.portionsPlanned ?? open.portionsLeft, open.portionsLeft) : 0

@@ -24,7 +24,7 @@
 
 /* view */
 .lo-view { display: grid; gap: var(--space-3); }
-.lo-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lo-bar { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
 .lo-intro { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--wash); font: var(--type-callout) var(--font-text); }
 .lo-intro p { margin: 0; flex: 1; }
 .lo-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
