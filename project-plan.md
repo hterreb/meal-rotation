@@ -144,6 +144,7 @@ These features stay inside the rule "no database, no login". Order: smallest cha
 | 4.5 | New recipe recommendations | L | Out of v1 (D5). Decide with beta data, in phase 3 |
 | 4.6 | Nutrition labels and a balanced week (`meal-rotation-nutrition-feature.md`) | L | Built 20 December 2026, opt-in and off by default. No schema version: new fields on `Recipe` and `Settings`. Expert review and the dark-mode check on a real phone: done 21 December 2026. Before release: legal review of label and suggestion copy (§14). The §4 accuracy test on 50 recipes (25 EN, 25 DE) ran on 24 December 2026 (`scripts/eval/README.md`): 46 of 50 got a label (92%, target 85% met); energy within 15% of the page's value for 19 of 50 (38%, target 80% not met; median error 27%). The owner answered the 13 expert-review questions on 21 December 2026 (spec §15) |
 | 4.7 | Family nutrition reference | M | The user sets a typical family (adults, children, higher energy needs) and the reference intake and energy lines follow it. Today: one adult reference (nutrition spec §15). Needs the expert's advice on reference values for children |
+| 4.8 | Pantry state "running low" | M | A third pantry state without quantities: the item goes on the shopping list and still counts as at home. Not before the beta (D12). It changes the fixed decision "in stock or out" in `CLAUDE.md` |
 
 ## Phase 5: Login and paid features
 
@@ -170,6 +171,14 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 9. **Hairline rows:** replace the lines with space or a quiet fill, after a design-doc update. Item 1.9.
 10. **D10, weeks ahead and history (spec §14):** ship before the beta (item 2.11). Record past weeks from day one. No fixed horizon: the board goes as far ahead as the user wants, so frozen leftovers can be planned on their last good day. A forecast day has a solid Pencil outline and no shadow (a dashed outline stays "suggested"). Unconfirmed days count as not served for suggestions and history; the rotation moves on regardless, so a household that never ticks still gets the next recipe. The week review may ask about them. A shopping list covers 1 to 8 weeks, which the user picks; the default is this week and next week. Export and insights come later; day notes come with per-day servings (4.1).
 11. **D11, leftovers (spec §15):** rice, thawed and freezer limits vary by profile (item 2.12). Leftovers get a tab of their own (item 2.13). No higher-risk profile in v1. Ate 1 covers lunch. The pantry scan does not log labelled containers.
+12. **D12, design choices after the audit (24 December 2026, `audit-2026-12-24.md`):**
+    - Week board: quiet day card, one menu in three groups, only tonight has a tick.
+    - Leftovers: the tab stays, and a line on the week board shows what to eat next.
+    - Rotation: a picture in onboarding, and a hint on the board for a weekday with one recipe.
+    - Cooked: a past dinner counts as cooked unless the user changes it. Once a week the app asks if last week is right and if there are leftovers. This replaces "Unconfirmed days count as not served" in D10. A planned leftover is never assumed eaten.
+    - Shopping: the button says "Shop" and the sheet names the days. The user sets the default of 1 to 4 weeks (2 at the start). This replaces the fixed default in D10.
+    - Pantry: two states stay. "Running low" is a later feature (item 4.8).
+    - Scope: no new features before the beta. Only audit fixes, device tests (2.1, 2.2) and beta metrics (2.7).
 
 No decision is open. The open questions of spec §13 that the beta answers are in item 3.4.
 
