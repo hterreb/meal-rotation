@@ -278,6 +278,8 @@ export interface Settings {
   leftoversIntroSeen: boolean
   /** Nutrition labels and a balanced week (nutrition spec §11). Replace the whole object on update. */
   nutrition: NutritionSettings
+  /** epoch ms of the last saved backup. Unset = never. */
+  lastBackupAt?: number
 }
 
 export const SETTINGS_ID = 'app'

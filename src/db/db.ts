@@ -16,6 +16,11 @@ import type {
   WeekPlan,
 } from './types'
 
+/** The v5 upgrade of one week row. A restore of an older backup file uses it too. */
+export function setWeekStage(p: WeekPlan): void {
+  p.stage = p.closed ? 'past' : p.proposal ? 'current' : 'upcoming'
+}
+
 export class MealRotationDB extends Dexie {
   recipes!: EntityTable<Recipe, 'id'>
   ingredientLines!: EntityTable<IngredientLine, 'id'>
@@ -56,9 +61,7 @@ export class MealRotationDB extends Dexie {
     this.version(4).stores({ cookedBatches: 'id, recipeId, cookedOn', leftovers: 'id, batchId, place, recipeId' })
     // v5: weeks ahead and history. No new table; weekPlans rows get a stage (closed = past, proposal = current, else upcoming).
     this.version(5).stores({}).upgrade((tx) =>
-      tx.table('weekPlans').toCollection().modify((p: WeekPlan) => {
-        p.stage = p.closed ? 'past' : p.proposal ? 'current' : 'upcoming'
-      }),
+      tx.table('weekPlans').toCollection().modify(setWeekStage),
     )
   }
 }

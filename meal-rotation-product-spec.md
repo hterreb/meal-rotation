@@ -319,6 +319,15 @@ The weeks-and-history feature (`meal-rotation-weeks-and-history-feature.md` §10
 
 A small backend covers three jobs: fetching and parsing recipe pages, running the AI model for recipe pictures, pantry scans, tags and ingredient links, and hosting the temporary Bring! export page. Everything else, including suggestion scoring, runs on the device. The PWA and the backend are deployed on Cloudflare, and the backend runs as Workers. The backend is stateless: no database, no user accounts, no stored user data.
 
+### Backup and restore
+
+Settings has a Backup section: Save a backup, Restore a backup, and the date of the last backup (Settings field lastBackupAt).
+
+- A backup is one JSON file: format marker `meal-chaser-backup`, format version, database schema version, date, and every table. Recipe pictures are base64 with their type. The file stays with the user; no server is involved.
+- Saving downloads the file. An installed app on iOS uses the share sheet. The date is recorded only after a save that did not fail and was not cancelled.
+- Restore replaces all data. The app checks the whole file first: marker, versions, tables, keys, row shape and size (300 MB at most). It refuses a file from a newer version and brings an older one up to date. A link with a script scheme is dropped.
+- The app asks for confirmation with the file’s date and recipe count, writes everything in one transaction (a failure keeps the old data), then reloads.
+
 ## 11. Success metrics
 
 These targets are proposals to validate in beta, not benchmarks.
