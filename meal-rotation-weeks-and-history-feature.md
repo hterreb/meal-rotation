@@ -202,7 +202,7 @@ These targets are proposals to validate, not benchmarks.
 | The app stops feeling light | Users feel they must plan weeks ahead | The default view is unchanged. Other weeks are one swipe away, and nothing has to be planned. |
 | “Why did my future week change?” | Lost trust in the plan | Pencil for forecast and ink for fixed, one line of copy on forecast days, fixed days never move |
 | Nobody ticks, so history is wrong | A useless record and suggestions that think nothing was cooked | One-tap week review, unconfirmed days labelled Planned, No record for unopened weeks |
-| History lives on one phone | It is lost with the device | History is part of the app’s device backup. Sync arrives with household sharing. |
+| History lives on one phone | It is lost with the device | History is part of the backup file that the user saves in Settings (product spec §10). Sync arrives with household sharing. |
 | Shopping several weeks ahead with a stale pantry | Missing or duplicate items | Pantry check when the list is built, default of two weeks |
 
 ## 14. Open questions

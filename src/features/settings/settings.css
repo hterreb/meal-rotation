@@ -30,3 +30,8 @@
 }
 .field input[role=switch]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fine { margin: 0; color: var(--pencil); font: var(--type-caption) var(--font-text); }
+.backup-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.backup-restore { border: 1.5px solid var(--pencil); }
+.field small.backup-error { color: var(--alert); }
+/* Two long German button labels do not fit one line of a dialog. */
+.sheet .r-dialog-actions { flex-wrap: wrap; }

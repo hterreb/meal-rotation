@@ -7,6 +7,8 @@ import { useT, weekdayName } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
 import { FridgeChips } from './FridgeChips'
 import { TimeBudgetChips } from './TimeBudgetChips'
+import { BackupSection } from './BackupSection'
+import { isIos, isStandalone } from './platform'
 import { ClearHistory } from '../history'
 import { NutritionSettingsBlock } from '../nutrition'
 import { LegalSheet, type LegalPage } from '../legal'
@@ -24,10 +26,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredPrompt = e as InstallPromptEvent
 })
 window.addEventListener('appinstalled', () => { deferredPrompt = null })
-
-// iPadOS Safari reports a Mac user agent; a touch screen tells them apart.
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
 
 export function SettingsButton({ onClick }: { onClick: () => void }) {
   const { t } = useT()
@@ -144,6 +142,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </small>
           </section>
         )}
+        <BackupSection lastBackupAt={s.lastBackupAt} />
         <FeedbackSection />
         <p className="fine">{t('settings.privacy')}</p>
         <button type="button" className="btn legal-link" onClick={() => setLegal('privacy')}>{t('legal.privacy.link')}</button>
