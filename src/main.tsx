@@ -13,7 +13,7 @@ void requestPersistentStorage()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary fallback={<ErrorFallback />}>
+    <ErrorBoundary fallback={({ error }) => <ErrorFallback error={error} />}>
       <App />
       <UpdateToast />
     </ErrorBoundary>

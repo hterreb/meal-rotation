@@ -8,10 +8,15 @@ import { parseIngredientLine } from '../domain/ingredients'
 import { STARTERS } from '../domain/starters'
 import type { IngredientLine, NutritionValues, Recipe, RotationSlot, ShoppingList, Weekday, WeekPlan } from './types'
 
-/** Insert or replace a recipe and all its lines in one transaction. */
+/** Optional fields the editor can clear. Every other stored field it does not send is kept. */
+const CLEARABLE = ['image', 'servings', 'totalTime', 'sourceUrl'] as const
+
+/** Insert or update a recipe and replace all its lines, in one transaction. */
 export async function saveRecipe(recipe: Recipe, lines: IngredientLine[]): Promise<void> {
   await db.transaction('rw', db.recipes, db.ingredientLines, async () => {
-    await db.recipes.put(recipe)
+    const old = await db.recipes.get(recipe.id)
+    for (const k of CLEARABLE) delete old?.[k]
+    await db.recipes.put({ ...old, ...recipe })
     await db.ingredientLines.where('recipeId').equals(recipe.id).delete()
     await db.ingredientLines.bulkPut(lines.map((l) => ({ ...l, recipeId: recipe.id })))
   })

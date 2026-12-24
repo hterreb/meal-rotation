@@ -16,6 +16,14 @@ import type {
   WeekPlan,
 } from './types'
 
+/** The app cannot read or write its data; the crash screen then says so. */
+export class StorageError extends Error {
+  constructor(cause: unknown) {
+    super('Storage failed', { cause })
+    this.name = 'StorageError'
+  }
+}
+
 export class MealRotationDB extends Dexie {
   recipes!: EntityTable<Recipe, 'id'>
   ingredientLines!: EntityTable<IngredientLine, 'id'>

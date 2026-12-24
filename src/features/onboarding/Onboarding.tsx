@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../../db/db'
+import { db, StorageError } from '../../db/db'
 import { seedStaples } from '../../db/pantry'
 import { seedStarters } from '../../db/recipes'
 import { SETTINGS_ID } from '../../db/types'
@@ -21,6 +21,12 @@ const TOTAL = 4
 /** Shows children once settings are loaded and onboarding is done; otherwise the onboarding. */
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const loaded = useLiveQuery(async () => ({ row: await db.settings.get(SETTINGS_ID) }), [])
+  // A slow open stays pending and shows nothing; only a failed open is an error.
+  const [failed, setFailed] = useState<StorageError>()
+  useEffect(() => {
+    db.open().catch((e) => setFailed(new StorageError(e)))
+  }, [])
+  if (failed) throw failed
   if (!loaded) return null
   if (loaded.row?.onboardingDone) return <>{children}</>
   return <Onboarding />

@@ -3,6 +3,7 @@ import type { Leftover, PlannedDay, Recipe, Weekday, WeekPlan } from '../db/type
 import {
   addMonths, allowedMoves, canPlanOn, canStore, guidanceEatBy, isRiceDish, leftoverState, moveLeftover, profileFor, sortEatNext, thawTonight, useItUp, userEatBy,
 } from './leftovers'
+import { CATALOG } from './catalog'
 import { closeWeek, isFreeDay, skipDay, swapDays, unskipDay } from './rotation'
 import { fillMyWeek, type SuggestInput } from './suggest'
 import { lastCookedFrom } from '../db/week'
@@ -64,7 +65,30 @@ describe('rice and storage places', () => {
   })
 })
 
+describe('cooked rice in the catalog', () => {
+  // Rice by name, but not cooked rice on the plate. A new rice item goes here or into RICE_ITEMS.
+  const NOT_COOKED_RICE = ['rice_noodles', 'rice_paper', 'rice_cakes']
+  const byName = CATALOG.filter((c) => /(^|_)rice(_|$)/.test(c.id) || /\brice\b|risotto/i.test(c.name.en) || /reis(?!e)|risotto/i.test(c.name.de))
+
+  it('every rice item of the catalog is classified', () => {
+    expect(byName.length).toBeGreaterThan(NOT_COOKED_RICE.length)
+    const notRice = byName.filter((c) => !isRiceDish(undefined, [{ itemId: c.id }])).map((c) => c.id)
+    expect(notRice.sort()).toEqual([...NOT_COOKED_RICE].sort())
+  })
+})
+
 describe('moves', () => {
+  it('a leftover past its eat-by date has no moves in any place', () => {
+    for (const place of ['fridge', 'kitchen'] as const) {
+      expect(allowedMoves(leftover({ place, eatBy: MON }), '2026-12-15')).toEqual([])
+      expect(() => moveLeftover(leftover({ place, eatBy: MON }), 'freezer', '2026-12-15', ctx)).toThrow()
+      expect(allowedMoves(leftover({ place, eatBy: MON }), MON)).not.toEqual([])
+    }
+    expect(allowedMoves(leftover({ place: 'fridge', thawedOn: MON, eatBy: MON }), '2026-12-15')).toEqual([])
+    // The freezer has no eat-by date.
+    expect(allowedMoves(leftover({ place: 'freezer', eatBy: undefined }), '2027-12-15')).toEqual(['fridge'])
+  })
+
   const ctx = { profile: p2 }
   it('allows fridge to freezer until the eat-by date, never for a thawed one', () => {
     expect(allowedMoves(leftover(), '2026-12-16')).toEqual(['freezer'])

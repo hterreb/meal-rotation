@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../../db/db'
+import { db, StorageError } from '../../db/db'
 import { useSettings, type SettingsValues } from '../../db/settings'
 import { cookedByWeekday, ensureWeek, lastCookedFrom } from '../../db/week'
 import type { CookedBatch, DayProfile, IngredientLine, Leftover, Recipe, RotationSlot, SuggestionFeedback, WeekPlan } from '../../db/types'
@@ -47,8 +47,11 @@ export function useWeekData(horizon = HORIZON_WEEKS): WeekData | undefined {
   const [now, setNow] = useState(() => new Date())
   const weekStart = weekStartFor(now, locale)
 
+  const [failed, setFailed] = useState<StorageError>()
+  if (failed) throw failed
+
   useEffect(() => {
-    void ensureWeek(now, locale)
+    ensureWeek(now, locale).catch((e) => setFailed(new StorageError(e)))
     // `weekStart` is the key: a new week creates a new plan.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekStart, locale])

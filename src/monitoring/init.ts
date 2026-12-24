@@ -14,7 +14,8 @@ export const dataCollection = {
   stackFrameVariables: false,
 } as const
 
-export function initMonitoring(): void {
+/** `overrides` is for tests (a fake transport). */
+export function initMonitoring(overrides?: Sentry.BrowserOptions): void {
   const dsn = import.meta.env.VITE_SENTRY_DSN
   if (!dsn) return
   Sentry.init({
@@ -25,6 +26,9 @@ export function initMonitoring(): void {
     maxBreadcrumbs: 20,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
+    // BrowserSession sends a session envelope on every start; the privacy text says nothing is sent without an error.
+    integrations: (defaults) => defaults.filter((i) => i.name !== 'BrowserSession'),
+    ...overrides,
   })
   // beforeSend runs for error events only; feedback events take this path.
   Sentry.addEventProcessor((event) => (event.type === 'feedback' ? scrubFeedback(event) : event))

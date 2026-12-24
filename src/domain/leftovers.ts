@@ -46,7 +46,8 @@ export const profileFor = (fridgeDays: StorageProfile['fridgeDays']): StoragePro
 /** Rows frozen before 20 December 2026 carry no month value; the rule then was 3 months. */
 const OLD_FREEZER_MONTHS = 3
 
-const RICE_ITEMS = new Set(['rice', 'basmati', 'wild_rice'])
+/** Catalog items that are cooked rice on the plate. leftovers.test.ts scans the catalog for new ones. */
+const RICE_ITEMS = new Set(['rice', 'basmati', 'wild_rice', 'risotto_rice', 'brown_rice', 'pudding_rice', 'microwave_rice'])
 
 /** Cooked rice among the ingredients. The recipe's own flag wins when set; otherwise any rice line counts (the shorter limit). */
 export function isRiceDish(recipe: Pick<Recipe, 'containsCookedRice'> | undefined, lines: readonly Pick<IngredientLine, 'itemId'>[]): boolean {
@@ -85,13 +86,14 @@ export function canStore(place: Place, recipe: Pick<Recipe, 'keepsAtRoomTemp' | 
 /** The date that counts: the user's own when set, earlier or later than the guidance (legal review, 19 December 2026). */
 export const limitOf = (l: Pick<Leftover, 'eatBy'>): DateKey | undefined => l.eatBy
 
-/** Places a leftover can move to today. A thawed leftover never goes back to the freezer; a fridge leftover freezes until its eat-by date. */
+/** Places a leftover can move to today. None after the eat-by date. A thawed leftover never goes back to the freezer. */
 export function allowedMoves(l: Leftover, today: DateKey, recipe?: Pick<Recipe, 'freezable'>): Place[] {
   const freezeOk = recipe?.freezable !== 'no'
   if (l.place === 'freezer') return ['fridge']
-  if (l.place === 'kitchen') return freezeOk ? ['fridge', 'freezer'] : ['fridge']
   const limit = limitOf(l)
-  return !l.thawedOn && freezeOk && (!limit || today <= limit) ? ['freezer'] : []
+  if (limit && today > limit) return []
+  if (l.place === 'kitchen') return freezeOk ? ['fridge', 'freezer'] : ['fridge']
+  return !l.thawedOn && freezeOk ? ['freezer'] : []
 }
 
 /** The leftover after a move. Throws when the move is not allowed. */

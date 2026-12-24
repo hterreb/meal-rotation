@@ -55,7 +55,7 @@ Leftovers become cards you can plan: each one knows how many portions are left, 
 | --- | --- | --- | --- |
 | Fridge | Any cooked dish | Cooked date plus the fridge limit of the storage profile | To the freezer, until the eat-by date |
 | Freezer | Any dish not marked “does not freeze well” | No eat-by date; “best within” the profile’s freezer months (2 to 4) for quality | To the fridge for thawing. Eat-by becomes thaw date plus the profile’s thawed limit (1 to 3 days). Not back to the freezer. |
-| Kitchen | Only recipes marked “keeps at room temperature”, such as bread, cakes and granola | Days stated by the recipe, or set by the user | To the fridge or freezer |
+| Kitchen | Only recipes marked “keeps at room temperature”, such as bread, cakes and granola | Days stated by the recipe, or set by the user | To the fridge or freezer, until the eat-by date |
 
 - **Cooked dishes do not live in the kitchen.** For every other recipe the Kitchen chip is disabled, with the line “Put it in the fridge or freezer within 2 hours. Cooked food shouldn’t stay out longer.”
 - **Freezable.** At import, AI marks whether a dish freezes well (yes, no, unknown), using the recipe’s own notes where it has them. The user can change it. Unknown dishes can be frozen, with the note “Not every dish freezes well.”
@@ -109,7 +109,7 @@ One list answers “what should we eat next?”.
 - **Row.** Recipe name, portions left, place, the eat-by date as a weekday (“Eat by Wed”) and the days left.
 - **Actions.** Ate 1, Move to another place, Plan on a day, Throw away.
 - **Still there?** On a leftover’s last day the row asks “Still there?”, so portions that were eaten without logging get cleared.
-- **Past eat-by.** These leftovers are never suggested and cannot be planned. They stay in the list until the user clears them, so nothing sits forgotten. Clear all removes several at once.
+- **Past eat-by.** These leftovers are never suggested and cannot be planned or moved. They stay in the list until the user clears them, so nothing sits forgotten. Clear all removes several at once.
 
 | State | When | Shown as |
 | --- | --- | --- |
