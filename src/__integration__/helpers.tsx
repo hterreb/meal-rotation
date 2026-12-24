@@ -42,7 +42,10 @@ export const BOARD: Seed = {
 export async function seed(s: Seed = BOARD): Promise<void> {
   const slots = new Map<number, string[]>()
   const recipes = s.recipes ?? []
-  await db.transaction('rw', [db.recipes, db.ingredientLines, db.rotationSlots, db.pantryItems, db.settings], async () => {
+  await db.transaction('rw', [db.recipes, db.ingredientLines, db.rotationSlots, db.pantryItems, db.settings, db.weekPlans, db.shoppingLists], async () => {
+    // The previous test's app can still write a week or a list after the per-test clear: an empty week would then stay.
+    await db.weekPlans.clear()
+    await db.shoppingLists.clear()
     for (const [i, r] of recipes.entries()) {
       const id = `r${i + 1}`
       await db.recipes.put({ id, title: r.title, steps: [], totalTime: r.time, servings: r.servings, sourceType: 'manual', tags: r.effort ? { effort: r.effort } : {} })
