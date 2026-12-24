@@ -251,6 +251,8 @@ export interface ShoppingListLine {
   recipeIds: string[]
   checked: boolean
   origin: ListLineOrigin
+  /** A typed line that is also a planned one (origin 'manual'): the typed part of `amounts`. */
+  typed?: { quantity?: number; unit?: string }[]
 }
 
 export interface ShoppingList {
@@ -260,6 +262,8 @@ export interface ShoppingList {
   lines: ShoppingListLine[]
   /** Removed auto lines: key -> recipes that needed it at removal. Stays off the list unless a new recipe needs it. */
   removed?: Record<string, string[]>
+  /** For each `removed` key: the first day the list did not cover then. A need in a week from that day on is new. */
+  removedUntil?: Record<string, string>
   /** 2 = this list covers weekStart and the week after it. Unset = 1. */
   weeks?: number
 }

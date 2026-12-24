@@ -14,6 +14,8 @@ export interface PlannedRecipe {
   /** Servings the household cooks. No scaling when either is missing. */
   servings?: number
   lines: readonly IngredientLine[]
+  /** The week it is planned in. */
+  weekStart?: string
 }
 
 export interface ListLine {
@@ -27,6 +29,10 @@ export interface ListLine {
   amounts: Amount[]
   /** Every recipe that needs this line. */
   recipeIds: string[]
+  /** Recipes that need it without giving an amount. */
+  unquantified?: string[]
+  /** The latest week that needs it. */
+  lastWeek?: string
 }
 
 export interface BuildOptions {
@@ -68,7 +74,7 @@ function linkedItemId(line: IngredientLine, extra: ReadonlyMap<string, Item>): s
   return itemInfo(line.itemId, extra) ? line.itemId : undefined
 }
 
-function rawKey(text: string): string {
+export function rawKey(text: string): string {
   return 'raw:' + text.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
@@ -112,6 +118,8 @@ function collect(
       }
       entry.raw.push(lineAmount(line, factor, { base: recipe.baseServings, target: recipe.servings }))
       if (!entry.line.recipeIds.includes(recipe.recipeId)) entry.line.recipeIds.push(recipe.recipeId)
+      if (line.quantity === undefined) entry.line.unquantified = [...new Set([...(entry.line.unquantified ?? []), recipe.recipeId])]
+      if (recipe.weekStart && recipe.weekStart > (entry.line.lastWeek ?? '')) entry.line.lastWeek = recipe.weekStart
     }
   }
   return [...acc.values()]

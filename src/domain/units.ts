@@ -136,6 +136,15 @@ export function mergeAmounts(amounts: readonly Amount[]): Amount[] {
   return [...buckets].map(([key, b]) => tidy(key, b.base, b.unit))
 }
 
+/** True when `after` asks for more than `before` covers: a larger quantity, or a quantity in a unit that was not there. */
+export function amountsGrew(before: readonly Amount[], after: readonly Amount[]): boolean {
+  const base = (a: Amount) => (a.quantity ?? 0) * familyOf(a.unit).factor
+  const had = mergeAmounts(before)
+  return mergeAmounts(after).some(
+    (a) => a.quantity !== undefined && !had.some((b) => b.quantity !== undefined && unitsCompatible(a.unit, b.unit) && base(b) >= base(a) - 1e-9),
+  )
+}
+
 /** Adds two amounts; undefined when the units are incompatible or a quantity is missing. */
 export function addAmounts(a: Amount, b: Amount): Amount | undefined {
   if (a.quantity === undefined || b.quantity === undefined) return undefined

@@ -122,7 +122,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
             {lines[i].group && lines[i].group !== lines[i - 1]?.group ? <li className="r-ing-group"><h4>{lines[i].group}</h4></li> : null}
             <li>
               {tx}
-              <LinkButton text={lines[i].itemText ?? ''} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
+              <LinkButton text={lines[i].itemText ?? ''} context={lines[i]} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
             </li>
           </Fragment>
         ))}

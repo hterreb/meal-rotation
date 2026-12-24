@@ -95,7 +95,7 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
  */
 export async function matchAgain(lines: readonly IngredientLine[], lang: Language): Promise<{ matched: number; tried: number }> {
   const overrides = await loadOverrides()
-  const open = lines.filter((l) => !l.itemId && (l.itemText ?? '').trim() && !linkLine(l.itemText!, undefined, overrides).overridden)
+  const open = lines.filter((l) => !l.itemId && (l.itemText ?? '').trim() && !linkLine(l.itemText!, { unit: l.unit, note: l.note }, overrides).overridden)
   const found: { id: string; itemId: string; confidence: number }[] = []
   const rest: { id: string; text: string }[] = []
   for (const l of open) {

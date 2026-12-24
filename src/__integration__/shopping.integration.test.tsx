@@ -7,11 +7,11 @@ import { navigations } from './setup'
 
 const BRING_DEEPLINK = 'https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fmeal.example.test%2Fbring%2Fx.sig&source=web&baseQuantity=1&requestedQuantity=1'
 
-// Today is Wednesday 16 Dec 2026. Chilli (Mon) and Dal (Tue) both need onions; Chicken (Thu) is skipped in the test.
+// Today is Wednesday 16 Dec 2026. Chilli (Wed) and Dal (Fri) both need onions; Chicken (Thu) is skipped in the test.
 const WEEK: Seed = {
   recipes: [
-    { title: 'Chilli', servings: 4, days: [1], lines: [['2 onions', 'onion', 2], ['2 tbsp olive oil', 'olive_oil', 2, 'tbsp'], ['300 g spinach', 'spinach', 300, 'g']] },
-    { title: 'Dal', servings: 4, days: [2], lines: [['1 onion', 'onion', 1], ['1 tbsp olive oil', 'olive_oil', 1, 'tbsp'], ['rice', 'rice']] },
+    { title: 'Chilli', servings: 4, days: [3], lines: [['2 onions', 'onion', 2], ['2 tbsp olive oil', 'olive_oil', 2, 'tbsp'], ['300 g spinach', 'spinach', 300, 'g']] },
+    { title: 'Dal', servings: 4, days: [5], lines: [['1 onion', 'onion', 1], ['1 tbsp olive oil', 'olive_oil', 1, 'tbsp'], ['rice', 'rice']] },
     { title: 'Lemon chicken', servings: 4, days: [4], lines: [['4 chicken thighs', 'chicken_thigh', 4]] },
   ],
   pantry: STAPLES,

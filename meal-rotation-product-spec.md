@@ -164,11 +164,11 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 **Shopping list**
 
 - Scope: 1 to 8 weeks as the user picks, default this week and next week (weeks-and-history feature §5). Building a list fixes the days of its weeks.
-- Contents: the ingredients of all planned days, minus items in stock.
+- Contents: the ingredients of all planned days, minus items in stock. In the current week, days before today do not count.
 - The same item across recipes merges into one line. Quantities add up when units are compatible (200 g + 300 g = 500 g) and stay side by side when not (1 tin + 400 g).
 - Lines are grouped by aisle and show which recipes need them.
-- Items can be added, removed and ticked in the app, so the list works without Bring!.
-- Marking the shop as done sets bought pantry items back to in stock. When no line is ticked (the shop was ticked off in Bring!), the same button reads "Mark all as bought" and does this for every line.
+- Items can be added, removed and ticked in the app, so the list works without Bring!. A typed item keeps its amount and shares one line with a planned item. A tick goes away when the need grows. Open typed items move to the new list when the week changes.
+- Marking the shop as done sets bought pantry items back to in stock. When no line is ticked (the shop was ticked off in Bring!), the same button reads "Mark all as bought" and does this for every line. A bought line with no pantry item stays off the list until another recipe or an added week needs it.
 
 ### Pantry photo scan
 
@@ -231,7 +231,7 @@ Pantry match, the pantry check and the shopping list all depend on linking each 
 - At save, the on-device matcher links each ingredient line to a canonical item across synonyms, plurals, brands and languages: “passata”, “strained tomatoes” and “passierte Tomaten” are one item. Only the lines it cannot link go to the AI. If the AI call fails or times out, or the device is offline, those lines stay unmatched.
 - Each link carries a confidence. Below the threshold the line stays unmatched and goes onto the shopping list as written.
 - Precision comes before coverage, because a wrong link can hide an item the user needs to buy.
-- The weekly pantry check shows every matched item for confirmation, and a manual correction applies to all recipes.
+- The weekly pantry check shows every matched item for confirmation, and a manual correction applies to all recipes. A correction for a tin or jar line does not change the fresh item, and the reverse.
 - Pantry match counts in-stock items against all ingredient lines; unmatched lines count as missing.
 
 **Rules**

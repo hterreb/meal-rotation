@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AISLES, CATALOG } from './catalog'
+import { parseIngredientLine } from './ingredients'
 import { INDEX_COLLISIONS, MATCH_THRESHOLD, matchIngredient } from './match'
 
 const id = (text: string) => matchIngredient(text).itemId
@@ -149,5 +150,16 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
     expect(matchIngredient('')).toEqual({ confidence: 0 })
     expect(matchIngredient('xyzzy')).toEqual({ confidence: 0 })
     expect(matchIngredient('2 3 4').itemId).toBeUndefined()
+  })
+})
+
+describe('Paprika with a spoon or a pinch is the spice (N12)', () => {
+  it.each(['1 TL Paprika', '1 tsp paprika', '2 tbsp paprika', '1 EL Paprika', '1 pinch paprika', '1 Prise Paprika', 'a pinch of paprika', 'Prise Paprika', 'pinch of paprika'])('%s', (raw) => {
+    const p = parseIngredientLine(raw)
+    expect(matchIngredient(p.item, { unit: p.unit, note: p.note }).itemId).toBe('paprika_powder')
+  })
+  it.each(['2 Paprika', '200 g Paprika', 'Paprika', '1 TL rote Paprika'])('%s stays bell pepper', (raw) => {
+    const p = parseIngredientLine(raw)
+    expect(matchIngredient(p.item, { unit: p.unit, note: p.note }).itemId).toBe('bell_pepper')
   })
 })

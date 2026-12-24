@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { setLinkOverride } from '../../db/links'
+import type { MatchContext } from '../../domain/match'
 import { CATALOG } from '../../domain/catalog'
 import { tokenize } from '../../domain/match'
 import { useT } from '../../i18n'
@@ -20,7 +21,7 @@ export function useItemNames(): (id: string | undefined) => string | undefined {
   }, [lang, own])
 }
 
-export function LinkButton({ text, itemId, name }: { text: string; itemId?: string; name?: string }) {
+export function LinkButton({ text, context, itemId, name }: { text: string; context?: MatchContext; itemId?: string; name?: string }) {
   const { t } = useT()
   const [open, setOpen] = useState(false)
   if (!text.trim()) return null
@@ -29,12 +30,12 @@ export function LinkButton({ text, itemId, name }: { text: string; itemId?: stri
       <button type="button" className="r-link r-linkbtn" aria-label={t('recipes.match.change', { line: text })} onClick={() => setOpen(true)}>
         {itemId ? (name ?? itemId) : t('recipes.match.none')}
       </button>
-      {open ? <LinkPicker text={text} onClose={() => setOpen(false)} /> : null}
+      {open ? <LinkPicker text={text} context={context} onClose={() => setOpen(false)} /> : null}
     </>
   )
 }
 
-function LinkPicker({ text, onClose }: { text: string; onClose: () => void }) {
+function LinkPicker({ text, context, onClose }: { text: string; context?: MatchContext; onClose: () => void }) {
   const { t, lang } = useT()
   const [q, setQ] = useState('')
   const own = useLiveQuery(() => db.items.toArray(), [])
@@ -46,7 +47,7 @@ function LinkPicker({ text, onClose }: { text: string; onClose: () => void }) {
   }, [q, own, lang])
 
   async function pick(itemId: string | null) {
-    await setLinkOverride(text, itemId)
+    await setLinkOverride(text, itemId, context)
     onClose()
   }
 
