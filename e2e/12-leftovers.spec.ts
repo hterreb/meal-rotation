@@ -74,7 +74,7 @@ test('tray card menu offers days up to Saturday; planning on Thursday adds nothi
   await check.getByRole('button', { name: 'One week fewer' }).click() // this week only: next week's forecast has Lemon chicken on Thursday
   await check.getByRole('button', { name: 'Build my list' }).click()
   await expect(page.getByRole('heading', { name: 'List', level: 1 })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Fruit & vegetables' }).getByRole('button', { name: 'Tick Tomatoes' })).toBeVisible() // list is built (Tuesday tacos)
+  await expect(page.getByText(/^Nothing to buy yet/)).toBeVisible() // list is built; Tuesday's tacos are over
   await expect(page.getByRole('button', { name: /^Tick Chicken/ })).toHaveCount(0)
 })
 

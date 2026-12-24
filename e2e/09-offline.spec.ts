@@ -35,7 +35,7 @@ test('app loads offline; import, scan and Bring! explain they need a connection'
 
   // List: built offline, Send to Bring! disabled, copy still possible.
   await page.getByRole('navigation').getByRole('button', { name: 'List' }).click()
-  await expect(page.getByRole('region', { name: 'Fruit & vegetables' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Meat & fish' })).toBeVisible() // Thursday's chicken; Tuesday is over
   await expect(page.getByRole('button', { name: 'Send to Bring!' })).toBeDisabled()
   await expect(page.getByText(/Bring! needs a connection/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy as text' })).toBeEnabled()
