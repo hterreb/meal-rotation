@@ -2,8 +2,10 @@
 // (time, effort, pantry match). Week cards and the Recipes grid both use them; each keeps its own layout.
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Recipe } from '../db/types'
+import { mainItemOf } from '../domain/recipeSymbol'
 import { effortOf } from '../domain/suggest'
 import { useT, type TextKey } from '../i18n'
+import { ItemSymbol } from './ItemSymbol'
 import './recipe-card.css'
 
 type T = (key: TextKey, params?: Record<string, string | number>) => string
@@ -27,11 +29,19 @@ function useObjectUrl(blob: Blob | undefined): string | undefined {
   return url
 }
 
-/** Recipe picture, or the first letter on a wash when there is none. A `size` gives a fixed square; without it the CSS class sizes it. */
+/** Recipe picture; without one the symbol of its main ingredient, or else the first letter, on a wash. A `size` gives a fixed square; without it the CSS class sizes it. */
 export function RecipeThumb({ recipe, size, className }: { recipe: Recipe; size?: number; className?: string }) {
   const url = useObjectUrl(recipe.image)
   const style = size ? { width: size, height: size } : undefined
   const cls = (base: string) => [base, className].filter(Boolean).join(' ')
+  const item = recipe.image ? undefined : mainItemOf(recipe)
+  if (item) {
+    return (
+      <span className={cls('thumb thumb--symbol')} style={style} aria-hidden="true">
+        <ItemSymbol itemId={item} name={recipe.title} />
+      </span>
+    )
+  }
   return url ? (
     <img className={cls('thumb')} src={url} alt="" style={style} draggable={false} />
   ) : (

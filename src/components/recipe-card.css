@@ -1,3 +1,5 @@
 .thumb { flex: none; border-radius: var(--radius-thumb); object-fit: cover; }
 .thumb--letter { display: grid; place-items: center; background: var(--wash); color: var(--pencil); font-family: var(--font-display); font-weight: 700; }
+.thumb--symbol { display: grid; place-items: center; background: var(--wash); color: var(--ink); }
+.thumb--symbol .item-symbol { width: 72%; height: 72%; max-width: 72px; max-height: 72px; }
 .tag-chips { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
