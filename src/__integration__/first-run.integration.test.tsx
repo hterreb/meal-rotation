@@ -27,10 +27,12 @@ describe('first run', () => {
     await user.click(traybake)
     await user.click(screen.getByRole('button', { name: 'Start planning' }))
 
-    // Week tab: Monday has its starter, Friday stays free.
-    expect(await screen.findByRole('group', { name: /^Monday\b.*Chickpea and spinach curry/ })).toBeTruthy()
+    // Week tab, on a Wednesday: Wednesday has its starter; Monday is over, so it stays free. Friday has none.
+    expect(await screen.findByRole('group', { name: /^Wednesday\b.*Creamy tomato pasta/ })).toBeTruthy()
+    expect(screen.getByRole('group', { name: /^Monday\b.*Free day/ })).toBeTruthy()
     expect(tab('Week').getAttribute('aria-current')).toBe('page')
-    expect(screen.getByRole('group', { name: /^Friday\b.*Free day/ })).toBeTruthy()
+    // Friday's starter is unticked: a suggestion may take its place, never a planned card.
+    expect(screen.queryByRole('group', { name: /^Friday\b.*Sausage/ })).toBeNull()
     const recipes = await db.recipes.toArray()
     expect(recipes.map((r) => r.title).sort()).toHaveLength(6)
     expect(recipes.find((r) => r.title === 'Air-fryer lemon salmon with couscous')?.tags).toMatchObject({ device: 'airFryer', effort: 'quick' })

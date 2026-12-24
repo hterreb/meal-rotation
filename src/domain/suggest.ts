@@ -1,9 +1,10 @@
 // On-device suggestion scoring (spec §7). Pure; no network, no Dexie, no React.
 import { DEFAULT_TIME_BUDGETS } from '../db/types'
-import { isFreeDay } from './rotation'
+import { addDays, isFreeDay } from './rotation'
 import { round1, weekValue, type BalanceInput } from './balance'
 import { useItUp, type LeftoverSuggestion, type UseItUpInput } from './leftovers'
 import type {
+  DateKey,
   BalanceCheck, Effort, IngredientLine, PlannedDay, Recipe, SuggestionFeedback, TimeBudget, Weekday, WeekPlan,
 } from '../db/types'
 
@@ -79,6 +80,8 @@ export interface SuggestInput {
   farWeek?: boolean
   /** First day of the locale's week (default 1 = Monday). Neighbouring days follow this order. */
   firstWeekday?: Weekday
+  /** Days of the week on show before this date are over: nothing is suggested for them. */
+  today?: DateKey
   /** RecipeIds on the day before the week's first day and the day after its last day; they count as neighbours for variety. */
   edges?: { before?: string; after?: string }
   /** How often each recipe was cooked on a weekday (history), keyed `${recipeId}:${weekday}`. Feeds Habit next to the feedback signal. */
@@ -348,6 +351,8 @@ function scoreOne(p: Prepared, r: Recipe, weekday: Weekday, plan: WeekPlan): Sug
 
 // ---------- public API ----------
 
+const isOver = (i: SuggestInput, weekday: Weekday): boolean => !!i.today && addDays(i.plan.weekStart, (weekday - (i.firstWeekday ?? 1) + 7) % 7) < i.today
+
 function dayAt(plan: WeekPlan, weekday: Weekday): PlannedDay | undefined {
   return plan.days.find((d) => d.weekday === weekday)
 }
@@ -368,7 +373,7 @@ export function suggestForFreeDays(input: SuggestInput): Suggestion[] {
   const p = prepare(input)
   let plan = input.plan
   const used = new Set(plan.days.filter((d) => d.recipeId && d.status !== 'skipped').map((d) => d.recipeId!))
-  const open = WEEKDAYS.filter((w) => isFreeDay(dayAt(plan, w)))
+  const open = WEEKDAYS.filter((w) => isFreeDay(dayAt(plan, w)) && !isOver(input, w))
   const pool = input.recipes.filter((r) => !used.has(r.id))
   const out: Suggestion[] = []
   while (open.length > 0 && pool.length > 0) {
@@ -388,7 +393,7 @@ export function suggestForFreeDays(input: SuggestInput): Suggestion[] {
   return out.sort((a, b) => a.weekday - b.weekday)
 }
 
-/** Best weekday for one recipe, with its reason. `weekdays` limits the candidates (default: every day that is not skipped). */
+/** Best weekday for one recipe, with its reason. `weekdays` limits the candidates (default: every day that is not skipped). Days that are over never count. */
 export function bestDayForRecipe(input: SuggestInput, recipeId: string, weekdays?: readonly Weekday[]): Suggestion | undefined {
   const p = prepare(input)
   const recipe = p.byId.get(recipeId)
@@ -397,7 +402,7 @@ export function bestDayForRecipe(input: SuggestInput, recipeId: string, weekdays
     ...input.plan,
     days: input.plan.days.map((d) => (d.recipeId === recipeId ? { weekday: d.weekday, status: d.status } : d)),
   }
-  const days = (weekdays ?? WEEKDAYS).filter((w) => dayAt(plan, w)?.status !== 'skipped')
+  const days = (weekdays ?? WEEKDAYS).filter((w) => dayAt(plan, w)?.status !== 'skipped' && !isOver(input, w))
   let best: Suggestion | undefined
   for (const w of days) {
     const s = scoreOne(p, recipe, w, plan)
@@ -448,7 +453,7 @@ export function proposeSwap(input: SuggestInput, swappable: readonly Weekday[]):
   const now = weekValue(plan.days, b)
   const rated = plan.days.filter((d) => d.status !== 'skipped' && b.recipeIdOf(d) && b.ratingOf(b.recipeIdOf(d)!)).length
   const rich = rated >= 3 && round1(now.avg) < 5
-  const noFreeDay = !WEEKDAYS.some((w) => isFreeDay(dayAt(plan, w)))
+  const noFreeDay = !WEEKDAYS.some((w) => isFreeDay(dayAt(plan, w)) && !isOver(input, w))
   if (!(rich || (now.open.length > 0 && noFreeDay))) return undefined
   const inWeek = new Set(plan.days.filter((d) => d.status !== 'skipped').map((d) => b.recipeIdOf(d)).filter((id): id is string => !!id))
   const dismissed = new Set((input.feedback ?? []).filter((f) => f.outcome === 'dismissed').map((f) => `${f.recipeId}:${f.weekday}`))

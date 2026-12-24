@@ -43,7 +43,9 @@ test('next week opens filled from the rotation, without a connection', async ({ 
   await title(page, 'Next week')
   const monday = dayCard(page, 'Monday', 'Spinach lasagne')
   await expect(monday).toBeVisible()
-  await expect(monday).toContainText('From your rotation. It may still move.')
+  // The note shows once above the board; each card still names it for screen readers.
+  await expect(monday).toHaveAccessibleName(/From your rotation\. It may still move\./)
+  await expect(page.getByText('From your rotation. It may still move.')).toHaveCount(1)
   await expect(dayCard(page, 'Tuesday', 'Fish tacos')).toBeVisible()
   await expect(dayCard(page, 'Thursday', 'Lemon chicken')).toBeVisible()
   await expect(dayCard(page, 'Wednesday', 'Free day')).toBeVisible()

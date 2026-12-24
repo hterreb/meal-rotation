@@ -115,7 +115,7 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 }
 .dock.is-away { transform: translateY(110%); pointer-events: none; }
 .tray-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
-.tray-toggle { display: flex; align-items: baseline; gap: var(--space-2); min-height: var(--tap-min); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.tray-toggle { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .tray-title { font: var(--type-headline) var(--font-text); }
 .tray-count { font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .chev { display: grid; place-items: center; align-self: center; width: 24px; height: 24px; transition: transform var(--motion-standard) ease; transform: rotate(180deg); }

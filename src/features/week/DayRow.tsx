@@ -13,6 +13,8 @@ export interface DayRowProps {
   weekday: Weekday
   date: string
   today: boolean
+  /** The day is over: a free one is an empty row. */
+  past: boolean
   day: PlannedDay
   recipe?: Recipe
   match?: { have: number; total: number }
@@ -121,7 +123,7 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <DayCardBody recipe={p.recipe} match={p.match} capsule={p.capsule} tonight={p.today} multiplier={mult} note={forecast ? t('week.forecast.note') : p.instead ? t('week.instead', { title: p.instead }) : undefined} />
+        <DayCardBody recipe={p.recipe} match={p.match} capsule={p.capsule} tonight={p.today} multiplier={mult} note={p.instead ? t('week.instead', { title: p.instead }) : undefined} />
         {p.canTick && !other && tick(p.recipe.title)}
         {!done && (
           <button
@@ -198,7 +200,7 @@ export function DayRow(p: DayRowProps) {
   } else {
     card = (
       <div className="card card--free" role="group" aria-label={`${dayName}, ${t('week.freeDay')}`}>
-        <span>{p.suggestionsOn ? `${t('week.freeDay')}. ${t('week.dragHere')}.` : t('week.dragHere')}</span>
+        {!p.past && <span>{p.suggestionsOn ? `${t('week.freeDay')}. ${t('week.dragHere')}.` : t('week.dragHere')}</span>}
       </div>
     )
   }

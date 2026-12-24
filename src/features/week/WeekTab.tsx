@@ -177,6 +177,12 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
+  // A toast would lie over a sheet that just opened, and not work there: close it. The log sheet opens with the tick's toast and covers it, so it keeps it.
+  const sheetOpen = !!(menu || shopOpen || overview || awayFor || elseFor || openId || leftoverOpen || portionsFor)
+  useEffect(() => {
+    if (sheetOpen) setToast(null)
+  }, [sheetOpen])
+
   // First run: the tray starts up. Decided once, so planning a day does not close it.
   const loaded = data !== undefined
   const startsEmpty = !data?.plan.days.some((d) => hasContent(d))
@@ -227,7 +233,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     () =>
       data && shown && {
         recipes: data.recipes, lines: data.lines, inStock: data.inStock, isPerishable: (id) => PERISHABLE.has(id), dayProfiles: data.profiles, plan: shown, feedback: data.feedback, lastCooked: data.lastCooked,
-        firstWeekday: firstWeekday(data.locale), edges, cookedOnWeekday: data.cookedOnWeekday,
+        firstWeekday: firstWeekday(data.locale), today: toDateKey(data.now), edges, cookedOnWeekday: data.cookedOnWeekday,
         ...(data.balance && { balance: data.balance }),
         ...(off >= 2 && { farWeek: true }),
         // Use-it-up leftovers: the current and the next week (spec §5).
@@ -292,9 +298,10 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   const bestWeekday = useMemo(() => {
     if (!data || !input || !shown || !suggestionsOn || !drag || !activeRecipeId) return undefined
     const days = shown.days.map((d) => d.weekday).filter((w) => !(drag.kind === 'day' && w === drag.weekday))
-    return bestDayForRecipe(input, activeRecipeId, days)?.weekday
+    // the rotation view shows weekdays, not dates: no day of it is over
+    return bestDayForRecipe(view === 'rotation' ? { ...input, today: undefined } : input, activeRecipeId, days)?.weekday
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeRecipeId, input, drag?.kind])
+  }, [activeRecipeId, input, drag?.kind, view])
 
   if (!data || !input || !viewed || !shown) return <div className="week-wrap" />
 
@@ -312,7 +319,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   const board: Board = { plan, slots }
   const dayOf = (w: Weekday) => plan.days.find((d) => d.weekday === w) ?? { weekday: w, status: 'planned' as const }
   const hasPlanned = plan.days.some((d) => hasContent(d))
-  const freeDays = plan.days.filter((d) => isFreeDay(d))
+  const freeDays = plan.days.filter((d) => isFreeDay(d) && dateOf(d.weekday) >= todayKey)
   const dropCtx: DropCtx = { leftovers: leftoverById, today: todayKey, dateOf }
   const leftoverTitle = (id: string) => leftoverById.get(id)?.title ?? t('shell.recipeGone')
   /** The name on a drag: recipe or leftover. */
@@ -366,6 +373,14 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     fn().catch(() => showToast(t('week.error'), undefined))
   }
   const failed = () => showToast(t('week.error'), undefined)
+  /** A write without a message of its own goes through here: when it fails, the toast says so. */
+  const write = async (fn: () => Promise<unknown>) => {
+    try {
+      await fn()
+    } catch {
+      failed()
+    }
+  }
 
   function flash(keys: string[]) {
     if (reduced) return
@@ -380,7 +395,9 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   }
 
   /** Run a board change, store it, and show the Undo toast. */
-  async function commit(action: Action, opts: { feedback?: Omit<SuggestionFeedback, 'id' | 'weekStart'>[]; announce?: boolean } = {}) {
+  const commit = (action: Action, opts: Parameters<typeof store>[1] = {}) => write(() => store(action, opts))
+
+  async function store(action: Action, opts: { feedback?: Omit<SuggestionFeedback, 'id' | 'weekStart'>[]; announce?: boolean } = {}) {
     const prev = boardRef.current!
     const restore = upcoming ? restoreOf(plan.weekStart) : undefined
     let next = applyAction(prev, action)
@@ -402,9 +419,11 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   async function undo(prev: Board, feedbackIds: string[], restore?: () => Promise<void>) {
     window.clearTimeout(toastTimer.current)
     setToast(null)
-    if (restore) await restore()
-    else await persist(prev, boardRef.current!)
-    if (feedbackIds.length) await db.suggestionFeedback.bulkDelete(feedbackIds)
+    await write(async () => {
+      if (restore) await restore()
+      else await persist(prev, boardRef.current!)
+      if (feedbackIds.length) await db.suggestionFeedback.bulkDelete(feedbackIds)
+    })
   }
 
   /** Feedback to record when a card lands on a free day that carried a suggestion. */
@@ -442,7 +461,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     setFlip(weekday)
     window.setTimeout(() => setFlip(null), 260)
     const prev = boardRef.current!
-    await persist(applyAction(prev, { type: 'place', weekday, recipeId: to }), prev)
+    await write(() => persist(applyAction(prev, { type: 'place', weekday, recipeId: to }), prev))
   }
 
   /** Accept a use-it-up suggestion: the free-day card or the swap line. Replacing a recipe records 'replaced' feedback for it. */
@@ -470,7 +489,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   async function dismiss(weekday: Weekday) {
     if (leftoverSuggestions.get(weekday)?.kind === 'free') return dismissLeftover(weekday)
     const s = suggestions.get(weekday)
-    if (s) await addFeedback([{ weekday, recipeId: s.recipeId, outcome: 'dismissed' }])
+    if (s) await write(() => addFeedback([{ weekday, recipeId: s.recipeId, outcome: 'dismissed' }]))
   }
 
   /** Accept the swap: the day's recipe is replaced through the same commit as a drop, so Undo works. */
@@ -484,7 +503,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
   async function dismissSwap() {
     const sw = swapProposal
-    if (sw) await addFeedback([{ weekday: sw.weekday, recipeId: sw.toRecipeId, outcome: 'dismissed' }])
+    if (sw) await write(() => addFeedback([{ weekday: sw.weekday, recipeId: sw.toRecipeId, outcome: 'dismissed' }]))
   }
 
   async function fill() {
@@ -494,10 +513,12 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     buzz(10)
     const prev = boardRef.current!
     const restore = upcoming ? restoreOf(plan.weekStart) : undefined
-    await persist({ ...prev, plan: filled }, prev)
-    const ids = await addFeedback(added.map((s) => ({ weekday: s.weekday, recipeId: s.recipeId, outcome: 'accepted' as const })))
-    showToast(t(count === 1 ? 'week.filled.one' : 'week.filled.other', { count }), () => void undo(prev, ids, restore), { undoLabel: t('week.undoAll') })
-    flash([...added, ...addedLeftovers].map((s) => `day:${s.weekday}`))
+    await write(async () => {
+      await persist({ ...prev, plan: filled }, prev)
+      const ids = await addFeedback(added.map((s) => ({ weekday: s.weekday, recipeId: s.recipeId, outcome: 'accepted' as const })))
+      showToast(t(count === 1 ? 'week.filled.one' : 'week.filled.other', { count }), () => void undo(prev, ids, restore), { undoLabel: t('week.undoAll') })
+      flash([...added, ...addedLeftovers].map((s) => `day:${s.weekday}`))
+    })
   }
 
   /** Cooked / Eaten tick (leftovers spec §1, §4). A cooked recipe day then asks "Any left over?". */
@@ -546,8 +567,10 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     setPortionsFor(null)
     if (!lo || n === d.portionsPlanned) return
     const next: Board = { ...prev, plan: { ...prev.plan, days: prev.plan.days.map((x) => (x.weekday === weekday ? { ...x, portionsPlanned: n } : x)) } }
-    await persist(next, prev)
-    showToast(t('week.moved.portions', { recipe: lo.title, portions: plural('leftovers.portions', n) }), () => void undo(prev, [], restore))
+    await write(async () => {
+      await persist(next, prev)
+      showToast(t('week.moved.portions', { recipe: lo.title, portions: plural('leftovers.portions', n) }), () => void undo(prev, [], restore))
+    })
   }
 
   async function batch(weekday: Weekday, to: 2 | 3 | undefined) {
@@ -1007,7 +1030,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
           )}
 
           {view === 'week' && off === 0 && !hasPlanned && <p className="hint">{t('week.empty')}</p>}
-          {view === 'week' && off === 0 && minOffset === 0 && !showNudge && hasPlanned && <p className="hint">{t('week.end.first')}</p>}
+          {view === 'week' && stage === 'upcoming' && plan.days.some((d) => d.origin === 'forecast' && hasContent(d)) && <p className="hint">{t('week.forecast.note')}</p>}
 
           {view === 'week' && stage === 'past' ? (
             <div ref={bodyRef} className="week-body">
@@ -1061,6 +1084,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     weekday={w}
                     date={dateOf(w)}
                     today={dateOf(w) === todayKey}
+                    past={dateOf(w) < todayKey}
                     day={recipe ? d : { ...d, recipeId: undefined }}
                     recipe={recipe}
                     match={recipe ? matchOf(recipe.id) : undefined}
@@ -1092,7 +1116,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     onThaw={() => lo && void thaw(lo)}
                     onSwapAccept={() => void acceptLeftover(w)}
                     onSwapDismiss={() => dismissLeftover(w)}
-                    onUnskip={() => void persist(applyAction(boardRef.current!, { type: 'unskip', weekday: w }), boardRef.current!)}
+                    onUnskip={() => void write(() => persist(applyAction(boardRef.current!, { type: 'unskip', weekday: w }), boardRef.current!))}
                   />
                 )
               })}

@@ -212,3 +212,26 @@ describe('weeks and history inputs', () => {
     expect(s).toBeGreaterThan(bestDayForRecipe(some, 'a', [2])!.score)
   })
 })
+
+describe('days that are over (audit N7)', () => {
+  const plan = { ...emptyPlan(), weekStart: '2026-12-14' } // Monday
+  const saturday = (over: Partial<SuggestInput> = {}) => input({ plan, today: '2026-12-19', recipes: ['a', 'b', 'c'].map((id) => recipe(id, 'quick')), ...over })
+
+  it('suggests and fills only from today on', () => {
+    expect(suggestForFreeDays(saturday()).map((s) => s.weekday)).toEqual([6, 7])
+    const filled = fillMyWeek(saturday())
+    expect(filled.added.map((s) => s.weekday)).toEqual([6, 7])
+    expect(filled.plan.days.filter((d) => d.recipeId).map((d) => d.weekday)).toEqual([6, 7])
+  })
+  it('best day never names a day that is over, and names none when no day is left', () => {
+    expect([6, 7]).toContain(bestDayForRecipe(saturday(), 'a')!.weekday)
+    expect(bestDayForRecipe(saturday(), 'a', [1, 2, 3, 4, 5])).toBeUndefined()
+  })
+  it('counts the days in the order of the week (Sunday first)', () => {
+    const sunday = saturday({ plan: { ...emptyPlan(), weekStart: '2026-12-13' }, firstWeekday: 7, today: '2026-12-18' })
+    expect(suggestForFreeDays(sunday).map((s) => s.weekday)).toEqual([5, 6])
+  })
+  it('an upcoming week is unchanged', () => {
+    expect(suggestForFreeDays(saturday({ plan: { ...emptyPlan(), weekStart: '2026-12-21' } }))).toHaveLength(3)
+  })
+})

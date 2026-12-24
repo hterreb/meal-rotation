@@ -178,6 +178,21 @@ describe('review fixes', () => {
     await expect(planLeftover(WEEK, 2, m.id, 1, TODAY, 'de-DE')).rejects.toThrow('taken')
     await expect(planLeftover(WEEK, 1, m.id, 1, TODAY, 'de-DE')).rejects.toThrow('taken') // recipe day
   })
+  it('a planned day before today does not block planning again (audit N13)', async () => {
+    const [l] = await log({ splits: [{ place: 'freezer', portions: 3 }] })
+    await planLeftover(WEEK, 2, l.id, 1, TODAY, 'de-DE')
+    await planLeftover(WEEK, 3, l.id, 1, '2026-12-16', 'de-DE') // Wednesday: Tuesday was never ticked
+    expect((await db.weekPlans.get(WEEK))!.days.filter((d) => d.leftoverId === l.id).map((d) => d.weekday)).toEqual([2, 3])
+    await expect(planLeftover(WEEK, 4, l.id, 1, '2026-12-16', 'de-DE')).rejects.toThrow('Already planned') // today's day still blocks
+  })
+  it('confirming a second day freed by the first one leaves it free', async () => {
+    const [l] = await log()
+    await planLeftover(WEEK, 2, l.id, 3, TODAY, 'de-DE')
+    await planLeftover(WEEK, 3, l.id, 3, '2026-12-16', 'de-DE')
+    await markDayDone(WEEK, 2) // takes all 3 and frees Wednesday
+    await markDayDone(WEEK, 3)
+    expect((await db.weekPlans.get(WEEK))!.days.find((d) => d.weekday === 3)).toEqual({ weekday: 3, status: 'planned' })
+  })
   it('unticking gives back what the tick took; "Ate 1" in between adds no phantom portions', async () => {
     const [l] = await log({ splits: [{ place: 'fridge', portions: 3 }] })
     await planLeftover(WEEK, 2, l.id, 3, TODAY, 'de-DE')

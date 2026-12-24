@@ -3,7 +3,7 @@ import { ateOne, clearPast, moveTo, planLeftoverOnDate, restoreLeftover, throwAw
 import { updateSettings, useSettings } from '../../db/settings'
 import type { Leftover, Place, WeekPlan } from '../../db/types'
 import { allowedMoves, canPlanOn, leftoverState, sortEatNext } from '../../domain/leftovers'
-import { isFreeDay, isoWeekday, toDateKey, weekStartFor } from '../../domain/rotation'
+import { addDays, isFreeDay, isoWeekday, toDateKey, weekStartFor } from '../../domain/rotation'
 import { MenuSheet } from '../../components/MenuSheet'
 import { EmptyState } from '../../components/EmptyState'
 import { formatDate, useT, weekdayName } from '../../i18n'
@@ -78,7 +78,7 @@ function LeftoverRow({ l, today, recipe, planned, onOpen, onMove, onPlan, onThro
 }
 
 /** The Leftovers view of the Pantry tab (§7): one list, eat-next order. */
-export function LeftoversView() {
+export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddClose: () => void }) {
   const { t, lang } = useT()
   const settings = useSettings()
   const leftovers = useLeftovers()
@@ -86,7 +86,6 @@ export function LeftoversView() {
   const today = toDateKey(new Date())
   const weekStart = weekStartFor(new Date(), locale())
   const plan: WeekPlan | undefined = usePlan(weekStart)
-  const [adding, setAdding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ kind: 'move' | 'plan'; l: Leftover } | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -112,7 +111,8 @@ export function LeftoversView() {
   const sorted = sortEatNext(leftovers ?? [])
   const pastCount = sorted.filter((l) => leftoverState(l, today).state === 'past').length
   const recipeOf = (l: Leftover) => (l.recipeId ? recipes?.find((r) => r.id === l.recipeId) : undefined)
-  const planned = (l: Leftover) => !!plan?.days.some((d) => d.leftoverId === l.id)
+  // only a day still ahead counts: an older day that was never ticked does not hold the leftover
+  const planned = (l: Leftover) => !!plan?.days.some((d) => d.leftoverId === l.id && d.status === 'planned' && addDays(weekStart, (d.weekday - isoWeekday(new Date(`${weekStart}T00:00:00`)) + 7) % 7) >= today)
 
   const planOn = (l: Leftover, date: string) =>
     planLeftoverOnDate(l.id, date, l.portionsLeft, today, locale()).then(() => setMenu(null), () => show({ text: t('leftovers.plan.error') }))
@@ -129,10 +129,11 @@ export function LeftoversView() {
         </div>
       )}
 
-      <div className="lo-bar">
-        <button type="button" className="lo-btn lo-btn--solid" onClick={() => setAdding(true)}>{t('leftovers.view.add')}</button>
-        {pastCount > 0 && <button type="button" className="lo-link" onClick={() => void clearPast(today)}>{t('leftovers.clearAll')}</button>}
-      </div>
+      {pastCount > 0 && (
+        <div className="lo-bar">
+          <button type="button" className="lo-link" onClick={() => void clearPast(today)}>{t('leftovers.clearAll')}</button>
+        </div>
+      )}
 
       {leftovers === undefined ? null : sorted.length === 0 ? (
         <EmptyState message={t('leftovers.empty')} />
@@ -162,7 +163,7 @@ export function LeftoversView() {
         </div>
       )}
 
-      {adding && <LogLeftoverSheet mode="manual" onClose={() => setAdding(false)} />}
+      {adding && <LogLeftoverSheet mode="manual" onClose={onAddClose} />}
       {openId && <LeftoverDetail leftoverId={openId} onClose={() => setOpenId(null)} />}
 
       {menu?.kind === 'move' && (

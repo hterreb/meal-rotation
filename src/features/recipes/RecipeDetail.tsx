@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { minutesText } from '../../components/RecipeCard'
 import { ApiError, sendToBring } from '../../api/client'
 import { db } from '../../db/db'
 import { deleteRecipe, setRecipeOnWeekday, updateRecipeStorage } from '../../db/recipes'
@@ -70,7 +71,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
     <Sheet title={recipe.title} onClose={onClose}>
       {imageUrl ? <img className="r-hero" src={imageUrl} alt="" /> : null}
       <p className="r-meta">
-        {recipe.totalTime ? <span>{t('recipes.minutes', { n: recipe.totalTime })}</span> : null}
+        {recipe.totalTime ? <span>{minutesText(t, recipe.totalTime)}</span> : null}
         <span className={`r-tag r-tag--${effort}`}>{effortText}</span>
         {recipe.tags.device ? <span>{t(`recipes.device.${recipe.tags.device}`)}</span> : null}
       </p>
