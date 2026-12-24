@@ -4,18 +4,21 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { markBought, setItemState } from './pantry'
 import { CATALOG } from '../domain/catalog'
-import { addDays, weekStartFor } from '../domain/rotation'
+import { addDays, toDateKey, weekStartFor } from '../domain/rotation'
 import { fixWeek, loadWeek } from './week'
+import { parseIngredientLine } from '../domain/ingredients'
 import { matchIngredient } from '../domain/match'
+import { dateOfDay } from '../domain/weeks'
 import {
   buildShoppingList,
   pantryCheckItems,
+  rawKey,
   toBringLines,
   type ListLine,
   type PantryCheckItem,
   type PlannedRecipe,
 } from '../domain/shoppingList'
-import type { Lang } from '../domain/units'
+import { amountsGrew, mergeAmounts, type Amount, type Lang } from '../domain/units'
 import type { Item, ShoppingList, ShoppingListLine } from './types'
 
 const currentWeekStart = () => weekStartFor(new Date(), typeof navigator === 'undefined' ? 'en' : navigator.language)
@@ -29,19 +32,21 @@ async function isUpcoming(weekStart: string): Promise<boolean> {
 /** The weeks a list covers, first week first. */
 const coveredWeeks = (weekStart: string, weeks = 1): string[] => Array.from({ length: weeks }, (_, i) => addDays(weekStart, 7 * i))
 
-/** Planned recipe days only (skipped, cooked and leftover days are left out). A recipe planned on two days appears twice. An upcoming week uses its computed days (forecast and fixed). */
+/** Planned recipe days only (skipped, cooked and leftover days are left out, and in the current week the days before today). A recipe planned on two days appears twice. An upcoming week uses its computed days (forecast and fixed). */
 export async function plannedRecipesFor(weekStart: string): Promise<PlannedRecipe[]> {
   const plan = (await isUpcoming(weekStart)) ? (await loadWeek(weekStart)).plan : await db.weekPlans.get(weekStart)
   if (!plan) return []
-  const days = plan.days.filter((d) => d.status === 'planned' && d.recipeId)
+  const from = weekStart === currentWeekStart() ? toDateKey(new Date()) : ''
+  const days = plan.days.filter((d) => d.status === 'planned' && d.recipeId && dateOfDay(weekStart, d.weekday) >= from)
   const out: PlannedRecipe[] = []
   for (const d of days) {
     const recipeId = d.recipeId as string
     const recipe = await db.recipes.get(recipeId)
     if (!recipe) continue
     const lines = await db.ingredientLines.where('recipeId').equals(recipeId).toArray()
-    // A recipe without servings cannot scale, so a batch multiplier changes nothing for it.
-    out.push({ recipeId, baseServings: recipe.servings, servings: recipe.servings && d.batchMultiplier ? recipe.servings * d.batchMultiplier : undefined, lines })
+    // Without a servings value a batch multiplier still scales: count the recipe as one serving.
+    const base = recipe.servings || 1
+    out.push({ recipeId, weekStart, baseServings: base, servings: d.batchMultiplier ? base * d.batchMultiplier : undefined, lines })
   }
   return out
 }
@@ -63,29 +68,106 @@ export async function loadPantryCheck(weekStart: string, weeks = 1): Promise<Pan
   return pantryCheckItems(planned, pantry, { extraItems })
 }
 
-/** Pure merge: fresh auto lines replace the old auto lines (their ticks carry over); typed lines stay as they are. */
+/** What makes two lines the same thing on the list. */
+const identity = (l: { itemId?: string; text?: string }): string => l.itemId ?? rawKey(l.text ?? '')
+
+/** The part of a line the user typed. */
+const typedOf = (l: ShoppingListLine): Amount[] => (l.origin === 'manual' ? (l.typed ?? l.amounts) : [])
+
+const sum = (amounts: readonly Amount[]): Amount[] => mergeAmounts(amounts.filter((a) => a.quantity !== undefined))
+
+/**
+ * Pure merge: fresh auto lines replace the old auto lines. A typed line and an auto line for the same thing are one
+ * line. A tick stays while the need did not grow. Other typed lines stay as they are.
+ */
 export function mergeLines(
   existing: readonly ShoppingListLine[],
   built: readonly ListLine[],
   removed: Readonly<Record<string, string[]>> = {},
+  removedUntil: Readonly<Record<string, string>> = {},
 ): ShoppingListLine[] {
-  const checked = new Map(existing.filter((l) => l.origin === 'auto').map((l) => [l.key, l.checked]))
-  // A removed line stays out unless a recipe that was not there at removal needs it now.
-  const wanted = built.filter((l) => !removed[l.key] || l.recipeIds.some((r) => !removed[l.key].includes(r)))
-  const auto: ShoppingListLine[] = wanted.map((l) => ({
-    key: l.key,
-    itemId: l.itemId,
-    text: l.itemId ? undefined : l.names.en,
-    amounts: l.amounts,
-    recipeIds: l.recipeIds,
-    checked: checked.get(l.key) ?? false,
-    origin: 'auto',
-  }))
-  const manual = existing.filter((l) => l.origin === 'manual')
-  return [...auto, ...manual]
+  // A removed or bought line stays out until a recipe that was not there needs it, or a week added since.
+  const wanted = built.filter(
+    (l) => !removed[l.key] || l.recipeIds.some((r) => !removed[l.key].includes(r)) || (!!removedUntil[l.key] && (l.lastWeek ?? '') >= removedUntil[l.key]),
+  )
+  const used = new Set<ShoppingListLine>()
+  const planned = wanted.map((l): ShoppingListLine => {
+    const id = l.itemId ?? l.key
+    const old = existing.filter((x) => !used.has(x) && identity(x) === id)
+    old.forEach((x) => used.add(x))
+    const isTyped = old.some((x) => x.origin === 'manual')
+    const typed = sum(old.flatMap(typedOf))
+    const amounts = typed.length ? mergeAmounts([...l.amounts, ...typed]) : l.amounts
+    const grew =
+      amountsGrew(old.flatMap((x) => x.amounts), amounts) || !!l.unquantified?.some((r) => !old.some((x) => x.recipeIds.includes(r)))
+    return {
+      key: l.key,
+      itemId: l.itemId,
+      text: l.itemId ? undefined : l.names.en,
+      amounts,
+      recipeIds: l.recipeIds,
+      checked: old.length > 0 && old.every((x) => x.checked) && !grew,
+      origin: isTyped ? 'manual' : 'auto',
+      ...(isTyped ? { typed } : {}),
+    }
+  })
+  const rest = existing
+    .filter((l) => l.origin === 'manual' && !used.has(l))
+    .map(({ typed, ...l }) => (typed ? { ...l, amounts: typed, recipeIds: [] } : l))
+  return [...planned, ...rest]
 }
 
-/** Build or refresh the list for a week, or for it and the weeks after it (`weeks`; a stored multi-week list keeps its span). Keeps typed lines, ticks and exportedAt. */
+/** Put a typed line on the list. A line for the same thing takes the amount and is unticked. */
+function addTyped(lines: readonly ShoppingListLine[], add: { itemId?: string; text?: string; amounts: Amount[] }): ShoppingListLine[] {
+  const at = lines.findIndex((l) => identity(l) === identity(add))
+  if (at < 0) {
+    return [...lines, { key: `manual:${crypto.randomUUID()}`, ...add, recipeIds: [], checked: false, origin: 'manual' }]
+  }
+  return lines.map((l, i) => {
+    if (i !== at) return l
+    const amounts = add.amounts.length ? mergeAmounts([...l.amounts, ...add.amounts]) : l.amounts
+    // A planned line, or one that already is both, also remembers what was typed.
+    const both = l.origin === 'auto' || l.typed
+    return { ...l, amounts, checked: false, origin: 'manual', ...(both ? { typed: sum([...typedOf(l), ...add.amounts]) } : {}) }
+  })
+}
+
+/** The removed records of a list after these lines left it by the user's hand. */
+function withRemoved(list: ShoppingList, gone: readonly ShoppingListLine[]): Pick<ShoppingList, 'removed' | 'removedUntil'> {
+  if (!gone.length) return {}
+  const removed = { ...list.removed }
+  const removedUntil = { ...list.removedUntil }
+  for (const l of gone) {
+    const key = identity(l)
+    removed[key] = [...new Set([...(removed[key] ?? []), ...l.recipeIds])]
+    removedUntil[key] = addDays(list.weekStart, 7 * (list.weeks ?? 1))
+  }
+  return { removed, removedUntil }
+}
+
+/**
+ * Open typed lines of earlier weeks move to the list the List tab shows. A list that still covers today keeps
+ * its lines until this week has its own. One transaction, so a line moves once.
+ */
+export async function moveTypedLines(): Promise<void> {
+  await db.transaction('rw', db.shoppingLists, async () => {
+    const current = currentWeekStart()
+    const lists = await db.shoppingLists.toArray()
+    const open = (l: ShoppingListLine) => l.origin === 'manual' && !l.checked
+    const to = await listWeekToShow(current)
+    const sources = lists.filter((l) => l.weekStart < current && l.weekStart !== to && l.lines.some(open))
+    if (!sources.length) return
+    const target = lists.find((l) => l.weekStart === to) ?? { weekStart: to, lines: [] }
+    let lines = target.lines
+    for (const source of sources.sort((a, b) => a.weekStart.localeCompare(b.weekStart))) {
+      for (const l of source.lines.filter(open)) lines = addTyped(lines, { itemId: l.itemId, text: l.text, amounts: typedOf(l) })
+      await db.shoppingLists.put({ ...source, lines: source.lines.filter((l) => !open(l)) })
+    }
+    await db.shoppingLists.put({ ...target, lines })
+  })
+}
+
+/** Build or refresh the list for a week, or for it and the weeks after it (`weeks`; a stored multi-week list keeps its span). Keeps typed lines, ticks (unless the need grew) and exportedAt. */
 export async function refreshShoppingList(weekStart: string, weeks?: number): Promise<ShoppingList> {
   const stored = await db.shoppingLists.get(weekStart)
   const span = weeks ?? stored?.weeks ?? 1
@@ -102,8 +184,9 @@ export async function refreshShoppingList(weekStart: string, weeks?: number): Pr
       weekStart,
       exportedAt: existing?.exportedAt,
       ...(span >= 2 ? { weeks: span } : {}),
-      lines: mergeLines(existing?.lines ?? [], built, existing?.removed),
+      lines: mergeLines(existing?.lines ?? [], built, existing?.removed, existing?.removedUntil),
       ...(existing?.removed ? { removed: existing.removed } : {}),
+      ...(existing?.removedUntil ? { removedUntil: existing.removedUntil } : {}),
     }
     await db.shoppingLists.put(list)
     return list
@@ -117,35 +200,37 @@ async function mutate(weekStart: string, fn: (lines: ShoppingListLine[]) => Shop
   })
 }
 
-/** Add a typed line. The text is matched to a catalog item when it can be, so it lands in the right aisle. */
-export async function addManualLine(weekStart: string, text: string): Promise<void> {
+/**
+ * Add a typed line. A leading amount is kept, and the rest is matched to a catalog item when it can be, so it lands in
+ * the right aisle. False when the list already had it and nothing changed.
+ */
+export async function addManualLine(weekStart: string, text: string): Promise<boolean> {
   const clean = text.trim()
-  if (!clean) return
-  const { itemId } = matchIngredient(clean)
+  if (!clean) return false
+  const p = parseIngredientLine(clean)
+  const { itemId } = matchIngredient(p.item, p)
+  // An unmatched line with a note ("batteries (AA)") stays as typed, so the note is not lost.
+  const asTyped = !itemId && p.note !== undefined
+  const add = {
+    itemId,
+    text: itemId ? undefined : asTyped ? clean : p.item,
+    amounts: !asTyped && p.quantity !== undefined ? [{ quantity: p.quantity, unit: p.unit }] : [],
+  }
+  let changed = true
   await mutate(weekStart, (lines) => {
-    if (itemId && lines.some((l) => l.itemId === itemId)) return lines
-    return [
-      ...lines,
-      {
-        key: `manual:${crypto.randomUUID()}`,
-        itemId,
-        text: itemId ? undefined : clean,
-        amounts: [],
-        recipeIds: [],
-        checked: false,
-        origin: 'manual',
-      },
-    ]
+    const had = lines.find((l) => identity(l) === identity(add))
+    if (had && !had.checked && !add.amounts.length) changed = false
+    return changed ? addTyped(lines, add) : lines
   })
+  return changed
 }
 
 export async function removeLine(weekStart: string, key: string): Promise<void> {
   await db.transaction('rw', db.shoppingLists, async () => {
     const list = await db.shoppingLists.get(weekStart)
     if (!list) return
-    const gone = list.lines.find((l) => l.key === key)
-    const removed = gone?.origin === 'auto' ? { ...list.removed, [key]: gone.recipeIds } : list.removed
-    await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => l.key !== key), ...(removed ? { removed } : {}) })
+    const gone = list.lines.filter((l) => l.key === key && (l.origin === 'auto' || l.recipeIds.length > 0))
+    await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => l.key !== key), ...withRemoved(list, gone) })
   })
 }
 
@@ -153,20 +238,22 @@ export async function setLineChecked(weekStart: string, key: string, checked: bo
   await mutate(weekStart, (lines) => lines.map((l) => (l.key === key ? { ...l, checked } : l)))
 }
 
-/** The shop is done: ticked items (or, with `all`, every line) are in stock again and leave the list. Returns how many lines were cleared. */
+/** The shop is done: ticked items (or, with `all`, every line) are in stock again and leave the list. A bought line without an item has no pantry state, so it is recorded as removed. Returns how many lines were cleared. */
 export async function markShopDone(weekStart: string, all = false): Promise<number> {
-  const list = await db.shoppingLists.get(weekStart)
-  if (!list) return 0
-  const bought = list.lines.filter((l) => all || l.checked)
-  const itemIds = [...new Set(bought.flatMap((l) => (l.itemId ? [l.itemId] : [])))]
-  if (itemIds.length) await markBought(itemIds)
-  await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => !bought.includes(l)) })
-  return bought.length
+  return db.transaction('rw', db.shoppingLists, db.pantryItems, async () => {
+    const list = await db.shoppingLists.get(weekStart)
+    if (!list) return 0
+    const bought = list.lines.filter((l) => all || l.checked)
+    const itemIds = [...new Set(bought.flatMap((l) => (l.itemId ? [l.itemId] : [])))]
+    if (itemIds.length) await markBought(itemIds)
+    const unknown = bought.filter((l) => !l.itemId && l.recipeIds.length > 0)
+    await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => !bought.includes(l)), ...withRemoved(list, unknown) })
+    return bought.length
+  })
 }
 
 export async function markExported(weekStart: string): Promise<void> {
-  const list = await db.shoppingLists.get(weekStart)
-  if (list) await db.shoppingLists.put({ ...list, exportedAt: Date.now() })
+  await db.shoppingLists.update(weekStart, { exportedAt: Date.now() })
 }
 
 /** Pantry check answers: "no" marks the item out, so it lands on the list. Anything else stays as it is. */
@@ -178,7 +265,9 @@ export async function applyPantryAnswers(weekStart: string, outItemIds: readonly
 /** Building a list fixes its upcoming weeks, so the plan cannot shift under food already bought. The current week needs no fixing. */
 export async function buildList(weekStart: string, weeks = 1): Promise<ShoppingList> {
   for (const w of coveredWeeks(weekStart, weeks)) if (await isUpcoming(w)) await fixWeek(w)
-  return refreshShoppingList(weekStart, weeks)
+  const list = await refreshShoppingList(weekStart, weeks)
+  await moveTypedLines()
+  return (await db.shoppingLists.get(weekStart)) ?? list
 }
 
 // ---- Display helpers ----

@@ -10,6 +10,7 @@ import {
   addManualLine,
   listWeekToShow,
   markShopDone,
+  moveTypedLines,
   openBringLines,
   refreshShoppingList,
   removeLine,
@@ -34,8 +35,10 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
   // A separate list for next week (not a two-week list) gets a switch.
   const nextList = useLiveQuery(() => db.shoppingLists.get(next), [next])
   const hasNextList = !weekStart && !!nextList && !!nextList.lines.length
-  const shown = useLiveQuery(() => listWeekToShow(current), [current], current)
-  const week = weekStart ?? (showNext && hasNextList ? next : shown)
+  const shown = useLiveQuery(() => listWeekToShow(current), [current])
+  const week = weekStart ?? (showNext && hasNextList ? next : (shown ?? current))
+  // No refresh before the week to show is known: this week's own list would take over from a multi-week list.
+  const known = !!weekStart || shown !== undefined
   const online = useOnline()
   const list = useShoppingList(week)
   const extraItems = useLiveQuery(() => db.items.toArray(), [], [])
@@ -48,8 +51,8 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
 
   // Keep the list in step with the plan whenever the tab opens.
   useEffect(() => {
-    refreshShoppingList(week)
-  }, [week])
+    if (known) refreshShoppingList(week).then(moveTypedLines)
+  }, [week, known])
 
   useEffect(() => {
     if (!toast) return
@@ -71,7 +74,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
     const v = text.trim()
     if (!v) return
     setText('')
-    await addManualLine(week, v)
+    if (!(await addManualLine(week, v))) setToast(t('list.add.exists'))
   }
 
   const asText = () => openBringLines(lines, extraItems, lang).join('\n')

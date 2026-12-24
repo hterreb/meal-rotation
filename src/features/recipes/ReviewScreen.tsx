@@ -140,7 +140,7 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
           {icons.close}
         </button>
       </div>
-      {l.item.trim() ? <LinkButton text={l.item} itemId={linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId} name={itemName(linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId)} /> : null}
+      {l.item.trim() ? <LinkButton text={l.item} context={{ unit: l.unit, note: l.note }} itemId={linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId} name={itemName(linkLine(l.item, { unit: l.unit, note: l.note }, overrides ?? new Map()).itemId)} /> : null}
       <input className="r-input r-note-in" aria-label={t('recipes.line.note')} placeholder={t('recipes.line.note')} value={l.note} onChange={(e) => setLine(l.key, { note: e.target.value })} />
     </li>
     </Fragment>

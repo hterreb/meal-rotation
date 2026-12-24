@@ -3,6 +3,7 @@
 // whole-phrase match against a name or synonym counts. "coconut milk" never falls back to "milk".
 
 import { CATALOG } from './catalog'
+import { normalizeUnit } from './units'
 
 /**
  * Minimum confidence for an itemId. Scores: 1.0 whole phrase equals a name or synonym,
@@ -168,6 +169,31 @@ const CANNED_FORM: Record<string, string> = {
 const FRESH_AISLES = new Set(['produce', 'meat_fish'])
 const AISLE_OF = new Map(CATALOG.map((c) => [c.id, c.aisle]))
 
+const SPICE_UNITS = new Set(['tsp', 'tbsp', 'pinch'])
+/** A spoon or pinch word still in the item text: "Prise Paprika", "pinch of paprika". */
+const SPICE_WORDS = new Set(['tsp', 'tbsp', 'tl', 'el', 'pinch', 'prise'])
+
+/** "Paprika" by the spoon or pinch is the powder, not the bell pepper. */
+function isPaprikaSpice(text: string, unit: string | undefined): boolean {
+  const words = tokenize(text.split(/[,(]/)[0])
+  const rest = words.filter((w) => !SPICE_WORDS.has(w) && !isFiller(w))
+  if (rest.join(' ') !== 'paprika') return false
+  return SPICE_UNITS.has(normalizeUnit(unit) ?? '') || words.some((w) => SPICE_WORDS.has(w))
+}
+
+const leadingContainer = (text: string) => text.match(/^\s*(?:tins?|cans?|dosen?|jars?|gl(?:as|aeser|äser))\s+(.+)$/i)
+
+/** A tin or jar line: by its unit, its note or its text. */
+export function isCanned(itemText: string, context?: MatchContext): boolean {
+  const text = itemText ?? ''
+  return (
+    CANNED_UNITS.has(normalizeUnit(context?.unit) ?? '') ||
+    CANNED_WORDS.test(context?.note ?? '') ||
+    CANNED_WORDS.test(text) ||
+    !!leadingContainer(text)
+  )
+}
+
 /**
  * Matches the item part of an ingredient line to the catalog. `context` (unit and note from
  * parseIngredientLine) stops a canned or jarred form from linking to the fresh item: "1 Dose Tomaten"
@@ -175,16 +201,12 @@ const AISLE_OF = new Map(CATALOG.map((c) => [c.id, c.aisle]))
  */
 export function matchIngredient(itemText: string, context?: MatchContext): MatchResult {
   // A typed line may still lead with the container: "Dose Tomaten", "tin tomatoes".
-  const lead = (itemText ?? '').match(/^\s*(?:tins?|cans?|dosen?|jars?|gl(?:as|aeser|äser))\s+(.+)$/i)
+  const lead = leadingContainer(itemText ?? '')
   const text = lead ? lead[1] : itemText ?? ''
+  if (isPaprikaSpice(text, context?.unit)) return { itemId: 'paprika_powder', confidence: CLEANED }
   const r = matchText(text)
   if (!r.itemId || !FRESH_AISLES.has(AISLE_OF.get(r.itemId) ?? '')) return r
-  const canned =
-    (context?.unit !== undefined && CANNED_UNITS.has(context.unit)) ||
-    CANNED_WORDS.test(context?.note ?? '') ||
-    CANNED_WORDS.test(text) ||
-    !!lead
-  if (!canned) return r
+  if (!isCanned(itemText, context)) return r
   const form = CANNED_FORM[r.itemId]
   return form ? { itemId: form, confidence: r.confidence } : { confidence: PARTIAL }
 }

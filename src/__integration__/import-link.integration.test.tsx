@@ -107,7 +107,7 @@ describe('import from a link', () => {
     })
     // Other lines are untouched.
     expect((await db.ingredientLines.toArray()).filter((l) => l.itemId === 'lime')).toHaveLength(2)
-    expect(await db.linkOverrides.toArray()).toMatchObject([{ key: 'fish sauce', itemId: null }])
+    expect(await db.linkOverrides.toArray()).toMatchObject([{ key: 'fish sauce|fresh', itemId: null }])
 
     // The remembered correction decides the next import as well.
     await user.click(within(detail).getByRole('button', { name: 'Close' }))

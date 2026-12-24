@@ -22,7 +22,7 @@ async function upsert(itemId: string, state: PantryState, source: PantrySource, 
 
 /** Set one item to in stock or out. Creates the pantry row when none exists. */
 export async function setItemState(itemId: string, state: PantryState, source: PantrySource = 'manual'): Promise<void> {
-  await upsert(itemId, state, source)
+  await db.transaction('rw', db.pantryItems, () => upsert(itemId, state, source))
 }
 
 /**

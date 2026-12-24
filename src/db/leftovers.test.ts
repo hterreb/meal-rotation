@@ -155,9 +155,9 @@ describe('batch multiplier and the shopping list', () => {
     await setBatchMultiplier(WEEK, 1, undefined)
     expect((await plannedRecipesFor(WEEK))[0].servings).toBeUndefined()
   })
-  it('scales nothing for a recipe without servings', async () => {
+  it('scales a recipe without servings as one serving', async () => {
     await db.weekPlans.put({ weekStart: WEEK, days: [{ weekday: 1, recipeId: 'lasagne', status: 'planned', batchMultiplier: 2 }] })
-    expect((await plannedRecipesFor(WEEK))[0].servings).toBeUndefined()
+    expect((await plannedRecipesFor(WEEK))[0]).toMatchObject({ baseServings: 1, servings: 2 })
   })
 })
 
