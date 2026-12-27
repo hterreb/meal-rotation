@@ -28,7 +28,7 @@ describe('week board', () => {
   it('closes the Undo toast when a sheet opens', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'Menu for Lemon chicken' }))
-    await user.click(await screen.findByRole('button', { name: 'Skip' }))
+    await user.click(await screen.findByRole('button', { name: 'No cooking this day' }))
     await waitFor(() => expect(toast()?.textContent).toContain('Undo'))
     await user.click(screen.getByRole('button', { name: 'Shop' }))
     await waitFor(() => expect(toast()).toBeNull())
@@ -38,7 +38,7 @@ describe('week board', () => {
     const { user } = await open()
     const spy = vi.spyOn(db.weekPlans, 'put').mockRejectedValue(new Error('full'))
     await user.click(screen.getByRole('button', { name: 'Menu for Lemon chicken' }))
-    await user.click(await screen.findByRole('button', { name: 'Skip' }))
+    await user.click(await screen.findByRole('button', { name: 'No cooking this day' }))
     expect(await screen.findByText('That did not work. Try again.')).toBeTruthy()
     spy.mockRestore()
   })

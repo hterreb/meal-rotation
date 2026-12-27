@@ -103,7 +103,7 @@ describe('recipes and rotation', () => {
     await seed({ recipes: [{ title: 'Recipe A', days: [1] }, { title: 'Recipe B', days: [1] }], suggestionsOn: false })
     const first = renderApp()
     await first.user.click(await screen.findByRole('button', { name: 'Menu for Recipe A' }))
-    await first.user.click(await screen.findByRole('button', { name: 'Skip' }))
+    await first.user.click(await screen.findByRole('button', { name: 'No cooking this day' }))
     expect(await screen.findByRole('group', { name: /^Monday\b.*No cooking/ })).toBeTruthy()
     first.unmount()
 

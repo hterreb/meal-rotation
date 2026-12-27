@@ -73,10 +73,10 @@ Example: Monday’s list is lasagne, shepherd’s pie, veg curry, and this Monda
 **Fixing a day**
 
 - **Any change fixes it.** Dropping a card on a future day, swapping it with another day, shuffling it, skipping it, or planning a leftover or a double batch on it all make it a fixed day.
-- **Fix this day.** The card menu can also fix the forecast recipe exactly where it is.
-- **Back to rotation.** The same menu releases a fixed day, which returns to the forecast.
-- **Away.** A range of dates can be marked as away from the card menu or the weeks overview. Every day in the range is skipped, and the rotation picks up where it stopped.
-- **Whole week.** The week’s own menu offers Fix week and Back to rotation for all seven days at once.
+- **Keep on this day.** The card menu can also fix the forecast recipe exactly where it is.
+- **Let it move again.** The same menu releases a fixed day, which returns to the forecast.
+- **Away.** A range of dates can be marked as away (“We’re away…”) from the card menu or the weeks overview. Every day in the range is skipped, and the rotation picks up where it stopped.
+- **Whole week.** The week’s own menu offers Keep this week as it is and Let it move again for all seven days at once.
 
 **Suggestions**
 

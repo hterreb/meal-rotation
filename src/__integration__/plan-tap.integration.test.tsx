@@ -1,4 +1,4 @@
-// Planning without dragging: the card menu offers Move to, Swap with, Skip, Remove; every change has an Undo toast.
+// Planning without dragging: the card menu offers Move or swap, No cooking this day, Take off the plan; every change has an Undo toast.
 // (The drag itself is covered by the browser E2E tests.)
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -36,7 +36,7 @@ describe('tap alternatives', () => {
   it('Move to a free day, then Undo', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'Menu for Spinach lasagne' }))
-    await user.click(await screen.findByRole('button', { name: 'Move to…' }))
+    await user.click(await screen.findByRole('button', { name: 'Move or swap…' }))
     const move = await screen.findByRole('dialog', { name: 'Move Spinach lasagne to' })
     await user.click(within(move).getByRole('button', { name: /^Friday/ }))
 
@@ -51,8 +51,8 @@ describe('tap alternatives', () => {
   it('Swap with another planned day', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'Menu for Spinach lasagne' }))
-    await user.click(await screen.findByRole('button', { name: 'Swap with…' }))
-    await user.click(within(await screen.findByRole('dialog', { name: 'Swap Spinach lasagne with' })).getByRole('button', { name: /^Tuesday/ }))
+    await user.click(await screen.findByRole('button', { name: 'Move or swap…' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Move Spinach lasagne to' })).getByRole('button', { name: /^Tuesday/ }))
 
     await day('Monday', 'Fish tacos')
     await day('Tuesday', 'Spinach lasagne')
@@ -63,7 +63,7 @@ describe('tap alternatives', () => {
   it('Skip marks the day "No cooking", Undo restores it; a skipped day is persisted as skipped', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'Menu for Spinach lasagne' }))
-    await user.click(within(await screen.findByRole('dialog', { name: 'Spinach lasagne' })).getByRole('button', { name: 'Skip' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Spinach lasagne' })).getByRole('button', { name: 'No cooking this day' }))
     await day('Monday', 'No cooking')
     expect((await todayPlan())[0]).toMatchObject({ weekday: 1, status: 'skipped' })
 
@@ -75,7 +75,7 @@ describe('tap alternatives', () => {
   it('Remove empties the day but the recipe stays in the library and in the rotation', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'Menu for Fish tacos' }))
-    await user.click(within(await screen.findByRole('dialog', { name: 'Fish tacos' })).getByRole('button', { name: 'Remove' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Fish tacos' })).getByRole('button', { name: 'Take off the plan' }))
     await day('Tuesday', 'Free day')
     expect(await db.recipes.get('r2')).toBeTruthy()
   })

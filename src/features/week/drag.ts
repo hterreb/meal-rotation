@@ -83,7 +83,7 @@ export function resolveDrop(board: Board, active: DragData, over: DropData | nul
   const free = (w: Weekday) => !hasContent(board.plan.days.find((d) => d.weekday === w))
   const done = (w: Weekday) => {
     const st = board.plan.days.find((d) => d.weekday === w)?.status
-    return st === 'cooked' || st === 'other'
+    return st === 'cooked' || st === 'other' || st === 'notCooked'
   }
 
   // A done day is neither dragged nor dropped on: what was eaten or cooked stays on its day.

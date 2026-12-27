@@ -59,14 +59,14 @@ test('next week opens filled from the rotation, without a connection', async ({ 
 test('fix a forecast day through its menu, then release it', async ({ page }) => {
   await next(page).click()
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await page.getByRole('button', { name: 'Fix this day' }).click()
-  await expect(toastText(page, 'Monday is fixed')).toBeVisible()
+  await page.getByRole('button', { name: 'Keep on this day' }).click()
+  await expect(toastText(page, 'Monday stays as it is')).toBeVisible()
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await expect(page.getByRole('button', { name: 'Fix this day' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Back to rotation' }).click()
-  await expect(toastText(page, 'Monday is back in the rotation')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Keep on this day' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Let it move again' }).click()
+  await expect(toastText(page, 'Monday can move again')).toBeVisible()
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await expect(page.getByRole('button', { name: 'Fix this day' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Keep on this day' })).toBeVisible()
 })
 
 test('move a card to another week through its menu', async ({ page }) => {
@@ -83,7 +83,7 @@ test('move a card to another week through its menu', async ({ page }) => {
 test('mark a date as away: the day is skipped', async ({ page }) => {
   await next(page).click()
   await page.getByRole('button', { name: 'Week menu' }).click()
-  await page.getByRole('button', { name: 'Away…' }).click()
+  await page.getByRole('button', { name: 'We’re away…' }).click()
   const sheet = page.getByRole('dialog', { name: 'Away' })
   await expect(sheet).toBeVisible()
   await sheet.getByRole('button', { name: 'Save' }).click()
@@ -125,12 +125,12 @@ test('holding a dragged card at the right edge flips to next week; dropping move
   await expect(dayCard(page, 'Wednesday', 'Lemon chicken')).toBeVisible()
 })
 
-test('the header and toolbar stay put from week to week, and the dates sit on the second line', async ({ page }) => {
+test('the header and view switch stay put from week to week, and the dates sit on the second line', async ({ page }) => {
   await seedPastWeek(page)
   await expect(dayCard(page, 'Monday', 'Spinach lasagne')).toBeVisible()
   const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!
   const head = () => box('.week-nav')
-  const measure = async () => ({ next: await box('.nav-arrow--next'), prev: await box('.nav-arrow--prev'), tools: await box('.board-tools'), head: await head() })
+  const measure = async () => ({ next: await box('.nav-arrow--next'), prev: await box('.nav-arrow--prev'), seg: await box('.week-nav .seg'), head: await head() })
   const first = await measure()
   const steps: Array<[string, string]> = [['Next week', '21 to 27 Dec'], ['In 2 weeks', '28 Dec to 3 Jan'], ['In 3 weeks', '4 to 10 Jan']]
   for (const [name, dates] of steps) {

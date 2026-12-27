@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { OpenSettingsContext } from '../../components/AppHeader'
 import { ChevronIcon, MenuIcon, TodayIcon } from '../../components/icons'
 import { SettingsButton } from '../settings'
@@ -18,6 +18,8 @@ export interface WeekNavProps {
   onToday?: () => void
   /** The week menu (Fix week, Back to rotation, Away…). Unset when the week has none. */
   onMenu?: () => void
+  /** The Week / Rotation switch, at the end of the second row. */
+  children?: ReactNode
 }
 
 /** The Week tab header: title (a button), arrows, week menu, settings gear. The title is a polite live region, so a week change is announced. */
@@ -60,6 +62,7 @@ export function WeekNav(p: WeekNavProps) {
             <TodayIcon />
           </button>
         )}
+        {p.children}
       </div>
     </div>
   )
