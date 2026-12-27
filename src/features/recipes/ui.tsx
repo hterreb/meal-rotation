@@ -105,6 +105,16 @@ export function ImportError({ error, onTypeIt }: { error: unknown; onTypeIt: () 
   )
 }
 
+/** Why nothing went to Bring!, for the recipe screen. */
+export function bringFailureKey(e: unknown, online: boolean) {
+  if (!online) return 'recipes.bring.why.offline'
+  const code = e instanceof ApiError ? e.code : undefined
+  if (code === 'network') return 'recipes.bring.why.network'
+  if (code === 'turnstile_failed') return 'recipes.bring.why.turnstile'
+  if (code === 'rate_limited') return 'recipes.bring.why.rate'
+  return 'recipes.bring.why.other'
+}
+
 const EFFORT_WORDS: Record<string, 'quick' | 'normal' | 'slow'> = { quick: 'quick', normal: 'normal', slow: 'slow', schnell: 'quick', gemütlich: 'slow', gemuetlich: 'slow', langsam: 'slow' }
 
 /** Sentence case: first letter up, the rest down. Short all-caps words (BBQ) stay as they are. */

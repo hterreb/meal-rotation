@@ -1,22 +1,23 @@
 import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { minutesText } from '../../components/RecipeCard'
-import { ApiError, sendToBring } from '../../api/client'
+import { minutesText, RecipeThumb } from '../../components/RecipeCard'
+import { sendToBring } from '../../api/client'
 import { db } from '../../db/db'
 import { deleteRecipe, setRecipeOnWeekday, updateRecipeStorage } from '../../db/recipes'
-import type { Recipe, RecipeTags, Weekday } from '../../db/types'
+import type { IngredientLine, Recipe, RecipeTags, Weekday } from '../../db/types'
 import { WEEKDAYS } from '../../domain/rotation'
+import { linkAddsInfo } from '../../domain/linkLabel'
 import { effortOf } from '../../domain/suggest'
 import { useT, weekdayName } from '../../i18n'
 import { draftFromRecipe, lineText, type RecipeDraft } from './draft'
 import { useObjectUrl } from './images'
-import { matchAgain } from './save'
+import { MatchAgain } from './MatchAgain'
 import { RecipeHistory } from '../history'
 import { NutritionSection } from '../nutrition'
-import { LinkButton, useItemNames } from './LinkPicker'
+import { catalogNames, LinkButton, useItemNames } from './LinkPicker'
 import { StorageTraits } from './StorageTraits'
 import { TagsEditor } from './TagsEditor'
-import { Confirm, icons, Sheet, tagLabel, WEEKDAY_COLOR } from './ui'
+import { bringFailureKey, Confirm, icons, Sheet, tagLabel, WEEKDAY_COLOR } from './ui'
 
 export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; onClose: () => void; onEdit: (draft: RecipeDraft) => void }) {
   const { t, lang, plural } = useT()
@@ -26,6 +27,7 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
   const [servings, setServings] = useState<number | undefined>(undefined)
   const [confirming, setConfirming] = useState(false)
   const [editingTags, setEditingTags] = useState(false)
+  const [editingLinks, setEditingLinks] = useState(false)
   const [msg, setMsg] = useState('')
   const imageUrl = useObjectUrl(recipe?.image)
   const itemName = useItemNames()
@@ -56,27 +58,76 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
       const { deeplink } = await sendToBring(payload, lang)
       window.location.href = deeplink
     } catch (e) {
-      if (e instanceof ApiError && e.code === 'turnstile_failed') { setMsg(t('recipes.error.turnstile')); return }
-      const text = `${recipe!.title}\n${texts.join('\n')}`
+      const why = t(bringFailureKey(e, navigator.onLine))
       try {
-        await navigator.clipboard.writeText(text)
-        setMsg(t('recipes.bring.copied'))
+        await navigator.clipboard.writeText(`${recipe!.title}\n${texts.join('\n')}`)
+        setMsg(`${why} ${t('recipes.bring.copied')}`)
       } catch {
-        setMsg(t('recipes.bring.failed'))
+        setMsg(`${why} ${t('recipes.bring.failed')}`)
       }
     }
   }
 
+  // The link is shown where it tells the user something: it is missing, or the item is not what the line says.
+  const showLink = (l: IngredientLine) => editingLinks || !l.itemId || linkAddsInfo(l.itemText ?? '', [...catalogNames(l.itemId), itemName(l.itemId) ?? ''])
+  const facts = (
+    <p className="r-meta">
+      {recipe.totalTime ? <span>{minutesText(t, recipe.totalTime)}</span> : null}
+      <span className={`r-tag r-tag--${effort}`}>{effortText}</span>
+      {recipe.tags.device ? <span>{t(`recipes.device.${recipe.tags.device}`)}</span> : null}
+    </p>
+  )
+
   return (
     <Sheet title={recipe.title} onClose={onClose}>
-      {imageUrl ? <img className="r-hero" src={imageUrl} alt="" /> : null}
-      <p className="r-meta">
-        {recipe.totalTime ? <span>{minutesText(t, recipe.totalTime)}</span> : null}
-        <span className={`r-tag r-tag--${effort}`}>{effortText}</span>
-        {recipe.tags.device ? <span>{t(`recipes.device.${recipe.tags.device}`)}</span> : null}
-      </p>
+      {imageUrl ? (
+        <>
+          <img className="r-hero" src={imageUrl} alt="" />
+          {facts}
+        </>
+      ) : (
+        <div className="r-head">
+          <RecipeThumb recipe={recipe} size={56} />
+          {facts}
+        </div>
+      )}
 
-      <RecipeHistory recipeId={recipe.id} />
+      <div className="r-ing-head">
+        <h3 className="r-section">{t('recipes.field.ingredients')}</h3>
+        {base ? (
+          <div className="r-stepper" role="group" aria-label={t('recipes.field.servings')}>
+            <button type="button" className="r-iconbtn" aria-label={t('recipes.servings.less')} disabled={(shown ?? 1) <= 1} onClick={() => setServings(Math.max(1, (shown ?? 1) - 1))}>{icons.minus}</button>
+            <span aria-live="polite">{plural('recipes.servings', shown ?? base)}</span>
+            <button type="button" className="r-iconbtn" aria-label={t('recipes.servings.more')} onClick={() => setServings((shown ?? 1) + 1)}>{icons.plus}</button>
+          </div>
+        ) : null}
+      </div>
+      <ul className="r-ing">
+        {texts.map((tx, i) => (
+          <Fragment key={lines[i].id}>
+            {lines[i].group && lines[i].group !== lines[i - 1]?.group ? <li className="r-ing-group"><h4>{lines[i].group}</h4></li> : null}
+            <li className="r-ing-row">
+              <span>{tx}</span>
+              {showLink(lines[i]) ? <LinkButton text={lines[i].itemText ?? ''} context={lines[i]} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} /> : null}
+            </li>
+          </Fragment>
+        ))}
+      </ul>
+      <div className="r-ing-tools">
+        {lines.some((l) => l.itemText?.trim()) ? (
+          <button type="button" className="r-link" onClick={() => setEditingLinks((v) => !v)}>
+            {t(editingLinks ? 'recipes.match.editDone' : 'recipes.match.edit')}
+          </button>
+        ) : null}
+        <MatchAgain lines={lines} />
+      </div>
+
+      {recipe.steps.length ? (
+        <>
+          <h3 className="r-section">{t('recipes.field.steps')}</h3>
+          <ol className="r-steps">{recipe.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+        </>
+      ) : null}
 
       <h3 className="r-section" id="r-days">{t('recipes.days')}</h3>
       <div className="r-daychips" role="group" aria-labelledby="r-days">
@@ -95,46 +146,19 @@ export function RecipeDetail({ recipeId, onClose, onEdit }: { recipeId: string; 
         ))}
       </div>
 
+      <NutritionSection recipe={recipe} lines={lines} />
+
+      <StorageTraits recipe={recipe} lines={lines} onChange={(p) => void updateRecipeStorage(recipe.id, p)} />
+
       <div className="r-tags">
         {tagList.map((tag) => <span key={tag} className="r-chip">{tag}</span>)}
         <button type="button" className="r-link" aria-expanded={editingTags} onClick={() => setEditingTags((v) => !v)}>
           {t('recipes.tags.edit')}
         </button>
       </div>
-      {editingTags ? <TagsEditor tags={recipe.tags} onChange={setTags} /> : null}
+      {editingTags ? <TagsEditor tags={recipe.tags} onChange={setTags} deferText /> : null}
 
-      <StorageTraits recipe={recipe} lines={lines} onChange={(p) => void updateRecipeStorage(recipe.id, p)} />
-
-      <NutritionSection recipe={recipe} lines={lines} onMatchAgain={() => matchAgain(lines, lang)} />
-
-      <div className="r-ing-head">
-        <h3 className="r-section">{t('recipes.field.ingredients')}</h3>
-        {base ? (
-          <div className="r-stepper" role="group" aria-label={t('recipes.field.servings')}>
-            <button type="button" className="r-iconbtn" aria-label={t('recipes.servings.less')} disabled={(shown ?? 1) <= 1} onClick={() => setServings(Math.max(1, (shown ?? 1) - 1))}>{icons.minus}</button>
-            <span aria-live="polite">{plural('recipes.servings', shown ?? base)}</span>
-            <button type="button" className="r-iconbtn" aria-label={t('recipes.servings.more')} onClick={() => setServings((shown ?? 1) + 1)}>{icons.plus}</button>
-          </div>
-        ) : null}
-      </div>
-      <ul className="r-ing">
-        {texts.map((tx, i) => (
-          <Fragment key={lines[i].id}>
-            {lines[i].group && lines[i].group !== lines[i - 1]?.group ? <li className="r-ing-group"><h4>{lines[i].group}</h4></li> : null}
-            <li>
-              {tx}
-              <LinkButton text={lines[i].itemText ?? ''} context={lines[i]} itemId={lines[i].itemId} name={itemName(lines[i].itemId)} />
-            </li>
-          </Fragment>
-        ))}
-      </ul>
-
-      {recipe.steps.length ? (
-        <>
-          <h3 className="r-section">{t('recipes.field.steps')}</h3>
-          <ol className="r-steps">{recipe.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-        </>
-      ) : null}
+      <RecipeHistory recipeId={recipe.id} />
 
       {recipe.sourceUrl ? (
         <p><a className="r-link" href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer">{t('recipes.source')}</a></p>

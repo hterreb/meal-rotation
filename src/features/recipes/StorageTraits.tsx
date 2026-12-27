@@ -17,6 +17,8 @@ export function StorageTraits({ recipe, lines, onChange }: { recipe: Recipe; lin
   const freezable = recipe.freezable ?? 'unknown'
   const rice: Rice = recipe.containsCookedRice === undefined ? 'auto' : recipe.containsCookedRice ? 'yes' : 'no'
   const days = recipe.roomTempDays ?? 2
+  // What is being typed; it may be empty or out of range until the field is left.
+  const [daysText, setDaysText] = useState<string>()
   const autoRice = isRiceDish({ containsCookedRice: undefined }, lines)
   const riceLabel = (r: Rice) => (r === 'auto' ? t(autoRice ? 'recipes.storage.rice.autoYes' : 'recipes.storage.rice.autoNo') : t(`recipes.storage.${r}` as TextKey))
 
@@ -44,7 +46,8 @@ export function StorageTraits({ recipe, lines, onChange }: { recipe: Recipe; lin
             {recipe.keepsAtRoomTemp ? (
               <label className="r-days">
                 <span className="r-label">{t('recipes.storage.roomTempDays')}</span>
-                <input className="r-input" type="number" inputMode="numeric" min={1} max={14} value={days} onChange={(e) => {
+                <input className="r-input" type="number" inputMode="numeric" min={1} max={14} value={daysText ?? String(days)} onBlur={() => setDaysText(undefined)} onChange={(e) => {
+                  setDaysText(e.target.value)
                   const n = Math.round(Number(e.target.value))
                   if (n >= 1 && n <= 14) onChange({ roomTempDays: n })
                 }} />

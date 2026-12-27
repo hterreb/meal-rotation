@@ -10,6 +10,10 @@ import { tokenize } from '../../domain/match'
 import { useT } from '../../i18n'
 import { Sheet } from './ui'
 
+const CATALOG_NAMES = new Map<string, string[]>(CATALOG.map((c) => [c.id, [c.name.en, c.name.de]]))
+/** A catalog item's names in both languages; none for an own item. */
+export const catalogNames = (id: string): readonly string[] => CATALOG_NAMES.get(id) ?? []
+
 /** Display name of an item id (catalog in the UI language, or an own item). */
 export function useItemNames(): (id: string | undefined) => string | undefined {
   const { lang } = useT()
