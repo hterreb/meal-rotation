@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, StorageError } from '../../db/db'
 import { seedStaples } from '../../db/pantry'
@@ -73,14 +73,24 @@ function Onboarding() {
 
   const finish = () => void updateSettings({ onboardingDone: true })
   const next = () => (step < TOTAL - 1 ? setStep(step + 1) : finish())
-  const nextPantry = async () => {
-    await seedStaples([...ticked])
+  // One save per step: a double tap on "Start planning" would add every starter twice. The button stays enabled, so it keeps the focus.
+  const saving = useRef(false)
+  useEffect(() => {
+    saving.current = false
+  }, [step])
+  const save = async (write: () => Promise<void>) => {
+    if (saving.current) return
+    saving.current = true
+    try {
+      await write()
+    } catch (e) {
+      saving.current = false
+      throw e
+    }
     next()
   }
-  const nextStarters = async () => {
-    await seedStarters([...picked], lang)
-    next()
-  }
+  const nextPantry = () => save(() => seedStaples([...ticked]))
+  const nextStarters = () => save(() => seedStarters([...picked], lang))
   const flip = (prev: Set<string>, id: string) => {
     const n = new Set(prev)
     if (!n.delete(id)) n.add(id)

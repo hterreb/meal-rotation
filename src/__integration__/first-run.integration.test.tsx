@@ -62,4 +62,16 @@ describe('first run', () => {
     renderApp()
     expect(await screen.findByRole('navigation')).toBeTruthy()
   })
+
+  it('a double tap on the last step adds the starters once', async () => {
+    const { user } = renderApp()
+    for (const step of [2, 3, 4]) {
+      await user.click(await screen.findByRole('button', { name: 'Next' }))
+      await screen.findByText(`Step ${step} of 4`)
+    }
+    await user.dblClick(screen.getByRole('button', { name: 'Start planning' }))
+    await screen.findByRole('navigation')
+    await new Promise((r) => setTimeout(r, 300)) // a second run would still be writing
+    expect(await db.recipes.count()).toBe(7)
+  })
 })

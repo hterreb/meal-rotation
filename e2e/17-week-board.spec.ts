@@ -10,7 +10,10 @@ const MONDAY = new Date('2026-12-14T10:00:00+01:00')
 async function onboard(page: Page, context: BrowserContext) {
   await context.clock.setFixedTime(MONDAY)
   await page.goto('/')
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^(Next|Weiter)$/ }).click()
+  for (const step of [2, 3, 4]) {
+    await page.getByRole('button', { name: /^(Next|Weiter)$/ }).click()
+    await expect(page.locator('.onb-step')).toContainText(` ${step} `) // the pantry step saves first; a tap meanwhile does nothing
+  }
   await page.getByRole('button', { name: /^(Start planning|Los geht’s)$/ }).click()
   await expect(page.locator('.days .card-title')).toHaveCount(7)
 }
