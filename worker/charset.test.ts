@@ -32,10 +32,12 @@ describe('decodeHtml', () => {
     expect(decodeHtml(new TextEncoder().encode(`<meta charset=bogus>${body}`))).toContain(body)
   })
   it('stays fast on a page full of broken meta tags', () => {
+    // The input is made before the clock starts: that takes longer than the decoding.
+    const pages = [latin1('<meta charset='.repeat(150_000)), latin1('<meta '.repeat(300_000))]
+    const text = '&a'.repeat(1_000_000)
     const t = performance.now()
-    decodeHtml(latin1('<meta charset='.repeat(150_000)))
-    decodeHtml(latin1('<meta '.repeat(300_000)))
-    decodeEntities('&a'.repeat(1_000_000))
+    pages.forEach((p) => decodeHtml(p))
+    decodeEntities(text)
     expect(performance.now() - t).toBeLessThan(1000)
   })
 })
