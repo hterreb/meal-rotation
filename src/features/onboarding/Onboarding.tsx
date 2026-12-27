@@ -13,6 +13,8 @@ import { PantryScanSheet } from '../pantry/PantryScanSheet'
 import { TimeBudgetChips } from '../settings/TimeBudgetChips'
 import '../settings/settings.css'
 import { Magnet } from '../../components/Magnet'
+import { ItemSymbol } from '../../components/ItemSymbol'
+import { mainItemOf } from '../../domain/recipeSymbol'
 import './onboarding.css'
 
 const STAPLES = CATALOG.filter((i) => i.staple)
@@ -32,36 +34,33 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   return <Onboarding />
 }
 
-/** Decorative practice: one magnet and one day card. Tap or Enter puts dinner on the day, again lifts it. Saves nothing. */
-function PracticeDay() {
+const TURNS = (['chickpea-curry', 'sausage-traybake', 'tomato-pasta'] as const).map((key) => STARTERS.find((x) => x.key === key)!)
+const WHEN = ['onboarding.turns.first', 'onboarding.turns.second', 'onboarding.turns.third'] as const
+
+/** A picture of the rotation: three dinners take turns on Monday. Nothing in it can be pressed. */
+function TakingTurns() {
   const { t, lang } = useT()
-  const [placed, setPlaced] = useState(false)
-  const day = weekdayName(lang, 1)
-  const dish = t('onboarding.practice.dish')
   return (
-    <div className="onb-practice">
-      <div className="day">
-        <Magnet weekday={1} className="day-magnet" />
-        <button
-          type="button"
-          className={placed ? 'card onb-card is-settle' : 'card card--free onb-card'}
-          aria-label={placed ? t('onboarding.practice.labelPlaced', { dish, day }) : t('onboarding.practice.labelFree', { dish, day })}
-          onClick={() => setPlaced(!placed)}
-        >
-          {placed ? (
-            <span className="card-text">
-              <span className="card-title">{dish}</span>
-              <span className="card-meta">{day}</span>
-            </span>
-          ) : (
-            t('onboarding.practice.free')
-          )}
-        </button>
-      </div>
-      <p className="onb-practice-note" role="status">
-        {placed ? t('onboarding.practice.placed', { dish, day }) : t('onboarding.practice.hint', { day })}
-      </p>
-    </div>
+    <figure className="onb-turns" aria-label={t('onboarding.turns.label')}>
+      <ol>
+        {TURNS.map((s, i) => (
+          <li key={s.key}>
+            <span className="onb-turns-when">{t(WHEN[i])}</span>
+            <div className="day">
+              <Magnet weekday={1} className="day-magnet" />
+              <div className="card">
+                <ItemSymbol itemId={mainItemOf({ tags: s.en }) ?? ''} name={s[lang].title} size={24} />
+                <span className="card-text">
+                  <span className="card-title">{s[lang].title}</span>
+                  <span className="card-meta">{t('week.minutes', { n: s.totalTime })}</span>
+                </span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="onb-turns-when">{t('onboarding.turns.again')}</p>
+    </figure>
   )
 }
 
@@ -101,7 +100,7 @@ function Onboarding() {
           <>
             <h1 className="display">{t('onboarding.welcome.title')}</h1>
             <p>{t('onboarding.welcome.body')}</p>
-            <PracticeDay />
+            <TakingTurns />
           </>
         )}
         {step === 1 && (

@@ -27,14 +27,12 @@ async function skipThursday(user: ReturnType<typeof renderApp>['user']) {
   await screen.findByRole('group', { name: /^Thursday\b.*No cooking/ })
 }
 
-async function shopThisWeek(user: ReturnType<typeof renderApp>['user'], answers: Record<string, 'Yes' | 'No'> = { 'Olive oil': 'No' }) {
+async function shopThisWeek(user: ReturnType<typeof renderApp>['user'], outOf: string[] = ['Olive oil']) {
   await skipThursday(user)
-  await user.click(await screen.findByRole('button', { name: 'Shop this week' }))
+  await user.click(await screen.findByRole('button', { name: 'Shop' }))
   const check = await screen.findByRole('dialog', { name: 'Still got these?' })
   await user.click(within(check).getByRole('button', { name: 'One week fewer' })) // these tests plan one week
-  for (const [name, a] of Object.entries(answers)) {
-    await user.click(within(within(check).getByRole('group', { name: `Still got ${name}?` })).getByRole('button', { name: a }))
-  }
+  for (const name of outOf) await user.click(within(check).getByRole('button', { name: `We’re out of ${name}` }))
   await user.click(within(check).getByRole('button', { name: 'Build my list' }))
   await screen.findByRole('heading', { name: 'List', level: 1 })
   await screen.findAllByRole('button', { name: /^Tick / })
@@ -48,14 +46,14 @@ describe('shop this week', () => {
   it('asks only about pantry items the week needs, then builds one merged list by aisle without skipped days or in-stock items', async () => {
     const { user } = renderApp()
     await skipThursday(user)
-    await user.click(screen.getByRole('button', { name: 'Shop this week' }))
+    await user.click(screen.getByRole('button', { name: 'Shop' }))
     const check = await screen.findByRole('dialog', { name: 'Still got these?' })
     // Only pantry items that the (non-skipped) week needs are asked about.
-    expect(within(check).getAllByRole('group').map((g) => g.getAttribute('aria-label')).filter((l) => l?.startsWith('Still got')).sort()).toEqual(['Still got Olive oil?', 'Still got Rice?'])
+    expect(within(check).getAllByRole('button', { name: /^We’re out of / }).map((b) => b.getAttribute('aria-label')).sort()).toEqual(['We’re out of Olive oil', 'We’re out of Rice'])
     // Opened on the current week: this week and next by default.
     expect(within(check).getByText('2 weeks')).toBeTruthy()
     await user.click(within(check).getByRole('button', { name: 'One week fewer' })) // these tests plan one week
-    await user.click(within(within(check).getByRole('group', { name: 'Still got Olive oil?' })).getByRole('button', { name: 'No' }))
+    await user.click(within(check).getByRole('button', { name: 'We’re out of Olive oil' }))
     await user.click(within(check).getByRole('button', { name: 'Build my list' }))
 
     expect(await screen.findByRole('heading', { name: 'List', level: 1 })).toBeTruthy()
@@ -69,7 +67,7 @@ describe('shop this week', () => {
     expect(onionRow.textContent).toMatch(/Chilli/)
     expect(onionRow.textContent).toMatch(/Dal/)
     expect(within(produce).getByRole('button', { name: 'Tick Spinach' })).toBeTruthy()
-    // Olive oil was answered "No": it is on the list, merged across both recipes (2 + 1 tbsp). Rice stays in stock.
+    // Olive oil was marked as out: it is on the list, merged across both recipes (2 + 1 tbsp). Rice stays in stock.
     const oil = screen.getByRole('button', { name: 'Tick Olive oil' }).closest('li')!
     expect(oil.textContent).toMatch(/3\s*tbsp/)
     expect(screen.queryByRole('button', { name: /Tick Rice/ })).toBeNull()
@@ -84,7 +82,7 @@ describe('shop this week', () => {
   it('The default builds one two-week list from the current week and fixes next week', async () => {
     const { user } = renderApp()
     await skipThursday(user)
-    await user.click(screen.getByRole('button', { name: 'Shop this week' }))
+    await user.click(screen.getByRole('button', { name: 'Shop' }))
     const check = await screen.findByRole('dialog', { name: 'Still got these?' })
     // Opening and stepping build nothing and fix nothing.
     // Not count() === 0: the previous test's List-tab refresh can still land after the per-test clear.
@@ -180,10 +178,10 @@ describe('Send to Bring!', () => {
     const api = mockApi({ '/api/bring': { json: { pageUrl: 'https://meal.example.test/bring/x.sig', deeplink: BRING_DEEPLINK } } })
     const { user } = renderApp()
     await skipThursday(user)
-    await user.click(screen.getByRole('button', { name: 'Shop this week' }))
+    await user.click(screen.getByRole('button', { name: 'Shop' }))
     const check = await screen.findByRole('dialog', { name: 'Still got these?' })
     await user.click(within(check).getByRole('button', { name: 'One week fewer' })) // these tests plan one week
-    await user.click(within(within(check).getByRole('group', { name: 'Still got Olive oil?' })).getByRole('button', { name: 'No' }))
+    await user.click(within(check).getByRole('button', { name: 'We’re out of Olive oil' }))
     await user.click(within(check).getByRole('button', { name: 'Send to Bring!' }))
     await waitFor(() => expect(navigations).toEqual([BRING_DEEPLINK]))
 

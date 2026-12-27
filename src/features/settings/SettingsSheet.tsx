@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { closeFeedback, feedbackEnabled, openFeedback } from '../../monitoring/feedback'
 import { updateSettings, useSettings } from '../../db/settings'
-import type { Weekday } from '../../db/types'
+import type { Settings, Weekday } from '../../db/types'
 import { useSheet } from '../../components/sheetStack'
 import { useT, weekdayName } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
@@ -63,7 +63,7 @@ function FeedbackSection() {
 }
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { t, lang } = useT()
+  const { t, plural, lang } = useT()
   const s = useSettings()
   const [persisted, setPersisted] = useState<boolean | undefined>()
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(deferredPrompt)
@@ -106,6 +106,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <select value={s.planningDay} onChange={(e) => void updateSettings({ planningDay: Number(e.target.value) as Weekday })}>
             {([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((d) => (
               <option key={d} value={d}>{weekdayName(lang, d)}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{t('settings.shopWeeks')}</span>
+          <select value={s.shopWeeks} onChange={(e) => void updateSettings({ shopWeeks: Number(e.target.value) as Settings['shopWeeks'] })}>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <option key={n} value={n}>{plural('list.weeks.count', n)}</option>
             ))}
           </select>
         </label>

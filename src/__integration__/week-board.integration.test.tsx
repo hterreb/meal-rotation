@@ -30,7 +30,7 @@ describe('week board', () => {
     await user.click(screen.getByRole('button', { name: 'Menu for Lemon chicken' }))
     await user.click(await screen.findByRole('button', { name: 'Skip' }))
     await waitFor(() => expect(toast()?.textContent).toContain('Undo'))
-    await user.click(screen.getByRole('button', { name: 'Shop this week' }))
+    await user.click(screen.getByRole('button', { name: 'Shop' }))
     await waitFor(() => expect(toast()).toBeNull())
   })
 

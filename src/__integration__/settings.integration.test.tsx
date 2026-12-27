@@ -20,14 +20,14 @@ describe('settings', () => {
 
     const nav = screen.getByRole('navigation')
     for (const name of ['Woche', 'Rezepte']) expect(within(nav).getByRole('button', { name })).toBeTruthy()
-    expect(await screen.findByRole('button', { name: 'Diese Woche einkaufen' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Einkaufen' })).toBeTruthy()
     expect(screen.getByRole('group', { name: /^Montag\b.*Spinach lasagne/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Shop this week' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Shop' })).toBeNull()
 
     expect((await db.settings.get('app'))?.language).toBe('de')
     unmount()
     renderApp()
-    expect(await screen.findByRole('button', { name: 'Diese Woche einkaufen' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Einkaufen' })).toBeTruthy()
     await waitFor(() => expect(document.documentElement.lang).toBe('de'))
   })
 
@@ -35,6 +35,6 @@ describe('settings', () => {
     Object.defineProperty(navigator, 'language', { value: 'de-DE', configurable: true })
     await seed({ ...BOARD, language: undefined })
     renderApp()
-    expect(await screen.findByRole('button', { name: 'Diese Woche einkaufen' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Einkaufen' })).toBeTruthy()
   })
 })

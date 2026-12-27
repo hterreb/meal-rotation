@@ -8,7 +8,7 @@
   font: 600 1rem/1.29 var(--font-text); cursor: pointer;
 }
 .ls-btn:disabled { opacity: .45; cursor: default; }
-.ls-btn:focus-visible, .ls-ghost:focus-visible, .ls-seg button:focus-visible, .ls-check:focus-visible, .ls-icon:focus-visible, .ls-input:focus-visible {
+.ls-btn:focus-visible, .ls-ghost:focus-visible, .ls-seg button:focus-visible, .ls-check:focus-visible, .ls-out:focus-visible, .ls-icon:focus-visible, .ls-input:focus-visible {
   outline: 2px solid var(--ink); outline-offset: 2px;
 }
 .ls-ghost {
@@ -91,3 +91,13 @@
 }
 .ls-seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .ls-photo-input { display: none; }
+.ls-days { margin: 0 0 var(--space-2); font: 600 1rem/1.29 var(--font-text); }
+.ls-weeks { align-items: center; margin-bottom: var(--space-3); }
+.ls-weeks span { flex: 1; text-align: center; font: 600 calc(15rem / 17)/1.33 var(--font-text); }
+.ls-out {
+  flex: none; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 var(--space-4);
+  border: 1.5px solid var(--pencil); border-radius: var(--radius-round); background: none; color: var(--ink);
+  font: 600 calc(15rem / 17)/1.33 var(--font-text); cursor: pointer;
+}
+.ls-out[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.ls-seen svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }

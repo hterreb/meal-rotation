@@ -157,13 +157,13 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 
 **Pantry check**
 
-- Before the list is built, the app shows only the week’s ingredients that match pantry items and asks “Still got these?”.
-- One tap per item answers yes or no. Everything unmatched goes straight to the list.
-- A photo can answer the check: items a scan finds are ticked yes, and the rest stay open.
+- Before the list is built, the app shows only the week’s ingredients that match pantry items and asks “Still got these?”. The sheet names the first and the last day it shops for.
+- Each item has one “We’re out” button. An item that is not marked counts as still at home. Everything unmatched goes straight to the list.
+- A photo can answer the check: items a scan finds are marked “Seen in your photo” and count as at home, and the rest stay as they are.
 
 **Shopping list**
 
-- Scope: 1 to 8 weeks as the user picks, default this week and next week (weeks-and-history feature §5). Building a list fixes the days of its weeks.
+- Scope: 1 to 8 weeks as the user picks. On the current week, the sheet starts with the number set in Settings: 1, 2, 3 or 4 weeks, default 2 (this week and next week; owner’s decision of 24 December 2026). Opened from an upcoming week, it starts with 1 (weeks-and-history feature §5). Building a list fixes the days of its weeks.
 - Contents: the ingredients of all planned days, minus items in stock. In the current week, days before today do not count.
 - The same item across recipes merges into one line. Quantities add up when units are compatible (200 g + 300 g = 500 g) and stay side by side when not (1 tin + 400 g).
 - Lines are grouped by aisle and show which recipes need them.
@@ -281,7 +281,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 
 | Screen | Shows | Primary action |
 | --- | --- | --- |
-| Week | A board of seven days with recipe cards, a Week / Rotation switch, arrows and swipe between weeks, the favourites tray and a suggestion on each free day | Shop this week |
+| Week | A board of seven days with recipe cards, a Week / Rotation switch, arrows and swipe between weeks, the favourites tray and a suggestion on each free day | Shop |
 | Recipes | Grid of favourites; the detail view has seven weekday chips | Add recipe (link, picture or typed) |
 | Pantry | One searchable list with in stock / out toggles and a Scan button | Toggle an item |
 | List | Missing items grouped by aisle | Send to Bring! |
@@ -337,9 +337,9 @@ These targets are proposals to validate in beta, not benchmarks.
 | New users who save 3 or more recipes and assign a weekday on day one | 50% |
 | Median time to plan a week | Under 60 seconds |
 | Drops undone within 5 seconds, a proxy for accidental drags | Under 5% |
-| Weekly active users who complete Shop this week | 60% |
+| Weekly active users who complete Shop | 60% |
 | Shown suggestions that are accepted | 40% |
-| Auto-filled cards still in place at Shop this week | 70% |
+| Auto-filled cards still in place at Shop | 70% |
 | New users who complete a pantry scan in their first week | 40% |
 | Completed shopping lists sent to Bring! | 70% |
 | URL imports saved without ingredient edits | 85% |

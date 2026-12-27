@@ -100,7 +100,7 @@ test('a past week: the week review says Yes, last week is flat and has no tray',
   await expect(page.getByText('Last week: all cooked?')).toHaveCount(0)
   await prev(page).click()
   await title(page, 'Last week')
-  await expect(page.getByRole('button', { name: 'Shop this week' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Shop', exact: true })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Favourites' })).toBeHidden()
   await expect(prev(page)).toBeDisabled()
   await page.getByRole('button', { name: 'This week', exact: true }).click()

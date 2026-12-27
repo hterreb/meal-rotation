@@ -7,14 +7,15 @@ test('onboarding seeds the staples and the starter recipes, and the week is fill
   await expect(page.getByText('Step 1 of 4')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Welcome to Meal Chaser' })).toBeVisible()
 
-  // The practice magnet: tap puts dinner on Monday, tap again lifts it. Nothing is saved.
-  const practice = page.locator('.onb-card')
-  await expect(practice).toHaveAccessibleName('Free day. Try it: put Pasta with pesto on Monday')
-  await practice.click()
-  await expect(practice).toHaveAccessibleName('Pasta with pesto, Monday. Lift it off again')
-  await expect(page.getByRole('status')).toHaveText('Pasta with pesto is on Monday. Tap again to lift it off.')
-  await practice.click()
-  await expect(practice).toHaveAccessibleName(/^Free day/)
+  // A picture of the rotation: Monday with three dinners that take turns. Nothing in it can be pressed.
+  const picture = page.getByRole('figure', { name: 'Example: three dinners take turns on Mondays.' })
+  await expect(picture.getByRole('listitem')).toHaveText([
+    /This Monday.*Chickpea and spinach curry25 min/,
+    /Next Monday.*Sausage and potato tray bake45 min/,
+    /The Monday after.*Creamy tomato pasta20 min/,
+  ])
+  await expect(picture).toContainText('Then it starts again.')
+  await expect(picture.getByRole('button')).toHaveCount(0)
   await page.getByRole('button', { name: 'Next' }).click()
 
   await expect(page.getByText('Step 2 of 4')).toBeVisible()
@@ -63,14 +64,4 @@ test('Skip finishes onboarding at once', async ({ page }) => {
   await expect(page.getByText('Drag a favourite onto a day.')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('navigation')).toBeVisible() // onboarding is not shown again
-})
-
-test('the practice magnet works by keyboard', async ({ page }) => {
-  await page.goto('/')
-  const practice = page.locator('.onb-card')
-  await practice.focus()
-  await page.keyboard.press('Enter')
-  await expect(practice).toHaveAccessibleName(/^Pasta with pesto, Monday/)
-  await page.keyboard.press('Space')
-  await expect(practice).toHaveAccessibleName(/^Free day/)
 })

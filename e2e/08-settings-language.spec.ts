@@ -17,7 +17,7 @@ test('switching to Deutsch translates the UI and persists', async ({ page, openS
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Rezepte' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Vorrat' }).or(page.getByRole('navigation').getByRole('button', { name: 'Speisekammer' }))).toBeVisible()
   await expect(page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Woche' })).toBeVisible() // This week / Rotation switch
-  await expect(page.getByRole('button', { name: 'Diese Woche einkaufen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Einkaufen', exact: true })).toBeVisible()
   await expect(dayCard(page, 'Montag', 'Spinach lasagne')).toBeVisible()
 
   await page.reload()

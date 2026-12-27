@@ -36,7 +36,7 @@ describe('unreadable photo', () => {
     const api = mockApi({})
     const { user } = renderApp()
     await screen.findByRole('group', { name: /^Tuesday\b.*Dal/ })
-    await user.click(screen.getByRole('button', { name: 'Shop this week' }))
+    await user.click(screen.getByRole('button', { name: 'Shop' }))
     const check = await screen.findByRole('dialog', { name: 'Still got these?' })
     await user.upload(within(check).getByTestId('ls-photo'), photo())
     await waitFor(() => expect(within(check).getByRole('alert').textContent).toContain('This photo can’t be read'))
