@@ -60,6 +60,17 @@ describe('lineGrams', () => {
     expect(lineGrams({ rawText: '1 onion', quantity: 1 }).note).toBe('noWeight')
     expect(lineGrams({ rawText: '1 tin tomatoes', quantity: 1, unit: 'tin' }, { units: {} }).note).toBe('noWeight')
   })
+  it('takes a weight from the note over a count', () => {
+    expect(lineGrams({ rawText: '', quantity: 8, itemText: 'chicken thighs', note: 'about 800g' }, { units: { piece: 120 } }).grams).toBe(800)
+    expect(lineGrams({ rawText: '', quantity: 1, unit: 'tin', itemText: 'Kokosmilch', note: 'ca. 400 g' }, { units: { tin: 400 } }).grams).toBe(400)
+    expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Zucchini', note: 'à 200 g' }).grams).toBe(400)
+    expect(lineGrams({ rawText: '', quantity: 200, unit: 'g', itemText: 'beef', note: 'about 1 kg raw' }).grams).toBe(200)
+  })
+  it('reads a unit named in the item text', () => {
+    expect(lineGrams({ rawText: '', quantity: 6, itemText: 'garlic cloves' }, { units: { clove: 5, piece: 40 } }).grams).toBe(30)
+    expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Knoblauchzehen' }, { units: { clove: 5, piece: 40 } }).grams).toBe(10)
+    expect(lineGrams({ rawText: '', quantity: 1, itemText: 'garlic bulb' }, { units: { clove: 5, piece: 40 } }).grams).toBe(40)
+  })
 })
 
 describe('calculateNutrition', () => {
@@ -81,6 +92,20 @@ describe('calculateNutrition', () => {
     expect(c.saltAssumed).toBe(true)
     expect(c.values.salt).toBeCloseTo((200 * 0.0002 + 1 * 0.98) / 2)
     expect(c.notes).toEqual([{ lineId: '5', kind: 'assumed', grams: 1 }])
+  })
+  it('counts a pulse weighed by its can at the drained share', () => {
+    const withBeans = { ...data, items: { ...data.items, beans: { group: 'pulse' as const, units: { tin: 240 } } }, table: { items: { ...data.table.items, beans: { v: [100, 1, 0, 15, 1, 5, 7, 0] } } } }
+    const can = (rawText: string) => calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'beans', rawText, quantity: 400, unit: 'g' })], withBeans)!.values.energyKcal
+    expect(can('400g can kidney beans, drained')).toBeCloseTo(240)
+    expect(can('400 g Bohnen aus der Dose (Abtropfgewicht)')).toBeCloseTo(400)
+    expect(can('400 g kidney beans')).toBeCloseTo(400)
+  })
+  it('counts a cooked staple at its dry weight', () => {
+    const c = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'cooked pasta', quantity: 250, unit: 'g' })], data)!
+    expect(c.values.energyKcal).toBeCloseTo(350)
+    expect(c.servingWeight).toBeCloseTo(250)
+    const raw = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'uncooked pasta', quantity: 100, unit: 'g' })], data)!
+    expect(raw.values.energyKcal).toBeCloseTo(350)
   })
   it('counts juice towards vegetables up to 80 g per serving', () => {
     const c = calculateNutrition(recipe, [

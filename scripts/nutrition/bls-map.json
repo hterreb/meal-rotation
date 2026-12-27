@@ -1530,5 +1530,13 @@
  "prepared_stock": {
   "ref": "X416243",
   "name": "Gemüsebrühe"
+ },
+ "lard": {
+  "ref": "Q860000",
+  "name": "Schweinefett/Schweineschmalz"
+ },
+ "split_peas": {
+  "ref": "G760400",
+  "name": "Erbse reif"
  }
 }

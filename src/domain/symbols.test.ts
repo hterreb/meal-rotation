@@ -18,15 +18,16 @@ describe('SYMBOL_BY_ITEM', () => {
     for (const [item, sym] of Object.entries(SYMBOL_BY_ITEM)) shared.set(sym, [...(shared.get(sym) ?? []), item])
     const multi = [...shared.entries()].filter(([, items]) => items.length > 1).map(([s, i]) => `${s}:${i.sort().join('+')}`).sort()
     expect(multi).toEqual([
+      'dairy-ghee:ghee+lard',
       'dairy-plant-drink:almond_milk+soy_milk',
       'fish-whole:mackerel+sea_bass+trout',
       'grain-dried-beans:black_beans+dried_beans',
-      'grain-lentils:lentils+red_lentils',
+      'grain-lentils:lentils+red_lentils+split_peas',
       'grain-rice:basmati+brown_rice+pudding_rice+rice+risotto_rice+wild_rice',
       'herb-thyme:dried_thyme+thyme',
       'meat-poultry-mince:minced_chicken+minced_turkey',
       'spice-paprika:paprika_powder+smoked_paprika',
-      'tin-kidney-beans:kidney_beans+white_beans',
+      'tin-kidney-beans:kidney_beans+pinto_beans+white_beans',
     ])
   })
   it('spot checks', () => {

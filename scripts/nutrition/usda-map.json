@@ -1738,5 +1738,21 @@
  "zucchini": {
   "ref": "169291",
   "name": "Squash, summer, zucchini, includes skin, raw"
+ },
+ "lard": {
+  "ref": "171401",
+  "name": "Lard"
+ },
+ "split_peas": {
+  "ref": "172428",
+  "name": "Peas, green, split, mature seeds, raw"
+ },
+ "pinto_beans": {
+  "ref": "174286",
+  "name": "Beans, pinto, canned, drained solids"
+ },
+ "filled_pasta": {
+  "ref": "172094",
+  "name": "Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased"
  }
 }

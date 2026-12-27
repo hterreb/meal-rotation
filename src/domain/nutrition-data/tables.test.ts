@@ -21,7 +21,8 @@ describe.each(Object.entries(tables))('%s', (_, { default: t }) => {
       expect(row.v, id).toHaveLength(8)
       const [kcal, fat, sat, carb, sugars, , protein, salt] = row.v
       for (const x of row.v) if (x !== null) expect(x, id).toBeGreaterThanOrEqual(0)
-      if (kcal !== null) expect(kcal, id).toBeLessThanOrEqual(900)
+      // Pure fat is the ceiling: USDA lard has 902 kcal.
+      if (kcal !== null) expect(kcal, id).toBeLessThanOrEqual(902)
       for (const g of [fat, protein, salt]) if (g !== null) expect(g, id).toBeLessThanOrEqual(100)
       if (carb !== null) expect(carb, id).toBeLessThanOrEqual(110) // CoFID counts carbohydrate as monosaccharide equivalents: sugar is 105 g
       if (sat !== null && fat !== null) expect(sat, id).toBeLessThanOrEqual(fat + 0.5)

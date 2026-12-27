@@ -151,15 +151,19 @@ export async function aiScan(env: Env, images: string[]): Promise<ScanFind[]> {
 }
 
 /** Links lines to catalog items. The prompt lists only the items that could match these lines (candidateItems); with none, there is no AI call. */
-export async function aiLink(env: Env, lines: { id: string; text: string }[], lang: Lang): Promise<LinkResult[]> {
+/** Tap water is not a grocery item; the model links it to bottled water. */
+const TAP_WATER = /^(?:(?:hot|cold|warm|boiling|lukewarm|heißes|kaltes|warmes|lauwarmes|kochendes)\s+)?(?:water|wasser)$/i
+
+export async function aiLink(env: Env, all: { id: string; text: string }[], lang: Lang): Promise<LinkResult[]> {
+  const lines = all.filter((l) => !TAP_WATER.test(l.text.trim()))
   const candidates = candidateItems(lines)
-  const ids = lines.map((l) => l.id)
+  const ids = all.map((l) => l.id)
   if (candidates.length === 0) return coerceLinks(undefined, ids, new Set())
   const catalogList = candidates.map((c) => `${c.id}: ${c.name.en} / ${c.name.de}`).join('\n')
   const data = await runJson(
     env,
     JSON.stringify(lines),
-    `You link recipe ingredient lines to a fixed grocery catalog (a short list of likely items). Input: JSON array of {id, text} (${LANG_NAME[lang]} or English). For each line pick the catalog itemId that is the same grocery item, across synonyms, plurals, brands and languages ("passierte Tomaten" and "strained tomatoes" are the same item). Precision comes first: if no catalog item is clearly the same product, answer itemId null. A modified product is a different item ("coconut milk" is not "milk"). Never invent an itemId. confidence is 0 to 1. Answer JSON {"links":[{"id","itemId","confidence"}]} with one entry per input line.\nCatalog (itemId: English / German):\n${catalogList}`,
+    `You link recipe ingredient lines to a fixed grocery catalog (a short list of likely items). Input: JSON array of {id, text} (${LANG_NAME[lang]} or English). For each line pick the catalog itemId that is the same grocery item, across synonyms, plurals, brands and languages ("passierte Tomaten" and "strained tomatoes" are the same item). A variety, cut or shape counts as its catalog item when the catalog has no closer one, as the catalog itself does ("pork shoulder" is pork, "farfalle" is pasta, "mozzarella balls" are mozzarella); give such a link a confidence of 0.8 to 0.85. A modified or different product is not the same item ("coconut milk" is not "milk", "peanut butter" is not "butter", "kidney beans" are not "black beans"): answer itemId null. Never invent an itemId. confidence is 0 to 1. Answer JSON {"links":[{"id","itemId","confidence"}]} with one entry per input line.\nCatalog (itemId: English / German):\n${catalogList}`,
     {
       type: 'object',
       properties: {

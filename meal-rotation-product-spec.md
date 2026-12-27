@@ -229,7 +229,7 @@ Each recipe gets a fit score for each day, computed on the device from seven fac
 
 Pantry match, the pantry check and the shopping list all depend on linking each ingredient line to the right item.
 
-- At save, the on-device matcher links each ingredient line to a canonical item across synonyms, plurals, brands and languages: “passata”, “strained tomatoes” and “passierte Tomaten” are one item. Only the lines it cannot link go to the AI. If the AI call fails or times out, or the device is offline, those lines stay unmatched.
+- At save, the on-device matcher links each ingredient line to a canonical item across synonyms, plurals, brands and languages: “passata”, “strained tomatoes” and “passierte Tomaten” are one item. A variety, cut or shape links to its catalog item when the catalog has no closer one, as the catalog's synonyms do: “pork shoulder” is pork, “farfalle” is pasta. Only the lines it cannot link go to the AI. If the AI call fails or times out, or the device is offline, those lines stay unmatched.
 - Each link carries a confidence. Below the threshold the line stays unmatched and goes onto the shopping list as written.
 - Precision comes before coverage, because a wrong link can hide an item the user needs to buy.
 - The weekly pantry check shows every matched item for confirmation, and a manual correction applies to all recipes. A correction for a tin or jar line does not change the fresh item, and the reverse.
