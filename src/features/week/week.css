@@ -190,14 +190,6 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .portions-pick { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-2) 0; }
 .portions-hint { margin: 0; font: var(--type-caption) var(--font-text); color: var(--pencil); }
 
-/* toast */
-.toast {
-  position: absolute; left: 50%; z-index: 30; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); min-height: 48px;
-  padding: 0 6px 0 18px; border-radius: var(--radius-toast); background: var(--ink); color: var(--on-ink); font: var(--type-callout) var(--font-text);
-  box-shadow: var(--shadow-lifted); transform: translateX(-50%);
-}
-.toast button { min-height: var(--tap-min); padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
-
 /* weeks ahead */
 .app-head.week-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 0 var(--space-3); }
 .week-nav-title { position: relative; min-width: 0; }

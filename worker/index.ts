@@ -360,7 +360,7 @@ export default Sentry.withSentry((env: Env) => sentryOptions(env), {
     } catch (e) {
       if (e instanceof HttpError) {
         // The operator needs to know when the free daily AI allocation runs out. Code only, no user data.
-        if (e.code === 'ai_quota_exhausted') Sentry.captureMessage('ai_quota_exhausted', 'warning')
+        if (e.code === 'ai_quota_exhausted') Sentry.captureMessage(e.code, { level: 'warning', tags: { code: e.code } })
         res = errorResponse(e.code)
       }
       else {

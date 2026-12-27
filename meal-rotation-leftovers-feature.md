@@ -111,6 +111,7 @@ One list answers “what should we eat next?”.
 - **Actions.** Ate 1, Move to another place, Plan on a day, Throw away.
 - **Still there?** On a leftover’s last day the row asks “Still there?”, so portions that were eaten without logging get cleared.
 - **Past eat-by.** These leftovers are never suggested and cannot be planned or moved. They stay in the list until the user clears them, so nothing sits forgotten. Clear all removes several at once.
+- **Undo.** Ate 1, Throw away and Clear all show an Undo toast for 5 seconds, in the list and after the detail screen closes. Undo brings back the leftover. A day that was freed stays free.
 
 | State | When | Shown as |
 | --- | --- | --- |

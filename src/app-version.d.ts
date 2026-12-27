@@ -1,2 +1,2 @@
-/** App version from package.json, injected by Vite `define` (vite.config.ts). */
+/** App version (commit date and hash), injected by Vite `define` (vite.config.ts). */
 declare const __APP_VERSION__: string

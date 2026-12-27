@@ -213,3 +213,14 @@ body {
 .update-toast > span { flex: 1; min-width: 0; }
 .update-toast button { flex: none; min-height: var(--tap-min); border: 0; border-radius: 999px; padding: 0 var(--space-3); background: var(--on-ink); color: var(--ink); font: inherit; cursor: pointer; }
 .update-toast .update-toast__x { background: none; color: var(--on-ink); padding: 0 var(--space-2); font-size: calc(18rem / 17); }
+
+/* toast: the Week tab sets `bottom` itself, above its dock */
+.toast {
+  position: absolute; left: 50%; z-index: 30; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); min-height: 48px;
+  padding: 0 6px 0 18px; border-radius: var(--radius-toast); background: var(--ink); color: var(--on-ink); font: var(--type-callout) var(--font-text);
+  box-shadow: var(--shadow-lifted); transform: translateX(-50%);
+}
+.toast button { min-height: var(--tap-min); padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.toast span { padding: 8px 0; }
+.toast span:last-child { padding-right: 12px; }
+.toast--tab { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; }

@@ -121,7 +121,7 @@ describe('shopping list', () => {
     const lines = (await db.shoppingLists.get(WEEK))!.lines
     const spaghetti = lines.find((l) => l.itemId === 'spaghetti')!
     await setLineChecked(WEEK, spaghetti.key, true)
-    expect(await markShopDone(WEEK)).toBe(1)
+    expect((await markShopDone(WEEK)).count).toBe(1)
     expect((await db.pantryItems.get('spaghetti'))?.state).toBe('in stock')
     expect((await db.pantryItems.get('tomato'))?.state).toBeUndefined()
     expect((await keys()).includes('spaghetti')).toBe(false)
@@ -129,10 +129,32 @@ describe('shopping list', () => {
 
   it('marking all as bought restocks and clears every line, ticked or not', async () => {
     const { lines } = await refreshShoppingList(WEEK)
-    expect(await markShopDone(WEEK, true)).toBe(lines.length)
+    expect((await markShopDone(WEEK, true)).count).toBe(lines.length)
     expect((await db.pantryItems.get('spaghetti'))?.state).toBe('in stock')
     expect((await db.pantryItems.get('tomato'))?.state).toBe('in stock')
     expect(await keys()).toEqual([])
+  })
+
+  it('Undo of a done shop brings back the lines, their ticks and the pantry; a line typed since stays', async () => {
+    const id = db.recipes.toCollection().primaryKeys()
+    await db.ingredientLines.put({ id: 'zz-unknown', recipeId: String((await id)[0]), rawText: 'zorbo beans', itemText: 'zorbo beans' })
+    await db.pantryItems.put({ itemId: 'tomato', state: 'out', isStaple: false, source: 'manual', updatedAt: 1 })
+    const { lines } = await refreshShoppingList(WEEK)
+    expect(lines.some((l) => !l.itemId)).toBe(true) // bought without an item: recorded as removed
+    await setLineChecked(WEEK, lines[0].key, true)
+    const before = (await db.shoppingLists.get(WEEK))!.lines
+    const { undo } = await markShopDone(WEEK, true)
+    await addManualLine(WEEK, 'coffee')
+    await undo()
+
+    const after = (await db.shoppingLists.get(WEEK))!.lines
+    const byKey = (a: { key: string }, b: { key: string }) => a.key.localeCompare(b.key)
+    expect(after.filter((l) => l.itemId !== 'coffee').sort(byKey)).toEqual([...before].sort(byKey))
+    expect(after.some((l) => l.itemId === 'coffee')).toBe(true)
+    expect(await db.pantryItems.get('tomato')).toMatchObject({ state: 'out', updatedAt: 1 })
+    expect(await db.pantryItems.get('spaghetti')).toBeUndefined()
+    // A rebuild keeps them: nothing is still recorded as bought.
+    expect((await refreshShoppingList(WEEK)).lines.length).toBe(after.length)
   })
 
   it('pantry check lists only in-stock matches', async () => {

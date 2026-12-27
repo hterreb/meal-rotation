@@ -1,11 +1,15 @@
-import { readFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { VitePWA } from 'vite-plugin-pwa'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+// The version is the last commit that changed the app, for example 2026.12.27-6db72ee: Settings shows it, and Sentry knows
+// which deploy an error comes from. A commit to the docs or tests keeps it, so users get no "new version" for nothing.
+// The CI deploy job needs the full history for this (fetch-depth: 0).
+const APP_FILES = 'src worker public index.html package-lock.json vite.config.ts wrangler.jsonc'
+const version = execSync(`git log -1 --abbrev=7 --date=format:%Y.%m.%d --format=%cd-%h -- ${APP_FILES} ":(exclude)*.test.*"`, { cwd: import.meta.dirname, encoding: 'utf8' }).trim()
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },

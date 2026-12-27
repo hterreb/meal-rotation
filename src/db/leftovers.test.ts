@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
 import {
-  ateOne, clearPast, getLeftovers, logLeftovers, markDayDone, moveTo, planLeftover, setBatchMultiplier, setPortions, setUserEatBy, throwAway, unmarkDayDone, unplanLeftover,
+  ateOne, clearPast, getLeftovers, logLeftovers, markDayDone, moveTo, planLeftover, restoreLeftovers, setBatchMultiplier, setPortions, setUserEatBy, throwAway, unmarkDayDone, unplanLeftover,
 } from './leftovers'
 import { plannedRecipesFor } from './list'
 import { updateSettings } from './settings'
@@ -98,8 +98,12 @@ describe('change a leftover', () => {
   it('clearPast closes only past fridge leftovers', async () => {
     await log({ cookedOn: '2026-12-08' }) // eat by 10th
     await log()
-    expect(await clearPast(TODAY)).toBe(1)
+    const cleared = await clearPast(TODAY)
+    expect(cleared).toHaveLength(1)
     expect(await getLeftovers()).toHaveLength(1)
+    await restoreLeftovers(...cleared) // Undo
+    expect(await getLeftovers()).toHaveLength(2)
+    expect(await db.leftovers.get(cleared[0].id)).toMatchObject({ portionsLeft: cleared[0].portionsLeft, eatBy: '2026-12-10' })
   })
 })
 

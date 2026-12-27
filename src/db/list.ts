@@ -19,7 +19,7 @@ import {
   type PlannedRecipe,
 } from '../domain/shoppingList'
 import { amountsGrew, mergeAmounts, type Amount, type Lang } from '../domain/units'
-import type { Item, ShoppingList, ShoppingListLine } from './types'
+import type { Item, PantryItem, ShoppingList, ShoppingListLine } from './types'
 
 const currentWeekStart = () => weekStartFor(new Date(), typeof navigator === 'undefined' ? 'en' : navigator.language)
 
@@ -238,17 +238,37 @@ export async function setLineChecked(weekStart: string, key: string, checked: bo
   await mutate(weekStart, (lines) => lines.map((l) => (l.key === key ? { ...l, checked } : l)))
 }
 
-/** The shop is done: ticked items (or, with `all`, every line) are in stock again and leave the list. A bought line without an item has no pantry state, so it is recorded as removed. Returns how many lines were cleared. */
-export async function markShopDone(weekStart: string, all = false): Promise<number> {
+/** The shop is done: ticked items (or, with `all`, every line) are in stock again and leave the list. A bought line without an item has no pantry state, so it is recorded as removed. Returns how many lines were cleared, and the Undo. */
+export async function markShopDone(weekStart: string, all = false): Promise<{ count: number; undo: () => Promise<void> }> {
   return db.transaction('rw', db.shoppingLists, db.pantryItems, async () => {
     const list = await db.shoppingLists.get(weekStart)
-    if (!list) return 0
+    if (!list) return { count: 0, undo: async () => {} }
     const bought = list.lines.filter((l) => all || l.checked)
     const itemIds = [...new Set(bought.flatMap((l) => (l.itemId ? [l.itemId] : [])))]
+    const stock = (await db.pantryItems.bulkGet(itemIds)).filter((p) => p !== undefined)
     if (itemIds.length) await markBought(itemIds)
     const unknown = bought.filter((l) => !l.itemId && l.recipeIds.length > 0)
     await db.shoppingLists.put({ ...list, lines: list.lines.filter((l) => !bought.includes(l)), ...withRemoved(list, unknown) })
-    return bought.length
+    return { count: bought.length, undo: () => undoShopDone(list, bought, unknown, itemIds, stock) }
+  })
+}
+
+/** The bought lines and the pantry as it was come back. Everything else that changed on the list since stays. */
+async function undoShopDone(was: ShoppingList, bought: ShoppingListLine[], unknown: ShoppingListLine[], itemIds: string[], stock: PantryItem[]): Promise<void> {
+  await db.transaction('rw', db.shoppingLists, db.pantryItems, async () => {
+    const now = (await db.shoppingLists.get(was.weekStart)) ?? { ...was, lines: [] }
+    const removed = { ...now.removed }
+    const removedUntil = { ...now.removedUntil }
+    for (const key of unknown.map(identity)) {
+      if (was.removed?.[key]) removed[key] = was.removed[key]
+      else delete removed[key]
+      if (was.removedUntil?.[key]) removedUntil[key] = was.removedUntil[key]
+      else delete removedUntil[key]
+    }
+    const back = bought.filter((l) => !now.lines.some((x) => identity(x) === identity(l)))
+    await db.shoppingLists.put({ ...now, lines: [...now.lines, ...back], removed, removedUntil })
+    await db.pantryItems.bulkDelete(itemIds)
+    await db.pantryItems.bulkPut(stock)
   })
 }
 

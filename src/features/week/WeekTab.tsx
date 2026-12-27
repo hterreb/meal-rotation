@@ -1194,7 +1194,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
 
       {openId && <RecipeViewer recipeId={openId} onClose={() => setOpenId(null)} />}
 
-      {leftoverOpen && <LeftoverDetail leftoverId={leftoverOpen} onClose={() => setLeftoverOpen(null)} />}
+      {leftoverOpen && <LeftoverDetail leftoverId={leftoverOpen} onClose={() => setLeftoverOpen(null)} onGone={(text, undo) => showToast(text, undoWith(undo))} />}
 
       {logFor && (
         <LogLeftoverSheet

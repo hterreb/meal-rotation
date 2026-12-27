@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError } from '../../api/client'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
+import { useToast } from '../../components/Toast'
 import { ItemSymbol } from '../../components/ItemSymbol'
 import { db } from '../../db/db'
 import {
@@ -47,18 +48,12 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
   const [checking, setChecking] = useState(false)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState<{ text: string; alert: boolean } | undefined>()
-  const [toast, setToast] = useState<string | undefined>()
+  const [toast, showToast] = useToast()
 
   // Keep the list in step with the plan whenever the tab opens.
   useEffect(() => {
     if (known) refreshShoppingList(week).then(moveTypedLines)
   }, [week, known])
-
-  useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(undefined), 3500)
-    return () => clearTimeout(id)
-  }, [toast])
 
   const lines = list?.lines ?? []
   const view = toListLines(lines, extraItems)
@@ -74,7 +69,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
     const v = text.trim()
     if (!v) return
     setText('')
-    if (!(await addManualLine(week, v))) setToast(t('list.add.exists'))
+    if (!(await addManualLine(week, v))) showToast(t('list.add.exists'))
   }
 
   const asText = () => openBringLines(lines, extraItems, lang).join('\n')
@@ -83,7 +78,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
     try {
       await navigator.clipboard.writeText(asText())
       setMessage(undefined)
-      setToast(t('list.copied'))
+      showToast(t('list.copied'))
     } catch {
       setMessage({ text: t('list.copy.failed'), alert: true })
     }
@@ -107,8 +102,8 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
 
   // Nothing ticked (the shop was ticked off in Bring!): the button marks every line as bought.
   const shopDone = async () => {
-    await markShopDone(week, done === 0)
-    setToast(t('list.done.toast'))
+    const { undo } = await markShopDone(week, done === 0)
+    showToast(t('list.done.toast'), undo)
   }
 
   return (
@@ -232,11 +227,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
         </>
       )}
 
-      {toast && (
-        <div className="ls-toast" role="status">
-          {toast}
-        </div>
-      )}
+      {toast}
       {checking && <ShopThisWeek weekStart={week} onClose={() => setChecking(false)} />}
     </>
   )

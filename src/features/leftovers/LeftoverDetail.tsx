@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { ateOne, moveTo, setUserEatBy, throwAway, useLeftover, useRecipeTraits } from '../../db/leftovers'
-import type { Place } from '../../db/types'
+import { ateOne, moveTo, restoreLeftovers, setUserEatBy, throwAway, useLeftover, useRecipeTraits } from '../../db/leftovers'
+import type { Leftover, Place } from '../../db/types'
 import { allowedMoves } from '../../domain/leftovers'
 import { isoWeekday, toDateKey } from '../../domain/rotation'
 import { MenuSheet } from '../../components/MenuSheet'
@@ -11,8 +11,15 @@ import { limitInfo, limitText, stateText } from './helpers'
 import { PlaceTag, useTr } from './parts'
 import './leftovers.css'
 
+interface Props {
+  leftoverId: string
+  onClose: () => void
+  /** The leftover was finished or thrown away here, and the sheet has closed: show this message with its Undo. */
+  onGone: (text: string, undo: () => Promise<void>) => void
+}
+
 /** Full-screen sheet of one leftover (§5, §6, §10). Wording: "eat by", never "safe". */
-export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; onClose: () => void }) {
+export function LeftoverDetail({ leftoverId, onClose, onGone }: Props) {
   const { t, lang, plural } = useT()
   const tr = useTr()
   const l = useLeftover(leftoverId)
@@ -32,6 +39,10 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
   const apply = async (date: string) => {
     await setUserEatBy(leftoverId, date)
     setEditing(false)
+  }
+  const gone = (was: Leftover, key: 'leftovers.ate' | 'leftovers.thrown') => {
+    onClose()
+    onGone(t(key, { title: was.title }), () => restoreLeftovers(was))
   }
   const onDate = (date: string) => {
     if (date && date >= today && l?.guidanceEatBy) void apply(date)
@@ -103,12 +114,12 @@ export function LeftoverDetail({ leftoverId, onClose }: { leftoverId: string; on
             <p className="lo-note">{t('leftovers.disclaimer')}</p>
 
             <div className="lo-actions lo-actions--detail">
-              <button type="button" className="lo-btn" onClick={() => void ateOne(l.id).then(() => (l.portionsLeft <= 1 ? onClose() : undefined))}>{t('leftovers.ateOne')}</button>
+              <button type="button" className="lo-btn" onClick={() => void ateOne(l.id).then(() => (l.portionsLeft <= 1 ? gone(l, 'leftovers.ate') : undefined))}>{t('leftovers.ateOne')}</button>
               {moves.length > 0 && <button type="button" className="lo-btn" onClick={() => setMoving(true)}>{t('leftovers.move')}</button>}
               <button
                 type="button"
                 className="lo-btn lo-btn--danger"
-                onClick={() => void throwAway(l.id).then(onClose)}
+                onClick={() => void throwAway(l.id).then(() => gone(l, 'leftovers.thrown'))}
               >
                 {t('leftovers.throw')}
               </button>

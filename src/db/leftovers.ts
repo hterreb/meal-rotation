@@ -152,17 +152,17 @@ export async function throwAway(id: string): Promise<void> {
   await db.transaction('rw', TABLES, async () => close(await open(id), 'thrown'))
 }
 
-/** Undo throwAway or ateOne: put the leftover back as it was (a snapshot taken before). Days freed meanwhile stay free. */
-export async function restoreLeftover(snapshot: Leftover): Promise<void> {
-  await db.leftovers.put({ ...snapshot, closedAt: undefined, closedBy: undefined })
+/** Undo throwAway, ateOne or clearPast: put the leftovers back as they were (snapshots taken before). Days freed meanwhile stay free. */
+export async function restoreLeftovers(...snapshots: Leftover[]): Promise<void> {
+  await db.leftovers.bulkPut(snapshots.map((l) => ({ ...l, closedAt: undefined, closedBy: undefined })))
 }
 
-/** Clear all past eat-by. Returns how many were cleared. */
-export async function clearPast(today: DateKey): Promise<number> {
+/** Clear all past eat-by. Returns what was cleared, for restoreLeftovers. */
+export async function clearPast(today: DateKey): Promise<Leftover[]> {
   return db.transaction('rw', TABLES, async () => {
     const past = (await getLeftovers()).filter((l) => l.place !== 'freezer' && l.eatBy !== undefined && l.eatBy < today)
     for (const l of past) await close(l, 'thrown')
-    return past.length
+    return past
   })
 }
 

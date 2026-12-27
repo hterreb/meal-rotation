@@ -32,10 +32,11 @@ export const WEEKDAY_COLOR: Record<Weekday, string> = {
 export function Sheet({ title, onClose, children, footer, compact }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const head = useRef<HTMLHeadingElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  useSheet(dialogRef, onClose)
+  // After useSheet: it notes the focused element first, to give focus back on close.
   useEffect(() => {
     head.current?.focus()
   }, [])
-  useSheet(dialogRef, onClose)
   return (
     <div className={compact ? 'r-sheet r-sheet--compact' : 'r-sheet'} ref={dialogRef} role="dialog" aria-modal="true" aria-label={title}>
       <SheetHeader title={title} onClose={onClose} titleRef={head} />

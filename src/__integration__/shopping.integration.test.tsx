@@ -123,6 +123,12 @@ describe('shop this week', () => {
     expect(await screen.findByRole('button', { name: 'Tick Onion' })).toBeTruthy()
     expect(await screen.findByRole('button', { name: 'Tick Coffee' })).toBeTruthy()
     expect((await lineKeys()).sort()).toEqual(['coffee', 'onion'])
+
+    // Undo: the line is back, still ticked, and the pantry says out again.
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(await screen.findByRole('button', { name: 'Untick Olive oil' })).toBeTruthy()
+    expect((await db.pantryItems.get('olive_oil'))?.state).toBe('out')
+    expect(screen.queryByText(/Shop done/)).toBeNull()
   })
 
   it('a removed line stays off the list when the list is refreshed', async () => {

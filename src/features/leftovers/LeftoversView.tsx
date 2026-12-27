@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { ateOne, clearPast, moveTo, planLeftoverOnDate, restoreLeftover, throwAway, useLeftovers, usePlan, useRecipeTraits, type RecipeTraits } from '../../db/leftovers'
+import { useState } from 'react'
+import { ateOne, clearPast, moveTo, planLeftoverOnDate, restoreLeftovers, throwAway, useLeftovers, usePlan, useRecipeTraits, type RecipeTraits } from '../../db/leftovers'
 import { updateSettings, useSettings } from '../../db/settings'
 import type { Leftover, Place, WeekPlan } from '../../db/types'
 import { allowedMoves, canPlanOn, leftoverState, sortEatNext } from '../../domain/leftovers'
 import { addDays, isFreeDay, isoWeekday, toDateKey, weekStartFor } from '../../domain/rotation'
 import { MenuSheet } from '../../components/MenuSheet'
 import { EmptyState } from '../../components/EmptyState'
+import { useToast } from '../../components/Toast'
 import { formatDate, useT, weekdayName } from '../../i18n'
 import { daysLeftInWeek, stateText } from './helpers'
 import { LeftoverDetail } from './LeftoverDetail'
@@ -13,13 +14,7 @@ import { LogLeftoverSheet } from './LogLeftoverSheet'
 import { PlaceTag, useTr } from './parts'
 import './leftovers.css'
 
-const UNDO_MS = 5000
 const locale = () => (typeof navigator === 'undefined' ? 'en' : navigator.language)
-
-interface Toast {
-  text: string
-  undo?: () => void
-}
 
 interface RowProps {
   l: Leftover
@@ -30,10 +25,11 @@ interface RowProps {
   onMove: () => void
   onPlan: () => void
   onThrow: () => void
+  onAte: () => void
   onEatToday: () => void
 }
 
-function LeftoverRow({ l, today, recipe, planned, onOpen, onMove, onPlan, onThrow, onEatToday }: RowProps) {
+function LeftoverRow({ l, today, recipe, planned, onOpen, onMove, onPlan, onThrow, onAte, onEatToday }: RowProps) {
   const { t, plural, lang } = useT()
   const tr = useTr()
   const [stillThere, setStillThere] = useState(false)
@@ -68,7 +64,7 @@ function LeftoverRow({ l, today, recipe, planned, onOpen, onMove, onPlan, onThro
             {t(canFreeze ? 'leftovers.freezeToday' : 'leftovers.eatToday')}
           </button>
         )}
-        {!past && <button type="button" className="lo-btn" onClick={() => void ateOne(l.id)}>{t('leftovers.ateOne')}</button>}
+        {!past && <button type="button" className="lo-btn" onClick={onAte}>{t('leftovers.ateOne')}</button>}
         {!past && moves.length > 0 && <button type="button" className="lo-btn" onClick={onMove}>{t('leftovers.move')}</button>}
         {!past && <button type="button" className="lo-btn" onClick={onPlan}>{t('leftovers.plan')}</button>}
         <button type="button" className={past ? 'lo-btn lo-btn--danger lo-btn--solid' : 'lo-btn lo-btn--danger'} onClick={onThrow}>{t('leftovers.throw')}</button>
@@ -79,7 +75,7 @@ function LeftoverRow({ l, today, recipe, planned, onOpen, onMove, onPlan, onThro
 
 /** The Leftovers view of the Pantry tab (§7): one list, eat-next order. */
 export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddClose: () => void }) {
-  const { t, lang } = useT()
+  const { t, plural, lang } = useT()
   const settings = useSettings()
   const leftovers = useLeftovers()
   const recipes = useRecipeTraits()
@@ -88,25 +84,10 @@ export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddCl
   const plan: WeekPlan | undefined = usePlan(weekStart)
   const [openId, setOpenId] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ kind: 'move' | 'plan'; l: Leftover } | null>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
-  const timer = useRef<number>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  const show = (next: Toast) => {
-    window.clearTimeout(timer.current)
-    setToast(next)
-    timer.current = window.setTimeout(() => setToast(null), UNDO_MS)
-  }
-  const thrown = (l: Leftover) => {
-    void throwAway(l.id).then(() => show({
-      text: t('leftovers.thrown', { title: l.title }),
-      undo: () => {
-        window.clearTimeout(timer.current)
-        setToast(null)
-        void restoreLeftover(l)
-      },
-    }))
-  }
+  const [toast, showToast] = useToast()
+  const thrown = (l: Leftover) => void throwAway(l.id).then(() => showToast(t('leftovers.thrown', { title: l.title }), () => restoreLeftovers(l)))
+  const ate = (l: Leftover) => void ateOne(l.id).then(() => showToast(t('leftovers.ate', { title: l.title }), () => restoreLeftovers(l)))
+  const clearAll = () => void clearPast(today).then((past) => showToast(plural('leftovers.cleared', past.length), () => restoreLeftovers(...past)))
 
   const sorted = sortEatNext(leftovers ?? [])
   const pastCount = sorted.filter((l) => leftoverState(l, today).state === 'past').length
@@ -115,7 +96,7 @@ export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddCl
   const planned = (l: Leftover) => !!plan?.days.some((d) => d.leftoverId === l.id && d.status === 'planned' && addDays(weekStart, (d.weekday - isoWeekday(new Date(`${weekStart}T00:00:00`)) + 7) % 7) >= today)
 
   const planOn = (l: Leftover, date: string) =>
-    planLeftoverOnDate(l.id, date, l.portionsLeft, today, locale()).then(() => setMenu(null), () => show({ text: t('leftovers.plan.error') }))
+    planLeftoverOnDate(l.id, date, l.portionsLeft, today, locale()).then(() => setMenu(null), () => showToast(t('leftovers.plan.error')))
 
   const dayFree = (date: string) => isFreeDay(plan?.days.find((d) => d.weekday === isoWeekday(new Date(`${date}T00:00:00`))))
   const eatToday = (l: Leftover) => (dayFree(today) ? void planOn(l, today) : setMenu({ kind: 'plan', l }))
@@ -131,7 +112,7 @@ export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddCl
 
       {pastCount > 0 && (
         <div className="lo-bar">
-          <button type="button" className="lo-link" onClick={() => void clearPast(today)}>{t('leftovers.clearAll')}</button>
+          <button type="button" className="lo-link" onClick={clearAll}>{t('leftovers.clearAll')}</button>
         </div>
       )}
 
@@ -150,21 +131,17 @@ export function LeftoversView({ adding, onAddClose }: { adding: boolean; onAddCl
               onMove={() => setMenu({ kind: 'move', l })}
               onPlan={() => setMenu({ kind: 'plan', l })}
               onThrow={() => thrown(l)}
+              onAte={() => ate(l)}
               onEatToday={() => eatToday(l)}
             />
           ))}
         </ul>
       )}
 
-      {toast && (
-        <div className="lo-toast" role="status">
-          <span>{toast.text}</span>
-          {toast.undo && <button type="button" onClick={toast.undo}>{t('leftovers.undo')}</button>}
-        </div>
-      )}
+      {toast}
 
       {adding && <LogLeftoverSheet mode="manual" onClose={onAddClose} />}
-      {openId && <LeftoverDetail leftoverId={openId} onClose={() => setOpenId(null)} />}
+      {openId && <LeftoverDetail leftoverId={openId} onClose={() => setOpenId(null)} onGone={showToast} />}
 
       {menu?.kind === 'move' && (
         <MenuSheet title={t('leftovers.move.title', { title: menu.l.title })} onClose={() => setMenu(null)}>
