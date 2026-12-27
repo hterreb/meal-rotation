@@ -4,6 +4,7 @@ import {
   balanceChecks, calculateNutrition, lineGrams, nutritionFacts, percentOfRI, rateRecipe, roundEnergy, roundGrams, roundSalt,
   tableFor, weekNutrition, type NutritionData, type Rating,
 } from './nutrition'
+import { parseIngredientLine } from './ingredients'
 
 const line = (o: Partial<IngredientLine> & { id: string }): IngredientLine => ({ recipeId: 'r', rawText: o.itemText ?? o.id, ...o })
 
@@ -55,10 +56,22 @@ describe('lineGrams', () => {
   it('notes the odd cases', () => {
     expect(lineGrams({ rawText: 'oil for frying', itemId: 'olive_oil' }, { density: 0.92 })).toEqual({ grams: 13.8, note: 'assumed' })
     expect(lineGrams({ rawText: 'salt', itemId: 'salt' }).note).toBe('notCounted')
-    expect(lineGrams({ rawText: 'Salz nach Geschmack', quantity: 1, unit: 'tsp' }).note).toBe('notCounted')
-    expect(lineGrams({ rawText: 'chilli, optional', quantity: 1 }).note).toBe('notCounted')
+    expect(lineGrams({ rawText: 'chilli, optional' }).note).toBe('notCounted')
     expect(lineGrams({ rawText: '1 onion', quantity: 1 }).note).toBe('noWeight')
     expect(lineGrams({ rawText: '1 tin tomatoes', quantity: 1, unit: 'tin' }, { units: {} }).note).toBe('noWeight')
+  })
+  it('counts a line with an amount, also "to taste" or "for serving" (audit N20)', () => {
+    expect(lineGrams({ rawText: '2 tbsp olive oil, plus extra for serving', quantity: 2, unit: 'tbsp' }).grams).toBe(30)
+    expect(lineGrams({ rawText: '1 TL Salz nach Geschmack', quantity: 1, unit: 'tsp' }).grams).toBe(5)
+    expect(lineGrams({ rawText: '100 g Käse, optional', quantity: 100, unit: 'g' }).grams).toBe(100)
+    expect(lineGrams({ rawText: 'olive oil, for serving', itemId: 'olive_oil' }).note).toBe('notCounted')
+  })
+  it('gives the same grams whether the clove is the unit or part of the name (audit N17)', () => {
+    const units = { units: { clove: 5, piece: 40 } }
+    for (const raw of ['2 Knoblauchzehen', '2 garlic cloves', '2 cloves garlic']) {
+      const { quantity, unit, item } = parseIngredientLine(raw)
+      expect(lineGrams({ rawText: raw, quantity, unit, itemText: item }, units).grams).toBe(10)
+    }
   })
   it('takes a weight from the note over a count', () => {
     expect(lineGrams({ rawText: '', quantity: 8, itemText: 'chicken thighs', note: 'about 800g' }, { units: { piece: 120 } }).grams).toBe(800)

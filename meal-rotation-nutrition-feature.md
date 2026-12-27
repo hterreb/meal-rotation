@@ -58,7 +58,7 @@ Nutrition per serving is an estimate calculated from the ingredient list, and th
 - **Grams.** Amounts such as “1 onion” or “2 tbsp oil” are converted to grams. The totals are divided by the number of servings.
 - **AI at import only.** The model links ingredients to table entries and converts units in the same call that imports the recipe. Viewing a label costs nothing.
 - **Cooked weight.** Levels per 100 g need the weight of the finished dish. Dry pasta, rice and pulses are converted to their cooked weight, and added water and stock count.
-- **Assumed amounts.** “Oil for frying” without an amount counts as one tablespoon. “Salt to taste”, or salt without an amount, counts as 0.5 g per serving, and the notes under the table say so. Pepper to taste is not counted.
+- **Assumed amounts.** “Oil for frying” without an amount counts as one tablespoon. “Salt to taste”, or salt without an amount, counts as 0.5 g per serving, and the notes under the table say so. Pepper to taste is not counted. A line with an amount counts, also when it says “to taste”, “optional” or “plus extra for serving”; only a line without an amount is left out for these words.
 - **Not included.** Sides the recipe only mentions, such as “serve with rice”, and drinks.
 
 | Table | Market | Licence, as documented by projects that bundle it |

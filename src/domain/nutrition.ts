@@ -38,7 +38,7 @@ export interface NutritionData {
 type NoteKind = NutritionNote['kind']
 
 const ML_PER_UNIT: Record<string, number> = { ml: 1, l: 1000, tsp: 5, tbsp: 15, cup: 240, dash: 1 }
-/** "To taste" and optional lines are not counted (§4). */
+/** "To taste" and optional lines without an amount are not counted (§4). */
 const NOT_COUNTED = /to taste|nach geschmack|zum abschmecken|nach bedarf|optional|zum bestreuen|for serving|zum servieren/i
 const SALT = /\b(salt|salz)\b/i
 const COOKED = /\b(cooked|gekocht\w*|gegart\w*)\b/i
@@ -77,7 +77,7 @@ export function lineGrams(
   const density = info?.density ?? 1
   const { quantity, unit } = line
   const noAmount = quantity === undefined && !unit
-  if (NOT_COUNTED.test(`${line.rawText} ${line.note ?? ''}`)) return { note: 'notCounted' }
+  if (noAmount && NOT_COUNTED.test(`${line.rawText} ${line.note ?? ''}`)) return { note: 'notCounted' }
   if (noAmount) {
     if (SALT_PEPPER.test(wordsOf(line))) return { note: 'notCounted' }
     if (FAT_OIL.test(wordsOf(line))) return { grams: ASSUMED_FAT_ML * density, note: 'assumed' }

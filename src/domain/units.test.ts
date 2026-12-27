@@ -24,6 +24,8 @@ describe('normalizeUnit', () => {
     expect(normalizeAmount(2, 'dl')).toEqual({ quantity: 200, unit: 'ml' })
     expect(normalizeAmount(4, 'oz')).toEqual({ quantity: 113, unit: 'g' })
     expect(normalizeAmount(1, 'bogus')).toBeUndefined()
+    expect(normalizeAmount(8, 'fl. oz')).toEqual({ quantity: 240, unit: 'ml' })
+    expect(normalizeUnit('Pck.')).toBe('pack')
   })
 })
 

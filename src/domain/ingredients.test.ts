@@ -96,6 +96,86 @@ describe('parseIngredientLine: sized containers and dual units', () => {
   })
 })
 
+describe('parseIngredientLine: thousands or decimal (audit N11)', () => {
+  const amount = (raw: string) => {
+    const { quantity, unit } = parseIngredientLine(raw)
+    return `${quantity} ${unit}`
+  }
+  it('reads one separator and three digits as thousands before g and ml', () => {
+    expect(amount('1,000 g flour')).toBe('1000 g')
+    expect(amount('1.000 g Mehl')).toBe('1000 g')
+    expect(amount('1,500ml water')).toBe('1500 ml')
+    expect(amount('1.500 ml Wasser')).toBe('1500 ml')
+    expect(amount('1,000-1,500 g potatoes')).toBe('1500 g')
+    expect(amount('2 x 1.000 g Kartoffeln')).toBe('2000 g')
+    expect(parseIngredientLine('1 pumpkin (about 1,000 g)').note).toBe('about 1000 g')
+  })
+  it('reads everything else as a decimal', () => {
+    expect(amount('1.5 kg potatoes')).toBe('1.5 kg')
+    expect(amount('1,5 kg Kartoffeln')).toBe('1.5 kg')
+    expect(amount('0,5 l Milch')).toBe('0.5 l')
+    expect(amount('1,250 kg Kartoffeln')).toBe('1.25 kg')
+    expect(amount('1.250 kg potatoes')).toBe('1.25 kg')
+    expect(amount('0.125 l cream')).toBe('0.125 l')
+    expect(amount('0,125 l Sahne')).toBe('0.125 l')
+    expect(amount('1.25 g yeast')).toBe('1.25 g')
+  })
+})
+
+describe('parseIngredientLine: common forms (audit N16)', () => {
+  it.each<[string, number, string | undefined, string, string?]>([
+    ['200g/7oz flour', 200, 'g', 'flour', '7oz'],
+    ['1-1/2 cups flour', 1.5, 'cup', 'flour'],
+    ['8 fl oz milk', 240, 'ml', 'milk'],
+    ['8 fl. oz. milk', 240, 'ml', 'milk'],
+    ['240ml/8fl oz milk', 240, 'ml', 'milk', '8fl oz'],
+    ['1 400g tin chopped tomatoes', 400, 'g', 'chopped tomatoes', '1 tin'],
+    ['1 400g/14oz tin chopped tomatoes', 400, 'g', 'chopped tomatoes', '1 tin, 14oz'],
+    ['1 x 400g/14oz tin chopped tomatoes', 400, 'g', 'chopped tomatoes', '14oz, 1 tin'],
+    ['2 x 400g tins tomatoes', 800, 'g', 'tomatoes', '2 tins'],
+    ['1 (400g) can tomatoes', 400, 'g', 'tomatoes', '1 can'],
+    ['2 gehäufte EL Mehl', 2, 'tbsp', 'Mehl', 'gehäufte'],
+    ['1 gestrichener TL Salz', 1, 'tsp', 'Salz', 'gestrichener'],
+    ['1 gestr. TL Salz', 1, 'tsp', 'Salz', 'gestr.'],
+    ['1 heaped tsp cumin', 1, 'tsp', 'cumin', 'heaped'],
+    ['a good pinch of salt', 1, 'pinch', 'salt', 'good'],
+    ['1 Pck. Vanillezucker', 1, 'pack', 'Vanillezucker'],
+    ['1 bunch coriander', 1, 'bunch', 'coriander'],
+    ['1 bunch of coriander', 1, 'bunch', 'coriander'],
+    ['1 Bund Koriander', 1, 'bunch', 'Koriander'],
+    ['juice of 1 lemon', 1, undefined, 'lemon', 'juice of'],
+    ['juice of half a lemon', 0.5, undefined, 'lemon', 'juice of'],
+    ['zest and juice of 2 limes', 2, undefined, 'limes', 'zest and juice of'],
+    ['Saft einer Zitrone', 1, undefined, 'Zitrone', 'Saft'],
+    ['Saft von ½ Zitrone', 0.5, undefined, 'Zitrone', 'Saft von'],
+    ['2-3 EL Öl', 3, 'tbsp', 'Öl', '2-3'],
+    ['ca. 200 g Mehl', 200, 'g', 'Mehl'],
+  ])('%s', (raw, quantity, unit, item, note) => {
+    expect(parseIngredientLine(raw)).toEqual({ quantity, item, ...(unit ? { unit } : {}), ...(note ? { note } : {}) })
+  })
+  it('keeps a size word that is not before a unit, and a juice without a count', () => {
+    expect(parseIngredientLine('2 large eggs').item).toBe('large eggs')
+    expect(parseIngredientLine('juice of the lemon')).toEqual({ item: 'juice of the lemon' })
+    expect(parseIngredientLine('Saft')).toEqual({ item: 'Saft' })
+  })
+  it('stays fast on long hostile lines', () => {
+    const lines = ['1'.repeat(1e5), '1,000'.repeat(2e4), '('.repeat(1e5), `x${';'.repeat(1e5)}x`, `1 ${'heaped '.repeat(2e4)}`,
+      `1 g/${'1 '.repeat(5e4)}`, `juice of ${'a '.repeat(5e4)}`, `2 ${'knoblauchzehe '.repeat(1e4)}`, `1${' '.repeat(1e5)}x`]
+    const start = performance.now()
+    lines.forEach(parseIngredientLine)
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
+})
+
+describe('parseIngredientLine: garlic cloves (audit N17)', () => {
+  it('reads the clove as the unit in both languages', () => {
+    for (const [raw, item] of [['2 cloves garlic', 'garlic'], ['2 garlic cloves', 'garlic'], ['2 Knoblauchzehen', 'Knoblauch'], ['2 Zehen Knoblauch', 'Knoblauch']]) {
+      expect(parseIngredientLine(raw)).toEqual({ quantity: 2, unit: 'clove', item })
+    }
+    expect(parseIngredientLine('Knoblauchzehen')).toEqual({ item: 'Knoblauchzehen' })
+  })
+})
+
 describe('scaleQuantity', () => {
   it('scales by servings and rounds to two decimals', () => {
     expect(scaleQuantity(200, 4, 2)).toBe(100)
