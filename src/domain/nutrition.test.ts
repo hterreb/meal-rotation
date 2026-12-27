@@ -93,6 +93,13 @@ describe('calculateNutrition', () => {
     expect(c.values.salt).toBeCloseTo((200 * 0.0002 + 1 * 0.98) / 2)
     expect(c.notes).toEqual([{ lineId: '5', kind: 'assumed', grams: 1 }])
   })
+  it('counts a pulse weighed by its can at the drained share', () => {
+    const withBeans = { ...data, items: { ...data.items, beans: { group: 'pulse' as const, units: { tin: 240 } } }, table: { items: { ...data.table.items, beans: { v: [100, 1, 0, 15, 1, 5, 7, 0] } } } }
+    const can = (rawText: string) => calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'beans', rawText, quantity: 400, unit: 'g' })], withBeans)!.values.energyKcal
+    expect(can('400g can kidney beans, drained')).toBeCloseTo(240)
+    expect(can('400 g Bohnen aus der Dose (Abtropfgewicht)')).toBeCloseTo(400)
+    expect(can('400 g kidney beans')).toBeCloseTo(400)
+  })
   it('counts a cooked staple at its dry weight', () => {
     const c = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'cooked pasta', quantity: 250, unit: 'g' })], data)!
     expect(c.values.energyKcal).toBeCloseTo(350)

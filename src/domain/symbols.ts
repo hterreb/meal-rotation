@@ -58,7 +58,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   barley: 'grain-barley', semolina: 'grain-semolina',
   // cans and jars
   canned_tomatoes: 'tin-chopped-tomatoes', passata: 'tin-passata', tomato_paste: 'tin-tomato-puree',
-  coconut_milk: 'tin-coconut-milk', chickpeas: 'tin-chickpeas', kidney_beans: 'tin-kidney-beans',
+  coconut_milk: 'tin-coconut-milk', chickpeas: 'tin-chickpeas', kidney_beans: 'tin-kidney-beans', pinto_beans: 'tin-kidney-beans',
   white_beans: 'tin-kidney-beans', sweetcorn: 'tin-sweetcorn', tuna: 'tin-tuna', olives: 'tin-olives',
   capers: 'tin-capers', gherkins: 'tin-gherkins', pesto: 'tin-pesto', curry_paste: 'tin-curry-paste',
   sun_dried_tomatoes: 'tin-sun-dried-tomatoes', sauerkraut: 'tin-sauerkraut', hummus: 'chill-houmous',
@@ -123,7 +123,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   fresh_pasta: 'chill-fresh-pasta', filled_pasta: 'chill-filled-pasta', fusilli: 'grain-fusilli',
   tagliatelle: 'grain-tagliatelle', instant_noodles: 'grain-instant-noodles', risotto_rice: 'grain-rice',
   brown_rice: 'grain-rice', pudding_rice: 'grain-rice', red_lentils: 'grain-lentils',
-  dried_beans: 'grain-dried-beans', dried_chickpeas: 'grain-dried-chickpeas', instant_mash: 'grain-instant-mash',
+  dried_beans: 'grain-dried-beans', dried_chickpeas: 'grain-dried-chickpeas', split_peas: 'grain-lentils', instant_mash: 'grain-instant-mash',
   dumpling_mix: 'grain-dumpling-mix', granola: 'brek-granola', cornflakes: 'brek-cornflakes',
   wheat_biscuits: 'brek-wheat-biscuits',
   // cans, jars, stocks
@@ -155,7 +155,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   curry_leaves: 'herb-curry-leaves', kaffir_lime_leaves: 'herb-kaffir-lime-leaves', chanterelles: 'veg-chanterelles',
   soup_greens: 'veg-soup-greens', pork: 'meat-pork', minced_lamb: 'meat-lamb-mince',
   minced_turkey: 'meat-poultry-mince', minced_chicken: 'meat-poultry-mince', pork_belly: 'meat-pork-belly',
-  veal: 'meat-veal', duck_breast: 'meat-duck-breast', cheese: 'cheese-block', ghee: 'dairy-ghee',
+  veal: 'meat-veal', duck_breast: 'meat-duck-breast', cheese: 'cheese-block', ghee: 'dairy-ghee', lard: 'dairy-ghee',
   edamame: 'frozen-edamame', pasta: 'grain-pasta', wholewheat_pasta: 'grain-wholewheat-pasta', udon: 'grain-udon',
   soba: 'grain-soba', ramen_noodles: 'grain-ramen', wild_rice: 'grain-rice', millet: 'grain-millet',
   rice_paper: 'grain-rice-paper', black_beans: 'grain-dried-beans', chicken_broth: 'spice-chicken-broth',

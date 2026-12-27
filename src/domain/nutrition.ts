@@ -42,6 +42,8 @@ const ML_PER_UNIT: Record<string, number> = { ml: 1, l: 1000, tsp: 5, tbsp: 15, 
 const NOT_COUNTED = /to taste|nach geschmack|zum abschmecken|nach bedarf|optional|zum bestreuen|for serving|zum servieren/i
 const SALT = /\b(salt|salz)\b/i
 const COOKED = /\b(cooked|gekocht\w*|gegart\w*)\b/i
+const CAN = /\b(cans?|tins?|dosen?)\b/i
+const DRAINED_WEIGHT = /abtropfgewicht|drained weight/i
 /** Salt to taste, or salt without an amount: counted as this much per serving (owner's decision 21 December 2026, expert review Q11). */
 export const SALT_TO_TASTE_G = 0.5
 /** Juice and smoothies count towards vegetables up to one 80 g portion per serving, as 5 A Day caps juice (expert review Q5). */
@@ -151,6 +153,9 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     if (grams === undefined) continue
     // "4 cups cooked rice": the table is per 100 g dry, so a cooked amount counts as its dry weight.
     if (info?.cooked && COOKED.test(`${line.itemText ?? ''} ${line.note ?? ''}`)) grams = grams / info.cooked
+    // "400g can chickpeas", "1 (15 oz.) can beans": a can's weight includes the liquid; the item's tin weight is drained (240 of 400 g).
+    // ponytail: pulses only, the other tin weights are not drained shares of 400 g.
+    if (info?.group === 'pulse' && info.units?.tin && line.unit !== 'tin' && CAN.test(line.rawText) && !DRAINED_WEIGHT.test(line.rawText)) grams = grams * info.units.tin / 400
     if (water) {
       covered += grams
       cooked += grams

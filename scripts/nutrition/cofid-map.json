@@ -1454,5 +1454,21 @@
  "prepared_stock": {
   "ref": "17-681",
   "name": "Stock, chicken, ready made, retail"
+ },
+ "lard": {
+  "ref": "17-010",
+  "name": "Lard"
+ },
+ "split_peas": {
+  "ref": "13-141",
+  "name": "Peas, split, dried, raw"
+ },
+ "pinto_beans": {
+  "ref": "13-107",
+  "name": "Beans, pinto, dried, boiled in unsalted water"
+ },
+ "curry_paste": {
+  "ref": "17-720",
+  "name": "Curry paste"
  }
 }
