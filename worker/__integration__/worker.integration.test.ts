@@ -166,6 +166,38 @@ describe('POST /api/import/url', () => {
     expect(((await res.json()) as { recipe: ImportedRecipe }).recipe.title).toBe('Lemon Pasta')
   })
 
+  it('reads a Latin-1 page: header charset and named entities', async () => {
+    const html = page(JSON.stringify({ ...RECIPE_LD, name: 'M&ouml;hrensuppe', recipeIngredient: ['3 Möhren', '&frac12; TL Salz'] }))
+    outbound = () => new Response(Uint8Array.from(html, (c) => c.charCodeAt(0)), { headers: { 'content-type': 'text/html; charset=ISO-8859-1' } })
+    const { env } = makeEnv()
+    const res = await worker.fetch(post('/api/import/url', { url: 'https://recipes.example.com/x', lang: 'de' }), env, ctx)
+    const { recipe } = (await res.json()) as { recipe: ImportedRecipe }
+    expect(recipe.title).toBe('Möhrensuppe')
+    expect(recipe.ingredients).toEqual(['3 Möhren', '½ TL Salz'])
+  })
+
+  it('caches complete results only: not when the tags or the picture failed (N26)', async () => {
+    const put = vi.fn(async () => {})
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put } })
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5])
+    let pictureUp = true
+    outbound = (url) => {
+      if (url.endsWith('/lemon.png')) return pictureUp ? new Response(png) : new Response('down', { status: 500 })
+      return new Response(page(JSON.stringify({ ...RECIPE_LD, image: '/lemon.png' })), { headers: { 'content-type': 'text/html' } })
+    }
+    const { env, ai } = makeEnv()
+    const run = () => worker.fetch(post('/api/import/url', { url: 'https://recipes.example.com/x' }), env, ctx)
+
+    ai.run.mockRejectedValueOnce(new Error('3040: capacity temporarily exceeded'))
+    expect((await run()).status).toBe(200)
+    pictureUp = false
+    expect((await run()).status).toBe(200)
+    expect(put).not.toHaveBeenCalled()
+    pictureUp = true
+    await run()
+    expect(put).toHaveBeenCalledTimes(1)
+  })
+
   it('refuses private targets before any outbound fetch (SSRF)', async () => {
     const { env } = makeEnv()
     const res = await worker.fetch(post('/api/import/url', { url: 'http://169.254.169.254/latest/meta-data' }), env, ctx)

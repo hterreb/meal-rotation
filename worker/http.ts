@@ -123,6 +123,8 @@ async function readCapped(res: Request | Response, maxBytes: number): Promise<Ui
 export interface Fetched {
   url: URL
   contentType: string
+  /** The `charset` parameter of the Content-Type header, when there is one. */
+  charset?: string
   bytes: Uint8Array
 }
 
@@ -149,7 +151,8 @@ export async function safeFetch(
       }
       if (!res.ok) throw fail('fetch_failed')
       const bytes = await readCapped(res, opts.maxBytes)
-      return { url, contentType: (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase(), bytes }
+      const type = res.headers.get('content-type') ?? ''
+      return { url, contentType: type.split(';')[0].trim().toLowerCase(), charset: /;\s*charset\s*=\s*["']?([\w.:-]+)/i.exec(type)?.[1], bytes }
     }
   } catch (e) {
     if (e instanceof HttpError) {

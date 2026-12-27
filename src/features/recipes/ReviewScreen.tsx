@@ -7,14 +7,14 @@ import { CATALOG } from '../../domain/catalog'
 import { useT, weekdayName } from '../../i18n'
 import type { Weekday } from '../../db/types'
 import type { Suggestion } from '../../domain/suggest'
-import { composeRaw, newKey, withQty, withServings, type LineDraft, type RecipeDraft } from './draft'
+import { composeRaw, hasUnsavedWork, newKey, withQty, withServings, type LineDraft, type RecipeDraft } from './draft'
 import { linkLine } from '../../db/links'
 import { LinkButton, useItemNames } from './LinkPicker'
 import { importPageImage } from '../../api/client'
 import { base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
 import { suggestDay, saveDraft } from './save'
 import { TagsEditor } from './TagsEditor'
-import { icons, Sheet, WEEKDAY_COLOR } from './ui'
+import { Confirm, icons, Sheet, WEEKDAY_COLOR } from './ui'
 
 const ITEM_NAME = new Map(CATALOG.map((c) => [c.id, c]))
 
@@ -24,6 +24,7 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState<{ id: string; suggestion?: Suggestion } | null>(null)
   const [added, setAdded] = useState<Weekday | null>(null)
+  const [asking, setAsking] = useState(false)
   const pic = useRef<HTMLInputElement>(null)
   const cam = useRef<HTMLInputElement>(null)
   const [pageBusy, setPageBusy] = useState(false)
@@ -37,6 +38,9 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   const set = <K extends keyof RecipeDraft>(k: K, v: RecipeDraft[K]) => setDraft((d) => ({ ...d, [k]: v }))
   const setLine = (key: string, patch: Partial<LineDraft>) => setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }))
   const canSave = draft.title.trim().length > 0 && !saving
+
+  // X, Escape and Android Back all come here. A draft that is being saved is not lost.
+  const close = () => (!saving && hasUnsavedWork(draft, initial) ? setAsking(true) : onClose())
 
   async function save() {
     if (!canSave) return
@@ -147,9 +151,10 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   ))
 
   return (
+    <>
     <Sheet
       title={isEdit ? t('recipes.review.editTitle') : t('recipes.review.title')}
-      onClose={onClose}
+      onClose={close}
       footer={
         <button type="button" className="r-btn" disabled={!canSave} onClick={save}>
           {saving ? t('recipes.saving') : t('recipes.save')}
@@ -223,6 +228,17 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
       <h3 className="r-section">{t('recipes.tags')}</h3>
       <TagsEditor tags={draft.tags} onChange={(tags) => set('tags', tags)} />
     </Sheet>
+    {asking ? (
+      <Confirm
+        title={t('recipes.discard.title')}
+        body={t('recipes.discard.body')}
+        confirm={t('recipes.discard.confirm')}
+        cancel={t('recipes.discard.cancel')}
+        onConfirm={onClose}
+        onCancel={() => setAsking(false)}
+      />
+    ) : null}
+    </>
   )
 }
 

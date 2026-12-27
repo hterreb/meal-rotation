@@ -4,12 +4,13 @@ import { db } from '../../db/db'
 import { saveRecipe } from '../../db/recipes'
 import type { Language } from '../../i18n/core'
 import { CATALOG } from '../../domain/catalog'
+import { effortFromTime } from '../../domain/effort'
 import { linkLine, loadOverrides, setLineLinks } from '../../db/links'
 import { MATCH_THRESHOLD } from '../../domain/match'
 import { weekStartFor } from '../../domain/rotation'
 import { bestDayForRecipe, type Suggestion } from '../../domain/suggest'
 import type { IngredientLine, RecipeTags, WeekPlan } from '../../db/types'
-import { effortFromTime, toLines, toRecipe, type RecipeDraft } from './draft'
+import { toLines, toRecipe, type RecipeDraft } from './draft'
 
 const CATALOG_IDS = new Set(CATALOG.map((c) => c.id))
 const PERISHABLE = new Set(CATALOG.filter((c) => c.perishable).map((c) => c.id))

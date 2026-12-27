@@ -47,9 +47,10 @@ export function Sheet({ title, onClose, children, footer, compact }: { title: st
 
 export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLButtonElement>(null)
-  useEffect(() => ref.current?.focus(), [])
   const dialogRef = useRef<HTMLDivElement>(null)
   useSheet(dialogRef, onCancel)
+  // After useSheet: it notes the focused element first, to give focus back on close.
+  useEffect(() => ref.current?.focus(), [])
   return (
     <div className="r-scrim" ref={dialogRef} role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="r-dialog">
@@ -70,10 +71,11 @@ export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: {
 
 type ErrKey =
   | 'recipes.error.offline' | 'recipes.error.quota' | 'recipes.error.busy' | 'recipes.error.aiFailed' | 'recipes.error.rate' | 'recipes.error.turnstile' | 'recipes.error.fetch'
-  | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.image' | 'recipes.error.generic'
+  | 'recipes.error.noRecipe' | 'recipes.error.badRequest' | 'recipes.error.tooLarge' | 'recipes.error.image' | 'recipes.error.server' | 'recipes.error.generic'
 
 const ERROR_KEY: Record<string, ErrKey> = {
   network: 'recipes.error.offline',
+  server: 'recipes.error.server',
   ai_quota_exhausted: 'recipes.error.quota',
   ai_busy: 'recipes.error.busy',
   ai_failed: 'recipes.error.aiFailed',

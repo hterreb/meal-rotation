@@ -2,7 +2,7 @@
 import type { ImportedRecipe } from '../../api/contract'
 import { ingredientHeading, parseIngredientLine, scaleQuantity } from '../../domain/ingredients'
 import { formatAmount, formatQuantity, normalizeUnit, unitLabel, type Lang } from '../../domain/units'
-import type { Effort, IngredientLine, NutritionValues, Recipe, RecipeTags, SourceType } from '../../db/types'
+import type { IngredientLine, NutritionValues, Recipe, RecipeTags, SourceType } from '../../db/types'
 
 export interface LineDraft {
   key: string
@@ -61,13 +61,20 @@ export function parseNum(text: string): number | undefined {
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
-export function effortFromTime(totalTime: number | undefined): Effort | undefined {
-  if (totalTime === undefined) return undefined
-  return totalTime <= 30 ? 'quick' : totalTime >= 60 ? 'slow' : 'normal'
-}
-
 export function emptyDraft(): RecipeDraft {
   return { title: '', servings: '', time: '', sourceUrl: '', sourceType: 'manual', steps: '', lines: [], tags: {}, low: [] }
+}
+
+/** The amount of a line. "1,000" and "1.000" are thousands before g and ml, like in the ingredient parser. */
+const lineQty = (l: Pick<LineDraft, 'qty' | 'unit'>): number | undefined =>
+  parseNum(/^(?:g|ml)$/.test(normalizeUnit(l.unit) ?? '') ? l.qty.replace(/^\s*([1-9]\d{0,2})[.,](\d{3})\s*$/, '$1$2') : l.qty)
+
+/** Closing the review screen would lose work: an import that is not saved yet, or a draft the user changed. */
+export function hasUnsavedWork(draft: RecipeDraft, initial: RecipeDraft): boolean {
+  if (initial.id === undefined && initial.sourceType !== 'manual') return true
+  // Blobs do not serialise: compare the picture by identity.
+  const text = (d: RecipeDraft) => JSON.stringify({ ...d, image: undefined, photos: undefined })
+  return draft.image !== initial.image || text(draft) !== text(initial)
 }
 
 const sig = (l: Pick<LineDraft, 'qty' | 'unit' | 'item' | 'note'>) => [l.qty, l.unit, l.item, l.note].join('\u0001')
@@ -182,7 +189,7 @@ export function withServings(draft: RecipeDraft, servings: string, lang: Lang): 
 export function withQty(draft: RecipeDraft, key: string, qty: string): RecipeDraft {
   return {
     ...draft,
-    lines: draft.lines.map((l) => (l.key === key ? { ...l, qty, baseQty: parseNum(qty), baseServings: parseNum(draft.servings) } : l)),
+    lines: draft.lines.map((l) => (l.key === key ? { ...l, qty, baseQty: lineQty({ qty, unit: l.unit }), baseServings: parseNum(draft.servings) } : l)),
   }
 }
 
@@ -219,7 +226,7 @@ export function toLines(draft: RecipeDraft, recipeId: string, newId: () => strin
   return draft.lines
     .filter((l) => composeRaw(l))
     .map((l) => {
-      const quantity = parseNum(l.qty)
+      const quantity = lineQty(l)
       const unitText = l.unit.trim()
       const unit = unitText ? (normalizeUnit(unitText) ?? unitText) : undefined
       const line: IngredientLine = { id: l.id ?? newId(), recipeId, rawText: l.sig0 !== undefined && l.sig0 === sig(l) ? l.rawText : composeRaw(l), itemText: l.item.trim() }

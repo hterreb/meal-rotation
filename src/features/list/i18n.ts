@@ -58,6 +58,7 @@ export const listEn = {
   'list.err.bad_request': 'That didn’t work. Try again.',
   'list.err.too_large': 'That photo is too large. Try another one.',
   'list.err.network': 'No connection. Check your network and try again.',
+  'list.err.server': 'Something went wrong on our side. Try again in a moment.',
 } as const
 
 export const listDe: Record<keyof typeof listEn, string> = {
@@ -118,4 +119,5 @@ export const listDe: Record<keyof typeof listEn, string> = {
   'list.err.bad_request': 'Das hat nicht geklappt. Versuch es noch mal.',
   'list.err.too_large': 'Das Foto ist zu groß. Nimm ein anderes.',
   'list.err.network': 'Keine Verbindung. Prüf dein Netz und versuch es noch mal.',
+  'list.err.server': 'Bei uns ist etwas schiefgelaufen. Versuch es gleich noch mal.',
 }

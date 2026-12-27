@@ -1,8 +1,28 @@
 // Android Web Share Target: the manifest sends title, text and url as query parameters on start.
 const URL_RE = /https?:\/\/[^\s"<>]+/i
 
+const PAIRS: Record<string, string> = { ')': '(', ']': '[', '}': '{' }
+const PUNCTUATION = `.,;:!?'’‘“”«»‹›…`
+
+/** Drops the sentence around a link: trailing punctuation, and closing brackets the link never opened. */
+function trimLink(url: string): string {
+  const count: Record<string, number> = {}
+  for (const c of url) count[c] = (count[c] ?? 0) + 1
+  let end = url.length
+  for (; end > 0; end--) {
+    const c = url[end - 1]
+    const open = PAIRS[c]
+    if (open && count[c] > (count[open] ?? 0)) count[c]--
+    else if (!PUNCTUATION.includes(c)) break
+  }
+  return url.slice(0, end)
+}
+
 /** First http(s) link in a text, such as the clipboard; undefined when none. */
-export const firstUrl = (text: string): string | undefined => text.match(URL_RE)?.[0]
+export const firstUrl = (text: string): string | undefined => {
+  const m = text.match(URL_RE)?.[0]
+  return m && trimLink(m)
+}
 
 /** Id of the library recipe that was imported from exactly this link; undefined when none. */
 export const knownRecipeId = (recipes: { id: string; sourceUrl?: string }[] | undefined, url: string): string | undefined =>
@@ -12,8 +32,8 @@ export const knownRecipeId = (recipes: { id: string; sourceUrl?: string }[] | un
 export function sharedUrl(search: string): string | undefined {
   const p = new URLSearchParams(search)
   for (const k of ['url', 'text', 'share', 'title']) {
-    const m = p.get(k)?.match(URL_RE)
-    if (m) return m[0]
+    const link = firstUrl(p.get(k) ?? '')
+    if (link) return link
   }
   return undefined
 }
