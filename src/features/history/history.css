@@ -7,11 +7,13 @@
 
 /* past week */
 .h-week { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.h-day { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-2); }
-.h-card { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 9px 4px 9px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-card); box-shadow: none; font: var(--type-body) var(--font-text); }
+/* The same quiet card as the board: the magnet overlaps the card's left edge. */
+.h-day { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+.h-day > .magnet { position: relative; z-index: 1; }
+.h-card { min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 56px; margin-left: -12px; padding: 6px 0 6px 18px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-card); box-shadow: none; font: var(--type-body) var(--font-text); }
 .h-card.is-done .thumb { filter: grayscale(1); opacity: .55; }
 .h-text { display: block; flex: 1; min-width: 0; text-align: left; }
-.h-title { display: block; font: var(--type-headline) var(--font-text); overflow-wrap: anywhere; }
+.h-title { display: block; font: 600 1rem/1.25 var(--font-text); overflow-wrap: anywhere; }
 .h-title.is-struck { text-decoration: line-through; color: var(--pencil); }
 .h-instead { display: block; font: var(--type-callout) var(--font-text); }
 .h-date { display: block; font: var(--type-caption) var(--font-text); color: var(--pencil); }

@@ -80,7 +80,7 @@ export function PastWeekView(p: PastWeekViewProps) {
             <li key={w} className="h-day">
               <Magnet weekday={w} size="md" off={o === 'skipped'} />
               <div className={`h-card${done ? ' is-done' : ''}`} role="group" aria-label={[dateText, title, instead && t('history.instead', { title: instead }), text].filter(Boolean).join(', ')}>
-                {recipe ? <RecipeThumb recipe={recipe} size={44} /> : title ? <span className="thumb thumb--letter" style={{ width: 44, height: 44, fontSize: 18 }} aria-hidden="true">{title.charAt(0).toUpperCase()}</span> : null}
+                {recipe ? <RecipeThumb recipe={recipe} size={28} /> : title ? <span className="thumb thumb--letter" style={{ width: 28, height: 28, fontSize: 12 }} aria-hidden="true">{title.charAt(0).toUpperCase()}</span> : null}
                 <span className="h-text">
                   <span className={`h-title${instead ? ' is-struck' : ''}`}>{title || (o === 'free' ? t('week.freeDay') : '')}</span>
                   {instead && <span className="h-instead">{t('history.instead', { title: instead })}</span>}

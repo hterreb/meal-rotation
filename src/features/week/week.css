@@ -118,7 +118,7 @@ button:focus-visible, [role="group"]:focus-visible, [role="button"]:focus-visibl
 .dock.is-row:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-4); }
 .dock.is-row .tray-head { padding: 0; }
 .dock.is-row .tray-count { display: none; }
-.dock.is-row .dock-cta { flex: 1 1 10rem; padding: 0; }
+.dock.is-row .dock-cta { flex: 1 1 8rem; padding: 0; }
 .tray-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
 .tray-toggle { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .tray-title { font: var(--type-headline) var(--font-text); }
