@@ -13,7 +13,7 @@ export function RecipeHistory({ recipeId }: { recipeId: string }) {
   const locale = typeof navigator === 'undefined' ? 'en' : navigator.language
   const h = recipeHistory(plans, batches, recipeId, toDateKey(new Date()), locale)
   const last = h.last && formatDate(lang, h.last)
-  const line = !h.last ? t(plans.some((p) => stageOf(p) === 'past' && !p.noRecord) ? 'history.recipe.none' : 'history.empty') : h.cooked === 0 ? t('history.recipe.plannedOnly', { date: last! }) : plural('history.recipe.cooked', h.cooked, { date: last! })
+  const line = !h.last ? t(plans.some((p) => stageOf(p) === 'past' && !p.noRecord) ? 'history.recipe.none' : 'history.empty') : plural('history.recipe.cooked', h.cooked, { date: last! })
   return (
     <section className="h-recipe" aria-labelledby="h-recipe-h">
       <h3 className="r-section" id="h-recipe-h">{t('history.recipe.title')}</h3>
@@ -23,7 +23,7 @@ export function RecipeHistory({ recipeId }: { recipeId: string }) {
           {h.entries.map((e, i) => (
             <li key={`${e.date}-${i}`}>
               <span>{formatDate(lang, e.date)}</span>
-              {e.kind !== 'cooked' && <span className="h-kind">{t(e.kind === 'planned' ? 'history.recipe.kind.planned' : 'history.recipe.kind.alsoCooked')}</span>}
+              {e.kind === 'alsoCooked' && <span className="h-kind">{t('history.recipe.kind.alsoCooked')}</span>}
             </li>
           ))}
         </ul>

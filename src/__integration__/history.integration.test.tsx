@@ -5,8 +5,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../db/db'
 import type { PlannedDay, WeekPlan } from '../db/types'
-import { PastWeekView, RecipeHistory, WeeksOverview } from '../features/history'
+import { PastWeekView, RecipeHistory, WeekReviewCard, WeeksOverview } from '../features/history'
 import { formatDate } from '../i18n'
+import { addDays } from '../domain/rotation'
 
 const recipes = new Map([
   ['r1', { id: 'r1', title: 'Lasagne', steps: [], sourceType: 'manual' as const, tags: {} }],
@@ -33,11 +34,11 @@ describe('past week', () => {
     const onToast = vi.fn()
     const user = userEvent.setup()
     render(<Harness weekStart="2026-12-07" onToast={onToast} />)
-    expect(await screen.findByText('Planned')).toBeTruthy()
-
     const tick = await screen.findByRole('button', { name: 'Cooked, Lasagne' })
-    expect(tick.getAttribute('aria-pressed')).toBe('false')
+    expect(tick.getAttribute('aria-pressed')).toBe('true') // planned and over: assumed cooked
     await user.click(tick)
+    await waitFor(async () => expect((await statusOf('2026-12-07')).status).toBe('notCooked'))
+    await user.click(screen.getByRole('button', { name: 'Cooked, Lasagne' }))
     await waitFor(async () => expect((await statusOf('2026-12-07')).status).toBe('cooked'))
     expect(onToast).toHaveBeenLastCalledWith('Marked as cooked.', expect.any(Function))
     expect((await screen.findByRole('button', { name: 'Cooked, Lasagne' })).getAttribute('aria-pressed')).toBe('true')
@@ -93,17 +94,49 @@ describe('past week', () => {
   })
 })
 
+describe('the weekly question', () => {
+  // the fixed clock of setup.ts is Wednesday 16 December 2026
+  const today = '2026-12-16'
+  const weekStart = '2026-12-07'
+  const days: PlannedDay[] = [
+    { weekday: 6, recipeId: 'r2', status: 'planned' },
+    { weekday: 7, recipeId: 'r1', status: 'planned' },
+    { weekday: 1, leftoverId: 'lo', portionsPlanned: 1, status: 'planned' },
+  ]
+
+  it('counts cooked dinners and open leftovers; "Change or add leftovers" answers it, and a past day logs leftovers on its date', async () => {
+    await Promise.all([db.leftovers.clear(), db.cookedBatches.clear()])
+    await db.weekPlans.put(past(weekStart, days))
+    const onFix = vi.fn()
+    const user = userEvent.setup()
+    const card = render(<WeekReviewCard week={{ weekStart, stage: 'past', plan: past(weekStart, days) }} onFix={onFix} onToast={() => {}} />)
+    expect(screen.getByText('2 dinners cooked. Anything left over?')).toBeTruthy()
+    expect(screen.getByText('1 leftover dinner is still open. Tick it if you ate it.')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Change or add leftovers' }))
+    await waitFor(() => expect(onFix).toHaveBeenCalled())
+    expect((await db.weekPlans.get(weekStart))!.reviewedOn).toBe(today)
+    card.unmount()
+
+    render(<PastWeekView week={{ weekStart, stage: 'past', plan: past(weekStart, days) }} todayKey={today} locale="en-GB" recipes={recipes} leftovers={new Map()} batches={[]} onOpenRecipe={() => {}} onToast={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Any left over? Lasagne' }))
+    await user.click(screen.getByRole('button', { name: 'One portion more' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(async () => expect(await db.cookedBatches.toArray()).toMatchObject([{ recipeId: 'r1', cookedOn: addDays(weekStart, 6), weekStart, weekday: 7 }]))
+    expect(await db.leftovers.toArray()).toMatchObject([{ place: 'fridge', portionsLeft: 1, cookedOn: addDays(weekStart, 6) }])
+  })
+})
+
 describe('recipe history', () => {
-  it('says how often and when, with Planned and Also cooked', async () => {
+  it('says how often and when, assumed days and Also cooked included', async () => {
     await db.weekPlans.bulkPut([
       past('2026-12-07', [{ weekday: 2, recipeId: 'r1', status: 'cooked' }, { weekday: 4, recipeId: 'r1', status: 'planned' }]),
       past('2026-11-30', [{ weekday: 1, recipeId: 'r1', status: 'cooked' }]),
     ])
     await db.cookedBatches.put({ id: 'b1', recipeId: 'r1', title: 'Lasagne', cookedOn: '2026-12-12', portionsCooked: 4 })
     render(<RecipeHistory recipeId="r1" />)
-    // Newest first: Thu 10 Dec planned, Sat 12 Dec extra batch is newest. Cooked = 2 days + 1 batch.
-    expect(await screen.findByText(`Cooked 3 times. Last: ${formatDate('en', '2026-12-12')}.`)).toBeTruthy()
-    expect(screen.getByText('Planned')).toBeTruthy()
+    // Newest first: Sat 12 Dec extra batch is newest. Cooked = 3 days (Thu 10 Dec was only planned) + 1 batch.
+    expect(await screen.findByText(`Cooked 4 times. Last: ${formatDate('en', '2026-12-12')}.`)).toBeTruthy()
+    expect(screen.queryByText('Planned')).toBeNull()
     expect(screen.getByText('Also cooked')).toBeTruthy()
   })
 

@@ -55,7 +55,7 @@ export { PastWeekView } from './PastWeekView'
 export interface WeekReviewCardProps {
   /** Last week; render only when needsReview(lastWeek.plan, todayKey). */
   week: BoardWeek
-  /** "Fix it": the board opens last week. */
+  /** "Change or add leftovers": the board opens last week. */
   onFix: () => void
   onToast: ShowToast
 }

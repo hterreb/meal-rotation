@@ -9,7 +9,7 @@ import {
   addDays, isFreeDay, toDateKey, closeWeek, isoWeekday, firstWeekday, hasContent, markServedAgain, proposeWeek, requeueFront, servedRecipes, skipDay, swapDays, weekStartFor,
 } from '../domain/rotation'
 import {
-  boardWeeks, canCorrect, dateOfDay, fixChanged, forecastWeeks, HORIZON_WEEKS, recutUpcoming, stageOf, storable, weeksBetween, type BoardWeek,
+  boardWeeks, canCorrect, countsAsCooked, dateOfDay, fixChanged, forecastWeeks, HORIZON_WEEKS, isOver, recutUpcoming, stageOf, storable, weeksBetween, type BoardWeek,
 } from '../domain/weeks'
 
 const defaultLocale = () => (typeof navigator === 'undefined' ? 'en' : navigator.language)
@@ -21,7 +21,7 @@ const withDay = (plan: WeekPlan, day: PlannedDay): WeekPlan => ({ ...plan, days:
 /**
  * Pure rollover: close every stored week that is over and not yet past, in order, then build the new current week.
  * A week that was never current (stage upcoming) becomes No record and does not advance the rotation. A week that was current
- * closes through closeWeek. Planned days stay planned (Unconfirmed) (they still count as served for the rotation). `opts.upcoming` = the stored fixed days of the new week.
+ * closes through closeWeek. Planned days stay stored as planned (read as cooked once over; they count as served for the rotation). `opts.upcoming` = the stored fixed days of the new week.
  */
 export function rollWeek(
   slots: readonly RotationSlot[],
@@ -52,13 +52,13 @@ export function rollWeek(
   return { slots: next, closed, closedPlans, plan: { ...opts.upcoming, weekStart, days, proposal: proposed.days, stage: 'current' } }
 }
 
-/** Every cooked day of the stored plans with its date: cooked, or an `other` day that cooked a library recipe. A planned day (Unconfirmed) does not count. */
-function* servedDays(plans: readonly WeekPlan[], locale: string): Generator<{ recipeId: string; date: DateKey; weekday: Weekday }> {
+/** Every cooked day of the stored plans with its date: cooked (see countsAsCooked), or an `other` day that cooked a library recipe. */
+function* servedDays(plans: readonly WeekPlan[], now: Date, locale: string): Generator<{ recipeId: string; date: DateKey; weekday: Weekday }> {
   for (const p of plans) {
     for (const d of p.days) {
-      const recipeId = d.status === 'other' ? d.cookedInstead?.recipeId : d.status === 'cooked' ? d.recipeId : undefined
-      if (!recipeId) continue // a leftover day has no recipeId, so it never counts
       const date = dateOfDay(p.weekStart, d.weekday, locale)
+      const recipeId = d.status === 'other' ? d.cookedInstead?.recipeId : countsAsCooked(d, isOver(p, date, toDateKey(now))) ? d.recipeId : undefined
+      if (!recipeId) continue // a leftover day has no recipeId, so it never counts
       yield { recipeId, date, weekday: d.weekday }
     }
   }
@@ -69,18 +69,18 @@ const noon = (key: DateKey) => { const [y, m, d] = key.split('-').map(Number); r
 /**
  * Epoch ms of the last time each recipe was cooked (weeks spec §5 "served"): cooked days, `other` days that cooked it, and batches cooked outside the plan. Skipped and not cooked days do not count.
  */
-export function lastCookedFrom(plans: readonly WeekPlan[], _now: Date, locale: string, batches: readonly CookedBatch[] = []): Record<string, number> {
+export function lastCookedFrom(plans: readonly WeekPlan[], now: Date, locale: string, batches: readonly CookedBatch[] = []): Record<string, number> {
   const out: Record<string, number> = {}
   const see = (id: string, date: DateKey) => { const at = noon(date); if (at > (out[id] ?? -Infinity)) out[id] = at }
-  for (const s of servedDays(plans, locale)) see(s.recipeId, s.date)
+  for (const s of servedDays(plans, now, locale)) see(s.recipeId, s.date)
   for (const b of batches) if (b.recipeId && !b.weekStart) see(b.recipeId, b.cookedOn)
   return out
 }
 
 /** How often each recipe was served on each weekday, for the habit factor: key `${recipeId}:${weekday}`. */
-export function cookedByWeekday(plans: readonly WeekPlan[], _now: Date, locale: string): Record<string, number> {
+export function cookedByWeekday(plans: readonly WeekPlan[], now: Date, locale: string): Record<string, number> {
   const out: Record<string, number> = {}
-  for (const s of servedDays(plans, locale)) out[`${s.recipeId}:${s.weekday}`] = (out[`${s.recipeId}:${s.weekday}`] ?? 0) + 1
+  for (const s of servedDays(plans, now, locale)) out[`${s.recipeId}:${s.weekday}`] = (out[`${s.recipeId}:${s.weekday}`] ?? 0) + 1
   return out
 }
 
@@ -392,16 +392,12 @@ export async function copyWeek(fromWeekStart: string, toWeekStart: string, now =
 
 export type DayOutcomeChoice = 'cooked' | 'notCooked' | 'planned' | { other: { recipeId?: string; title: string } }
 
-/** The week review "Yes": every unconfirmed recipe day becomes cooked, leftover days are marked eaten (portions come off). Sets reviewedOn. */
+/**
+ * The weekly question was answered: only reviewedOn is set, so it is not asked again. Planned recipes already read as cooked
+ * (countsAsCooked), and a planned leftover is never assumed eaten: it stays open until the user ticks it.
+ */
 export async function confirmWeek(weekStart: string, now = new Date()): Promise<void> {
-  await db.transaction('rw', [db.weekPlans, db.leftovers, db.cookedBatches, db.rotationSlots, db.recipes, db.settings, db.ingredientLines], async () => {
-    const plan = await db.weekPlans.get(weekStart)
-    if (!plan) return
-    for (const d of plan.days) if (d.leftoverId && d.status === 'planned') await markDayDone(weekStart, d.weekday)
-    const fresh = (await db.weekPlans.get(weekStart))!
-    // the rotation is unchanged: an unticked day was already served when the week closed
-    await db.weekPlans.put({ ...fresh, reviewedOn: toDateKey(now), days: fresh.days.map((d) => (d.recipeId && d.status === 'planned' ? { ...d, status: 'cooked' as const } : d)) })
-  })
+  await db.weekPlans.update(weekStart, { reviewedOn: toDateKey(now) })
 }
 
 /** Delete the past weeks, and the cooked batches before the current week that no open leftover uses (with their closed leftovers). */

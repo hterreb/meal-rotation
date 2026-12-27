@@ -284,14 +284,24 @@ describe('outcomes and history', () => {
     await setDayOutcome(W0, 1, 'notCooked', NOW, L) // a current-week day up to today works; the rotation waits for closeWeek
     expect((await slotsOf()).find((s) => s.weekday === 1)!.nextIndex).toBe(1)
   })
-  it('confirmWeek: unconfirmed recipe days become cooked, a leftover day is eaten, reviewedOn is set', async () => {
+  it('confirmWeek only sets reviewedOn: no row is rewritten and a planned leftover is not eaten', async () => {
     const [lo] = await logLeftovers({ recipeId: 'b', title: 'B', cookedOn: '2026-12-05', splits: [{ place: 'freezer', portions: 3 }] }, '2026-12-07')
     await past({ days: [{ weekday: 1, recipeId: 'lasagne', status: 'planned' }, { weekday: 2, leftoverId: lo.id, portionsPlanned: 2, status: 'planned' }, { weekday: 3, recipeId: 'a', status: 'skipped' }] })
+    const slots = await slotsOf()
     await confirmWeek('2026-12-07', NOW)
     const p = (await db.weekPlans.get('2026-12-07'))!
-    expect(p.days.map((d) => d.status)).toEqual(['cooked', 'cooked', 'skipped'])
+    expect(p.days.map((d) => d.status)).toEqual(['planned', 'planned', 'skipped'])
     expect(p.reviewedOn).toBe('2026-12-17')
-    expect((await db.leftovers.get(lo.id))!.portionsLeft).toBe(1)
+    expect((await db.leftovers.get(lo.id))!.portionsLeft).toBe(3)
+    expect(await slotsOf()).toEqual(slots)
+  })
+  it('a day of the current week that is over counts as cooked until it is set to not cooked', async () => {
+    const monday = async () => cookedByWeekday(await db.weekPlans.toArray(), NOW, L)
+    const day = (await db.weekPlans.get(W0))!.days.find((d) => d.weekday === 1)!
+    expect(day.status).toBe('planned')
+    expect((await monday())[`${day.recipeId}:1`]).toBe(1)
+    await setDayOutcome(W0, 1, 'notCooked', NOW, L)
+    expect((await monday())[`${day.recipeId}:1`]).toBeUndefined()
   })
   it('a leftover day corrected in a past week gives back the portions (markDayDone / unmarkDayDone work on past weeks)', async () => {
     const [lo] = await logLeftovers({ recipeId: 'b', title: 'B', cookedOn: '2026-12-05', splits: [{ place: 'freezer', portions: 3 }] }, '2026-12-07')
@@ -308,11 +318,11 @@ describe('outcomes and history', () => {
       { weekStart: W0, days: [{ weekday: 1, recipeId: 'a', status: 'cooked' }, { weekday: 5, recipeId: 'f', status: 'planned' }] },
     ]
     const last = lastCookedFrom(plans, NOW, L, [{ id: 'x', recipeId: 'g', title: 'G', cookedOn: '2026-12-16', portionsCooked: 2 }, { id: 'y', recipeId: 'h', title: 'H', cookedOn: '2026-12-16', portionsCooked: 2, weekStart: W0, weekday: 3 }])
-    expect(last.a).toBe(new Date(2026, 11, 14, 12).getTime()) // the cooked Monday; the Unconfirmed one of last week does not count
+    expect(last.a).toBe(new Date(2026, 11, 14, 12).getTime()) // the cooked Monday, newer than the assumed one of last week
     expect(last.d).toBe(new Date(2026, 11, 9, 12).getTime())
     expect(last.g).toBe(new Date(2026, 11, 16, 12).getTime())
     expect([last.b, last.c, last.e, last.f, last.h]).toEqual([undefined, undefined, undefined, undefined, undefined])
-    expect(cookedByWeekday(plans, NOW, L)).toEqual({ 'a:1': 1, 'd:3': 1 })
+    expect(cookedByWeekday(plans, NOW, L)).toEqual({ 'a:1': 2, 'd:3': 1 }) // last week's planned Monday counts
   })
   it('clearHistory deletes past weeks and unused old batches, and keeps the current week and open leftovers', async () => {
     await past()

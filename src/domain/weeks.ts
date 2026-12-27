@@ -134,9 +134,18 @@ export function recutUpcoming(plans: readonly WeekPlan[], locale: string): { rem
 
 export type Outcome = 'cooked' | 'leftovers' | 'other' | 'notCooked' | 'skipped' | 'unconfirmed' | 'planned' | 'free'
 
-/** The outcome of a day (§1 table). `isPastDay` = the day is before today. A planned day before today is Unconfirmed (shown as "Planned"). */
+/**
+ * The one rule for "was it cooked" (§7, changed by the owner on 24 December 2026): ticked, or a planned recipe on a day that is over
+ * (see isOver). Derived when read; the stored row stays 'planned'. A leftover day has no recipeId and is never assumed eaten.
+ */
+export const countsAsCooked = (d: PlannedDay, over: boolean): boolean => d.status === 'cooked' || (d.status === 'planned' && over && !!d.recipeId)
+
+/** A day of this stored plan that is over: before today, in a week that was really current (not No record, not still upcoming). */
+export const isOver = (plan: Pick<WeekPlan, 'noRecord' | 'stage'>, date: DateKey, todayKey: DateKey): boolean => !plan.noRecord && plan.stage !== 'upcoming' && date < todayKey
+
+/** The outcome of a day (§1 table). `isPastDay` = the day is before today. A planned leftover before today is Unconfirmed (shown as "Planned"). */
 export function outcomeOf(day: PlannedDay, isPastDay: boolean): Outcome {
-  if (day.status === 'cooked') return day.leftoverId ? 'leftovers' : 'cooked'
+  if (countsAsCooked(day, isPastDay)) return day.leftoverId ? 'leftovers' : 'cooked'
   if (day.status === 'other') return 'other'
   if (day.status === 'notCooked') return 'notCooked'
   if (day.status === 'skipped') return 'skipped'
@@ -156,7 +165,10 @@ export function weekSummary(plan: WeekPlan, todayKey: DateKey, locale: string): 
   return sum
 }
 
-/** The week review card: an ended week with a recorded plan that is still unconfirmed and inside the correction window. */
+/**
+ * The weekly question: an ended, recorded week inside the correction window that has a day nobody said anything about (assumed cooked, or a
+ * leftover still open). A week where every dinner was ticked or changed by hand has nothing left to ask: each tick asked "Any left over?".
+ */
 export function needsReview(plan: WeekPlan, todayKey: DateKey): boolean {
   if (stageOf(plan) !== 'past' || plan.noRecord || plan.reviewedOn) return false
   if (!canCorrect(plan.weekStart, todayKey) || addDays(plan.weekStart, 7) > todayKey) return false
@@ -165,33 +177,29 @@ export function needsReview(plan: WeekPlan, todayKey: DateKey): boolean {
 
 // ---------- history ----------
 
-export interface HistoryEntry { date: DateKey; kind: 'cooked' | 'planned' | 'alsoCooked' }
+export interface HistoryEntry { date: DateKey; kind: 'cooked' | 'alsoCooked' }
 
-/** A day that served `recipeId`, with the date it counts for: cooked, or planned before today (unconfirmed), or an `other` day that cooked it instead. */
-function servedOn(d: PlannedDay, recipeId: string): 'cooked' | 'planned' | undefined {
-  if (d.status === 'other') return d.cookedInstead?.recipeId === recipeId ? 'cooked' : undefined
-  if (d.recipeId !== recipeId) return undefined
-  return d.status === 'cooked' ? 'cooked' : d.status === 'planned' ? 'planned' : undefined
+/** A day that served `recipeId`: cooked (see countsAsCooked), or an `other` day that cooked it instead. */
+function servedOn(d: PlannedDay, recipeId: string, over: boolean): boolean {
+  if (d.status === 'other') return d.cookedInstead?.recipeId === recipeId
+  return d.recipeId === recipeId && countsAsCooked(d, over)
 }
 
 /**
- * When a recipe was cooked, newest first. `cooked` counts the cooked days and the extra batches; `last` is the newest cooked or also-cooked date
- * (an unconfirmed Planned day is listed but does not count). Extra batches = CookedBatch without weekStart; one logged from a plan day is already that day.
+ * When a recipe was cooked, newest first. `cooked` counts the cooked days and the extra batches; `last` is the newest of them.
+ * Extra batches = CookedBatch without weekStart; one logged from a plan day is already that day.
  */
 export function recipeHistory(plans: readonly WeekPlan[], batches: readonly CookedBatch[], recipeId: string, todayKey: DateKey, locale: string): { cooked: number; last?: DateKey; entries: HistoryEntry[] } {
   const entries: HistoryEntry[] = []
   for (const p of plans) {
     for (const d of p.days) {
-      const kind = servedOn(d, recipeId)
-      if (!kind) continue
       const date = dateOfDay(p.weekStart, d.weekday, locale)
-      if (kind === 'planned' && date >= todayKey) continue
-      entries.push({ date, kind })
+      if (servedOn(d, recipeId, isOver(p, date, todayKey))) entries.push({ date, kind: 'cooked' })
     }
   }
   for (const b of batches) if (b.recipeId === recipeId && !b.weekStart) entries.push({ date: b.cookedOn, kind: 'alsoCooked' })
   entries.sort((a, b) => b.date.localeCompare(a.date))
-  return { cooked: entries.filter((e) => e.kind !== 'planned').length, last: entries.find((e) => e.kind !== 'planned')?.date, entries }
+  return { cooked: entries.length, last: entries[0]?.date, entries }
 }
 
 /** Batches cooked outside the plan inside that week, by date. */

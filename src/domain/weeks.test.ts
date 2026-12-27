@@ -142,13 +142,14 @@ describe('outcomes, summary, review', () => {
     expect(outcomeOf(d('other'), true)).toBe('other')
     expect(outcomeOf(d('notCooked'), true)).toBe('notCooked')
     expect(outcomeOf(d('skipped'), true)).toBe('skipped')
-    expect(outcomeOf(d('planned'), true)).toBe('unconfirmed')
+    expect(outcomeOf(d('planned'), true)).toBe('cooked') // nobody said otherwise
+    expect(outcomeOf(d('planned', { recipeId: undefined, leftoverId: 'l' }), true)).toBe('unconfirmed') // a leftover is never assumed eaten
     expect(outcomeOf(d('planned'), false)).toBe('planned')
     expect(outcomeOf({ weekday: 1, status: 'planned' }, true)).toBe('free')
   })
   it('summarises a week', () => {
     const plan: WeekPlan = { weekStart: W0, days: [d('cooked'), { ...d('planned'), weekday: 2 }, { ...d('skipped'), weekday: 3 }, { weekday: 4, status: 'planned' }] }
-    expect(weekSummary(plan, '2026-12-17', 'de-DE')).toMatchObject({ cooked: 1, unconfirmed: 1, skipped: 1, planned: 0 })
+    expect(weekSummary(plan, '2026-12-17', 'de-DE')).toMatchObject({ cooked: 2, unconfirmed: 0, skipped: 1, planned: 0 })
   })
   it('asks for a review only for an ended, unconfirmed, recorded week inside the window', () => {
     const p: WeekPlan = { weekStart: W0, stage: 'past', closed: true, days: [d('planned')] }
@@ -175,16 +176,24 @@ describe('recipeHistory and alsoCookedOn', () => {
     { id: 'b1', recipeId: 'a', title: 'A', cookedOn: '2026-12-12', portionsCooked: 4 },
     { id: 'b2', recipeId: 'a', title: 'A', cookedOn: '2026-12-08', portionsCooked: 4, weekStart: '2026-12-07', weekday: 2 },
   ]
-  it('counts cooked days and extra batches, lists (but does not count) unconfirmed past days, leaves out the future', () => {
+  it('counts cooked days, assumed ones too, and extra batches; leaves out the future', () => {
     const h = recipeHistory(plans, batches, 'a', '2026-12-17', 'de-DE')
     expect(h.entries).toEqual([
-      { date: '2026-12-14', kind: 'planned' },
+      { date: '2026-12-14', kind: 'cooked' }, // planned, over: assumed cooked
       { date: '2026-12-12', kind: 'alsoCooked' },
       { date: '2026-12-10', kind: 'cooked' }, // instead of b
       { date: '2026-12-08', kind: 'cooked' },
     ])
-    expect(h.cooked).toBe(3)
-    expect(h.last).toBe('2026-12-12') // an Unconfirmed day is listed but is not the last cooked
+    expect(h.cooked).toBe(4)
+    expect(h.last).toBe('2026-12-14')
+  })
+  it('assumes nothing for today, a No record week or a week still upcoming', () => {
+    const days: PlannedDay[] = [{ weekday: 1, recipeId: 'a', status: 'planned' }]
+    const count = (p: Partial<WeekPlan>, today = '2026-12-17') => recipeHistory([{ weekStart: '2026-12-07', days, ...p }], [], 'a', today, 'de-DE').cooked
+    expect(count({ stage: 'past' })).toBe(1)
+    expect(count({ stage: 'current' }, '2026-12-07')).toBe(0)
+    expect(count({ stage: 'past', noRecord: true })).toBe(0)
+    expect(count({ stage: 'upcoming' })).toBe(0)
   })
   it('lists the extra batches inside a week', () => {
     expect(alsoCookedOn(batches, '2026-12-07', 'de-DE').map((b) => b.id)).toEqual(['b1'])
