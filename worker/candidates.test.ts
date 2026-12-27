@@ -59,4 +59,10 @@ describe('aiLink with candidates', () => {
     expect(out.find((l) => l.id === 'a')?.itemId).toBe('tofu')
     expect(out.find((l) => l.id === 'b')?.itemId).toBeNull()
   })
+  it('never sends tap water to the model', async () => {
+    const run = vi.fn().mockResolvedValue({ response: JSON.stringify({ links: [{ id: 'a', itemId: 'still_water', confidence: 0.9 }, { id: 'b', itemId: 'tofu', confidence: 0.9 }] }) })
+    const out = await aiLink(env(run), [{ id: 'a', text: 'heißes Wasser' }, { id: 'b', text: 'Räuchertofu' }], 'de')
+    expect(run.mock.calls[0][1].messages[1].content).not.toContain('Wasser')
+    expect(out).toEqual([{ id: 'a', itemId: null, confidence: 0 }, { id: 'b', itemId: 'tofu', confidence: 0.9 }])
+  })
 })
