@@ -71,9 +71,9 @@ test('the sheet names the days it shops for, starting with the number from Setti
   // From today (Wednesday), not from Monday, to the last Sunday.
   const days = check.locator('.ls-days')
   await expect(days).toHaveAttribute('aria-live', 'polite')
-  await expect(days).toHaveText(/^Wed,? 16 Dec to Sun,? 3 Jan$/)
+  await expect(days).toHaveText(/^Shop for Wed,? 16 Dec to Sun,? 3 Jan$/)
   await check.getByRole('button', { name: 'One week fewer' }).click()
-  await expect(days).toHaveText(/^Wed,? 16 Dec to Sun,? 27 Dec$/)
+  await expect(days).toHaveText(/^Shop for Wed,? 16 Dec to Sun,? 27 Dec$/)
 
   // The count sits in the middle between minus and plus, on the same line.
   const box = async (l: typeof stepper) => (await l.boundingBox())!
