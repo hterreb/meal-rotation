@@ -13,7 +13,7 @@ The week board moves through time: upcoming weeks are pencilled in from the rota
 | See ahead | Any upcoming week opens by swiping, already filled from the rotation |
 | Decide ahead | A future day can be fixed, and it stays put when everything around it shifts |
 | Look back | Every past week shows what was planned and what was cooked |
-| Keep the record honest without effort | One tap a week confirms it |
+| Keep the record honest without effort | Nothing to do for a week that went to plan; one question a week |
 
 **Not in scope:** a month calendar as the main view (the week stays the unit), nutrition or cost reports, seasonal or alternating rotations, and history shared across devices, which arrives with household sharing.
 
@@ -24,8 +24,8 @@ The week board moves through time: upcoming weeks are pencilled in from the rota
 1. **Look ahead.** Swipe the week board to next week and beyond. Each upcoming week is already filled in from the rotation.
 2. **Fix what matters.** Drag a recipe onto a future day, skip it or mark dates as away. Fixed days stay, and everything else keeps following the rotation.
 3. **Start the week.** When a week begins, its plan stops shifting.
-4. **Cook.** Tick days as cooked during the week.
-5. **Confirm.** After the week ends, one tap confirms what was cooked, or a few taps correct it.
+4. **Cook.** Tick days as cooked during the week, or do nothing: a planned recipe counts as cooked once its day is over.
+5. **Check.** After the week ends, the app asks once whether last week is right and whether anything is left over.
 6. **Look back.** Past weeks stay on the board, and every recipe shows when it was last cooked.
 
 ## 3. Terms
@@ -36,7 +36,7 @@ The week board moves through time: upcoming weeks are pencilled in from the rota
 | Fixed day | A future day the user has decided. It does not change by itself. |
 | Horizon | None. The board goes as far ahead as the user wants, and upcoming weeks are computed when shown |
 | Outcome | What happened on a past day, for example cooked or not cooked |
-| Week review | The one-tap check after a week ends |
+| Week review | The one question after a week ends |
 
 ## 4. Moving between weeks
 
@@ -114,17 +114,19 @@ Every past week keeps two things for each day: what was planned and what happene
 
 | Outcome | Meaning | How it is set |
 | --- | --- | --- |
-| Cooked | The planned dinner was made | The Cooked tick, or the week review |
+| Cooked | The planned dinner was made | The Cooked tick, or by itself: a planned recipe on a day that is over |
 | Leftovers eaten | The planned leftover was eaten | Marking the day as eaten |
-| Something else | A different dinner replaced the plan | Day menu or week review, with an optional recipe or typed name |
-| Not cooked | The plan did not happen and nothing was recorded instead | Unticking the day in the week review |
+| Something else | A different dinner replaced the plan | Day menu, with an optional recipe or typed name |
+| Not cooked | The plan did not happen and nothing was recorded instead | Unticking the day, or the day menu |
 | Skipped | The day was skipped in advance | Skip or Away |
-| Unconfirmed | It was planned and nobody said otherwise | The default until the week review |
+| Unconfirmed | A leftover was planned and nobody said it was eaten | The default for a past leftover day, until it is ticked |
 
-- **Week review.** The first time the app opens in a new week, a card on the board asks “Last week: all cooked?” Yes confirms every planned day as cooked in one tap. Fix it opens last week with a tick on each day.
-- **Unconfirmed days.** They do not count as cooked for suggestions and history: Time since cooked, Habit and a recipe’s Last date leave them out. The rotation moves on regardless, as if they were cooked. In history they are labelled Planned, never Cooked, and the week review asks about them.
-- **A past week on the board.** It has the same layout as any week and is read-only. Each day shows its planned card with the outcome beside it. A replaced plan shows both: the planned recipe struck through and “Instead: omelette”.
-- **Recipe history.** A recipe’s screen shows how often and when: “Cooked 6 times. Last: Tue 8 Dec.”, with the dates listed below. Unconfirmed days are listed as Planned.
+- **Assumed cooked.** A planned recipe on a day that is over counts as cooked everywhere: the week summary, recipe history, Time since cooked, Habit, the week score and suggestions. Nothing is rewritten in storage, so the day can still be set to Not cooked or Something else. It does not apply to today, to a No record week or to a day before the first recorded day (which the first week leaves empty). The owner changed this on 24 December 2026; until then such a day was Unconfirmed and did not count as cooked.
+- **Leftover days are not assumed.** Portions and food safety depend on them. A past planned leftover day stays Unconfirmed, is shown and summed up as Planned, and takes no portions off until it is ticked as eaten.
+- **Week review.** The first time the app opens in a new week, a card on the board asks “Is last week right?”, with the number of dinners cooked (“5 dinners cooked. Anything left over?”) and any leftover dinners still open. “Yes, all right” answers it and changes nothing else. “Change or add leftovers” answers it and opens last week. It is asked once for each ended week, and only if a day is assumed cooked or a leftover day is open: a week in which every dinner was ticked or changed by hand has nothing left to ask, because each tick already asked “Any left over?”.
+- **Leftovers from a past week.** In a past week, a cooked recipe day offers “Any left over?”, which opens the leftover sheet with that day as the cooked date. As in the leftovers feature, this works up to 7 days after that date, and the button goes once that day has a logged batch.
+- **A past week on the board.** It has the same layout as any week and is read-only. Each day shows its planned card with the outcome beside it, and a cooked day may offer “Any left over?”. A replaced plan shows both: the planned recipe struck through and “Instead: omelette”.
+- **Recipe history.** A recipe’s screen shows how often and when: “Cooked 6 times. Last: Tue 8 Dec.”, with the dates listed below.
 - **Use a week again.** A past week can be copied onto any upcoming week from the weeks overview. Its recipes land as fixed days. Leftovers, skipped days and deleted recipes are left out.
 - **Extra cooking.** A batch cooked outside the plan (leftovers feature) appears on its date as “Also cooked”.
 - **Corrections.** Outcomes can be corrected for 4 weeks after a week ends. A day changed to Not cooked or Something else puts the planned recipe back at the front of its weekday’s queue for upcoming weeks. The current week is not rearranged.
@@ -156,7 +158,7 @@ These follow the UI/UX design document.
 | --- | --- | --- |
 | Planning-day nudge | Next week is pencilled in. Have a look? | Weekly plan generated |
 | Upcoming week, once above the board (screen readers hear it on each forecast card) | From your rotation. It may still move. | Tentative assignment |
-| Week review | Last week: all cooked? | Please confirm completion status |
+| Week review | Is last week right? | Please confirm completion status |
 | No history yet | Your first week will show up here when it ends. | No data |
 
 ## 10. Data model
@@ -201,7 +203,7 @@ These targets are proposals to validate, not benchmarks.
 | --- | --- | --- |
 | The app stops feeling light | Users feel they must plan weeks ahead | The default view is unchanged. Other weeks are one swipe away, and nothing has to be planned. |
 | “Why did my future week change?” | Lost trust in the plan | Pencil for forecast and ink for fixed, one line of copy on forecast days, fixed days never move |
-| Nobody ticks, so history is wrong | A useless record and suggestions that think nothing was cooked | One-tap week review, unconfirmed days labelled Planned, No record for unopened weeks |
+| Nobody ticks, so history is wrong | A record that says cooked when it was not | Planned recipes count as cooked, one question a week, every day can be corrected, leftovers are never assumed eaten, No record for unopened weeks |
 | History lives on one phone | It is lost with the device | History is part of the backup file that the user saves in Settings (product spec §10). Sync arrives with household sharing. |
 | Shopping several weeks ahead with a stale pantry | Missing or duplicate items | Pantry check when the list is built, default of two weeks |
 
@@ -213,7 +215,7 @@ Each line states the default this spec assumes.
 - [x] **Record from day one.** History cannot be filled in afterwards. Should the MVP already save past weeks, before there is a screen for them? Decided: yes.
 - [x] **Horizon.** 8 weeks, or more? Decided: no limit, as far ahead as the user wants (frozen leftovers can then be planned on their last good day).
 - [x] **Look of a forecast day.** A pencil outline, or an ordinary card with a Fixed tag on the days that are fixed? Decided: a solid pencil outline and no shadow. Never dashed: the design doc uses a dashed pencil outline for suggestions.
-- [x] **Unconfirmed days.** Count them as served, or ask every time? Decided: they hold back suggestions and history only (not cooked there); the rotation moves on regardless. The week review asks about them.
+- [x] **Unconfirmed days.** Count them as served, or ask every time? Decided, changed by the owner on 24 December 2026: assume a planned recipe was cooked, and ask once a week whether last week is right and whether there are leftovers. A planned leftover is not assumed eaten. The rotation moves on regardless. (Before: they held back suggestions and history.)
 - [x] **Longer shopping.** Lists for more than two weeks? Decided: the user picks how many weeks; the default stays this week and next week.
 - [x] **Export.** Should history be exportable as text or a spreadsheet? Decided: not in the first version.
 - [x] **Insights.** “Most cooked” and “not cooked for 8 weeks” lists? Decided: later; the suggestion factors already use the data.

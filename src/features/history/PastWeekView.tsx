@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { setDayOutcome, undoDayOutcome, type DayOutcomeChoice } from '../../db/week'
 import type { PlannedDay, Weekday } from '../../db/types'
 import { alsoCookedOn, canCorrect, dateOfDay, outcomeOf, type Outcome } from '../../domain/weeks'
-import { hasContent } from '../../domain/rotation'
+import { addDays, hasContent } from '../../domain/rotation'
 import { Magnet } from '../../components/Magnet'
 import { MenuSheet } from '../../components/MenuSheet'
 import { MenuIcon } from '../../components/icons'
 import { RecipeThumb } from '../../components/RecipeCard'
 import { formatDate, useT } from '../../i18n'
+import { LogLeftoverSheet } from '../leftovers'
 import { pastDinners, WeekScore } from '../nutrition'
 import { choiceOf, weekdaysOf } from './helpers'
 import { SomethingElseSheet } from './SomethingElseSheet'
@@ -27,6 +28,7 @@ export function PastWeekView(p: PastWeekViewProps) {
   const { week, todayKey, locale } = p
   const [menu, setMenu] = useState<Weekday | null>(null)
   const [other, setOther] = useState<Weekday | null>(null)
+  const [logFor, setLogFor] = useState<Weekday | null>(null)
   const editable = canCorrect(week.weekStart, todayKey)
   const days = new Map(week.plan.days.map((d) => [d.weekday, d]))
   const also = alsoCookedOn(p.batches, week.weekStart)
@@ -72,6 +74,8 @@ export function PastWeekView(p: PastWeekViewProps) {
           const label = done ? t(o === 'leftovers' ? 'history.outcome.eaten' : 'history.outcome.cooked') : undefined
           const text = label ?? word(o)
           const instead = d?.status === 'other' ? d.cookedInstead?.title : undefined
+          // leftovers can be logged up to 7 days back (leftovers spec §4), and only once per cooked day
+          const askLeft = o === 'cooked' && !!recipe && date >= addDays(todayKey, -7) && !p.batches.some((b) => b.weekStart === week.weekStart && b.weekday === w)
           return (
             <li key={w} className="h-day">
               <Magnet weekday={w} size="md" off={o === 'skipped'} />
@@ -106,6 +110,11 @@ export function PastWeekView(p: PastWeekViewProps) {
                   </button>
                 )}
               </div>
+              {askLeft && (
+                <button type="button" className="text-btn h-left" aria-label={`${t('leftovers.after.title')} ${title}`} onClick={() => setLogFor(w)}>
+                  {t('leftovers.after.title')}
+                </button>
+              )}
               {batches.map((b) => (
                 <p key={b.id} className="h-also">{t('history.alsoCooked', { title: b.title })}</p>
               ))}
@@ -130,6 +139,22 @@ export function PastWeekView(p: PastWeekViewProps) {
             </ul>
             <button type="button" className="menu-cancel" onClick={close}>{t('history.clear.cancel')}</button>
           </MenuSheet>
+        )
+      })()}
+      {logFor && days.get(logFor)?.recipeId && (() => {
+        const d = days.get(logFor)!
+        const servings = p.recipes.get(d.recipeId!)?.servings
+        return (
+          <LogLeftoverSheet
+            mode="after"
+            recipeId={d.recipeId}
+            title={titleOf(d)}
+            weekStart={week.weekStart}
+            weekday={d.weekday}
+            cookedOn={dateOfDay(week.weekStart, d.weekday, locale)}
+            initialPortions={d.batchMultiplier && servings ? servings * (d.batchMultiplier - 1) : 0}
+            onClose={() => setLogFor(null)}
+          />
         )
       })()}
       {other && days.get(other) && (

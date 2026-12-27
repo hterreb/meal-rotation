@@ -93,11 +93,11 @@ test('mark a date as away: the day is skipped', async ({ page }) => {
   await title(page, 'This week')
 })
 
-test('a past week: the week review says Yes, last week is flat and has no tray', async ({ page }) => {
+test('a past week: the weekly question is answered with Yes, last week is flat and has no tray', async ({ page }) => {
   await seedPastWeek(page)
-  await expect(page.getByText('Last week: all cooked?')).toBeVisible()
-  await page.getByRole('button', { name: 'Yes', exact: true }).click()
-  await expect(page.getByText('Last week: all cooked?')).toHaveCount(0)
+  await expect(page.getByText('Is last week right?')).toBeVisible()
+  await page.getByRole('button', { name: 'Yes, all right' }).click()
+  await expect(page.getByText('Is last week right?')).toHaveCount(0)
   await prev(page).click()
   await title(page, 'Last week')
   await expect(page.getByRole('button', { name: 'Shop this week' })).toHaveCount(0)

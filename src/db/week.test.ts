@@ -45,13 +45,13 @@ describe('time since cooked', () => {
     expect(n.closedPlans[0]).toMatchObject({ stage: 'past', closed: true, noRecord: true })
     expect(n.plan.days[0].recipeId).toBe('a') // the rotation did not advance
   })
-  it('derives lastCooked from cooked days only (Unconfirmed planned days do not count), newest wins', () => {
+  it('derives lastCooked from cooked days, a planned one that is over included, newest wins', () => {
     const plans: WeekPlan[] = [
       { weekStart: '2026-12-07', days: [{ weekday: 1, recipeId: 'a', status: 'cooked' }, { weekday: 2, recipeId: 'b', status: 'skipped' }] },
       { weekStart: '2026-12-14', days: [{ weekday: 1, recipeId: 'a', status: 'planned' }, { weekday: 5, recipeId: 'c', status: 'planned' }] },
     ]
     const last = lastCookedFrom(plans, new Date(2026, 11, 17), 'de-DE') // Thursday
-    expect(last.a).toBe(new Date(2026, 11, 7, 12).getTime())
+    expect(last.a).toBe(new Date(2026, 11, 14, 12).getTime()) // Monday, planned and over
     expect(last.b).toBeUndefined()
     expect(last.c).toBeUndefined() // Friday is still ahead
   })
