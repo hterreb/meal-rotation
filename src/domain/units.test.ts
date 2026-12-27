@@ -26,6 +26,7 @@ describe('normalizeUnit', () => {
     expect(normalizeAmount(1, 'bogus')).toBeUndefined()
     expect(normalizeAmount(8, 'fl. oz')).toEqual({ quantity: 240, unit: 'ml' })
     expect(normalizeUnit('Pck.')).toBe('pack')
+    expect(normalizeUnit('unit')).toBe('piece')
   })
 })
 

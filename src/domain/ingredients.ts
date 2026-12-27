@@ -39,6 +39,13 @@ const THOUSANDS_RE = new RegExp(`(?<![\\d.,/])([1-9]\\d{0,2})[.,](\\d{3})(?=(?:$
 /** "juice of 1 lemon", "Saft einer Zitrone": the fruit is what you buy, the part you use goes into the note. */
 const PART_OF_RE = /^((?:zest and juice|juice and zest|juice|zest|rind) (?:of|from)|(?:Saft und (?:Abrieb|Schale)|Abrieb und Saft|Saft|Abrieb|Schale)(?: von)?) /i
 
+/** Plural endings written as an option, "Zehe/n", "Zweig/e", "unit(s)": dropped. "400g/14oz" has a digit and stays. */
+const PLURAL_OPTION = /(?<=[a-zäöüß]{3})(?:\/(?:en|n|e|s)(?![a-zäöüß\d])|\((?:es|en|s|n|e)\))/gi
+/** After the unit, "1 TL, gehäuft Majoran", "1 TL gestr. Zucker": how full the spoon is goes into the note. */
+const FILL_RE = /^\s*,?\s*((?:gehäuft|gestrichen)(?:e[rsn]?)?|geh\.|gestr\.|heaped|heaping|level|rounded)(?=[\s,])\s*,?/i
+/** Words that describe a food but do not name it: before a comma they are not the item, "geschälte, ganze Tomaten". */
+const DESCRIBING = /^(?:(?:geschält|ganz|gehackt|gewürfelt|frisch|getrocknet|gekocht|gegart|groß|klein|reif|rot|grün|gelb|weiß|mager|festkochend|mehligkochend)(?:e[rmsn]?)?|fein|grob|boneless|skinless|skin-on|bone-in|whole|peeled|fresh|dried|cooked|raw|large|small|medium|ripe|lean|firm|frozen|chopped|finely|roughly)$/i
+
 function round(n: number): number {
   return Math.round((n + Number.EPSILON) * 1000) / 1000
 }
@@ -68,21 +75,38 @@ function cleanSpaces(s: string): string {
   return s.replace(/\s+/g, ' ').trim()
 }
 
-/** Splits the item text from notes: parentheses and everything after the first comma. */
-function splitNotes(text: string, notes: string[]): string {
-  // Only up to the last ")": a long run of "(" without one would otherwise take quadratic time.
-  const end = text.lastIndexOf(')') + 1
-  let rest = text.slice(0, end).replace(/\(([^)]*)\)/g, (_, inner: string) => {
-    if (inner.trim()) notes.push(inner.trim())
-    return ' '
-  }) + text.slice(end)
-  const comma = rest.indexOf(',')
-  if (comma >= 0) {
-    const tail = rest.slice(comma + 1).trim()
-    if (tail) notes.push(tail)
-    rest = rest.slice(0, comma)
+/** Takes the outermost matched pairs of parentheses out of the text, nested ones included; one pass. */
+function takeParentheses(text: string, notes: string[]): string {
+  const open: number[] = []
+  const pairs: [number, number][] = []
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') open.push(i)
+    else if (text[i] === ')' && open.length) {
+      const start = open.pop()!
+      while (pairs.length && pairs[pairs.length - 1][0] > start) pairs.pop()
+      pairs.push([start, i])
+    }
   }
-  return cleanSpaces(rest).replace(/^[-–—:•*]+\s*/, '').replace(/(?<![:;])[:;]+$/, '').trim()
+  let rest = ''
+  let from = 0
+  for (const [start, end] of pairs) {
+    // "((optional))" is one pair of brackets written twice.
+    const inner = text.slice(start + 1, end).trim().replace(/^\(([^()]*)\)$/, '$1')
+    if (inner) notes.push(inner)
+    rest += `${text.slice(from, start)} `
+    from = end + 1
+  }
+  return rest + text.slice(from)
+}
+
+/** Splits the item text from notes: parentheses and everything after the first comma that follows a noun. */
+function splitNotes(text: string, notes: string[]): string {
+  const parts = takeParentheses(text, notes).split(',')
+  const noun = parts.findIndex((p) => p.trim().split(/\s+/).some((w) => w && !DESCRIBING.test(w)))
+  const cut = Math.max(noun, 0) + 1
+  const tail = parts.slice(cut).join(',').trim()
+  if (tail) notes.push(tail)
+  return cleanSpaces(parts.slice(0, cut).join(' ')).replace(/^[-–—:•*]+\s*/, '').replace(/(?<![:;])[:;]+$/, '').trim()
 }
 
 /** Moves a second measure at the start of `rest` into the note. */
@@ -126,7 +150,7 @@ function parse(raw: string): ParsedIngredient {
   if (!s) return fallback
 
   s = s.replace(/^(?:ca\.?|circa|approx\.?|about|etwa|ungefähr)\s+/i, '')
-  s = s.replace(THOUSANDS_RE, '$1$2')
+  s = s.replace(THOUSANDS_RE, '$1$2').replace(PLURAL_OPTION, '')
 
   const notes: string[] = []
   const [fruit, part] = partOfFruit(s)
@@ -211,12 +235,19 @@ function parse(raw: string): ParsedIngredient {
     rest = rest.replace(/^\s*(?:of|von|vom)\s+/i, '')
   }
   // Metric and imperial together, "400g/14oz can", "150 - 180 g/ 5 - 6 oz": the second amount goes into the note.
-  if (unit) rest = takeAlt(rest, notes)
+  if (unit) {
+    rest = takeAlt(rest, notes)
+    const fill = rest.match(FILL_RE)
+    if (fill) {
+      notes.push(fill[1])
+      rest = rest.slice(fill[0].length)
+    }
+  }
 
   let item = splitNotes(rest, notes)
   if (!item) return fallback
   // "2 Knoblauchzehen", "2 garlic cloves": the clove is the unit, so the line merges with "2 cloves garlic".
-  const garlic = quantity !== undefined && !unit ? item.match(/(knoblauch)zehen?$|(garlic) cloves?$/i) : null
+  const garlic = quantity !== undefined && (!unit || unit === 'piece') ? item.match(/(knoblauch)zehen?$|(garlic) cloves?$/i) : null
   if (garlic) {
     item = item.slice(0, garlic.index) + (garlic[1] ?? garlic[2])
     unit = 'clove'

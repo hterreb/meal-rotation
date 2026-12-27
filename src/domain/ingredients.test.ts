@@ -160,7 +160,8 @@ describe('parseIngredientLine: common forms (audit N16)', () => {
   })
   it('stays fast on long hostile lines', () => {
     const lines = ['1'.repeat(1e5), '1,000'.repeat(2e4), '('.repeat(1e5), `x${';'.repeat(1e5)}x`, `1 ${'heaped '.repeat(2e4)}`,
-      `1 g/${'1 '.repeat(5e4)}`, `juice of ${'a '.repeat(5e4)}`, `2 ${'knoblauchzehe '.repeat(1e4)}`, `1${' '.repeat(1e5)}x`]
+      `1 g/${'1 '.repeat(5e4)}`, `juice of ${'a '.repeat(5e4)}`, `2 ${'knoblauchzehe '.repeat(1e4)}`, `1${' '.repeat(1e5)}x`,
+      `${'('.repeat(5e4)}${')'.repeat(5e4)}`, '()'.repeat(5e4), 'fresh, '.repeat(2e4), 'a/n'.repeat(3e4), `1 TL${' ,'.repeat(5e4)}`]
     const start = performance.now()
     lines.forEach(parseIngredientLine)
     expect(performance.now() - start).toBeLessThan(1000)
@@ -173,6 +174,44 @@ describe('parseIngredientLine: garlic cloves (audit N17)', () => {
       expect(parseIngredientLine(raw)).toEqual({ quantity: 2, unit: 'clove', item })
     }
     expect(parseIngredientLine('Knoblauchzehen')).toEqual({ item: 'Knoblauchzehen' })
+  })
+})
+
+describe('parseIngredientLine: forms from the accuracy test recipes', () => {
+  it.each<[string, number, string | undefined, string, string?]>([
+    ['800 g geschälte, ganze Tomaten aus der Dose', 800, 'g', 'geschälte ganze Tomaten aus der Dose'],
+    ['4 boneless, skinless chicken thighs', 4, undefined, 'boneless skinless chicken thighs'],
+    ['2 large, ripe avocados, sliced', 2, undefined, 'large ripe avocados', 'sliced'],
+    ['2 Zwiebeln, gehackt', 2, undefined, 'Zwiebeln', 'gehackt'],
+    ['1.5 TL Kräuter, italienische', 1.5, 'tsp', 'Kräuter', 'italienische'],
+    ['480 g Nudeln (gegarte (ca. 160 g trockene))', 480, 'g', 'Nudeln', 'gegarte (ca. 160 g trockene)'],
+    ['200 g Reis (roh) (ca. 2 Tassen (à 100 g))', 200, 'g', 'Reis', 'roh, ca. 2 Tassen (à 100 g)'],
+    ['1 Stange/n Porree', 1, 'stick', 'Porree'],
+    ['2 Zehe/n Knoblauch', 2, 'clove', 'Knoblauch'],
+    ['1 Scheibe/n Schweinebauch', 1, 'slice', 'Schweinebauch'],
+    ['2 Dose/n Tomaten', 2, 'tin', 'Tomaten'],
+    ['2 Zweig/e Thymian', 2, 'sprig', 'Thymian'],
+    ['1 Zwiebel/n', 1, undefined, 'Zwiebel'],
+    ['400g/14oz tin tomatoes', 400, 'g', 'tin tomatoes', '14oz'],
+    ['4 unit Scallions', 4, 'piece', 'Scallions'],
+    ['1 unit Apricot Jam', 1, 'piece', 'Apricot Jam'],
+    ['1 unit(s) Lime', 1, 'piece', 'Lime'],
+    ['2 unit Garlic Clove', 2, 'clove', 'Garlic'],
+    ['1 TL, gehäuft Majoran', 1, 'tsp', 'Majoran', 'gehäuft'],
+    ['1.5 TL, gehäuft Kräuter, italienische', 1.5, 'tsp', 'Kräuter', 'gehäuft, italienische'],
+    ['1 TL, gestr. Zucker', 1, 'tsp', 'Zucker', 'gestr.'],
+    ['1 EL gestrichen Mehl', 1, 'tbsp', 'Mehl', 'gestrichen'],
+  ])('%s', (raw, quantity, unit, item, note) => {
+    expect(parseIngredientLine(raw)).toEqual({ quantity, item, ...(unit ? { unit } : {}), ...(note ? { note } : {}) })
+  })
+  it('reads doubled brackets as one', () => {
+    expect(parseIngredientLine('2 whole carrots ((chopped))')).toEqual({ quantity: 2, item: 'whole carrots', note: 'chopped' })
+  })
+  it('leaves unmatched brackets and words that only describe as they are', () => {
+    expect(parseIngredientLine('1 onion (large').item).toBe('onion (large')
+    expect(parseIngredientLine('1 onion) red').item).toBe('onion) red')
+    expect(parseIngredientLine('frisch, gehackt')).toEqual({ item: 'frisch', note: 'gehackt' })
+    expect(parseIngredientLine('100 g Level-Mix').item).toBe('Level-Mix')
   })
 })
 
