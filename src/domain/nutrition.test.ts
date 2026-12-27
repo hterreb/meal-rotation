@@ -128,6 +128,14 @@ describe('calculateNutrition', () => {
     const raw = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'uncooked pasta', quantity: 100, unit: 'g' })], data)!
     expect(raw.values.energyKcal).toBeCloseTo(350)
   })
+
+  it('counts a staple sold cooked at cooked weight unless the line says dried', () => {
+    const udon = { ...data, items: { ...data.items, pasta: { group: 'wholegrain' as const, cooked: 2.5, precooked: true as const } } }
+    const packed = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'Udon-Nudeln', quantity: 250, unit: 'g' })], udon)!
+    expect(packed.values.energyKcal).toBeCloseTo(350)
+    const dried = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'dried udon noodles', quantity: 100, unit: 'g' })], udon)!
+    expect(dried.values.energyKcal).toBeCloseTo(350)
+  })
   it('counts juice towards vegetables up to 80 g per serving', () => {
     const c = calculateNutrition(recipe, [
       line({ id: '1', itemId: 'orange_juice', quantity: 400, unit: 'ml' }),

@@ -268,7 +268,7 @@
  "gnocchi": { "group": "other", "units": { "pack": 500, "handful": 100 } },
  "spaetzle": { "group": "other", "units": { "pack": 500, "handful": 100 } },
  "wholewheat_pasta": { "group": "wholegrain", "cooked": 2.4, "density": 0.6, "units": { "pack": 500 } },
- "udon": { "group": "other", "cooked": 2.4, "units": { "piece": 200, "pack": 200 } },
+ "udon": { "group": "other", "cooked": 2.4, "precooked": true, "units": { "piece": 200, "pack": 200 } },
  "soba": { "group": "other", "cooked": 2.4, "units": { "piece": 100, "pack": 250 } },
  "ramen_noodles": { "group": "other", "cooked": 2.2, "units": { "piece": 100, "pack": 300 } },
  "wild_rice": { "group": "wholegrain", "cooked": 3, "density": 0.8, "units": { "pack": 250 } },

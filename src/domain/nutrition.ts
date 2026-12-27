@@ -14,6 +14,8 @@ export interface ItemNutritionInfo {
   units?: Partial<Record<string, number>>
   /** Cooked-weight factor of a dry staple (dry pasta 2.4). */
   cooked?: number
+  /** Sold cooked as a rule (udon in packs): an amount counts as cooked weight unless the line says dried. */
+  precooked?: true
   /** Grams per ml; 1 when missing. */
   density?: number
   nonFood?: true
@@ -42,6 +44,7 @@ const ML_PER_UNIT: Record<string, number> = { ml: 1, l: 1000, tsp: 5, tbsp: 15, 
 const NOT_COUNTED = /to taste|nach geschmack|zum abschmecken|nach bedarf|optional|zum bestreuen|for serving|zum servieren/i
 const SALT = /\b(salt|salz)\b/i
 const COOKED = /\b(cooked|gekocht\w*|gegart\w*)\b/i
+const DRIED = /\b(dried|dry|getrocknet\w*|trocken\w*)\b/i
 const CAN = /\b(cans?|tins?|dosen?)\b/i
 const DRAINED_WEIGHT = /abtropfgewicht|drained weight/i
 /** Salt to taste, or salt without an amount: counted as this much per serving (owner's decision 21 December 2026, expert review Q11). */
@@ -165,7 +168,8 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     if (note) notes.push({ lineId: line.id, kind: note === 'noWeight' && !info && !water ? 'unmatched' : note, ...(grams !== undefined ? { grams } : {}) })
     if (grams === undefined) continue
     // "4 cups cooked rice": the table is per 100 g dry, so a cooked amount counts as its dry weight.
-    if (info?.cooked && COOKED.test(`${line.itemText ?? ''} ${line.note ?? ''}`)) grams = grams / info.cooked
+    const said = `${line.itemText ?? ''} ${line.note ?? ''}`
+    if (info?.cooked && (COOKED.test(said) || (info.precooked && !DRIED.test(said)))) grams = grams / info.cooked
     // "400g can chickpeas", "1 (15 oz.) can beans": a can's weight includes the liquid; the item's tin weight is drained (240 of 400 g).
     // ponytail: pulses only, the other tin weights are not drained shares of 400 g.
     if (info?.group === 'pulse' && info.units?.tin && line.unit !== 'tin' && CAN.test(line.rawText) && !DRAINED_WEIGHT.test(line.rawText)) grams = grams * info.units.tin / 400

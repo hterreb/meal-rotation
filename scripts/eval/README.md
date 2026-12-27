@@ -43,7 +43,7 @@ Set: `nutrition/set.json` (`url`, `lang`, `site`, `file` relative to the data fo
 
 Targets (nutrition spec §4): 85% of the recipes get a label; median energy error per serving at most 15%; 80% within 25% (a recipe without a label counts as outside). The summary line says PASS or FAIL. `SHOW=<part of a title>` (or `*` for all) prints the grams and kcal of each line of that recipe. `TAG=<tag>` keeps earlier results.
 
-Two sets: `nutrition/set.json` (50 recipes, used to tune the calculation) and `nutrition/holdout/set.json` (50 other recipes, collected 27 December 2026, never used for tuning). Run the holdout with `SET=nutrition/holdout/set.json`. Only the holdout result counts for the targets; after a run on it, do not tune on what it shows. Collect a new holdout set for the next check.
+Two sets: `nutrition/set.json` (50 recipes, used to tune the calculation) and `nutrition/holdout/set.json` (50 other recipes, collected 27 December 2026, never used for tuning). Run the holdout with `SET=nutrition/holdout/set.json`. Only the holdout result counts for the targets; after a run on it, do not tune on what it shows. Collect a new holdout set for the next check: `nutrition/holdout2/set.json` (collected 27 December 2026). When you collect, mark an entry `"doubtful": "<reason>"` if its stated energy looks impossible for its own ingredients and yield; the runner drops it and says how many. Mark only while collecting, never after a run.
 
 The reference is the page's own value, which the publisher also estimated. A difference is not always our error.
 

@@ -188,3 +188,14 @@ describe('Alternatives and prep words', () => {
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
   it('still keeps a whole name with the word "and"', () => expect(id('salt and pepper')).toBeUndefined())
 })
+
+describe('Regional words and cuts', () => {
+  it.each([
+    ['250 g Faschiertes', 'minced_meat'],
+    ['1 kg falsches Filet (vom Rind; aus der Schulter)', 'beef'],
+    ['500 g Hähnchengeschnetzeltes, mariniert', 'chicken_breast'],
+    ['10 ounce Chicken Cutlets', 'chicken_breast'],
+    ['100 g Boursin', 'cream_cheese'],
+    ['0.5 kpf Kraut', 'white_cabbage'],
+  ])('%s', (raw, want) => expect(line(raw)).toBe(want))
+})

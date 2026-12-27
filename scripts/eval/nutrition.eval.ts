@@ -23,7 +23,7 @@ const TAG = process.env.TAG ?? ''
 const TABLES = { cofid, bls, usda } as const
 const CATALOG_IDS = new Set(CATALOG.map((c) => c.id))
 
-type Entry = { url: string; lang: 'en' | 'de'; site: string; file: string }
+type Entry = { url: string; lang: 'en' | 'de'; site: string; file: string; doubtful?: string }
 type Link = { itemId: string | null; confidence: number }
 
 /** schema.org calories of one serving: "452 calories", "980 kcal", "405". */
@@ -48,7 +48,9 @@ function statedKcal(html: string): number | undefined {
 }
 
 it('nutrition accuracy', () => {
-  const set: Entry[] = JSON.parse(readFileSync(join(DIR, process.env.SET ?? 'nutrition/set.json'), 'utf8'))
+  const all: Entry[] = JSON.parse(readFileSync(join(DIR, process.env.SET ?? 'nutrition/set.json'), 'utf8'))
+  // A page value marked doubtful when the set was collected never counts (spec §4).
+  const set = all.filter((e) => !e.doubtful)
   const linksFile = join(DIR, 'nutrition/links.json')
   const links: Record<string, Link> = existsSync(linksFile) ? JSON.parse(readFileSync(linksFile, 'utf8')) : {}
   const unmatched = new Map<string, { recipe: string; lang: string; text: string }>()
@@ -125,7 +127,7 @@ it('nutrition accuracy', () => {
       ` calc ${String(a.kcal ?? '-').padStart(4)} err ${String(a.err ?? '-').padStart(6)}% cov ${a.coverage ?? '-'} ${a.status}` +
       `${(a.notCounted as string[] | undefined)?.length ? ` | ${(a.notCounted as string[]).join('; ')}` : ''}`)
   }
-  console.log(`\n${tested.length} recipes tested, ${rows.length - tested.length} skipped`)
+  console.log(`\n${tested.length} recipes tested, ${rows.length - tested.length} skipped, ${all.length - set.length} dropped as doubtful`)
   console.log(summary('local'))
   console.log(summary('ai'))
 }, 120_000)
