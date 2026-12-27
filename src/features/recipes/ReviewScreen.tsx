@@ -3,6 +3,7 @@ import { Fragment, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { loadOverrides } from '../../db/links'
 import { setRecipeOnWeekday } from '../../db/recipes'
+import { updateSettings } from '../../db/settings'
 import { CATALOG } from '../../domain/catalog'
 import { useT, weekdayName } from '../../i18n'
 import type { Weekday } from '../../db/types'
@@ -12,7 +13,7 @@ import { linkLine } from '../../db/links'
 import { LinkButton, useItemNames } from './LinkPicker'
 import { importPageImage } from '../../api/client'
 import { base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
-import { suggestDay, saveDraft } from './save'
+import { needsAiNotice, suggestDay, saveDraft } from './save'
 import { TagsEditor } from './TagsEditor'
 import { Confirm, icons, Sheet, WEEKDAY_COLOR } from './ui'
 
@@ -25,6 +26,7 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
   const [saved, setSaved] = useState<{ id: string; suggestion?: Suggestion } | null>(null)
   const [added, setAdded] = useState<Weekday | null>(null)
   const [asking, setAsking] = useState(false)
+  const [aiNotice, setAiNotice] = useState(false)
   const pic = useRef<HTMLInputElement>(null)
   const cam = useRef<HTMLInputElement>(null)
   const [pageBusy, setPageBusy] = useState(false)
@@ -44,6 +46,10 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
 
   async function save() {
     if (!canSave) return
+    if (await needsAiNotice()) {
+      setAiNotice(true)
+      return
+    }
     setSaving(true)
     try {
       const id = await saveDraft(draft, lang)
@@ -56,6 +62,12 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
     } finally {
       setSaving(false)
     }
+  }
+
+  async function noticeRead() {
+    setAiNotice(false)
+    await updateSettings({ aiOnSave: true })
+    await save()
   }
 
   async function addTo(weekday: Weekday) {
@@ -236,6 +248,17 @@ export function ReviewScreen({ initial, onClose, onSaved }: { initial: RecipeDra
         cancel={t('recipes.discard.cancel')}
         onConfirm={onClose}
         onCancel={() => setAsking(false)}
+      />
+    ) : null}
+    {aiNotice ? (
+      <Confirm
+        title={t('recipes.ai.title')}
+        body={t('recipes.ai.body')}
+        confirm={t('recipes.ai.ok')}
+        cancel={t('recipes.ai.back')}
+        danger={false}
+        onConfirm={() => void noticeRead()}
+        onCancel={() => setAiNotice(false)}
       />
     ) : null}
     </>

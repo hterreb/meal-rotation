@@ -155,7 +155,7 @@ async function seedStorage(page: Page, seed: Seed) {
       }
       for (const [weekday, recipeIds] of slots) tx.objectStore('rotationSlots').put({ id: `slot-${weekday}`, weekday, recipeIds, nextIndex: 0 })
       for (const [itemId, state] of d.pantry) tx.objectStore('pantryItems').put({ itemId, state, isStaple: true, source: 'staple', updatedAt: 1 })
-      tx.objectStore('settings').put({ id: 'app', language: d.language, planningDay: 6, suggestionsOn: d.suggestionsOn, onboardingDone: true })
+      tx.objectStore('settings').put({ id: 'app', language: d.language, planningDay: 6, suggestionsOn: d.suggestionsOn, onboardingDone: true, aiOnSave: true })
       tx.oncomplete = () => res()
       tx.onerror = () => rej(tx.error)
     })

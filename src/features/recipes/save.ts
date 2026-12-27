@@ -2,6 +2,7 @@
 import { fetchTags, linkIngredients } from '../../api/client'
 import { db } from '../../db/db'
 import { saveRecipe } from '../../db/recipes'
+import { getSettings } from '../../db/settings'
 import type { Language } from '../../i18n/core'
 import { CATALOG } from '../../domain/catalog'
 import { effortFromTime } from '../../domain/effort'
@@ -22,11 +23,15 @@ const withTimeout = <T,>(p: Promise<T>): Promise<T> =>
 
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false
 
+/** The first save online shows what the AI gets. */
+export const needsAiNotice = async (): Promise<boolean> => online() && (await getSettings()).aiOnSave === undefined
+
 export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<string> {
   const id = draft.id ?? crypto.randomUUID()
   const recipe = toRecipe(draft, id)
   const lines = toLines(draft, id)
   const byId = new Map(draft.lines.map((l) => [l.id ?? '', l]))
+  const ai = online() && (await getSettings()).aiOnSave === true
 
   // 1. Local match for every line whose item text is new or still unmatched.
   const overrides = await loadOverrides()
@@ -52,8 +57,8 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
     }
   }
 
-  // 2. Only unmatched lines go to the AI. Offline or on error they stay unmatched.
-  if (unmatched.length && online()) {
+  // 2. Only unmatched lines go to the AI. Offline, switched off or on error they stay unmatched.
+  if (unmatched.length && ai) {
     try {
       const links = await withTimeout(linkIngredients(unmatched, lang))
       for (const link of links) {
@@ -70,7 +75,7 @@ export async function saveDraft(draft: RecipeDraft, lang: Language): Promise<str
 
   // 3. Tags: a manual recipe without tags asks the AI; the effort falls back to the total time.
   const hasTags = Object.values(recipe.tags).some(Boolean)
-  if (recipe.sourceType === 'manual' && !hasTags && online()) {
+  if (recipe.sourceType === 'manual' && !hasTags && ai) {
     try {
       const tags: RecipeTags = await withTimeout(fetchTags({ title: recipe.title, ingredients: lines.map((l) => l.rawText) }, lang))
       recipe.tags = { ...tags, ...recipe.tags }

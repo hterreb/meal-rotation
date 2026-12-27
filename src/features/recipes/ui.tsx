@@ -46,7 +46,7 @@ export function Sheet({ title, onClose, children, footer, compact }: { title: st
   )
 }
 
-export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void }) {
+export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel, danger = true }: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void; danger?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   useSheet(dialogRef, onCancel)
@@ -61,7 +61,7 @@ export function Confirm({ title, body, confirm, cancel, onConfirm, onCancel }: {
           <button type="button" className="r-btn r-btn--quiet" onClick={onCancel} ref={ref}>
             {cancel}
           </button>
-          <button type="button" className="r-btn r-btn--danger" onClick={onConfirm}>
+          <button type="button" className={danger ? 'r-btn r-btn--danger' : 'r-btn'} onClick={onConfirm}>
             {confirm}
           </button>
         </div>

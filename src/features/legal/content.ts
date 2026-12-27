@@ -16,24 +16,25 @@ export function privacyDoc(lang: Language, address: string): Doc {
     title: 'Datenschutzerklärung',
     sections: [
       { h: 'Verantwortlicher', p: [address, 'Meal Chaser ist ein kostenloses privates Angebot ohne Konto und ohne Login.'] },
-      { h: 'Was auf Ihrem Gerät bleibt', p: ['Rezepte, Wochenplan, Vorrat und Einkaufslisten speichert die App nur in der IndexedDB Ihres Browsers. Der Betreiber kann sie nicht sehen. Sie werden nicht automatisch übertragen. Löschen Sie die Website-Daten im Browser, sind sie weg. Speichern Sie in den Einstellungen eine Sicherung, entsteht eine Datei mit diesen Daten, die bei Ihnen bleibt und nicht an uns gesendet wird. Zusätzlich speichert die App Einstellungen und einen Merker, dass Sie den Foto-Hinweis gesehen haben (lokal, technisch erforderlich, § 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Tracking-Cookies und keine Analyse- oder Werbedienste.'] },
+      { h: 'Was auf Ihrem Gerät bleibt', p: ['Rezepte, Wochenplan, Vorrat und Einkaufslisten speichert die App nur in der IndexedDB Ihres Browsers. Der Betreiber kann sie nicht sehen. Sie verlassen Ihr Gerät nur in den Fällen, die unten beschrieben sind: beim Speichern und Importieren von Rezepten, beim Vorrats-Scan und beim Export zu Bring!. Löschen Sie die Website-Daten im Browser, sind sie weg. Speichern Sie in den Einstellungen eine Sicherung, entsteht eine Datei mit diesen Daten, die bei Ihnen bleibt und nicht an uns gesendet wird. Zusätzlich speichert die App Einstellungen und einen Merker, dass Sie den Foto-Hinweis gesehen haben (lokal, technisch erforderlich, § 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Tracking-Cookies und keine Analyse- oder Werbedienste.'] },
       { h: 'Hosting und Serverdaten (Cloudflare)', p: [
         'Die App und ihr Server laufen auf Cloudflare (Cloudflare, Inc., USA; Cloudflare Workers). Beim Aufruf verarbeitet Cloudflare Ihre IP-Adresse und Anfragedaten (z. B. Zeitpunkt, Adresse, Browserkennung), um die Seite auszuliefern und vor Missbrauch zu schützen. Pro IP-Adresse gilt eine Begrenzung der Anfragen je Minute. Die Verarbeitung kann auch in den USA stattfinden. Cloudflare ist unter dem [EU-US Data Privacy Framework](' + DPF + ') zertifiziert. Details: [Datenschutzerklärung von Cloudflare](' + CF_PP + ').',
         'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer, stabiler Betrieb).',
       ] },
       { h: 'Bot-Prüfung (Cloudflare Turnstile)', p: [
-        'Vor jeder KI-Anfrage lädt die App Cloudflare Turnstile von challenges.cloudflare.com. Turnstile verarbeitet dabei u. a. IP-Adresse, TLS-Fingerabdruck, User-Agent sowie Website-Schlüssel und Herkunft, um Bots zu erkennen. Der Server prüft das Ergebnis bei Cloudflare und übermittelt dazu auch Ihre IP-Adresse. Ohne KI-Funktion wird Turnstile nicht geladen. Siehe [Turnstile-Zusatz von Cloudflare](' + CF_TS + ').',
+        'Vor jeder KI-Anfrage, jedem Rezept-Import und jedem Export zu Bring! nutzt die App Cloudflare Turnstile von challenges.cloudflare.com. Turnstile verarbeitet dabei u. a. IP-Adresse, TLS-Fingerabdruck, User-Agent sowie Website-Schlüssel und Herkunft, um Bots zu erkennen. Der Server prüft das Ergebnis bei Cloudflare und übermittelt dazu auch Ihre IP-Adresse. Solange Sie keine dieser Funktionen nutzen, wird Turnstile nicht geladen. Auch das Speichern eines Rezepts kann eine KI-Anfrage auslösen (siehe „KI-Funktionen“). Siehe [Turnstile-Zusatz von Cloudflare](' + CF_TS + ').',
         'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch und Überlastung des kostenlosen Dienstes).',
       ] },
       { h: 'KI-Funktionen (Cloudflare Workers AI)', p: [
-        'Nur wenn Sie eine KI-Funktion nutzen, sendet die App Daten an den Server, der sie an Cloudflare Workers AI weitergibt (Modell: Mistral Small 3.1 24B):',
+        'In den folgenden Fällen sendet die App Daten an den Server, der sie an Cloudflare Workers AI weitergibt (Modell: Mistral Small 3.1 24B):',
       ], ul: [
         'Rezept-Import: der Text der Rezeptseite oder Ihre Rezeptfotos.',
-        'Zutatennamen und Rezepttitel, um Schlagwörter zu vergeben und Zutaten dem Vorrat zuzuordnen.',
+        'Speichern eines Rezepts: Zuerst ordnet die App die Zutaten auf Ihrem Gerät zu. Erkennt sie eine Zutat nicht, sendet sie deren Namen. Hat ein selbst eingegebenes Rezept keine Schlagwörter (Tags), sendet sie auch den Titel und alle Zutatenzeilen, um Schlagwörter zu vergeben. Die Zubereitungsschritte sendet sie dabei nicht. Die App weist Sie vor dem ersten Speichern darauf hin. In den Einstellungen können Sie diese KI-Hilfe jederzeit abschalten.',
+        '„Zutaten neu zuordnen“: Tippen Sie darauf, sendet die App die Namen der Zutaten, die noch nicht zugeordnet sind.',
         'Vorrats-Scan: Ihre Fotos von Regal, Schrank oder Kühlschrank.',
       ] },
       { h: 'Fotos und Inhalte bei der KI', p: [
-        'Fotos werden im Arbeitsspeicher verarbeitet, nicht gespeichert und nicht protokolliert. Nach der Antwort sind sie weg. Cloudflare gibt an, Inhalte von Workers-AI-Kunden nicht zum Training von KI-Modellen zu verwenden und sie nur so lange zu verarbeiten, wie es für den Dienst nötig ist ([Cloudflare: Workers AI Data Usage](' + CF_AI + ')). Bitte fotografieren Sie keine Personen oder Dokumente.',
+        'Fotos werden im Arbeitsspeicher verarbeitet, nicht gespeichert und nicht protokolliert. Nach der Antwort sind sie weg. Cloudflare gibt an, Inhalte von Workers-AI-Kunden nicht zum Training von KI-Modellen zu verwenden und sie nur so lange zu verarbeiten, wie es für den Dienst nötig ist ([Cloudflare: Workers AI Data Usage](' + CF_AI + ')). Bitte fotografieren Sie keine Personen oder Dokumente und geben Sie in Titeln und Zutaten keine personenbezogenen Daten anderer Personen ein.',
         'Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (die von Ihnen angeforderte Funktion).',
       ] },
       { h: 'Rezept-Import per Link', p: ['Geben Sie einen Link ein, ruft unser Server die Seite selbst ab. Die Zielseite sieht dann die Server-Adresse, nicht Ihre IP-Adresse. Das Ergebnis (Rezeptdaten zu diesem Link) kann bis zu 24 Stunden im Cache von Cloudflare liegen, damit gleiche Importe schneller sind. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.'] },
@@ -56,24 +57,25 @@ export function privacyDoc(lang: Language, address: string): Doc {
     title: 'Privacy policy',
     sections: [
       { h: 'Controller', p: [address, 'Meal Chaser is a free private service. It has no account and no login.'] },
-      { h: 'What stays on your device', p: ['The app stores recipes, week plan, pantry and shopping lists only in your browser\'s IndexedDB. The operator cannot see them. They are not sent anywhere automatically. If you clear the site data in your browser, they are gone. If you save a backup in Settings, you get a file with this data; it stays with you and is not sent to us. The app also stores your settings and a flag that you saw the photo notice (local, strictly necessary, section 25(2) no. 2 TDDDG). There are no tracking cookies and no analytics or advertising services.'] },
+      { h: 'What stays on your device', p: ['The app stores recipes, week plan, pantry and shopping lists only in your browser\'s IndexedDB. The operator cannot see them. They leave your device only in the cases described below: when you save or import a recipe, scan your pantry, or export to Bring!. If you clear the site data in your browser, they are gone. If you save a backup in Settings, you get a file with this data; it stays with you and is not sent to us. The app also stores your settings and a flag that you saw the photo notice (local, strictly necessary, section 25(2) no. 2 TDDDG). There are no tracking cookies and no analytics or advertising services.'] },
       { h: 'Hosting and server data (Cloudflare)', p: [
         'The app and its server run on Cloudflare (Cloudflare, Inc., USA; Cloudflare Workers). When you open the site, Cloudflare processes your IP address and request data (for example time, address, browser identifier) to deliver the site and to protect it from abuse. Each IP address is rate limited per minute. Processing can also take place in the US. Cloudflare is certified under the [EU-US Data Privacy Framework](' + DPF + '). Details: [Cloudflare privacy policy](' + CF_PP + ').',
         'Legal basis: Art. 6(1)(f) GDPR (secure and stable operation).',
       ] },
       { h: 'Bot check (Cloudflare Turnstile)', p: [
-        'Before each AI request, the app loads Cloudflare Turnstile from challenges.cloudflare.com. Turnstile processes, among other things, your IP address, TLS fingerprint, user agent, and the site key with its origin, to detect bots. The server verifies the result with Cloudflare and sends your IP address for that as well. Turnstile is not loaded unless you use an AI feature. See the [Cloudflare Turnstile Privacy Addendum](' + CF_TS + ').',
+        'Before each AI request, each recipe import and each export to Bring!, the app uses Cloudflare Turnstile from challenges.cloudflare.com. Turnstile processes, among other things, your IP address, TLS fingerprint, user agent, and the site key with its origin, to detect bots. The server verifies the result with Cloudflare and sends your IP address for that as well. Turnstile is not loaded until you use one of these functions. Saving a recipe can also start an AI request (see “AI features”). See the [Cloudflare Turnstile Privacy Addendum](' + CF_TS + ').',
         'Legal basis: Art. 6(1)(f) GDPR (protection of the free service against abuse and overload).',
       ] },
       { h: 'AI features (Cloudflare Workers AI)', p: [
-        'Only when you use an AI feature does the app send data to the server, which passes it to Cloudflare Workers AI (model: Mistral Small 3.1 24B):',
+        'In the following cases, the app sends data to the server, which passes it to Cloudflare Workers AI (model: Mistral Small 3.1 24B):',
       ], ul: [
         'Recipe import: the text of the recipe page, or your recipe photos.',
-        'Ingredient names and recipe titles, to assign tags and to match ingredients to the pantry.',
+        'Saving a recipe: the app first matches the ingredients on your device. If it does not recognise an ingredient, it sends the name of that ingredient. If a recipe that you typed in has no tags, it also sends the title and all ingredient lines, to assign tags. It does not send the cooking steps. The app tells you about this before your first save. You can switch this AI help off in Settings at any time.',
+        '“Match ingredients again”: if you tap it, the app sends the names of the ingredients that have no match yet.',
         'Pantry scan: your photos of a shelf, cupboard or fridge.',
       ] },
       { h: 'Photos and content in AI', p: [
-        'Photos are processed in memory, not stored and not logged. They are gone after the answer. Cloudflare states that it does not use Workers AI customer content to train AI models, and that it processes content only as long as needed to provide the service ([Cloudflare: Workers AI data usage](' + CF_AI + ')). Please do not photograph people or documents.',
+        'Photos are processed in memory, not stored and not logged. They are gone after the answer. Cloudflare states that it does not use Workers AI customer content to train AI models, and that it processes content only as long as needed to provide the service ([Cloudflare: Workers AI data usage](' + CF_AI + ')). Please do not photograph people or documents, and do not enter personal data about other people in titles or ingredients.',
         'Legal basis: Art. 6(1)(b) GDPR (the function you requested).',
       ] },
       { h: 'Recipe import from a link', p: ['If you enter a link, our server fetches the page itself. The target site sees the server, not your IP address. The result (recipe data for that link) can stay in the Cloudflare cache for up to 24 hours, so that identical imports are faster. Legal basis: Art. 6(1)(b) GDPR.'] },

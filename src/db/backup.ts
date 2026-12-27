@@ -124,7 +124,7 @@ const ROWS: Record<string, Check> = {
   settings: shape({
     id: oneOf(SETTINGS_ID), language: opt(oneOf('en', 'de')), planningDay: opt(weekday), suggestionsOn: opt(bool), onboardingDone: opt(bool),
     shopWeeks: opt(oneOf(1, 2, 3, 4)),
-    fridgeDays: opt(oneOf(2, 3, 4)), leftoversIntroSeen: opt(bool), lastBackupAt: opt(num), rotationHintOff: opt(bool),
+    fridgeDays: opt(oneOf(2, 3, 4)), leftoversIntroSeen: opt(bool), lastBackupAt: opt(num), rotationHintOff: opt(bool), aiOnSave: opt(bool),
     nutrition: opt(shape({ enabled: bool, checksOff: list(str), table: opt(oneOf('cofid', 'bls', 'usda')) })),
   }),
   linkOverrides: shape({ key: str, itemId: (v) => v === null || str(v), updatedAt: num }),

@@ -56,7 +56,7 @@ export async function seed(s: Seed = BOARD): Promise<void> {
     }
     for (const [weekday, recipeIds] of slots) await db.rotationSlots.put({ id: `slot-${weekday}`, weekday: weekday as Weekday, recipeIds, nextIndex: 0 })
     for (const [itemId, state] of s.pantry ?? []) await db.pantryItems.put({ itemId, state, isStaple: true, source: 'staple', updatedAt: 1 })
-    await db.settings.put({ ...DEFAULT_SETTINGS, id: SETTINGS_ID, language: s.language, planningDay: 6, suggestionsOn: s.suggestionsOn ?? false, onboardingDone: s.onboardingDone ?? true })
+    await db.settings.put({ ...DEFAULT_SETTINGS, id: SETTINGS_ID, language: s.language, planningDay: 6, suggestionsOn: s.suggestionsOn ?? false, aiOnSave: true, onboardingDone: s.onboardingDone ?? true })
   })
 }
 

@@ -288,6 +288,8 @@ export interface Settings {
   lastBackupAt?: number
   /** The "… every Wednesday?" hint on the week board was closed. */
   rotationHintOff?: boolean
+  /** Saving a recipe asks the AI (unknown ingredients, missing tags). Unset = on, but the notice was not shown yet: nothing is sent before it. */
+  aiOnSave?: boolean
 }
 
 export const SETTINGS_ID = 'app'

@@ -124,6 +124,13 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           </span>
           <input type="checkbox" role="switch" checked={s.suggestionsOn} onChange={(e) => void updateSettings({ suggestionsOn: e.target.checked })} />
         </label>
+        <label className="field field-row">
+          <span>
+            {t('settings.ai')}
+            <small>{t('settings.ai.hint')}</small>
+          </span>
+          <input type="checkbox" role="switch" checked={s.aiOnSave !== false} onChange={(e) => void updateSettings({ aiOnSave: e.target.checked })} />
+        </label>
         <section className="field">
           <span>{t('settings.budgets')}</span>
           <TimeBudgetChips />
