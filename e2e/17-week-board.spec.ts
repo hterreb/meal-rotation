@@ -21,6 +21,9 @@ async function on(page: Page, context: BrowserContext, day: number) {
   await expect(page.locator('.days .card-title')).toHaveCount(7)
 }
 
+/** A wide font: the system font of Linux and of some phones needs more room than the one of macOS. */
+const wideFont = (page: Page) => page.addStyleTag({ content: ':root { --font-text: Verdana, "DejaVu Sans", sans-serif !important }' })
+
 const fullyVisible = (page: Page) =>
   page.evaluate(() => {
     const floor = document.querySelector('.dock')!.getBoundingClientRect().top
@@ -52,6 +55,8 @@ for (const locale of ['en-GB', 'de-DE']) {
       for (let day = 14; day <= 20; day++) {
         await on(page, context, day)
         expect(await cutTitles(page), `today is ${day} Dec`).toEqual([])
+        await wideFont(page)
+        expect(await cutTitles(page), `today is ${day} Dec, wide font`).toEqual([])
       }
     })
   })
@@ -171,6 +176,7 @@ test('the header and the dock wrap at 200% text and cut nothing', async ({ page,
   await openSeeded({ ...BOARD_SEED, language: 'de' })
   await page.addStyleTag({ content: 'html { font-size: 212.5% !important }' })
   await page.getByRole('button', { name: 'Zur nächsten Woche' }).click()
+  await wideFont(page)
   const clipped = await page
     .locator('.week-nav button, .week-nav .app-head-sub, .dock button')
     .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 1 && (e.getBoundingClientRect().right > innerWidth + 0.5 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.outerHTML.slice(0, 120)))
