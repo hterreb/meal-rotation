@@ -79,6 +79,14 @@ describe('lineGrams', () => {
     expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Zucchini', note: 'à 200 g' }).grams).toBe(400)
     expect(lineGrams({ rawText: '', quantity: 200, unit: 'g', itemText: 'beef', note: 'about 1 kg raw' }).grams).toBe(200)
   })
+  it('scales a piece by a size word before the item', () => {
+    const potato = { units: { piece: 150 } }
+    expect(lineGrams({ rawText: '4 new potatoes thinly sliced', quantity: 4 }, potato).grams).toBeCloseTo(210)
+    expect(lineGrams({ rawText: '1 kleine Zwiebel', quantity: 1 }, potato).grams).toBeCloseTo(97.5)
+    expect(lineGrams({ rawText: '1 large sweet potato', quantity: 1 }, potato).grams).toBeCloseTo(225)
+    expect(lineGrams({ rawText: '1 m.-große Zwiebel', quantity: 1 }, potato).grams).toBe(150)
+    expect(lineGrams({ rawText: '2 potatoes (large)', quantity: 2 }, potato).grams).toBe(300)
+  })
   it('reads a unit named in the item text', () => {
     expect(lineGrams({ rawText: '', quantity: 6, itemText: 'garlic cloves' }, { units: { clove: 5, piece: 40 } }).grams).toBe(30)
     expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Knoblauchzehen' }, { units: { clove: 5, piece: 40 } }).grams).toBe(10)

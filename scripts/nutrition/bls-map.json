@@ -1538,5 +1538,13 @@
  "split_peas": {
   "ref": "G760400",
   "name": "Erbse reif"
+ },
+ "fresh_cranberries": {
+  "ref": "F407100",
+  "name": "Moosbeere roh"
+ },
+ "herb_butter": {
+  "ref": "Q656000",
+  "name": "Knoblauchbutter/Kräuterbutter"
  }
 }

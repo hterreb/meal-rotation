@@ -163,3 +163,26 @@ describe('Paprika with a spoon or a pinch is the spice (N12)', () => {
     expect(matchIngredient(p.item, { unit: p.unit, note: p.note }).itemId).toBe('bell_pepper')
   })
 })
+
+const line = (raw: string) => {
+  const p = parseIngredientLine(raw)
+  return matchIngredient(p.item, { unit: p.unit, note: p.note }).itemId
+}
+
+describe('Coriander by the teaspoon or pinch is ground coriander', () => {
+  it.each(['1 tsp coriander', '1 TL Koriander', '1 pinch coriander'])('%s', (raw) => expect(line(raw)).toBe('ground_coriander'))
+  it.each(['2 tbsp coriander', '1 TL frischer Koriander, gehackt', 'coriander'])('%s is not', (raw) => expect(line(raw)).not.toBe('ground_coriander'))
+})
+
+describe('Alternatives and prep words', () => {
+  it.each([
+    ['500g/ 1 lb pork mince / ground pork', 'minced_meat'],
+    ['100 g Schmand oder Crème fraîche', 'sour_cream'],
+    ['2 chicken or turkey breasts', 'chicken_breast'],
+    ['1 tbsp sunflower or vegetable oil', 'vegetable_oil'],
+    ['400g can flageolet or butter beans drained and rinsed', 'white_beans'],
+    ['6 canned or jarred artichokes halved', 'artichoke_hearts'],
+    ['800 g geschälte, ganze Tomaten aus der Dose', 'canned_tomatoes'],
+  ])('%s', (raw, want) => expect(line(raw)).toBe(want))
+  it('still keeps a whole name with the word "and"', () => expect(id('salt and pepper')).toBeUndefined())
+})

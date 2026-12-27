@@ -1754,5 +1754,13 @@
  "filled_pasta": {
   "ref": "172094",
   "name": "Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased"
+ },
+ "fresh_cranberries": {
+  "ref": "171722",
+  "name": "Cranberries, raw"
+ },
+ "creamed_corn": {
+  "ref": "169215",
+  "name": "Corn, sweet, yellow, canned, cream style, regular pack"
  }
 }

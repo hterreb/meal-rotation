@@ -19,7 +19,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   parsnip: 'veg-parsnip', bok_choy: 'veg-pak-choi', sprouts: 'veg-brussels-sprouts', beansprouts: 'veg-sprouts',
   savoy_cabbage: 'veg-savoy-cabbage', lambs_lettuce: 'veg-lambs-lettuce',
   lemon: 'fruit-lemon', lime: 'fruit-lime', orange: 'fruit-orange', apple: 'fruit-apple', banana: 'fruit-banana',
-  pear: 'fruit-pear', grapes: 'fruit-grapes', strawberry: 'fruit-strawberry', blueberry: 'fruit-blueberry',
+  pear: 'fruit-pear', grapes: 'fruit-grapes', strawberry: 'fruit-strawberry', blueberry: 'fruit-blueberry', fresh_cranberries: 'fruit-blueberry',
   raspberry: 'fruit-raspberry', mango: 'fruit-mango', pineapple: 'fruit-pineapple', peach: 'fruit-peach',
   melon: 'fruit-melon', plum: 'fruit-plum', cherries: 'fruit-cherry', kiwi: 'fruit-kiwi',
   pomegranate: 'fruit-pomegranate', rhubarb: 'fruit-rhubarb',
@@ -37,7 +37,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   salmon: 'fish-salmon', smoked_salmon: 'fish-smoked-salmon', cod: 'fish-white-fish', shrimp: 'fish-prawns',
   trout: 'fish-whole', sea_bass: 'fish-whole', mackerel: 'fish-whole', mussels: 'fish-mussels',
   // dairy and eggs
-  milk: 'dairy-milk', butter: 'dairy-butter', margarine: 'dairy-margarine', egg: 'dairy-eggs', cream: 'dairy-cream',
+  milk: 'dairy-milk', butter: 'dairy-butter', herb_butter: 'dairy-butter', margarine: 'dairy-margarine', egg: 'dairy-eggs', cream: 'dairy-cream',
   sour_cream: 'dairy-sour-cream', creme_fraiche: 'dairy-creme-fraiche', yogurt: 'dairy-yoghurt',
   greek_yogurt: 'dairy-greek-yoghurt', quark: 'dairy-quark', buttermilk: 'dairy-buttermilk',
   oat_milk: 'dairy-oat-drink', soy_milk: 'dairy-plant-drink', almond_milk: 'dairy-plant-drink',
@@ -59,7 +59,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   // cans and jars
   canned_tomatoes: 'tin-chopped-tomatoes', passata: 'tin-passata', tomato_paste: 'tin-tomato-puree',
   coconut_milk: 'tin-coconut-milk', chickpeas: 'tin-chickpeas', kidney_beans: 'tin-kidney-beans', pinto_beans: 'tin-kidney-beans',
-  white_beans: 'tin-kidney-beans', sweetcorn: 'tin-sweetcorn', tuna: 'tin-tuna', olives: 'tin-olives',
+  white_beans: 'tin-kidney-beans', sweetcorn: 'tin-sweetcorn', creamed_corn: 'tin-sweetcorn', tuna: 'tin-tuna', olives: 'tin-olives',
   capers: 'tin-capers', gherkins: 'tin-gherkins', pesto: 'tin-pesto', curry_paste: 'tin-curry-paste',
   sun_dried_tomatoes: 'tin-sun-dried-tomatoes', sauerkraut: 'tin-sauerkraut', hummus: 'chill-houmous',
   tomato_sauce: 'tin-pasta-sauce', baked_beans: 'tin-baked-beans', anchovies: 'tin-anchovies',

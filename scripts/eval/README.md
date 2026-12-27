@@ -41,7 +41,9 @@ Set: `nutrition/set.json` (`url`, `lang`, `site`, `file` relative to the data fo
 2. Lines the device cannot link go to the AI, as at save: one call per recipe with the lines of that recipe. Start the dev server, then `PORT=<port> python3 -I scripts/eval/link_nutrition.py ~/meal-chaser-eval [seconds between calls]`. Use 60 to 90 seconds: the AI Gateway rate limit answers `ai_busy`. A recipe that fails 3 times is skipped; run the script again later. It caches the answers in `nutrition/links.json`, so a second run sends only the missing lines.
 3. Run step 1 again. It prints one line per recipe and two summaries: `local` (device links only) and `ai` (with the cached AI links, as in the app).
 
-Targets: 85% of the recipes get a label; energy per serving within 15% of the stated value for 80% of them. `SHOW=<part of a title>` (or `*` for all) prints the grams and kcal of each line of that recipe. `TAG=<tag>` keeps earlier results.
+Targets (nutrition spec §4): 85% of the recipes get a label; median energy error per serving at most 15%; 80% within 25% (a recipe without a label counts as outside). The summary line says PASS or FAIL. `SHOW=<part of a title>` (or `*` for all) prints the grams and kcal of each line of that recipe. `TAG=<tag>` keeps earlier results.
+
+Two sets: `nutrition/set.json` (50 recipes, used to tune the calculation) and `nutrition/holdout/set.json` (50 other recipes, collected 27 December 2026, never used for tuning). Run the holdout with `SET=nutrition/holdout/set.json`. Only the holdout result counts for the targets; after a run on it, do not tune on what it shows. Collect a new holdout set for the next check.
 
 The reference is the page's own value, which the publisher also estimated. A difference is not always our error.
 

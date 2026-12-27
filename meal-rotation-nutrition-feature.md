@@ -74,7 +74,7 @@ Nutrition per serving is an estimate calculated from the ingredient list, and th
 - **Source line.** The recipe screen says which of the three sources the values come from.
 - **Editable.** The user can correct any value. A corrected recipe is marked “Your values”.
 
-**Acceptance (starting targets):** 85% of imported recipes get a label, and on a test set of 50 recipes with reference values, energy per serving is within 15% for 80% of them.
+**Acceptance (starting targets):** 85% of imported recipes get a label. On a test set of 50 recipes with reference values, the median energy error per serving is at most 15%, and energy is within 25% for 80% of them (a recipe without a label counts as outside). The reference is the recipe page's own value, which its publisher also estimated, so the set used to tune the calculation never counts: the targets are measured on a fresh set. Decided 27 December 2026; it replaces “within 15% for 80%”.
 
 ## 5. Rating a recipe
 

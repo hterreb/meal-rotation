@@ -65,6 +65,17 @@ function unitInText(text: string, units: Partial<Record<string, number>>): strin
   }
   return undefined
 }
+// ponytail: three sizes for every item; per-item size weights if one item is often far off.
+const SIZES: [RegExp, number][] = [
+  [/(?:^|[\s(])(?:baby|mini|new)(?=[\s,)]|$)/i, 0.35],
+  [/(?:^|[\s(])(?:small|kleine?[rsnm]?|kl\.)(?=[\s,)]|$)/i, 0.65],
+  [/(?:^|[\s(])(?:large|big|gro(?:ß|ss)e?[rsnm]?|gr\.)(?=[\s,)]|$)/i, 1.5],
+]
+/** The size word before the item (not in a note): "2 small onions". */
+function sizeFactor(raw: string): number {
+  const head = raw.split(/[,(]/)[0]
+  return SIZES.find(([re]) => re.test(head))?.[1] ?? 1
+}
 /** A weight the line states in its note, "(about 800g)", "(ca. 400 g)"; "à 400 g" or "each 400g" is per piece. */
 const NOTE_WEIGHT = /(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i
 const PER_PIECE = /(?:^|\s)(?:à|je|each|per)\s*\d|\d\s*k?g\s+(?:each|je|pro stück)\b/i
@@ -92,6 +103,8 @@ export function lineGrams(
   }
   const named = !unit && info?.units ? unitInText(line.itemText ?? '', info.units) : undefined
   const own = unit ? info?.units?.[unit] : info?.units?.[named ?? 'piece']
+  // "4 new potatoes", "1 large sweet potato", "1 kleine Zwiebel": a size word scales the piece weight.
+  if (own !== undefined && (!unit || unit === 'piece') && !named) return { grams: q * own * sizeFactor(line.rawText) }
   if (unit === 'g') return { grams: q }
   if (unit === 'kg') return { grams: q * 1000 }
   if (own !== undefined && unit !== 'ml' && unit !== 'l') return { grams: q * own }

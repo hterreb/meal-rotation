@@ -1,7 +1,7 @@
 // Nutrition accuracy test (nutrition spec §4 acceptance): energy per serving calculated from the ingredients,
 // against the energy the recipe page states. Runs the app's own path: page -> extractStructuredRecipe -> draft lines ->
 // local link (and the AI links cached by link_nutrition.py) -> calculateNutrition. The page's stated values are left out.
-// Data: private folder (EVAL_DIR, default ~/meal-chaser-eval), file nutrition/set.json. See README.md.
+// Data: private folder (EVAL_DIR, default ~/meal-chaser-eval), file nutrition/set.json (SET=<path in the folder> for another set). See README.md.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -48,7 +48,7 @@ function statedKcal(html: string): number | undefined {
 }
 
 it('nutrition accuracy', () => {
-  const set: Entry[] = JSON.parse(readFileSync(join(DIR, 'nutrition/set.json'), 'utf8'))
+  const set: Entry[] = JSON.parse(readFileSync(join(DIR, process.env.SET ?? 'nutrition/set.json'), 'utf8'))
   const linksFile = join(DIR, 'nutrition/links.json')
   const links: Record<string, Link> = existsSync(linksFile) ? JSON.parse(readFileSync(linksFile, 'utf8')) : {}
   const unmatched = new Map<string, { recipe: string; lang: string; text: string }>()
@@ -108,11 +108,15 @@ it('nutrition accuracy', () => {
   const summary = (k: 'local' | 'ai') => {
     const ok = tested.filter((r) => r[k].status === 'ok')
     const errs = ok.map((r) => (r[k] as { err: number }).err).sort((a, b) => a - b)
-    const within = errs.filter((x) => Math.abs(x) <= 15).length
+    const within = (p: number) => errs.filter((x) => Math.abs(x) <= p).length
+    const pct = (n: number) => Math.round((100 * n) / tested.length)
     const med = (a: number[]) => (a.length ? a[Math.floor(a.length / 2)] : NaN)
-    return `${k.padEnd(5)} labelled ${ok.length}/${tested.length} (${Math.round((100 * ok.length) / tested.length)}%, target 85%)` +
-      ` | within ±15%: ${within}/${tested.length} (${Math.round((100 * within) / tested.length)}%, target 80%)` +
-      ` | median error ${med(errs)}% | median |error| ${med(errs.map(Math.abs).sort((a, b) => a - b))}%`
+    const medAbs = med(errs.map(Math.abs).sort((a, b) => a - b))
+    // Target (nutrition spec §4, decided 27 December 2026): median |error| at most 15% and 80% within ±25%; a recipe without a label is a miss.
+    const pass = medAbs <= 15 && pct(within(25)) >= 80
+    return `${k.padEnd(5)} labelled ${ok.length}/${tested.length} (${pct(ok.length)}%, target 85%)` +
+      ` | median |error| ${medAbs}% (target ≤ 15%) | within ±25%: ${within(25)}/${tested.length} (${pct(within(25))}%, target 80%)` +
+      ` | within ±15%: ${pct(within(15))}% | median error ${med(errs)}% | ${pass ? 'PASS' : 'FAIL'}`
   }
   for (const r of rows) {
     if ('skipped' in r) { console.log(`SKIP ${r.lang} ${r.site} ${r.file}: ${r.skipped}`); continue }

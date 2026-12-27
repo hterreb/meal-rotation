@@ -63,6 +63,9 @@ const FILLER_WORDS = new Set([
   'geschnitten', 'geschnittene', 'geraspelt', 'geraspelte', 'gerieben', 'geriebene', 'geriebener', 'geriebenes',
   'a', 'an', 'ein', 'eine', 'einen', 'einem', 'einer', 'abgeriebene', 'abgeriebener', 'abgeriebenes',
   'boneless', 'skinless', 'lean', 'ready', 'rolled', 'vorwiegend', 'type', 'typ',
+  // Prep and container words left in the item when no comma splits them off: "artichokes halved", "beans drained and rinsed".
+  'halved', 'quartered', 'thinly', 'thickly', 'drained', 'rinsed', 'trimmed', 'and',
+  'ganze', 'ganzen', 'halbiert', 'halbierte', 'abgetropft', 'abgetropfte',
   // Counting and packaging words the unit parser does not know: "1 bunch fresh coriander", "1 Kopf Salat".
   'bunch', 'head', 'sheet', 'pack', 'packet', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
   'bund', 'kopf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
@@ -144,6 +147,14 @@ function matchText(itemText: string): MatchResult {
   if (whole) return whole
   const direct = lookup(head)
   if (direct) return direct
+  // "pork mince / ground pork", "Schmand oder Crème fraîche": the first alternative that matches.
+  // A one-word alternative shares the last one's noun: "chicken or turkey breasts" is chicken breasts first.
+  const alts = text.split(/[,(]/)[0].split(/\s*\/\s*|\s+(?:or|oder)\s+/i).map(tokenize)
+  const tail = alts[alts.length - 1]
+  if (alts.length > 1) for (const alt of alts) {
+    const hit = (alt.length === 1 && tail.length > 1 && lookup(normalise([...alt, tail[tail.length - 1]]))) || lookup(normalise(alt))
+    if (hit) return hit
+  }
 
   const tokens = head
   const core = tokens.filter((t) => !isFiller(t))
@@ -164,21 +175,30 @@ const CANNED_WORDS = /\b(canned|tinned|jarred|pickled|passiert\w*|dose|dosen|gla
 const CANNED_FORM: Record<string, string> = {
   tomato: 'canned_tomatoes', cherry_tomato: 'canned_tomatoes', cucumber: 'gherkins',
   mackerel: 'tinned_mackerel', peach: 'tinned_fruit', apricot: 'tinned_fruit', pear: 'tinned_fruit', pineapple: 'tinned_fruit', mandarin: 'tinned_fruit',
-  red_cabbage: 'jarred_red_cabbage', beetroot: 'pickled_beetroot',
+  red_cabbage: 'jarred_red_cabbage', beetroot: 'pickled_beetroot', artichoke: 'artichoke_hearts',
 }
 const FRESH_AISLES = new Set(['produce', 'meat_fish'])
+const CONTAINER_ADJ = /\b(?:canned|tinned|jarred)(?:\s+(?:or|and)\s+(?:canned|tinned|jarred))?\b/gi
 const AISLE_OF = new Map(CATALOG.map((c) => [c.id, c.aisle]))
 
 const SPICE_UNITS = new Set(['tsp', 'tbsp', 'pinch'])
+/** "1 TL frischer Koriander, gehackt" is the herb. */
+const FRESH_HERB = /^(fresh|frisch\w*|chopped|gehackt\w*)$/
 /** A spoon or pinch word still in the item text: "Prise Paprika", "pinch of paprika". */
 const SPICE_WORDS = new Set(['tsp', 'tbsp', 'tl', 'el', 'pinch', 'prise'])
 
-/** "Paprika" by the spoon or pinch is the powder, not the bell pepper. */
-function isPaprikaSpice(text: string, unit: string | undefined): boolean {
+/** By the spoon or pinch it is the spice: "1 tsp paprika" is the powder, "1 TL Koriander" ground coriander (not by the tablespoon: "2 tbsp coriander" is chopped leaves). */
+const SPOON_SPICE: Record<string, { id: string; units: ReadonlySet<string> }> = {
+  paprika: { id: 'paprika_powder', units: SPICE_UNITS },
+  coriander: { id: 'ground_coriander', units: new Set(['tsp', 'pinch']) },
+  koriander: { id: 'ground_coriander', units: new Set(['tsp', 'pinch']) },
+}
+function spoonSpice(text: string, unit: string | undefined): string | undefined {
   const words = tokenize(text.split(/[,(]/)[0])
-  const rest = words.filter((w) => !SPICE_WORDS.has(w) && !isFiller(w))
-  if (rest.join(' ') !== 'paprika') return false
-  return SPICE_UNITS.has(normalizeUnit(unit) ?? '') || words.some((w) => SPICE_WORDS.has(w))
+  const spice = SPOON_SPICE[words.filter((w) => !SPICE_WORDS.has(w) && !isFiller(w)).join(' ')]
+  if (!spice || words.some((w) => FRESH_HERB.test(w))) return undefined
+  const byWord = words.some((w) => SPICE_WORDS.has(w) && (spice.units === SPICE_UNITS || normalizeUnit(w) !== 'tbsp'))
+  return spice.units.has(normalizeUnit(unit) ?? '') || byWord ? spice.id : undefined
 }
 
 const leadingContainer = (text: string) => text.match(/^\s*(?:tins?|cans?|dosen?|jars?|gl(?:as|aeser|äser))\s+(.+)$/i)
@@ -203,8 +223,12 @@ export function matchIngredient(itemText: string, context?: MatchContext): Match
   // A typed line may still lead with the container: "Dose Tomaten", "tin tomatoes".
   const lead = leadingContainer(itemText ?? '')
   const text = lead ? lead[1] : itemText ?? ''
-  if (isPaprikaSpice(text, context?.unit)) return { itemId: 'paprika_powder', confidence: CLEANED }
-  const r = matchText(text)
+  const spice = spoonSpice(text, context?.unit)
+  if (spice) return { itemId: spice, confidence: CLEANED }
+  // "canned or jarred artichokes": without the container words, then the canned form below.
+  let r = matchText(text)
+  const bare = text.replace(CONTAINER_ADJ, ' ')
+  if (!r.itemId && bare !== text) r = matchText(bare)
   if (!r.itemId || !FRESH_AISLES.has(AISLE_OF.get(r.itemId) ?? '')) return r
   if (!isCanned(itemText, context)) return r
   const form = CANNED_FORM[r.itemId]
