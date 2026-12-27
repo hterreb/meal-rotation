@@ -113,6 +113,7 @@ describe('backup', () => {
       (d) => d.tables.rotationSlots.push({ ...d.tables.rotationSlots[0], id: 's2' }), // weekday is unique
       (d) => d.tables.recipes.push(d.tables.recipes[1]),
       (d) => (d.tables.settings[0].fridgeDays = 9),
+      (d) => (d.tables.settings[0].shopWeeks = 5),
       (d) => (d.tables.shoppingLists[0].lines = {}),
     ]
     for (const change of damage) {

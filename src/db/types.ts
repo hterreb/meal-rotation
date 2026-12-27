@@ -276,6 +276,8 @@ export interface Settings {
   /** Day the plan is made, ISO weekday. Default Saturday (spec §4). */
   planningDay: Weekday
   suggestionsOn: boolean
+  /** Weeks the "Shop" sheet starts with on the current week. Default 2. */
+  shopWeeks: 1 | 2 | 3 | 4
   onboardingDone: boolean
   /** Fridge limit in days (leftovers spec §6): 2 UK, 3 DE/CH, 4 US. */
   fridgeDays: 2 | 3 | 4
@@ -292,6 +294,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   language: undefined,
   planningDay: 6,
   suggestionsOn: true,
+  shopWeeks: 2,
   onboardingDone: false,
   fridgeDays: 3, // Normal (legal review, 19 December 2026)
   leftoversIntroSeen: false,

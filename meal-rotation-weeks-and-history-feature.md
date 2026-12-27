@@ -86,7 +86,7 @@ Example: Monday’s list is lasagne, shepherd’s pie, veg curry, and this Monda
 
 **Shopping**
 
-- **Weeks per list.** The user picks how many weeks a list covers, 1 to 8, starting this week or next week. The default is this week and next week.
+- **Weeks per list.** The user picks how many weeks a list covers, 1 to 8, starting this week or next week. On the current week, the start value is a setting: 1, 2, 3 or 4 weeks, default 2, which is this week and next week (owner’s decision of 24 December 2026). From an upcoming week, the start value is 1.
 - **A list fixes its week.** Building a list for a week fixes every day in it, so the plan cannot shift under food already bought.
 - **List for several weeks.** It merges items across its weeks and goes to Bring! as one list named after its dates.
 
@@ -138,7 +138,7 @@ Every past week keeps two things for each day: what was planned and what happene
 | --- | --- |
 | Rotation | Editing the rotation updates forecast days at once. Fixed days, the current week and the past stay as they are. |
 | Suggestions | “Time since cooked” and “Habit” read from history |
-| Shopping list and Bring! | Lists for as many weeks as the user picks (default this week and next). Building one fixes its days. |
+| Shopping list and Bring! | Lists for as many weeks as the user picks (the default is a setting, 2 weeks unless changed). Building one fixes its days. |
 | Leftovers | Frozen leftovers and double batches can be planned on any upcoming day |
 | Pantry | Unchanged. The pantry check runs when a list is built, never for forecast weeks. |
 
@@ -203,7 +203,7 @@ These targets are proposals to validate, not benchmarks.
 | “Why did my future week change?” | Lost trust in the plan | Pencil for forecast and ink for fixed, one line of copy on forecast days, fixed days never move |
 | Nobody ticks, so history is wrong | A useless record and suggestions that think nothing was cooked | One-tap week review, unconfirmed days labelled Planned, No record for unopened weeks |
 | History lives on one phone | It is lost with the device | History is part of the backup file that the user saves in Settings (product spec §10). Sync arrives with household sharing. |
-| Shopping several weeks ahead with a stale pantry | Missing or duplicate items | Pantry check when the list is built, default of two weeks |
+| Shopping several weeks ahead with a stale pantry | Missing or duplicate items | Pantry check when the list is built, default of two weeks (a setting, 1 to 4) |
 
 ## 14. Open questions
 
@@ -214,7 +214,7 @@ Each line states the default this spec assumes.
 - [x] **Horizon.** 8 weeks, or more? Decided: no limit, as far ahead as the user wants (frozen leftovers can then be planned on their last good day).
 - [x] **Look of a forecast day.** A pencil outline, or an ordinary card with a Fixed tag on the days that are fixed? Decided: a solid pencil outline and no shadow. Never dashed: the design doc uses a dashed pencil outline for suggestions.
 - [x] **Unconfirmed days.** Count them as served, or ask every time? Decided: they hold back suggestions and history only (not cooked there); the rotation moves on regardless. The week review asks about them.
-- [x] **Longer shopping.** Lists for more than two weeks? Decided: the user picks how many weeks; the default stays this week and next week.
+- [x] **Longer shopping.** Lists for more than two weeks? Decided: the user picks how many weeks; the default stays this week and next week. Since 24 December 2026 the default is a setting: 1, 2, 3 or 4 weeks, 2 unless changed.
 - [x] **Export.** Should history be exportable as text or a spreadsheet? Decided: not in the first version.
 - [x] **Insights.** “Most cooked” and “not cooked for 8 weeks” lists? Decided: later; the suggestion factors already use the data.
 - [x] **Day notes.** A short note on a day, such as “Guests, 6 people”? Decided: later, with per-day servings (project plan 4.1).
@@ -225,6 +225,6 @@ These apply when the feature is scheduled. Until then the product spec only poin
 
 - **Section 4.** The first view of the Week tab shows any week, and the switch reads Week and Rotation.
 - **Section 4.** Next week is always visible, and the planning day becomes a nudge.
-- **Section 6.** “Shop this week” can cover as many weeks as the user picks (default this week and next).
+- **Section 6.** “Shop” can cover as many weeks as the user picks (the default is a setting, 2 weeks unless changed).
 - **Section 7.** “Time since cooked” and “Habit” read from history.
 - **Section 10.** WeekPlan gains stage, origin and outcome, and RotationSlot gains servedOutOfTurn.

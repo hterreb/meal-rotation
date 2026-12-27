@@ -69,7 +69,7 @@ test('tray card menu offers days up to Saturday; planning on Thursday adds nothi
   await expect(thursday).toContainText('Fridge')
 
   // Thursday held Lemon chicken (chicken thighs, nothing else): its ingredients must not be on the list.
-  await page.getByRole('button', { name: 'Shop this week' }).click()
+  await page.getByRole('button', { name: 'Shop', exact: true }).click()
   const check = page.getByRole('dialog', { name: 'Still got these?' })
   await check.getByRole('button', { name: 'One week fewer' }).click() // this week only: next week's forecast has Lemon chicken on Thursday
   await check.getByRole('button', { name: 'Build my list' }).click()

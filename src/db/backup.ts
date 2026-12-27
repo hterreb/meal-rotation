@@ -123,6 +123,7 @@ const ROWS: Record<string, Check> = {
   }),
   settings: shape({
     id: oneOf(SETTINGS_ID), language: opt(oneOf('en', 'de')), planningDay: opt(weekday), suggestionsOn: opt(bool), onboardingDone: opt(bool),
+    shopWeeks: opt(oneOf(1, 2, 3, 4)),
     fridgeDays: opt(oneOf(2, 3, 4)), leftoversIntroSeen: opt(bool), lastBackupAt: opt(num),
     nutrition: opt(shape({ enabled: bool, checksOff: list(str), table: opt(oneOf('cofid', 'bls', 'usda')) })),
   }),

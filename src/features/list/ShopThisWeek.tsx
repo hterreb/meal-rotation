@@ -1,18 +1,19 @@
-// "Shop this week": the pantry check ("Still got these?"), then the list is built and shown.
+// "Shop": the pantry check ("Still got these?"), then the list is built and shown.
 // Used by the Week tab's primary action and by the List tab.
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ApiError, scanPantry } from '../../api/client'
 import { db } from '../../db/db'
 import { applyPantryAnswers, loadPantryCheck } from '../../db/list'
-import { weekStartFor } from '../../domain/rotation'
+import { useSettings } from '../../db/settings'
+import { addDays, toDateKey, weekStartFor } from '../../domain/rotation'
 import type { PantryCheckItem } from '../../domain/shoppingList'
 import { keepHistoryOnClose, useSheet } from '../../components/sheetStack'
-import { useT } from '../../i18n'
+import { formatDate, useT } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
 import { ImageDecodeError, UPLOAD_EDGE, downscale } from '../recipes/images'
 import { listTitle, sendWeekToBring } from './send'
-import { errorKey, recipeNames, useOnline } from './util'
+import { TickIcon, errorKey, recipeNames, useOnline } from './util'
 import { ItemSymbol } from '../../components/ItemSymbol'
 import './list.css'
 
@@ -25,7 +26,6 @@ export interface ShopThisWeekProps {
   onShowList?: () => void
 }
 
-type Answer = 'yes' | 'no'
 const MAX_WEEKS = 8
 
 /** Same rule as the Week tab: the week that holds today, first day by the browser locale. */
@@ -37,13 +37,18 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
   const { t, plural, lang } = useT()
   const current = useCurrentWeekStart()
   const opened = weekStart ?? current
-  // The list starts at the week it was opened for. The current week defaults to this week and next.
+  // The list starts at the week it was opened for. A week that is over (the List tab can still show its list)
+  // counts as the current one: days before today are not shopped for.
+  const listFrom = opened < current ? current : opened
+  const settings = useSettings()
+  // The current week starts with the number from Settings; an upcoming week was opened for itself, so with 1.
   // Fixed cap of 8 weeks (decided 19 December 2026).
-  const [weeks, setWeeks] = useState(opened === current ? 2 : 1)
-  const listFrom = opened
+  const [stepped, setWeeks] = useState<number>()
+  const weeks = stepped ?? (listFrom === current ? settings.shopWeeks : 1)
   const online = useOnline()
   const [items, setItems] = useState<PantryCheckItem[] | undefined>()
-  const [answers, setAnswers] = useState<Record<string, Answer>>({})
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set())
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set()) // found by a photo
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; alert: boolean } | undefined>()
   const photoRef = useRef<HTMLInputElement>(null)
@@ -80,6 +85,7 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
   }
 
   useEffect(() => {
+    if (!settings.loaded) return // the start value is not known yet
     let live = true
     loadPantryCheck(listFrom, weeks).then(async (found) => {
       if (!live) return
@@ -90,14 +96,19 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listFrom, weeks])
+  }, [listFrom, weeks, settings.loaded])
 
   const dialogRef = useRef<HTMLDivElement>(null)
   useSheet(dialogRef, onClose, items !== undefined)
 
   if (!items) return null
 
-  const answer = (id: string, a: Answer) => setAnswers((prev) => ({ ...prev, [id]: a }))
+  const toggleOut = (id: string) =>
+    setOut((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
 
   const onPhotos = async (files: FileList | null) => {
     if (!files?.length) return
@@ -108,7 +119,8 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
       const finds = await scanPantry(small, lang)
       const found = new Set(finds.map((f) => f.itemId))
       const hits = items.filter((i) => found.has(i.itemId))
-      setAnswers((prev) => ({ ...prev, ...Object.fromEntries(hits.map((i) => [i.itemId, 'yes' as Answer])) }))
+      setSeen((prev) => new Set([...prev, ...hits.map((i) => i.itemId)]))
+      setOut((prev) => new Set([...prev].filter((id) => !found.has(id))))
       setMessage({ text: hits.length ? t('list.check.found', { count: hits.length }) : t('list.check.found.none'), alert: false })
     } catch (e) {
       setMessage({ text: t(e instanceof ImageDecodeError ? 'list.check.image' : errorKey(e)), alert: true })
@@ -118,13 +130,17 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
     }
   }
 
-  const outIds = items.filter((i) => answers[i.itemId] === 'no').map((i) => i.itemId)
+  const outIds = items.filter((i) => out.has(i.itemId)).map((i) => i.itemId)
+  // The first and last day this list shops for.
+  const from = listFrom === current ? toDateKey(new Date()) : listFrom
+  const days = t('list.check.days', { from: formatDate(lang, from), to: formatDate(lang, addDays(listFrom, 7 * weeks - 1)) })
 
   return (
     <div className="ls-sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('list.check.title')}>
       <SheetHeader title={t('list.check.title')} onClose={onClose} />
       <div className="ls-sheet-body">
-        <div className="ls-seg" role="group" aria-label={t('list.weeks.label')}>
+        <p className="ls-days" aria-live="polite">{days}</p>
+        <div className="ls-seg ls-weeks" role="group" aria-label={t('list.weeks.label')}>
           <button type="button" aria-label={t('list.weeks.fewer')} disabled={busy || weeks <= 1} onClick={() => setWeeks(weeks - 1)}>
             −
           </button>
@@ -137,21 +153,24 @@ export function ShopThisWeek({ weekStart, onClose, onShowList }: ShopThisWeekPro
         <ul className="ls-rows">
           {items.map((i) => {
             const name = i.names[lang]
-            const a = answers[i.itemId]
             return (
               <li key={i.itemId} className="ls-row">
                 <div className="ls-main">
                   <span className="ls-title"><span className="ls-item-icon"><ItemSymbol itemId={i.itemId} name={name} size={24} /></span>{name}</span>
                   <span className="ls-note">{recipeNames(i.recipeIds, titles)}</span>
+                  {seen.has(i.itemId) && !out.has(i.itemId) && (
+                    <span className="ls-note ls-seen"><TickIcon />{t('list.check.seen')}</span>
+                  )}
                 </div>
-                <div className="ls-seg" role="group" aria-label={t('list.check.group', { name })}>
-                  <button type="button" aria-pressed={a === 'yes'} onClick={() => answer(i.itemId, 'yes')}>
-                    {t('list.check.yes')}
-                  </button>
-                  <button type="button" aria-pressed={a === 'no'} onClick={() => answer(i.itemId, 'no')}>
-                    {t('list.check.no')}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="ls-out"
+                  aria-pressed={out.has(i.itemId)}
+                  aria-label={t('list.check.outOf', { name })}
+                  onClick={() => toggleOut(i.itemId)}
+                >
+                  {t('list.check.out')}
+                </button>
               </li>
             )
           })}
