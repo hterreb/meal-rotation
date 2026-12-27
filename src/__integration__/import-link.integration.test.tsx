@@ -95,6 +95,7 @@ describe('import from a link', () => {
     // Correct "fish sauce" in the imported recipe: it is not a grocery item for this user.
     await user.click(await screen.findByRole('button', { name: /Mocked Pad Thai/ }))
     const detail = await screen.findByRole('dialog', { name: 'Mocked Pad Thai' })
+    await user.click(within(detail).getByRole('button', { name: 'Edit links' }))
     await user.click(within(detail).getByRole('button', { name: /Change item for .*fish sauce/ }))
     const picker = await screen.findByRole('dialog', { name: 'Which item is this?' })
     await user.click(within(picker).getByRole('button', { name: /^Not a grocery item/ }))

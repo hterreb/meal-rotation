@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { seedStarters } from '../../db/recipes'
-import { DEVICES, type Device, type Recipe } from '../../db/types'
+import { DEVICES, type Device, type Recipe, type Weekday } from '../../db/types'
 import { STARTERS } from '../../domain/starters'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
@@ -16,7 +16,7 @@ import { RecipeDetail } from './RecipeDetail'
 import { ReviewScreen } from './ReviewScreen'
 import { clearSharedUrl, consumeSharedUrl, firstUrl, knownRecipeId } from './share'
 import { RECIPE_SOURCES } from './sources'
-import { icons, Sheet } from './ui'
+import { icons, Sheet, WEEKDAY_COLOR } from './ui'
 import './recipes.css'
 
 type View =
@@ -36,10 +36,10 @@ const hostOf = (url: string) => {
   }
 }
 
-function RecipeCard({ recipe, match, capsule, onOpen }: { recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; onOpen: () => void }) {
+function RecipeCard({ recipe, match, capsule, day, onOpen }: { day?: Weekday; recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; onOpen: () => void }) {
   return (
     <li>
-      <button type="button" className="r-card" onClick={onOpen}>
+      <button type="button" className="r-card" style={day && ({ '--r-day': WEEKDAY_COLOR[day] } as CSSProperties)} onClick={onOpen}>
         <RecipeThumb recipe={recipe} className="r-card-pic" />
         <span className="r-card-title">{recipe.title}</span>
         <span className="r-card-meta">
@@ -55,6 +55,7 @@ export function RecipesTab() {
   const { t, lang } = useT()
   const recipes = useLiveQuery(() => db.recipes.orderBy('title').toArray(), [])
   const nutrition = useNutrition()
+  const slots = useLiveQuery(() => db.rotationSlots.orderBy('weekday').toArray(), [])
   const lines = useLiveQuery(() => db.ingredientLines.toArray(), [])
   const inStock = useLiveQuery(async () => new Set((await db.pantryItems.where('state').equals('in stock').toArray()).map((p) => p.itemId)), [])
   const matchOf = (id: string) => (lines && inStock ? pantryMatch(lines.filter((l) => l.recipeId === id), inStock) : undefined)
@@ -153,7 +154,7 @@ export function RecipesTab() {
         </div>
       ) : null}
       <ul className="r-grid">
-        {shown.map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} capsule={nutrition.capsuleOf(r.id)} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
+        {shown.map((r) => <RecipeCard key={r.id} recipe={r} match={matchOf(r.id)} capsule={nutrition.capsuleOf(r.id)} day={slots?.find((s) => s.recipeIds.includes(r.id))?.weekday} onOpen={() => setView({ kind: 'detail', id: r.id })} />)}
       </ul>
 
       {view.kind === 'add' ? (

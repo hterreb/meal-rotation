@@ -126,7 +126,7 @@ Example, with illustrative numbers rather than measured values:
 - **Recipe screen.** Five rows, one per measure: the amount per serving, its share of the adult reference intake (2,000 kcal, 70 g fat, 20 g saturates, 90 g sugars, 6 g salt) and the level in words. Plus points and the source line follow.
 - **Calories.** The recipe screen shows “about 480 kcal per serving”. Cards show calories only if the user switches that on.
 - **No label.** A recipe without enough data shows “Not enough data” on its screen and nothing on its card. The screen lists the lines that are not counted and says how to fix them: link the line to a food, or give it an amount in grams.
-- **Match again.** When a line that is not counted has no food linked, the nutrition section offers “Match ingredients again”. It tries the device matcher, then the same AI link call as at import, for those lines only. A line the user marked “not a grocery item” is left alone. The result says how many lines were matched, or why matching is not available (offline, daily limit). The label follows at once. The same button shows under a label whose notes name unlinked lines, for a label that looks wrong.
+- **Match again.** A recipe with an unlinked ingredient line offers “Match ingredients again” under its ingredient list, also when nutrition labels are off. It tries the device matcher, then the same AI link call as at import, for those lines only. A line the user marked “not a grocery item” is left alone. The result says how many lines were matched, or why matching is not available (offline, daily limit). The label follows at once.
 - **Screen readers.** The label is read as words: “Light. About 480 kilocalories per serving.”
 
 ## 7. The week

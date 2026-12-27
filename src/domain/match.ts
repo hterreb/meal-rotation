@@ -70,7 +70,7 @@ const FILLER_WORDS = new Set([
 ])
 const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio|festkochend|mehligkochend)(e|er|es|en|em)?$/
 
-function isFiller(token: string): boolean {
+export function isFiller(token: string): boolean {
   return FILLER_WORDS.has(token) || FILLER_PATTERN.test(token) || /^\d+$/.test(token)
 }
 
