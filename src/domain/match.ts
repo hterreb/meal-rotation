@@ -150,9 +150,11 @@ function matchText(itemText: string): MatchResult {
   // "pork mince / ground pork", "Schmand oder Crème fraîche": the first alternative that matches.
   // A one-word alternative shares the last one's noun: "chicken or turkey breasts" is chicken breasts first.
   const alts = text.split(/[,(]/)[0].split(/\s*\/\s*|\s+(?:or|oder)\s+/i).map(tokenize)
-  const tail = alts[alts.length - 1]
+  const words = alts.flat()
+  // ponytail: a multi-word alternative means the last word is a shared noun ("chicken or vegetable broth/stock" is chicken stock)
+  const shared = words.length > alts.length
   if (alts.length > 1) for (const alt of alts) {
-    const hit = (alt.length === 1 && tail.length > 1 && lookup(normalise([...alt, tail[tail.length - 1]]))) || lookup(normalise(alt))
+    const hit = (alt.length === 1 && shared && lookup(normalise([...alt, words[words.length - 1]]))) || lookup(normalise(alt))
     if (hit) return hit
   }
 

@@ -179,6 +179,7 @@ describe('Alternatives and prep words', () => {
     ['500g/ 1 lb pork mince / ground pork', 'minced_meat'],
     ['100 g Schmand oder Crème fraîche', 'sour_cream'],
     ['2 chicken or turkey breasts', 'chicken_breast'],
+    ['2 cups (500ml) chicken or vegetable broth/stock', 'chicken_broth'],
     ['1 tbsp sunflower or vegetable oil', 'vegetable_oil'],
     ['400g can flageolet or butter beans drained and rinsed', 'white_beans'],
     ['6 canned or jarred artichokes halved', 'artichoke_hearts'],
