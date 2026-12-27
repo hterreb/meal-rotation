@@ -2,7 +2,7 @@
 // - Staples count as in stock until marked out.
 // - A scan only adds: it sets items in stock and never sets anything out.
 // - Marking a shop done sets the bought items back to in stock.
-import { CATALOG } from '../domain/catalog'
+import { CATALOG, COMMON_STAPLES } from '../domain/catalog'
 import { matchIngredient } from '../domain/match'
 import { db } from './db'
 import type { PantryItem, PantryScan, PantryScanFind, PantrySource, PantryState } from './types'
@@ -26,11 +26,10 @@ export async function setItemState(itemId: string, state: PantryState, source: P
 }
 
 /**
- * Seed staples as in stock. Default: every catalog item with `staple: true`.
+ * Seed staples as in stock. Default: the common staples.
  * An item already in the pantry keeps its state (a staple the user marked out stays out).
  */
-export async function seedStaples(itemIds?: string[]): Promise<void> {
-  const ids = itemIds ?? CATALOG.filter((c) => c.staple).map((c) => c.id)
+export async function seedStaples(ids: readonly string[] = COMMON_STAPLES): Promise<void> {
   await db.transaction('rw', db.pantryItems, async () => {
     for (const itemId of ids) {
       const existing = await db.pantryItems.get(itemId)
@@ -44,13 +43,12 @@ export async function seedStaples(itemIds?: string[]): Promise<void> {
 }
 
 /**
- * Add an item to the pantry as in stock and return its id. Accepts a catalog or own item id,
- * or a free name: a name is matched to the catalog first, then to own items, and only then
- * becomes a new own item (aisle `other`).
+ * The id of a catalog or own item, given its id or a free name: a name is matched to the catalog
+ * first, then to own items, and only then becomes a new own item (aisle `other`).
  */
-export async function addItem(itemIdOrNewName: string): Promise<string> {
+export async function findOrCreateItem(itemIdOrNewName: string): Promise<string> {
   const input = itemIdOrNewName.trim()
-  if (!input) throw new Error('addItem: empty name')
+  if (!input) throw new Error('findOrCreateItem: empty name')
   let itemId: string | undefined
   if (CATALOG.some((c) => c.id === input) || (await db.items.get(input))) itemId = input
   if (!itemId) itemId = matchIngredient(input).itemId
@@ -62,8 +60,36 @@ export async function addItem(itemIdOrNewName: string): Promise<string> {
     itemId = `own-${crypto.randomUUID()}`
     await db.items.put({ id: itemId, name: input, aisle: 'other', synonyms: [] })
   }
+  return itemId
+}
+
+/** Add an item to the pantry as in stock and return its id. Accepts what findOrCreateItem accepts. */
+export async function addItem(itemIdOrNewName: string): Promise<string> {
+  const itemId = await findOrCreateItem(itemIdOrNewName)
   await upsert(itemId, 'in stock', 'manual')
   return itemId
+}
+
+/**
+ * Take an item out of the pantry. An own item that no recipe, correction or list uses goes too, so
+ * a typing error does not stay in the search. Returns the undo.
+ */
+export async function removeItem(itemId: string): Promise<() => Promise<void>> {
+  return db.transaction('rw', [db.pantryItems, db.items, db.ingredientLines, db.linkOverrides, db.shoppingLists], async () => {
+    const row = await db.pantryItems.get(itemId)
+    const own = await db.items.get(itemId)
+    const used = own && (
+      await db.ingredientLines.where('itemId').equals(itemId).count()
+      || await db.linkOverrides.filter((o) => o.itemId === itemId).count()
+      || await db.shoppingLists.filter((l) => l.lines.some((x) => x.itemId === itemId)).count()
+    )
+    await db.pantryItems.delete(itemId)
+    if (own && !used) await db.items.delete(itemId)
+    return () => db.transaction('rw', db.pantryItems, db.items, async () => {
+      if (own) await db.items.put(own)
+      if (row) await db.pantryItems.put(row)
+    })
+  })
 }
 
 /** The shop is done: the bought items are in stock again. */

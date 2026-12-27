@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
-import { applyScan } from '../../db/pantry'
+import { applyScan, findOrCreateItem } from '../../db/pantry'
 import { scanPantry, ApiError } from '../../api/client'
 import { useSheet } from '../../components/sheetStack'
 import { ItemSymbol } from '../../components/ItemSymbol'
@@ -250,7 +250,7 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
                         <button
                           type="button"
                           className="p-row"
-                          onClick={() => { void createOwn(q).then((id) => addMissed(id)) }}
+                          onClick={() => { void findOrCreateItem(q).then((id) => addMissed(id)) }}
                         >
                           <span className="p-check is-add"><PlusIcon /></span>
                           <span className="p-row-main"><span className="p-row-title">{t('pantry.add', { name: q })}</span></span>
@@ -271,13 +271,4 @@ export function PantryScanSheet({ onDone, onClose }: PantryScanSheetProps) {
       </div>
     </div>
   )
-}
-
-/** A name typed in the review that is not in the catalog becomes an own item (not in stock until confirmed). */
-async function createOwn(name: string): Promise<string> {
-  const existing = (await db.items.toArray()).find((i) => i.name.toLowerCase() === name.toLowerCase())
-  if (existing) return existing.id
-  const id = `own-${crypto.randomUUID()}`
-  await db.items.put({ id, name, aisle: 'other', synonyms: [] })
-  return id
 }

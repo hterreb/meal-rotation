@@ -151,10 +151,12 @@ The pantry is deliberately coarse: every item is either in stock or out, with no
 
 **Pantry**
 
-- Onboarding seeds about 30 common staples such as salt, oil, flour and rice; the user removes what they do not keep, or scans their shelves instead. Skip in onboarding leaves the pantry empty; the Pantry tab offers the staples later.
+- Onboarding offers about 30 staples. The common ones, such as salt, oil, pasta and rice, come first and are ticked. The unusual ones come last and are not ticked. The user changes the ticks, or scans their shelves instead. Skip in onboarding leaves the pantry empty; the Pantry tab offers the staples later.
 - Staples count as in stock until marked out.
 - Ingredient names map to one canonical item (“extra virgin olive oil” maps to olive oil), and a manual link is remembered.
 - Items marked out sort to the top of the pantry screen.
+- An item that is out can be removed from the pantry, with Undo for 5 seconds. An own item that no recipe, correction or list uses is then deleted.
+- English item names are British (courgette, chilli, tinned tomatoes). The American names are synonyms.
 
 **Pantry check**
 

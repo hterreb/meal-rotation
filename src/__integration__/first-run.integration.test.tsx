@@ -14,6 +14,11 @@ describe('first run', () => {
     expect(await screen.findByRole('heading', { name: 'What do you keep at home?' })).toBeTruthy()
     const salt = screen.getByRole('checkbox', { name: 'Salt' }) as HTMLInputElement
     expect(salt.checked).toBe(true)
+    // The common items come first and ticked, the unusual ones last and unticked (audit N40).
+    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
+    expect(boxes[0]).toBe(salt)
+    expect((screen.getByRole('checkbox', { name: 'Lard' }) as HTMLInputElement).checked).toBe(false)
+    expect(boxes.map((b) => b.checked)).toEqual([...boxes].map((b) => b.checked).sort((a, b) => Number(b) - Number(a)))
     await user.click(salt)
     await user.click(screen.getByRole('button', { name: 'Next' }))
 

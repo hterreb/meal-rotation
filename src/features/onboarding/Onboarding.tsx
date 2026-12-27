@@ -5,7 +5,7 @@ import { seedStaples } from '../../db/pantry'
 import { seedStarters } from '../../db/recipes'
 import { SETTINGS_ID } from '../../db/types'
 import { updateSettings } from '../../db/settings'
-import { CATALOG } from '../../domain/catalog'
+import { CATALOG, COMMON_STAPLES } from '../../domain/catalog'
 import { STARTERS } from '../../domain/starters'
 import { useT, weekdayName } from '../../i18n'
 import { RECIPE_SOURCES } from '../recipes/sources'
@@ -17,7 +17,11 @@ import { ItemSymbol } from '../../components/ItemSymbol'
 import { mainItemOf } from '../../domain/recipeSymbol'
 import './onboarding.css'
 
-const STAPLES = CATALOG.filter((i) => i.staple)
+// The common staples first and ticked, then the rest unticked.
+const STAPLES = [
+  ...COMMON_STAPLES.map((id) => CATALOG.find((i) => i.id === id)!),
+  ...CATALOG.filter((i) => i.staple && !COMMON_STAPLES.includes(i.id)),
+]
 const TOTAL = 4
 
 /** Shows children once settings are loaded and onboarding is done; otherwise the onboarding. */
@@ -67,7 +71,7 @@ function TakingTurns() {
 function Onboarding() {
   const { t, lang } = useT()
   const [step, setStep] = useState(0)
-  const [ticked, setTicked] = useState<Set<string>>(() => new Set(STAPLES.map((i) => i.id)))
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set(COMMON_STAPLES))
   const [picked, setPicked] = useState<Set<string>>(() => new Set(STARTERS.map((s) => s.key)))
   const [scanning, setScanning] = useState(false)
 

@@ -100,11 +100,10 @@ describe('shop this week', () => {
     await shopThisWeek(user)
 
     await user.click(screen.getByRole('button', { name: 'Tick Olive oil' }))
-    expect((await screen.findByRole('button', { name: 'Untick Olive oil' })).getAttribute('aria-pressed')).toBe('true')
-    await user.click(screen.getByRole('button', { name: 'Untick Olive oil' }))
-    expect((await screen.findByRole('button', { name: 'Tick Olive oil' })).getAttribute('aria-pressed')).toBe('false')
+    await user.click(await screen.findByRole('button', { name: 'Tick Olive oil', pressed: true }))
+    await screen.findByRole('button', { name: 'Tick Olive oil', pressed: false })
     await user.click(screen.getByRole('button', { name: 'Tick Olive oil' }))
-    await screen.findByRole('button', { name: 'Untick Olive oil' })
+    await screen.findByRole('button', { name: 'Tick Olive oil', pressed: true })
 
     // Remove Spinach for good, add a typed item
     await user.click(screen.getByRole('button', { name: /^Remove Spinach/ }))
@@ -126,7 +125,7 @@ describe('shop this week', () => {
 
     // Undo: the line is back, still ticked, and the pantry says out again.
     await user.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(await screen.findByRole('button', { name: 'Untick Olive oil' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Tick Olive oil', pressed: true })).toBeTruthy()
     expect((await db.pantryItems.get('olive_oil'))?.state).toBe('out')
     expect(screen.queryByText(/Shop done/)).toBeNull()
   })
@@ -145,7 +144,7 @@ describe('shop this week', () => {
     const { user } = renderApp()
     await shopThisWeek(user)
     await user.click(screen.getByRole('button', { name: 'Tick Spinach' }))
-    await screen.findByRole('button', { name: 'Untick Spinach' })
+    await screen.findByRole('button', { name: 'Tick Spinach', pressed: true })
     await user.click(screen.getByRole('button', { name: 'Copy as text' }))
     expect(await screen.findByText('Copied. Paste it anywhere.')).toBeTruthy()
     const written = await navigator.clipboard.readText()
@@ -164,7 +163,7 @@ describe('Send to Bring!', () => {
     const { user } = renderApp()
     await shopThisWeek(user)
     await user.click(screen.getByRole('button', { name: 'Tick Spinach' })) // a ticked line is not sent
-    await screen.findByRole('button', { name: 'Untick Spinach' })
+    await screen.findByRole('button', { name: 'Tick Spinach', pressed: true })
 
     await user.click(screen.getByRole('button', { name: 'Send to Bring!' }))
     await waitFor(() => expect(navigations).toEqual([BRING_DEEPLINK]))

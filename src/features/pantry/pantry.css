@@ -87,8 +87,8 @@ label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .4
 }
 .p-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .p-tile-icon { display: grid; place-items: center; height: 44px; color: var(--ink); }
-.p-tile-name { display: block; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; }
-.p-tile-state { position: absolute; top: 4px; right: 6px; font: var(--type-caption) var(--font-text); color: var(--pencil); }
+.p-tile-name { display: block; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; line-height: 1.2; }
+.p-tile-state { position: absolute; top: 6px; left: 8px; font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile.is-out { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--pencil); }
 .p-tile.is-out .p-tile-icon { color: var(--pencil); }
 .p-tile.is-out .p-tile-name { color: var(--pencil); text-decoration: line-through; }
@@ -97,6 +97,14 @@ label.p-btn { cursor: pointer; } label.p-btn[aria-disabled="true"] { opacity: .4
 .p-row-icon.is-unsure { color: var(--pencil); }
 .p-row.is-out .p-row-icon { color: var(--pencil); }
 @media (prefers-reduced-motion: no-preference) { .p-tile { transition: background-color 120ms ease; } }
+/* Remove: the target is 44 px, the cross stays small. */
+.p-tile-item { position: relative; }
+.p-row-item { display: flex; align-items: center; }
+.p-remove { display: grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--pencil); cursor: pointer; }
+.p-remove:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 50%; }
+.p-remove span { display: grid; }
+.p-remove svg { width: 16px; height: 16px; }
+.p-tile-item .p-remove { position: absolute; top: 0; right: 0; place-items: start end; padding: 8px; }
 .p-tile-sub { font: var(--type-caption) var(--font-text); color: var(--pencil); }
 .p-tile-tick { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; }
 .p-tile-tick svg { width: 13px; height: 13px; }

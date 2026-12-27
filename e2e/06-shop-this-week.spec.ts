@@ -32,8 +32,8 @@ test('pantry check, list grouped by aisle, copy and Bring! hand-off', async ({ p
 
   // Items can be ticked and added without Bring!
   await page.getByRole('button', { name: 'Tick Lime' }).click()
-  await expect(page.getByRole('button', { name: 'Untick Lime' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Untick Lime' }).click()
+  await expect(page.getByRole('button', { name: 'Tick Lime', pressed: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Tick Lime', pressed: true }).click()
   await page.getByLabel('Add an item').fill('Coffee')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Tick Coffee' })).toBeVisible()

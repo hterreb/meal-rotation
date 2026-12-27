@@ -143,7 +143,7 @@ export const STARTERS: readonly Starter[] = [
     device: 'stove',
     en: {
       title: 'Chicken fajita wraps',
-      ingredients: ['500 g chicken breast', '2 bell peppers', '1 onion', '2 tbsp vegetable oil', '2 tsp smoked paprika', '1 tsp cumin', '8 tortilla wraps', '150 g sour cream', '1 lime', '100 g cheddar', 'salt'],
+      ingredients: ['500 g chicken breast', '2 sweet peppers', '1 onion', '2 tbsp vegetable oil', '2 tsp smoked paprika', '1 tsp cumin', '8 tortilla wraps', '150 g sour cream', '1 lime', '100 g cheddar', 'salt'],
       steps: [
         'Cut the chicken, peppers and onion into thin strips.',
         'Toss the chicken with the smoked paprika, cumin, a pinch of salt and 1 tbsp oil.',
@@ -179,10 +179,10 @@ export const STARTERS: readonly Starter[] = [
     device: 'oven',
     en: {
       title: 'Sausage and potato tray bake',
-      ingredients: ['8 sausages', '800 g potatoes', '2 zucchini', '2 red onions', '250 g cherry tomatoes', '3 tbsp olive oil', '2 sprigs rosemary', 'salt', 'black pepper'],
+      ingredients: ['8 sausages', '800 g potatoes', '2 courgettes', '2 red onions', '250 g cherry tomatoes', '3 tbsp olive oil', '2 sprigs rosemary', 'salt', 'black pepper'],
       steps: [
         'Heat the oven to 220 °C (200 °C fan).',
-        'Cut the potatoes into wedges, the zucchini into chunks and the onions into quarters.',
+        'Cut the potatoes into wedges, the courgettes into chunks and the onions into quarters.',
         'Toss the vegetables with the oil, rosemary, salt and pepper on a large baking tray. Roast for 15 minutes.',
         'Add the sausages and the tomatoes. Roast for 25 minutes more, turning the sausages once, until everything is golden.',
       ],
@@ -212,15 +212,15 @@ export const STARTERS: readonly Starter[] = [
     effort: 'slow',
     device: 'slowCooker',
     en: {
-      title: 'Slow-cooker chili con carne',
-      ingredients: ['500 g minced beef', '1 tbsp vegetable oil', '1 onion', '2 cloves garlic', '1 bell pepper', '2 tsp cumin', '2 tsp paprika powder', '1 tsp chili flakes', '2 tbsp tomato paste', '2 tins chopped tomatoes', '1 tin kidney beans', '300 g rice', '150 g sour cream', 'salt'],
+      title: 'Slow-cooker chilli con carne',
+      ingredients: ['500 g minced beef', '1 tbsp vegetable oil', '1 onion', '2 cloves garlic', '1 sweet pepper', '2 tsp cumin', '2 tsp paprika powder', '1 tsp chilli flakes', '2 tbsp tomato purée', '2 tins chopped tomatoes', '1 tin kidney beans', '300 g rice', '150 g sour cream', 'salt'],
       steps: [
         'Brown the beef in the oil in a hot pan for 5 minutes.',
-        'Chop the onion, garlic and pepper. Put them in the slow cooker with the beef, the spices, the tomato paste and the tomatoes, and stir.',
+        'Chop the onion, garlic and pepper. Put them in the slow cooker with the beef, the spices, the tomato purée and the tomatoes, and stir.',
         'Cook on low for 6 hours. Drain the beans and stir them in for the last 30 minutes. Season with salt.',
-        'Cook the rice as the packet says. Serve the chili on the rice with a spoon of sour cream.',
+        'Cook the rice as the packet says. Serve the chilli on the rice with a spoon of sour cream.',
       ],
-      dishType: 'chili',
+      dishType: 'chilli',
       mainIngredient: 'beef',
       cuisine: 'tex-mex',
     },

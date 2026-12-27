@@ -16,7 +16,7 @@ describe('recipe screen', () => {
   it('shows a link only where it adds something, and all of them on Edit links', async () => {
     mockApi({})
     const { user, detail } = await openRecipe([['1 lemon', 'lemon', 1], ['200 ml coconut milk', 'milk', 200, 'ml']])
-    const links = () => within(detail).queryAllByRole('button', { name: /^Change item for/ }).map((b) => b.textContent)
+    const links = () => within(detail).queryAllByRole('button', { name: /Change item for/ }).map((b) => b.textContent)
     expect(links()).toEqual(['Milk'])
     await user.click(within(detail).getByRole('button', { name: 'Edit links' }))
     expect(links()).toEqual(['Lemon', 'Milk'])

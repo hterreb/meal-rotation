@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
-import { addItem, seedStaples, setItemState } from '../../db/pantry'
+import { addItem, removeItem, seedStaples, setItemState } from '../../db/pantry'
 import { useT } from '../../i18n'
 import { EmptyState } from '../../components/EmptyState'
 import { AppHeader } from '../../components/AppHeader'
 import { ItemSymbol } from '../../components/ItemSymbol'
+import { useToast } from '../../components/Toast'
 import { LEGAL } from '../../config/legal'
 import { aisleLabel, aisleOrder, hasExactName, searchEntries, type PantryEntry } from './search'
 import { useItemEntries } from './useItemEntries'
 import { useOnline } from './useOnline'
-import { CameraIcon, CheckIcon, PlusIcon } from './icons'
+import { CameraIcon, CheckIcon, CloseIcon, PlusIcon } from './icons'
 import { PantryScanSheet } from './PantryScanSheet'
 import type { PantryState } from '../../db/types'
 import './pantry.css'
@@ -19,16 +20,27 @@ interface RowProps {
   entry: PantryEntry
   state?: PantryState
   onToggle: () => void
+  onRemove: () => void
 }
 
-function Row({ entry, state, onToggle }: RowProps) {
+/** Only an item that is out can go: the way to lose it is one tap further than the switch. */
+function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }) {
+  const { t } = useT()
+  return (
+    <button type="button" className="p-remove" aria-label={t('pantry.remove', { name })} onClick={onRemove}>
+      <span><CloseIcon /></span>
+    </button>
+  )
+}
+
+function Row({ entry, state, onToggle, onRemove }: RowProps) {
   const { t } = useT()
   const tracked = state !== undefined
   const label = tracked
     ? t('pantry.row', { name: entry.name, state: t(state === 'out' ? 'pantry.out' : 'pantry.in') })
     : t('pantry.row.add', { name: entry.name })
   return (
-    <li>
+    <li className="p-row-item">
       <button
         type="button"
         className={state === 'out' ? 'p-row is-out' : 'p-row'}
@@ -46,15 +58,16 @@ function Row({ entry, state, onToggle }: RowProps) {
         </span>
         <span className="p-row-end">{!tracked ? t('pantry.notAdded') : t(state === 'out' ? 'pantry.out' : 'pantry.in')}</span>
       </button>
+      {state === 'out' && <RemoveButton name={entry.name} onRemove={onRemove} />}
     </li>
   )
 }
 
-function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: boolean }) {
+function Tile({ entry, state, onToggle, onRemove, fromScan }: RowProps & { fromScan?: boolean }) {
   const { t } = useT()
   const out = state === 'out'
   return (
-    <li>
+    <li className="p-tile-item">
       <button
         type="button"
         className={out ? 'p-tile is-out' : 'p-tile'}
@@ -72,6 +85,7 @@ function Tile({ entry, state, onToggle, fromScan }: RowProps & { fromScan?: bool
           <span className="p-check is-on p-tile-tick" aria-hidden="true"><CheckIcon /></span>
         )}
       </button>
+      {out && <RemoveButton name={entry.name} onRemove={onRemove} />}
     </li>
   )
 }
@@ -90,6 +104,7 @@ export function PantryTab() {
   const [query, setQuery] = useState('')
   const [scanning, setScanning] = useState(false)
   const online = useOnline()
+  const [toast, showToast] = useToast()
 
   const stateById = useMemo(() => new Map((rows ?? []).map((r) => [r.itemId, r.state])), [rows])
   const scanned = useMemo(() => new Set((rows ?? []).filter((r) => r.source === 'scan').map((r) => r.itemId)), [rows])
@@ -99,6 +114,7 @@ export function PantryTab() {
     const s = stateById.get(id)
     return s === undefined ? addItem(id) : setItemState(id, s === 'out' ? 'in stock' : 'out')
   }
+  const remove = async (e: PantryEntry) => showToast(t('pantry.removed', { name: e.name }), await removeItem(e.id))
 
   const q = query.trim()
   const results = q ? searchEntries(entries, q) : []
@@ -145,7 +161,7 @@ export function PantryTab() {
           {results.length === 0 && !hasExactName(entries, q) && <p className="p-note">{t('pantry.noMatch')}</p>}
           <ul className="p-list">
             {results.map((e) => (
-              <Row key={e.id} entry={e} state={stateById.get(e.id)} onToggle={() => void toggle(e.id)} />
+              <Row key={e.id} entry={e} state={stateById.get(e.id)} onToggle={() => void toggle(e.id)} onRemove={() => void remove(e)} />
             ))}
             {!hasExactName(entries, q) && (
               <li>
@@ -177,7 +193,7 @@ export function PantryTab() {
             <section className="p-group" aria-label={t('pantry.group.out')}>
               <h2>{t('pantry.group.out')}</h2>
               <ul className="p-grid">
-                {out.map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="out" onToggle={() => void toggle(e.id)} />)}
+                {out.map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="out" onToggle={() => void toggle(e.id)} onRemove={() => void remove(e)} />)}
               </ul>
             </section>
           )}
@@ -185,7 +201,7 @@ export function PantryTab() {
             <section className="p-group" key={a} aria-label={aisleLabel(lang, a)}>
               <h2>{aisleLabel(lang, a)}</h2>
               <ul className="p-grid">
-                {(groups.get(a) ?? []).sort(byName).map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="in stock" onToggle={() => void toggle(e.id)} />)}
+                {(groups.get(a) ?? []).sort(byName).map((e) => <Tile key={e.id} entry={e} fromScan={scanned.has(e.id)} state="in stock" onToggle={() => void toggle(e.id)} onRemove={() => void remove(e)} />)}
               </ul>
             </section>
           ))}
@@ -194,6 +210,7 @@ export function PantryTab() {
       )}
 
       {scanning && <PantryScanSheet onDone={() => setScanning(false)} onClose={() => setScanning(false)} />}
+      {toast}
     </>
   )
 }

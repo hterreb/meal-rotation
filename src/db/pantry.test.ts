@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
-import { CATALOG } from '../domain/catalog'
-import { addItem, applyScan, markBought, seedStaples, setItemState } from './pantry'
+import { CATALOG, COMMON_STAPLES } from '../domain/catalog'
+import { addItem, applyScan, findOrCreateItem, markBought, removeItem, seedStaples, setItemState } from './pantry'
 
 const state = async (id: string) => (await db.pantryItems.get(id))?.state
 
@@ -10,16 +10,56 @@ beforeEach(async () => {
   await db.pantryItems.clear()
   await db.pantryScans.clear()
   await db.items.clear()
+  await db.ingredientLines.clear()
+  await db.linkOverrides.clear()
+  await db.shoppingLists.clear()
 })
 
 describe('pantry rules', () => {
-  it('seeds every catalog staple as in stock', async () => {
+  it('seeds the common staples as in stock, and leaves out the unusual ones', async () => {
     await seedStaples()
-    const staples = CATALOG.filter((c) => c.staple)
-    expect(staples.length).toBeGreaterThan(5)
-    expect(await db.pantryItems.count()).toBe(staples.length)
-    const row = await db.pantryItems.get(staples[0].id)
-    expect(row).toMatchObject({ state: 'in stock', isStaple: true, source: 'staple' })
+    expect((await db.pantryItems.toArray()).map((r) => r.itemId).sort()).toEqual([...COMMON_STAPLES].sort())
+    expect(await db.pantryItems.get('salt')).toMatchObject({ state: 'in stock', isStaple: true, source: 'staple' })
+    const staples = CATALOG.filter((c) => c.staple).map((c) => c.id)
+    expect(staples).toEqual(expect.arrayContaining([...COMMON_STAPLES, 'lard']))
+    expect(COMMON_STAPLES).not.toContain('lard')
+  })
+
+  it('removes a catalog item, and Undo brings it back as it was', async () => {
+    await setItemState('milk', 'out')
+    const undo = await removeItem('milk')
+    expect(await db.pantryItems.count()).toBe(0)
+    await undo()
+    expect(await state('milk')).toBe('out')
+  })
+
+  it('removes a typing error for good, and Undo brings it back', async () => {
+    const id = await addItem('Xyzzy sauec')
+    const undo = await removeItem(id)
+    expect([await db.pantryItems.count(), await db.items.count()]).toEqual([0, 0])
+    await undo()
+    expect(await state(id)).toBe('in stock')
+    expect((await db.items.get(id))?.name).toBe('Xyzzy sauec')
+  })
+
+  it('keeps the own item when a recipe, a correction or a list uses it', async () => {
+    const uses = [
+      (itemId: string) => db.ingredientLines.put({ id: 'l', recipeId: 'r', rawText: 'x', itemId }),
+      (itemId: string) => db.linkOverrides.put({ key: 'x', itemId, updatedAt: 1 }),
+      (itemId: string) => db.shoppingLists.put({ weekStart: '2026-12-14', lines: [{ key: itemId, itemId, amounts: [], checked: false, origin: 'manual', recipeIds: [] }] }),
+    ]
+    for (const [i, use] of uses.entries()) {
+      const id = await addItem(`Plugh ${'abc'[i]}`)
+      await use(id)
+      await removeItem(id)
+      expect(await db.pantryItems.get(id)).toBeUndefined()
+      expect(await db.items.get(id)).toBeDefined()
+    }
+  })
+
+  it('a name typed in the scan review uses the catalog first and touches no pantry row', async () => {
+    expect(await findOrCreateItem('tomatoes')).toBe('tomato')
+    expect([await db.pantryItems.count(), await db.items.count()]).toEqual([0, 0])
   })
 
   it('a staple marked out stays out when seeded again', async () => {

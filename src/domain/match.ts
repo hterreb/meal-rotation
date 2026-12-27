@@ -68,7 +68,7 @@ const FILLER_WORDS = new Set([
   'ganze', 'ganzen', 'halbiert', 'halbierte', 'abgetropft', 'abgetropfte',
   // Counting and packaging words the unit parser does not know: "1 bunch fresh coriander", "1 Kopf Salat".
   'bunch', 'head', 'sheet', 'pack', 'packet', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
-  'bund', 'kopf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
+  'bund', 'kopf', 'kpf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
   'nest', 'nests', 'punnet', 'pck', 'x', 'g', 'kg', 'ml', 'oz', 'lb',
 ])
 const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio|festkochend|mehligkochend)(e|er|es|en|em)?$/

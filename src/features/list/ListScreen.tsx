@@ -172,7 +172,7 @@ export function ListScreen({ weekStart }: { weekStart?: string }) {
                     type="button"
                     className="ls-check"
                     aria-pressed={stored.checked}
-                    aria-label={t(stored.checked ? 'list.untick' : 'list.tick', { name })}
+                    aria-label={t('list.tick', { name })}
                     onClick={() => setLineChecked(week, l.key, !stored.checked)}
                   >
                     <span>

@@ -141,6 +141,7 @@ describe('matchIngredient: false-positive traps (precision before coverage)', ()
   it('counting and packaging words and German umlaut plurals are handled generally', () => {
     expect(id('Bund Koriander')).toBe('cilantro')
     expect(id('Kopf Salat')).toBe('lettuce')
+    expect(id('Kpf. Weißkohl')).toBe('white_cabbage')
     expect(id('Entenbrüste')).toBe('duck_breast')
     expect(id('Kartoffeln festkochend')).toBe('potato')
     expect(id('sage leaves')).toBe('sage')

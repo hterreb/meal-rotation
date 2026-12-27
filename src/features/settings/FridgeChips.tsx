@@ -10,10 +10,11 @@ export function FridgeChips({ value, labelledBy }: { value: 2 | 3 | 4; labelledB
   return (
     <div className="chips chips--3" role="radiogroup" aria-labelledby={labelledBy}>
       {DAYS.map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} className={value === n ? 'chip chip--choice is-on' : 'chip chip--choice'} onClick={() => void updateSettings({ fridgeDays: n })}>
+        <label key={n} className={value === n ? 'chip chip--choice is-on' : 'chip chip--choice'}>
+          <input type="radio" className="radio-cover" name={labelledBy} checked={value === n} onChange={() => void updateSettings({ fridgeDays: n })} />
           <span className="chip-day">{t(`settings.fridge.${n}` as TextKey)}</span>
           <span className="chip-budget">{t('settings.fridge.days', { n })} · {t(`settings.fridge.source.${n}` as TextKey)}</span>
-        </button>
+        </label>
       ))}
     </div>
   )

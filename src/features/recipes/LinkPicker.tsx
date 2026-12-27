@@ -29,10 +29,11 @@ export function LinkButton({ text, context, itemId, name }: { text: string; cont
   const { t } = useT()
   const [open, setOpen] = useState(false)
   if (!text.trim()) return null
+  const linked = itemId ? (name ?? itemId) : t('recipes.match.none')
   return (
     <>
-      <button type="button" className="r-link r-linkbtn" aria-label={t('recipes.match.change', { line: text })} onClick={() => setOpen(true)}>
-        {itemId ? (name ?? itemId) : t('recipes.match.none')}
+      <button type="button" className="r-link r-linkbtn" aria-label={t('recipes.match.change', { item: linked, line: text })} onClick={() => setOpen(true)}>
+        {linked}
       </button>
       {open ? <LinkPicker text={text} context={context} onClose={() => setOpen(false)} /> : null}
     </>

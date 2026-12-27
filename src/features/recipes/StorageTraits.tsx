@@ -32,9 +32,10 @@ export function StorageTraits({ recipe, lines, onChange }: { recipe: Recipe; lin
             <span className="r-label" id={`${id}-f`}>{t('recipes.storage.freezable')}</span>
             <div className="r-seg" role="radiogroup" aria-labelledby={`${id}-f`}>
               {FREEZABLE.map((f) => (
-                <button key={f} type="button" role="radio" aria-checked={freezable === f} className={freezable === f ? 'is-on' : ''} onClick={() => onChange({ freezable: f === 'unknown' ? undefined : f })}>
+                <label key={f} className={freezable === f ? 'is-on' : ''}>
+                  <input type="radio" className="radio-cover" name={`${id}-f`} checked={freezable === f} onChange={() => onChange({ freezable: f === 'unknown' ? undefined : f })} />
                   {t(`recipes.storage.${f}` as TextKey)}
-                </button>
+                </label>
               ))}
             </div>
           </div>
@@ -58,9 +59,10 @@ export function StorageTraits({ recipe, lines, onChange }: { recipe: Recipe; lin
             <span className="r-label" id={`${id}-r`}>{t('recipes.storage.rice')}</span>
             <div className="r-seg" role="radiogroup" aria-labelledby={`${id}-r`}>
               {RICE.map((r) => (
-                <button key={r} type="button" role="radio" aria-checked={rice === r} className={rice === r ? 'is-on' : ''} onClick={() => onChange({ containsCookedRice: r === 'auto' ? undefined : r === 'yes' })}>
+                <label key={r} className={rice === r ? 'is-on' : ''}>
+                  <input type="radio" className="radio-cover" name={`${id}-r`} checked={rice === r} onChange={() => onChange({ containsCookedRice: r === 'auto' ? undefined : r === 'yes' })} />
                   {riceLabel(r)}
-                </button>
+                </label>
               ))}
             </div>
           </div>
