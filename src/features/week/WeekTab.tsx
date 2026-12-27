@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, pointerWithin, useDroppable, useSensor, useSensors,
   type Announcements, type CollisionDetection, type DragEndEvent, type DragMoveEvent, type DragStartEvent,
@@ -6,15 +6,17 @@ import {
 import { jumpToNextTarget } from './keyboard'
 import { ShopThisWeek } from '../list'
 import { RecipeViewer } from '../recipes'
+import { RecipeThumb } from '../../components/RecipeCard'
 import { LeftoverDetail, LogLeftoverSheet, PortionStepper } from '../leftovers'
 import { AppHeader } from '../../components/AppHeader'
 import { MenuSheet } from '../../components/MenuSheet'
-import { Magnet } from '../../components/Magnet'
-import { WandIcon } from '../../components/icons'
+import { CloseIcon, WandIcon } from '../../components/icons'
 import { db } from '../../db/db'
-import { fixDay, fixWeek, isPlanningTime, moveDayToWeek, placeNewRotationEntry, putUpcoming, releaseDay, releaseWeek, savePlan, savePlanAndSlots, setDayOutcome, undoDayOutcome } from '../../db/week'
+import { fixDay, fixWeek, isPlanningTime, moveDayToWeek, placeNewRotationEntry, putUpcoming, releaseDay, releaseWeek, savePlan, savePlanAndSlots, setDayOutcome, undoDayOutcome, type DayOutcomeChoice } from '../../db/week'
+import { updateSettings } from '../../db/settings'
 import { markDayDone, moveTo, setBatchMultiplier, unmarkDayDone } from '../../db/leftovers'
-import type { DateKey, IngredientLine, Leftover, Recipe, SuggestionFeedback, Weekday } from '../../db/types'
+import type { DateKey, IngredientLine, Leftover, SuggestionFeedback, Weekday } from '../../db/types'
+import { bestOtherRecipe, eatNext, rotationHint } from '../../domain/boardHints'
 import { CATALOG } from '../../domain/catalog'
 import { canPlanOn, sortEatNext, thawTonight, useItUp as leftoverSuggestionsFor, type LeftoverSuggestion } from '../../domain/leftovers'
 import { addDays, firstWeekday, hasContent, isFreeDay, isoWeekday, toDateKey } from '../../domain/rotation'
@@ -31,6 +33,7 @@ import { buzz, useReducedMotion } from './parts'
 import { WeekScore, formatScore } from '../nutrition'
 import { useWeekData } from './useWeekData'
 import { WeekNav } from './WeekNav'
+import { BoardMenu, menus, type MenuSpec } from './menus'
 import { canFlip, clampOffset, EDGE_FLIP_MS, edgeSide, offsetOf, rangeParts, swipeDirection, weekTitle } from './nav'
 import './week.css'
 
@@ -39,20 +42,6 @@ const ITEM_NAME = new Map(CATALOG.map((c) => [c.id, c.name]))
 const UNDO_MS = 5000
 
 type View = 'week' | 'rotation'
-
-interface MenuItem {
-  key: string
-  label: string
-  detail?: string
-  weekday?: Weekday
-  onSelect: () => MenuSpec | void
-}
-interface MenuSpec {
-  title: string
-  /** A plain line under the title (not an action). */
-  note?: string
-  items: MenuItem[]
-}
 
 interface Toast {
   text: string
@@ -453,15 +442,42 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   const run = (action: Action) => commit(action, { feedback: replacedFeedback(action) })
 
   // ---------- actions ----------
+  /** The recipe "Show another recipe" puts on the day: the next one of the weekday's rotation, or else the best suggestion. */
+  const anotherFor = (w: Weekday) => {
+    const current = dayOf(w).recipeId
+    return shuffleTarget(slots, w, current) ?? bestOtherRecipe(input, w, current)
+  }
+
   async function shuffle(weekday: Weekday) {
-    const d = dayOf(weekday)
-    const to = shuffleTarget(slots, weekday, d.recipeId)
+    const to = anotherFor(weekday)
     if (!to) return
     buzz(10)
     setFlip(weekday)
     window.setTimeout(() => setFlip(null), 260)
-    const prev = boardRef.current!
-    await write(() => persist(applyAction(prev, { type: 'place', weekday, recipeId: to }), prev))
+    await commit({ type: 'place', weekday, recipeId: to })
+  }
+
+  /** "Any left over?" for a day's recipe. A double or triple batch starts with the extra portions. */
+  function askLeftover(weekday: Weekday) {
+    const d = dayOf(weekday)
+    const r = recipeMap.get(d.recipeId ?? '')
+    if (!r) return
+    const extra = d.batchMultiplier && r.servings ? r.servings * (d.batchMultiplier - 1) : 0
+    const cookedOn = dateOf(weekday) < addDays(todayKey, -7) ? addDays(todayKey, -7) : dateOf(weekday)
+    setLogFor({ recipeId: r.id, title: r.title, weekday, cookedOn, initialPortions: Math.min(extra, 20) })
+  }
+
+  /** Correct a day that is over (Not cooked, or cooked after all), with Undo. */
+  async function setOutcome(weekday: Weekday, to: DayOutcomeChoice, name: string) {
+    const d = dayOf(weekday)
+    const before: DayOutcomeChoice = d.status === 'cooked' || d.status === 'notCooked' ? d.status : 'planned'
+    const ws = plan.weekStart
+    try {
+      const snapshot = await setDayOutcome(ws, weekday, to, data!.now, data!.locale)
+      showToast(t(to === 'notCooked' ? 'week.done.markedNotCooked' : 'week.done.markedCooked', { recipe: name }), undoWith(() => undoDayOutcome(ws, weekday, before, snapshot, data!.now, data!.locale)))
+    } catch {
+      failed()
+    }
   }
 
   /** Accept a use-it-up suggestion: the free-day card or the swap line. Replacing a recipe records 'replaced' feedback for it. */
@@ -540,11 +556,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
       showToast(t(lo ? 'week.done.markedEaten' : 'week.done.markedCooked', { recipe: name }), undoWith(async () => {
         if (!(await unmarkDayDone(ws, weekday))) showToast(t('week.done.keptLeftovers'), undefined)
       }))
-      if (r && !lo) {
-        const extra = d.batchMultiplier && r.servings ? r.servings * (d.batchMultiplier - 1) : 0
-        const cookedOn = dateOf(weekday) < addDays(todayKey, -7) ? addDays(todayKey, -7) : dateOf(weekday)
-        setLogFor({ recipeId: r.id, title: r.title, weekday, cookedOn, initialPortions: Math.min(extra, 20) })
-      }
+      if (r && !lo) askLeftover(weekday)
     } catch {
       failed()
     }
@@ -670,159 +682,6 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
     }
   }
 
-  function weekMenu(): MenuSpec {
-    const items: MenuItem[] = []
-    if (stage === 'upcoming') {
-      if (plan.days.some((d) => d.origin === 'forecast' && hasContent(d))) items.push({ key: 'fix', label: t('week.menu.fixWeek'), onSelect: () => void fixAll(false) })
-      if (viewed!.stored?.days.length) items.push({ key: 'release', label: t('week.menu.release'), onSelect: () => void fixAll(true) })
-    }
-    items.push({ key: 'away', label: t('week.menu.away'), onSelect: () => setAwayFor(stage === 'current' ? todayKey : plan.weekStart) })
-    return { title: weekName(plan.weekStart), items }
-  }
-
-  // ---------- menus (the tap alternative for every drag) ----------
-  const openItem = (r: Recipe): MenuItem => ({ key: 'open', label: t('shell.openRecipe'), onSelect: () => setOpenId(r.id) })
-
-  const dayDetail = (w: Weekday) => {
-    const d = dayOf(w)
-    if (d.leftoverId) return leftoverTitle(d.leftoverId)
-    if (d.recipeId) return title(d.recipeId)
-    return d.status === 'skipped' ? t('week.skipped') : t('week.menu.free')
-  }
-
-  const dayItem = (w: Weekday, onSelect: () => void): MenuItem => ({
-    key: String(w),
-    weekday: w,
-    label: `${dayName(w)}, ${formatDate(lang, dateOf(w), { day: 'numeric', month: 'short' })}`,
-    detail: dayDetail(w),
-    onSelect,
-  })
-
-  function dayMenu(w: Weekday): MenuSpec {
-    const d = dayOf(w)
-    const lo = d.leftoverId ? leftoverById.get(d.leftoverId) : undefined
-    const r = recipeMap.get(d.recipeId ?? '')
-    const name = lo?.title ?? r?.title ?? ''
-    const others = order.filter((x) => x !== w)
-    const moveTargets = others.filter((x) => !hasContent(dayOf(x)))
-    const swapTargets = others.filter((x) => hasContent(dayOf(x)))
-    const items: MenuItem[] = []
-    const active: DragData = { kind: 'day', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }
-    // A day marked Something else: open, change it, or put it back on the plan.
-    if (d.status === 'other') {
-      if (r) items.push(openItem(r))
-      items.push({ key: 'else', label: t('week.menu.somethingElse'), onSelect: () => setElseFor({ weekStart: plan.weekStart, weekday: w }) })
-      items.push({ key: 'planned', label: t('week.menu.backToPlanned'), onSelect: () => void backToPlanned(w, name) })
-      return { title: name, items }
-    }
-    // A done day only opens; the tick button undoes it.
-    if (d.status === 'cooked') {
-      if (lo) items.push({ key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(lo.id) })
-      else if (r) items.push(openItem(r))
-      return { title: name, items }
-    }
-    if (lo) {
-      items.push({ key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(lo.id) })
-      if (d.status === 'planned' && lo.portionsLeft > 1) items.push({ key: 'portions', label: t('week.menu.portions'), onSelect: () => setPortionsFor(w) })
-    } else if (r) {
-      items.push(openItem(r))
-      const mult = d.batchMultiplier
-      if (d.status === 'planned') {
-        if (mult !== 2) items.push({ key: 'double', label: t('week.batch.double'), onSelect: () => void batch(w, 2) })
-        if (mult !== 3) items.push({ key: 'triple', label: t('week.batch.triple'), onSelect: () => void batch(w, 3) })
-        if (mult) items.push({ key: 'normal', label: t('week.batch.normal'), onSelect: () => void batch(w, undefined) })
-      }
-    }
-    const swap = (x: Weekday) => () => void drop(active, { kind: 'day', weekday: x })
-    if (moveTargets.length) items.push({ key: 'move', label: t('week.menu.moveTo'), onSelect: () => ({ title: t('week.menu.moveTitle', { recipe: name }), items: moveTargets.map((x) => dayItem(x, swap(x))) }) })
-    if (swapTargets.length) items.push({ key: 'swap', label: t('week.menu.swapWith'), onSelect: () => ({ title: t('week.menu.swapTitle', { recipe: name }), items: swapTargets.map((x) => dayItem(x, swap(x))) }) })
-    if (upcoming && hasContent(d) && d.origin === 'forecast') items.push({ key: 'fix', label: t('week.menu.fixDay'), onSelect: () => void fixOne(w, false) })
-    if (upcoming && d.origin === 'fixed') items.push({ key: 'release', label: t('week.menu.release'), onSelect: () => void fixOne(w, true) })
-    if (stage === 'current' && r && !lo && d.status === 'planned' && dateOf(w) <= todayKey) {
-      items.push({ key: 'else', label: t('week.menu.somethingElse'), onSelect: () => setElseFor({ weekStart: plan.weekStart, weekday: w }) })
-    }
-    const weeksToMove = data!.weeks.filter((x) => x.stage !== 'past' && x.weekStart !== plan.weekStart)
-    if (weeksToMove.length) {
-      items.push({
-        key: 'moveWeek',
-        label: t('week.menu.moveWeek'),
-        onSelect: () => ({
-          title: t('week.menu.moveWeekTitle', { recipe: name }),
-          items: weeksToMove.map<MenuItem>((x) => ({
-            key: x.weekStart,
-            label: weekName(x.weekStart),
-            onSelect: () => ({
-              title: t('week.menu.moveWeekDayTitle', { recipe: name, week: weekName(x.weekStart) }),
-              items: order.map<MenuItem>((y) => {
-                const there = x.plan.days.find((e) => e.weekday === y)
-                const what = there?.leftoverId ? leftoverTitle(there.leftoverId) : there?.recipeId ? title(there.recipeId) : t('week.menu.free')
-                return {
-                  key: String(y),
-                  weekday: y,
-                  label: `${dayName(y)}, ${formatDate(lang, dateOfDay(x.weekStart, y, data!.locale), { day: 'numeric', month: 'short' })}`,
-                  detail: what,
-                  onSelect: () => void moveAcross({ weekStart: plan.weekStart, weekday: w }, { weekStart: x.weekStart, weekday: y }, name),
-                }
-              }),
-            }),
-          })),
-        }),
-      })
-    }
-    if (stage !== 'past' && dateOf(w) >= todayKey) items.push({ key: 'away', label: t('week.menu.away'), onSelect: () => setAwayFor(dateOf(w)) })
-    items.push({ key: 'skip', label: t('week.menu.skip'), onSelect: () => void run({ type: 'skip', weekday: w }) })
-    // ponytail: Remove from day is the pure `clear` action, so Undo restores the board like every other change. It gives the same result as unplanLeftover (db/leftovers.ts).
-    items.push({ key: 'remove', label: t(lo ? 'week.menu.removeFromDay' : 'week.menu.remove'), onSelect: () => void run({ type: 'clear', weekday: w, recipeId: r?.id ?? '', ...(lo && { leftoverId: lo.id }) }) })
-    return { title: name, items, note: d.balanced ? t('week.balanced.note') : undefined }
-  }
-
-  function leftoverTrayMenu(l: Leftover): MenuSpec {
-    const days = order.filter((w) => canPlanOn(l, dateOf(w), todayKey))
-    return {
-      title: t('week.menu.planTitle', { recipe: l.title }),
-      items: [
-        { key: 'open', label: t('week.menu.openLeftover'), onSelect: () => setLeftoverOpen(l.id) },
-        ...days.map((w) => dayItem(w, () => void drop({ kind: 'leftover', leftoverId: l.id }, { kind: 'day', weekday: w }))),
-      ],
-    }
-  }
-
-  function trayMenu(r: Recipe): MenuSpec {
-    if (view === 'week') {
-      return { title: t('week.menu.planTitle', { recipe: r.title }), items: [openItem(r), ...order.map((w) => dayItem(w, () => void run({ type: 'place', weekday: w, recipeId: r.id })))] }
-    }
-    const items = order
-      .filter((w) => !(slots.find((s) => s.weekday === w)?.recipeIds ?? []).includes(r.id))
-      .map<MenuItem>((w) => ({ key: String(w), weekday: w, label: dayName(w), onSelect: () => void run({ type: 'rotAdd', weekday: w, recipeId: r.id }) }))
-    return { title: t('week.menu.addTitle', { recipe: r.title }), items: [openItem(r), ...items] }
-  }
-
-  function rotMenu(r: Recipe, w: Weekday): MenuSpec {
-    const targets = order.filter((x) => x !== w && !(slots.find((s) => s.weekday === x)?.recipeIds ?? []).includes(r.id))
-    const ids = slots.find((s) => s.weekday === w)?.recipeIds ?? []
-    const at = ids.indexOf(r.id)
-    const reorder = (to: number) => () => void run({ type: 'rotReorder', weekday: w, recipeId: r.id, from: at, to })
-    const order_: MenuItem[] = []
-    if (at > 0) order_.push({ key: 'up', label: t('week.menu.moveUp'), onSelect: reorder(at - 1) })
-    if (at >= 0 && at < ids.length - 1) order_.push({ key: 'down', label: t('week.menu.moveDown'), onSelect: reorder(at + 1) })
-    return {
-      title: r.title,
-      items: [
-        openItem(r),
-        ...order_,
-        {
-          key: 'move',
-          label: t('week.menu.moveToWeekday'),
-          onSelect: () => ({
-            title: t('week.menu.moveTitle', { recipe: r.title }),
-            items: targets.map<MenuItem>((x) => ({ key: String(x), weekday: x, label: dayName(x), onSelect: () => void run({ type: 'rotMove', from: w, to: x, recipeId: r.id }) })),
-          }),
-        },
-        { key: 'remove', label: t('week.menu.remove'), onSelect: () => void run({ type: 'rotRemove', weekday: w, recipeId: r.id }) },
-      ],
-    }
-  }
-
   // ---------- drag and drop ----------
   const dropOf = (e: { over: { data: { current?: unknown } } | null }): DropData | null => (e.over?.data.current as DropData | undefined) ?? null
 
@@ -855,7 +714,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   function crossValid(a: Extract<DragData, { kind: 'day' }>, w: Weekday): boolean {
     if (stage === 'past' || !dragSrc) return false
     const target = dayOf(w)
-    if (target.status === 'cooked' || target.status === 'other') return false
+    if (target.status === 'cooked' || target.status === 'other' || target.status === 'notCooked') return false
     const srcDate = dateOfDay(dragSrc, a.weekday, data!.locale)
     return ([[a.leftoverId, dateOf(w)], [target.leftoverId, srcDate]] as const).every(([id, date]) => {
       const l = id ? leftoverById.get(id) : undefined
@@ -964,6 +823,46 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
   const shopWeek = view === 'rotation' ? data.plan.weekStart : plan.weekStart
   const canShop = view === 'rotation' || stage === 'current' || off === 1
   const showDock = view === 'rotation' || stage !== 'past'
+  const sheets = menus({
+    data, viewed, plan, view, upcoming, order, todayKey, t, lang, recipeMap, leftoverById, dropCtx, dayOf, dateOf, dayName, title, leftoverTitle, weekName, anotherFor,
+    openRecipe: setOpenId,
+    openLeftover: setLeftoverOpen,
+    portions: setPortionsFor,
+    shuffle: (w) => void shuffle(w),
+    batch: (w, to) => void batch(w, to),
+    logLeftover: askLeftover,
+    drop: (a, b) => void drop(a, b),
+    run: (a) => void run(a),
+    unskip: (w) => void write(() => persist(applyAction(boardRef.current!, { type: 'unskip', weekday: w }), boardRef.current!)),
+    fixOne: (w, release) => void fixOne(w, release),
+    fixAll: (release) => void fixAll(release),
+    somethingElse: (w) => setElseFor({ weekStart: plan.weekStart, weekday: w }),
+    setOutcome: (w, to, name) => void setOutcome(w, to, name),
+    backToPlanned: (w, name) => void backToPlanned(w, name),
+    moveAcross: (from, to, name) => void moveAcross(from, to, name),
+    away: setAwayFor,
+  })
+
+  // ---------- the one banner: the week review, else eat next, else the rotation hint ----------
+  const onToday = view === 'week' && off === 0
+  const review = onToday && !!lastWeek && needsReview(lastWeek.plan, todayKey)
+  const soonest = onToday && !review ? eatNext(data.leftovers, plannedLeftovers, todayKey) : undefined
+  // A day of this week that already suggests it says the same.
+  const eat = soonest && ![...leftoverSuggestions.values()].some((s) => s.leftoverId === soonest.leftover.id) ? soonest : undefined
+  const hint =
+    onToday && !review && !eat && !settings.rotationHintOff && data.weeks.some((w) => w.stage === 'past' && !w.noRecord)
+      ? rotationHint(slots, order.filter((w) => dateOf(w) >= todayKey), new Set(recipeMap.keys()))
+      : undefined
+
+  const viewSwitch = (
+    <div className="seg" role="group" aria-label={t('week.view.label')}>
+      {(['week', 'rotation'] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={view === v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)}>
+          {t(`week.view.${v}`)}
+        </button>
+      ))}
+    </div>
+  )
   const sidewaysNext = (d: -1 | 1) => goTo(off + d)
   const overlayRecipe = drag && 'recipeId' in drag ? recipeMap.get(drag.recipeId) : undefined
   const overlayLeftover = drag?.kind === 'leftover' ? leftoverById.get(drag.leftoverId) : drag?.kind === 'day' && drag.leftoverId ? leftoverById.get(drag.leftoverId) : undefined
@@ -1002,31 +901,48 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                 onPrev={() => sidewaysNext(-1)}
                 onNext={() => sidewaysNext(1)}
                 onToday={off !== 0 ? () => goTo(0) : undefined}
-                onMenu={stage === 'current' || stage === 'upcoming' ? () => setMenu(weekMenu()) : undefined}
-              />
+                onMenu={stage === 'current' || stage === 'upcoming' ? () => setMenu(sheets.weekMenu()) : undefined}
+              >
+                {viewSwitch}
+              </WeekNav>
             ) : (
-              <AppHeader title={t('tab.week')} sub={range} />
+              <>
+                <AppHeader title={t('tab.week')} sub={range} />
+                <div className="board-tools">{viewSwitch}</div>
+              </>
             )}
             {view === 'week' && stage !== 'past' && data.balance && <WeekScore days={plan.days} balance={data.balance} />}
-            <div className="board-tools">
-              <div className="seg" role="group" aria-label={t('week.view.label')}>
-                {(['week', 'rotation'] as const).map((v) => (
-                  <button key={v} type="button" aria-pressed={view === v} className={view === v ? 'is-on' : ''} onClick={() => setView(v)}>
-                    {t(`week.view.${v}`)}
-                  </button>
-                ))}
-              </div>
-              {view === 'week' && stage !== 'past' && suggestionsOn && freeDays.length > 0 && (recipes.length > 0 || openLeftovers.length > 0) && (
+            {view === 'week' && stage !== 'past' && suggestionsOn && freeDays.length > 0 && (recipes.length > 0 || openLeftovers.length > 0) && (
+              <div className="board-tools">
                 <button type="button" className="pencil-btn" onClick={() => void fill()}>
                   <WandIcon />
                   {t('week.fill')}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </header>
 
-          {view === 'week' && off === 0 && lastWeek && needsReview(lastWeek.plan, todayKey) && (
+          {review && lastWeek && (
             <WeekReviewCard week={lastWeek} onFix={() => goTo(-1)} onToast={(text, undo) => showToast(text, undo)} />
+          )}
+
+          {eat && (
+            <div className="banner">
+              {eat.leftover.recipeId && recipeMap.get(eat.leftover.recipeId) && <RecipeThumb recipe={recipeMap.get(eat.leftover.recipeId)!} size={32} />}
+              <p className="banner-text">
+                <span className="banner-title">{t('week.eatNext', { title: eat.leftover.title })}</span>
+                {t('week.eatNext.meta', {
+                  portions: plural('leftovers.portions', eat.leftover.portionsLeft),
+                  // A weekday name is enough within a week; further out it needs the date.
+                  day: eat.eatBy < addDays(todayKey, 7) ? longDay(eat.eatBy) : formatDate(lang, eat.eatBy, { day: 'numeric', month: 'short' }),
+                })}
+              </p>
+              <div className="banner-actions">
+                <button type="button" className="text-btn" onClick={() => setMenu(sheets.leftoverTrayMenu(eat.leftover))}>
+                  {t('week.eatNext.plan')}
+                </button>
+              </div>
+            </div>
           )}
 
           {view === 'week' && off === 0 && !hasPlanned && <p className="hint">{t('week.empty')}</p>}
@@ -1078,9 +994,8 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                 const sw = swapProposal && swapProposal.weekday === w && recipe ? swapProposal : undefined
                 const swapNames = sw ? { day: dayName(w), from: title(sw.fromRecipeId), to: title(sw.toRecipeId), before: formatScore(sw.scoreBefore, lang), after: formatScore(sw.scoreAfter, lang) } : undefined
                 const swapLine = ls?.kind === 'swap' && lso && recipe ? { title: lso.title, reason: leftoverReasonText(ls) } : undefined
-                return (
+                const row = (
                   <DayRow
-                    key={w}
                     weekday={w}
                     date={dateOf(w)}
                     today={dateOf(w) === todayKey}
@@ -1096,20 +1011,18 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     onBalanceAccept={() => void acceptSwap()}
                     onBalanceDismiss={() => void dismissSwap()}
                     validDrop={!!drag && (crossed && drag.kind === 'day' ? crossValid(drag, w) : resolveDrop(board, drag, { kind: 'day', weekday: w }, dropCtx) !== null)}
-                    canTick={stage === 'current' && dateOf(w) <= todayKey && (!!recipe || !!lo) && d.status !== 'skipped' && d.status !== 'other'}
+                    canTick={stage === 'current' && (dateOf(w) === todayKey || (!!lo && dateOf(w) < todayKey)) && (!!recipe || !!lo) && (d.status === 'planned' || d.status === 'cooked')}
                     thaw={!!lo && d.status === 'planned' && thawTonight(lo, data.allPlans, todayKey, data.locale)}
                     suggestionsOn={suggestionsOn}
                     origin={stage === 'upcoming' ? d.origin : undefined}
                     instead={d.status === 'other' ? d.cookedInstead?.title : undefined}
                     originHere={dragSrc === null || dragSrc === plan.weekStart}
-                    canShuffle={!!shuffleTarget(slots, w, d.recipeId)}
                     flipping={flip === w}
                     settling={settle.has(`day:${w}`)}
                     star={bestWeekday === w}
                     drag={drag}
-                    onShuffle={() => void shuffle(w)}
                     onOpen={() => (recipe ? setOpenId(recipe.id) : lo && setLeftoverOpen(lo.id))}
-                    onMenu={() => setMenu(dayMenu(w))}
+                    onMenu={() => setMenu(sheets.dayMenu(w))}
                     onAccept={() => void accept(w)}
                     onDismiss={() => void dismiss(w)}
                     onTick={() => void tick(w)}
@@ -1118,6 +1031,27 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
                     onSwapDismiss={() => dismissLeftover(w)}
                     onUnskip={() => void write(() => persist(applyAction(boardRef.current!, { type: 'unskip', weekday: w }), boardRef.current!))}
                   />
+                )
+                return (
+                  <Fragment key={w}>
+                    {row}
+                    {hint?.weekday === w && (
+                      <div className="banner">
+                        <p className="banner-text">
+                          <span className="banner-title">{t('week.hint.title', { recipe: title(hint.recipeId), day: dayName(w) })}</span>
+                          {t('week.hint.text')}
+                        </p>
+                        <div className="banner-actions">
+                          <button type="button" className="text-btn" onClick={() => setMenu(sheets.addMenu(w))}>
+                            {t('week.hint.add')}
+                          </button>
+                          <button type="button" className="icon-btn" aria-label={t('week.hint.close')} onClick={() => void write(() => updateSettings({ rotationHintOff: true }))}>
+                            <CloseIcon />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </Fragment>
                 )
               })}
             </div>
@@ -1133,7 +1067,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
               settle={settle}
               balance={rotBalance}
               onOpen={(r) => setOpenId(r.id)}
-              onMenu={(r, w) => setMenu(rotMenu(r, w))}
+              onMenu={(r, w) => setMenu(sheets.rotMenu(r, w))}
             />
           )}
 
@@ -1148,18 +1082,18 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
           <SkipZone drag={away && !crossed ? drag : null} view={view} label={zoneLabel} />
         </div>
 
-        <div ref={dockRef} className={['dock', away && 'is-away'].filter(Boolean).join(' ')} hidden={!showDock}>
+        <div ref={dockRef} className={['dock', away && 'is-away', !open && canShop && 'is-row'].filter(Boolean).join(' ')} hidden={!showDock}>
           <Tray
             leftovers={leftoverEntries}
             onTapLeftover={(l) => setLeftoverOpen(l.id)}
-            onPlanLeftover={(l) => setMenu(leftoverTrayMenu(l))}
+            onPlanLeftover={(l) => setMenu(sheets.leftoverTrayMenu(l))}
             entries={trayEntries}
             open={open}
             sort={sort}
             onToggle={() => setTrayOpen(!open)}
             onSort={setSort}
             onTap={(r) => setOpenId(r.id)}
-            onPlan={(r) => setMenu(trayMenu(r))}
+            onPlan={(r) => setMenu(sheets.trayMenu(r))}
             empty={
               <>
                 <span>{t('week.tray.empty')}</span>
@@ -1290,32 +1224,7 @@ export function WeekTab({ onShowList }: { onShowList?: () => void }) {
         />
       )}
 
-      {menu && (
-        <MenuSheet title={menu.title} onClose={() => setMenu(null)}>
-          {menu.note && <p className="menu-note">{menu.note}</p>}
-          <ul className="menu-list">
-            {menu.items.map((it) => (
-              <li key={it.key}>
-                <button
-                  type="button"
-                  className="menu-item"
-                  onClick={() => {
-                    const next = it.onSelect()
-                    setMenu(next ?? null)
-                  }}
-                >
-                  {it.weekday && <Magnet weekday={it.weekday} size="sm" />}
-                  <span className="menu-label">{it.label}</span>
-                  {it.detail && <span className="menu-detail">{it.detail}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="menu-cancel" onClick={() => setMenu(null)}>
-            {t('week.menu.cancel')}
-          </button>
-        </MenuSheet>
-      )}
+      {menu && <BoardMenu menu={menu} setMenu={setMenu} />}
     </div>
   )
 }

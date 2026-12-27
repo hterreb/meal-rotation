@@ -69,10 +69,11 @@ Each weekday holds an ordered list of favourites, and the app serves them in tur
 - A weekday holds any number of recipes, and a recipe can sit on several weekdays.
 - The Week tab is a board with two views: **Week** holds one recipe card per day of the week on show, and **Rotation** shows each weekday’s favourites in serving order.
 - The Week view opens on this week and moves back to the first recorded week and ahead without a limit (`meal-rotation-weeks-and-history-feature.md` §4). It shows seven day cards with today highlighted; the week start follows the device locale.
-- **Shuffle**, the dice on a day card, moves to the next recipe in that day’s list.
+- **Show another recipe**, in a day card’s menu, moves to the next recipe in that day’s list; with only one recipe there it offers the best suggestion instead. It has Undo like every other change.
 - **Swap** replaces a day’s recipe when another card is dropped onto it.
 - **Skip** marks a day as no cooking and removes it from the shopping list.
 - Shuffle, swap and skip change the week on show only. The rotation itself changes in the Rotation view.
+- **Rotation hint.** Once a week is over, the board offers a second recipe for one weekday, from today on, that has only one (“… every Wednesday?”). Closing it hides it for good.
 - A weekday with no recipes shows as a free day with a suggested recipe (section 7). With suggestions off, it shows a “Drag a favourite here” prompt. A day that is over gets neither: it is an empty row.
 - Next week is always visible, pencilled in from the rotation. The user’s planning day (default Saturday) is the day the app nudges: “Next week is pencilled in. Have a look?” (weeks-and-history feature §6).
 
@@ -101,7 +102,7 @@ A **favourites tray** slides up from the bottom of the Week tab and holds every 
 - **Undo.** Every drop shows an Undo toast for 5 seconds.
 - **Never destructive.** Dragging changes where a recipe is planned; it never deletes the recipe from the library.
 - **Rotation order.** A recipe that only moved to another day counts as served. One that was replaced or skipped stays next in line for its weekday.
-- **Tap alternative.** Every drag has one: a card’s menu offers Move to, Swap with, Skip and Remove, and the weekday chips on the recipe’s detail screen still work. This follows WCAG 2.2 success criterion 2.5.7 (Dragging Movements, Level AA), which asks for a simple pointer alternative to any drag.
+- **Tap alternative.** Every drag has one: a day card’s menu offers Move or swap, No cooking this day and Take off the plan (grouped as Cook, Move and Not this day), and the weekday chips on the recipe’s detail screen still work. This follows WCAG 2.2 success criterion 2.5.7 (Dragging Movements, Level AA), which asks for a simple pointer alternative to any drag.
 - **Assistive tech.** Screen readers announce the pick-up, the current target and the result (“Lasagne moved to Thursday”). With a hardware keyboard, Space lifts and drops, arrow keys move and Escape cancels.
 - **Reduced motion.** Lift and settle animations switch off and cards move instantly.
 - **First run.** An empty board opens with the tray up and one line of copy: “Drag a favourite onto a day.”
@@ -288,7 +289,7 @@ Four tabs carry the whole app. The look, components and motion are defined in th
 
 - **One primary action per screen.**
 - **Drag first, tap always works.** A recipe is planned by dragging its card onto a day, and every drag has a tap alternative.
-- **Three gestures on a card.** Tap opens the recipe, the dice shuffles, and a long-press lifts the card for dragging.
+- **Three gestures on a card.** Tap opens the recipe, the menu button lists the actions, and a long-press lifts the card for dragging. Only today’s dinner has a tick.
 - **Playful, not noisy.** A colour per weekday, cards that lift and settle with a haptic tick, a shuffle animation under 300 ms, and friendly empty states. Motion switches off when the device asks for reduced motion.
 - **Quiet suggestions.** One ghost card per free day and one reason per suggestion; nothing moves without a tap or a drop.
 - **Short, warm copy.** “Still got these?” rather than “Confirm inventory”.

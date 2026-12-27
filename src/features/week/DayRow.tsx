@@ -1,8 +1,9 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import type { Leftover, PlannedDay, Recipe, Weekday } from '../../db/types'
 import { Magnet } from '../../components/Magnet'
-import { DiceIcon, CloseIcon, MenuIcon } from '../../components/icons'
+import { CloseIcon, MenuIcon } from '../../components/icons'
 import { useT, weekdayName } from '../../i18n'
+import { outcomeOf } from '../../domain/weeks'
 import type { DragData } from './drag'
 import { RecipeMeta, RecipeThumb } from '../../components/RecipeCard'
 import { PlaceTag } from '../leftovers'
@@ -13,7 +14,7 @@ export interface DayRowProps {
   weekday: Weekday
   date: string
   today: boolean
-  /** The day is over: a free one is an empty row. */
+  /** The day is over: faint and compact; a free one is an empty row. */
   past: boolean
   day: PlannedDay
   recipe?: Recipe
@@ -32,12 +33,11 @@ export interface DayRowProps {
   onBalanceDismiss?: () => void
   /** True when the dragged card may land on this day (the drag table, resolveDrop). */
   validDrop: boolean
-  /** The day is today or earlier, so the Cooked / Eaten tick shows. */
+  /** Today's dinner has the Cooked / Eaten tick; so has a past leftover day, which is not assumed eaten. */
   canTick: boolean
   /** A frozen leftover planned on tomorrow: "Move to the fridge". */
   thaw: boolean
   suggestionsOn: boolean
-  canShuffle: boolean
   flipping: boolean
   settling: boolean
   star: boolean
@@ -48,7 +48,6 @@ export interface DayRowProps {
   origin?: 'forecast' | 'fixed'
   /** Status 'other': what was cooked instead. */
   instead?: string
-  onShuffle: () => void
   /** Tap on the card: open the recipe. */
   onOpen: () => void
   onMenu: () => void
@@ -67,7 +66,8 @@ export function DayRow(p: DayRowProps) {
   const skipped = p.day.status === 'skipped'
   const cooked = p.day.status === 'cooked'
   const other = p.day.status === 'other'
-  const done = cooked || other
+  const notCooked = p.day.status === 'notCooked'
+  const done = cooked || other || notCooked
   const forecast = p.origin === 'forecast'
   const isLeftover = !!p.leftover && !p.recipe
   const planned = (!!p.recipe || isLeftover) && !skipped
@@ -84,6 +84,9 @@ export function DayRow(p: DayRowProps) {
 
   const time = minutesText(t, p.recipe?.totalTime)
   const matchText = p.match && p.match.total > 0 ? t('week.atHome', { have: p.match.have, total: p.match.total }) : undefined
+  // What a recipe day says about its outcome: a past dinner nobody changed counts as cooked.
+  const outcome = outcomeOf(p.day, p.past)
+  const word = notCooked ? t('week.notCooked') : cooked || (p.past && !isLeftover && (outcome === 'cooked' || outcome === 'unconfirmed')) ? t(isLeftover ? 'week.done.eaten' : 'week.done.cooked') : undefined
   // A tap (a click without a drag) opens the recipe. dnd-kit swallows the click after a drag, and the buttons inside the card handle their own.
   const openOnTap = (e: React.MouseEvent) => {
     if (!(e.target as HTMLElement).closest('button')) p.onOpen()
@@ -98,19 +101,21 @@ export function DayRow(p: DayRowProps) {
       title={t(isLeftover ? 'week.done.eaten' : 'week.done.cooked')}
       onClick={p.onTick}
     >
-      <CheckIcon />
+      <span className="tick-ring">
+        <CheckIcon />
+      </span>
     </button>
   )
   const cardRef = (n: HTMLDivElement | null) => {
     dr.setNodeRef(n)
     dr.setActivatorNodeRef(n)
   }
-  const cardCls = ['card', 'card--draggable', done && 'card--done', forecast && 'card--forecast', lifted && 'is-origin', p.flipping && 'is-flip'].filter(Boolean).join(' ')
+  const cardCls = ['card', !done && 'card--draggable', done && 'card--done', p.past && 'card--past', forecast && 'card--forecast', lifted && 'is-origin', p.flipping && 'is-flip'].filter(Boolean).join(' ')
 
   let card
   if (planned && p.recipe) {
     const mult = p.day.batchMultiplier
-    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), p.recipe.title, mult && t('week.batch.aria', { n: mult }), time, matchText, forecast && t('week.forecast.note'), cooked && t('week.done.cooked'), p.instead && t('week.instead', { title: p.instead })].filter(Boolean).join(', ')
+    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), p.recipe.title, mult && t('week.batch.aria', { n: mult }), time, matchText, forecast && t('week.forecast.note'), word, p.instead && t('week.instead', { title: p.instead })].filter(Boolean).join(', ')
     card = (
       <div
         ref={cardRef}
@@ -123,20 +128,8 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <DayCardBody recipe={p.recipe} match={p.match} capsule={p.capsule} tonight={p.today} multiplier={mult} note={p.instead ? t('week.instead', { title: p.instead }) : undefined} />
-        {p.canTick && !other && tick(p.recipe.title)}
-        {!done && (
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('week.shuffle', { day: dayName })}
-            aria-disabled={!p.canShuffle}
-            disabled={!p.canShuffle}
-            onClick={p.onShuffle}
-          >
-            <DiceIcon />
-          </button>
-        )}
+        <DayCardBody recipe={p.recipe} match={p.match} capsule={p.capsule} tonight={p.today} past={p.past} outcome={p.past ? word : undefined} multiplier={mult} note={p.instead ? t('week.instead', { title: p.instead }) : undefined} />
+        {p.canTick && tick(p.recipe.title)}
         <button type="button" className="icon-btn" aria-label={t('week.menu.open', { recipe: p.recipe.title })} onClick={p.onMenu}>
           <MenuIcon />
         </button>
@@ -145,7 +138,7 @@ export function DayRow(p: DayRowProps) {
   } else if (planned && p.leftover) {
     const l = p.leftover
     const n = p.day.portionsPlanned ?? l.portionsLeft
-    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), l.title, t('leftovers.label'), plural('leftovers.portions', n), t(`leftovers.place.${l.place}`), done && t('week.done.eaten')].filter(Boolean).join(', ')
+    const aria = [dayName + (p.today ? `, ${t('week.today')}` : ''), l.title, t('leftovers.label'), plural('leftovers.portions', n), t(`leftovers.place.${l.place}`), word].filter(Boolean).join(', ')
     card = (
       <div
         ref={cardRef}
@@ -158,7 +151,7 @@ export function DayRow(p: DayRowProps) {
         onClick={openOnTap}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <LeftoverCardBody leftover={l} recipe={p.recipe} portions={n} capsule={p.capsule} />
+        <LeftoverCardBody leftover={l} recipe={p.recipe} portions={n} capsule={p.capsule} past={p.past} outcome={word} />
         {p.canTick && tick(l.title)}
         <button type="button" className="icon-btn" aria-label={t('week.menu.open', { recipe: l.title })} onClick={p.onMenu}>
           <MenuIcon />
@@ -167,13 +160,16 @@ export function DayRow(p: DayRowProps) {
     )
   } else if (skipped) {
     card = (
-      <div className="card card--off" aria-label={`${dayName}, ${t('week.skipped')}`} role="group">
+      <div className={p.past ? 'card card--off card--past' : 'card card--off'} aria-label={`${dayName}, ${t('week.skipped')}`} role="group">
         <span className="card-text">
           <span className="card-title card-title--light">{t('week.skipped')}</span>
           <span className="card-meta">{t('week.skippedMeta')}</span>
         </span>
         <button type="button" className="text-btn" onClick={p.onUnskip}>
           {t('week.undo')}
+        </button>
+        <button type="button" className="icon-btn" aria-label={t('week.menu.open', { recipe: dayName })} onClick={p.onMenu}>
+          <MenuIcon />
         </button>
       </div>
     )
@@ -186,7 +182,7 @@ export function DayRow(p: DayRowProps) {
           aria-label={p.ghost.leftover ? t('week.suggest.acceptLeftover', { title: p.ghost.title, day: dayName }) : t('week.suggest.accept', { recipe: p.ghost.title, day: dayName })}
           onClick={p.onAccept}
         >
-          {p.ghost.recipe ? <RecipeThumb recipe={p.ghost.recipe} size={44} /> : <LetterThumb title={p.ghost.title} />}
+          {p.ghost.recipe ? <RecipeThumb recipe={p.ghost.recipe} size={THUMB} /> : <LetterThumb title={p.ghost.title} />}
           <span className="card-text">
             <span className="card-title">{p.ghost.leftover ? p.ghost.reason : `${p.ghost.title}?`}</span>
             <span className="card-meta">{p.ghost.leftover ? t('leftovers.label') : p.ghost.reason}</span>
@@ -199,7 +195,7 @@ export function DayRow(p: DayRowProps) {
     )
   } else {
     card = (
-      <div className="card card--free" role="group" aria-label={`${dayName}, ${t('week.freeDay')}`}>
+      <div className={p.past ? 'card card--free card--past' : 'card card--free'} role="group" aria-label={`${dayName}, ${t('week.freeDay')}`}>
         {!p.past && <span>{p.suggestionsOn ? `${t('week.freeDay')}. ${t('week.dragHere')}.` : t('week.dragHere')}</span>}
       </div>
     )
@@ -238,24 +234,36 @@ export function DayRow(p: DayRowProps) {
   )
 }
 
-/** Card content, shared by the row and the lifted copy. */
-export function DayCardBody({ recipe, match, capsule, tonight, multiplier, note }: { recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; tonight?: boolean; multiplier?: 2 | 3; note?: string }) {
+const THUMB = 28
+
+/** Card content, shared by the row and the lifted copy. A past day is compact: its meta line is the outcome alone. */
+export function DayCardBody({ recipe, match, capsule, tonight, past, outcome, multiplier, note }: { recipe: Recipe; match?: { have: number; total: number }; capsule?: CapsuleProps; tonight?: boolean; past?: boolean; outcome?: string; multiplier?: 2 | 3; note?: string }) {
   const { t } = useT()
   return (
     <>
-      <RecipeThumb recipe={recipe} size={44} />
+      <RecipeThumb recipe={recipe} size={THUMB} />
       <span className="card-text">
         <span className="card-title">{recipe.title}</span>
-        <span className="card-meta">
-          <RecipeMeta recipe={recipe} match={match} lead={
+        {/* "Instead: …" says what became of the day on its own. */}
+        {!(past && note) && (
+          <span className="card-meta">
+            {past ? (
               <>
-                {tonight && <span>{t('week.tonight')}</span>}
                 {multiplier && <span>×{multiplier}</span>}
+                {outcome && <span>{outcome}</span>}
               </>
-            }
-          />
-        </span>
-        {capsule && <NutritionCapsule {...capsule} compact className="card-label" />}
+            ) : (
+              <RecipeMeta recipe={recipe} match={match} lead={
+                  <>
+                    {tonight && <span>{t('week.tonight')}</span>}
+                    {multiplier && <span>×{multiplier}</span>}
+                  </>
+                }
+              />
+            )}
+          </span>
+        )}
+        {capsule && !past && <NutritionCapsule {...capsule} compact className="card-label" />}
         {note && <span className="card-note">{note}</span>}
       </span>
     </>
@@ -264,26 +272,27 @@ export function DayCardBody({ recipe, match, capsule, tonight, multiplier, note 
 
 function LetterThumb({ title }: { title: string }) {
   return (
-    <span className="thumb thumb--letter" style={{ width: 44, height: 44, fontSize: 44 * 0.42 }} aria-hidden="true">
+    <span className="thumb thumb--letter" style={{ width: THUMB, height: THUMB, fontSize: THUMB * 0.42 }} aria-hidden="true">
       {title.trim().charAt(0).toUpperCase()}
     </span>
   )
 }
 
 /** A leftover card: the recipe title with a Leftovers label, the portions and the place, where a cooked dinner shows time and pantry match (leftovers spec §8). */
-export function LeftoverCardBody({ leftover, recipe, portions, capsule }: { leftover: Leftover; recipe?: Recipe; portions: number; capsule?: CapsuleProps }) {
+export function LeftoverCardBody({ leftover, recipe, portions, capsule, past, outcome }: { leftover: Leftover; recipe?: Recipe; portions: number; capsule?: CapsuleProps; past?: boolean; outcome?: string }) {
   const { t, plural } = useT()
   return (
     <>
-      {recipe ? <RecipeThumb recipe={recipe} size={44} /> : <LetterThumb title={leftover.title} />}
+      {recipe ? <RecipeThumb recipe={recipe} size={THUMB} /> : <LetterThumb title={leftover.title} />}
       <span className="card-text">
         <span className="card-title">{leftover.title}</span>
         <span className="card-meta">
           <span>{t('leftovers.label')}</span>
           <span>{plural('leftovers.portions', portions)}</span>
-          <PlaceTag place={leftover.place} />
+          {!past && <PlaceTag place={leftover.place} />}
+          {past && outcome && <span>{outcome}</span>}
         </span>
-        {capsule && <NutritionCapsule {...capsule} compact className="card-label" />}
+        {capsule && !past && <NutritionCapsule {...capsule} compact className="card-label" />}
       </span>
     </>
   )

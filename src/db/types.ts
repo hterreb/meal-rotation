@@ -284,6 +284,8 @@ export interface Settings {
   nutrition: NutritionSettings
   /** epoch ms of the last saved backup. Unset = never. */
   lastBackupAt?: number
+  /** The "… every Wednesday?" hint on the week board was closed. */
+  rotationHintOff?: boolean
 }
 
 export const SETTINGS_ID = 'app'

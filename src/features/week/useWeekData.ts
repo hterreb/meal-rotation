@@ -97,5 +97,5 @@ export function useWeekData(horizon = HORIZON_WEEKS): WeekData | undefined {
       inStock: new Set(pantry.map((p) => p.itemId)),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestionsOn, planningDay, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans, batches, horizon, nutrition, balance, boardBalance])
+  }, [suggestionsOn, planningDay, settings.rotationHintOff, now, locale, plan, slots, recipes, lines, pantry, profiles, feedback, leftovers, allPlans, batches, horizon, nutrition, balance, boardBalance])
 }

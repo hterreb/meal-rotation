@@ -1,4 +1,4 @@
-// Journey 4: every drag has a tap alternative (WCAG 2.2.5.7): the card menu offers Move to, Swap with, Skip, Remove.
+// Journey 4: every drag has a tap alternative (WCAG 2.2.5.7): the card menu offers Move or swap, No cooking this day, Take off the plan.
 import { BOARD_SEED, dayCard, expect, test, toast } from './fixtures'
 
 test.beforeEach(async ({ openSeeded, page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ openSeeded, page }) => {
 
 test('Move to a free day', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await page.getByRole('button', { name: 'Move to…' }).click()
+  await page.getByRole('button', { name: 'Move or swap…' }).click()
   const move = page.getByRole('dialog', { name: 'Move Spinach lasagne to' })
   await move.getByRole('button', { name: /^Wednesday/ }).click()
 
@@ -19,8 +19,8 @@ test('Move to a free day', async ({ page }) => {
 
 test('Swap with another planned day', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await page.getByRole('button', { name: 'Swap with…' }).click()
-  await page.getByRole('dialog', { name: 'Swap Spinach lasagne with' }).getByRole('button', { name: /^Tuesday/ }).click()
+  await page.getByRole('button', { name: 'Move or swap…' }).click()
+  await page.getByRole('dialog', { name: 'Move Spinach lasagne to' }).getByRole('button', { name: /^Tuesday/ }).click()
 
   await expect(dayCard(page, 'Monday', 'Fish tacos')).toBeVisible()
   await expect(dayCard(page, 'Tuesday', 'Spinach lasagne')).toBeVisible()
@@ -29,7 +29,7 @@ test('Swap with another planned day', async ({ page }) => {
 
 test('Skip, then Undo on the toast', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu for Spinach lasagne' }).click()
-  await page.getByRole('dialog', { name: 'Spinach lasagne' }).getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('dialog', { name: 'Spinach lasagne' }).getByRole('button', { name: 'No cooking this day' }).click()
 
   await expect(dayCard(page, 'Monday', 'No cooking')).toBeVisible()
   await toast(page, 'Monday skipped').getByRole('button', { name: 'Undo' }).click()
@@ -38,7 +38,7 @@ test('Skip, then Undo on the toast', async ({ page }) => {
 
 test('Remove empties the day but keeps the recipe in the library', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu for Fish tacos' }).click()
-  await page.getByRole('dialog', { name: 'Fish tacos' }).getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('dialog', { name: 'Fish tacos' }).getByRole('button', { name: 'Take off the plan' }).click()
   await expect(dayCard(page, 'Tuesday', 'Free day')).toBeVisible()
   await page.getByRole('navigation').getByRole('button', { name: 'Recipes' }).click()
   await expect(page.getByRole('button', { name: /Fish tacos/ })).toBeVisible()
