@@ -106,7 +106,7 @@ Goal: the app is tested on real devices and the acceptance targets can be measur
 
 | # | Work package | Size | Done when |
 | --- | --- | --- | --- |
-| 2.1 | Device test on iPhone (installed PWA): share a page into the app, camera capture, drag on touch, offline. Also the runtime checks from `audit.md`: 375px width, landscape, largest system text size, dark mode on screen, VoiceOver and TalkBack, drag and haptics, press feedback, recipe list with many pictures | M | Spec §13 platform item has a test note; bugs are filed |
+| 2.1 | Device test on iPhone (installed PWA): share a page into the app, camera capture, drag on touch, offline, and the move of all data to a second phone with a backup file (Settings, Backup). Also the runtime checks from `audit.md`: 375px width, landscape, largest system text size, dark mode on screen, VoiceOver and TalkBack, drag and haptics, press feedback, recipe list with many pictures | M | Spec §13 platform item has a test note; bugs are filed |
 | 2.2 | Device test on Android (same checks) | S | Same as 2.1 |
 | 2.3 | Real AI test: URL import without schema.org data, picture import (printed page, screenshot, handwriting), pantry scan | M | Each path works on production with the Workers AI free allocation |
 | 2.4 | Test set for URL import: about 40 real recipe links (EN and DE) | M | The rate of imports with no ingredient edits is measured against 85% |

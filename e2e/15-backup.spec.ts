@@ -1,8 +1,8 @@
-// Journey 15: Settings -> Backup. Save a file, clear the data, restore it; and the iOS share sheet.
+// Journey 15: Settings -> Backup. Save a file, clear the data, restore it; restore on a new phone (empty browser); and the iOS share sheet.
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { BOARD_SEED, dayCard, expect, PNG, test } from './fixtures'
+import { BOARD_SEED, dayCard, expect, NOW, PNG, test } from './fixtures'
 
 const openSettings = async (page: Page) => {
   await page.getByRole('button', { name: 'Settings' }).click()
@@ -73,6 +73,34 @@ test('saves a backup, and restores it after the data is gone', async ({ page, op
   await page.getByRole('alertdialog', { name: 'Backup restored' }).getByRole('button', { name: 'OK' }).click()
   await expect(dayCard(page, 'Monday', 'Spinach lasagne')).toBeVisible()
   expect(await idb(page, 'picture')).toEqual(['image/png', [...PNG]])
+})
+
+test('a new phone: restore in an empty browser after its onboarding', async ({ page, openSeeded, browser, baseURL }) => {
+  await openSeeded(BOARD_SEED)
+  await idb(page, 'addPicture', [...PNG])
+  const download = page.waitForEvent('download')
+  await (await openSettings(page)).getByRole('button', { name: 'Save a backup' }).click()
+  const buffer = await readFile(await (await download).path())
+
+  // Its own storage, so the app starts with onboarding, which adds starter recipes.
+  const phone = await browser.newContext({ baseURL, locale: 'en-GB', timezoneId: 'Europe/Berlin' })
+  await phone.clock.setFixedTime(NOW)
+  const fresh = await phone.newPage()
+  await fresh.goto('/')
+  for (let step = 0; step < 3; step++) await fresh.getByRole('button', { name: 'Next' }).click()
+  await fresh.getByRole('button', { name: 'Start planning' }).click()
+  await expect(dayCard(fresh, 'Wednesday', 'Creamy tomato pasta')).toBeVisible()
+
+  const chooser = fresh.waitForEvent('filechooser')
+  await (await openSettings(fresh)).getByRole('button', { name: 'Restore a backup' }).click()
+  await (await chooser).setFiles({ name: 'backup.json', mimeType: 'application/json', buffer })
+  await fresh.getByRole('alertdialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Replace my data' }).click()
+  await fresh.getByRole('alertdialog', { name: 'Backup restored' }).getByRole('button', { name: 'OK' }).click()
+
+  await expect(dayCard(fresh, 'Monday', 'Spinach lasagne')).toBeVisible()
+  await expect(dayCard(fresh, 'Wednesday', 'Creamy tomato pasta')).toHaveCount(0)
+  expect(await idb(fresh, 'picture')).toEqual(['image/png', [...PNG]])
+  await phone.close()
 })
 
 test('a file that is no backup changes nothing', async ({ page, openSeeded }) => {
