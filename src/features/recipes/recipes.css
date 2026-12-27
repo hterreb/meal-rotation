@@ -122,7 +122,7 @@ textarea.r-input { resize: vertical; }
 .r-dialog { width: min(100%, 360px); padding: var(--space-6); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-lifted); }
 .r-dialog h3 { margin: 0 0 var(--space-2); font: var(--type-headline) var(--font-text); }
 .r-dialog p { margin: 0 0 var(--space-4); color: var(--pencil); }
-.r-dialog-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.r-dialog-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
 
 /* Ingredient link button and picker */
 .r-linkbtn { display: block; min-height: var(--tap-min); color: var(--pencil); font: var(--type-caption) var(--font-text); text-align: left; }

@@ -1,6 +1,7 @@
 // Defensive coercion of model output. Never trust the model: coerce or drop bad fields.
 import type { ImportedRecipe, LinkResult, RecipeTags, ScanFind } from '../src/api/contract'
 import { DEVICES, type Effort, type NutritionValues } from '../src/db/types'
+import { effortFromTime } from '../src/domain/effort'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -79,8 +80,8 @@ export function coerceNutrition(v: unknown): NutritionValues | undefined {
 
 /** Effort from total time when AI is unavailable. */
 export function heuristicTags(totalTime?: number): RecipeTags {
-  if (totalTime === undefined) return {}
-  return { effort: totalTime <= 30 ? 'quick' : totalTime <= 60 ? 'normal' : 'slow' }
+  const effort = effortFromTime(totalTime)
+  return effort ? { effort } : {}
 }
 
 export function withEffortFallback(tags: RecipeTags, totalTime?: number): RecipeTags {

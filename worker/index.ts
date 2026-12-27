@@ -9,7 +9,7 @@ import { aiExtractFromImages, aiExtractFromText, aiLink, aiScan, aiTags } from '
 import { deeplinkFor, renderBringPage, renderGone, signToken, verifyToken, decodePayload } from './bring'
 import { coerceNutrition, strings, str, num, withEffortFallback } from './coerce'
 import type { Env } from './env'
-import { extractStructuredRecipe, ogImages, visibleText, type RawRecipe } from './extract'
+import { decodeHtml, extractStructuredRecipe, ogImages, visibleText, type RawRecipe } from './extract'
 import { HttpError, checkFetchUrl, errorResponse, fail, json, readBodyCapped, safeFetch, toBase64 } from './http'
 
 const HTML_MAX = 2 * 1024 * 1024
@@ -187,7 +187,7 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
 
   const page = await safeFetch(target.href, { maxBytes: HTML_MAX, timeoutMs: 8000, accept: 'text/html,application/xhtml+xml' })
   if (!HTML_TYPES.test(page.contentType)) throw fail('no_recipe')
-  const html = new TextDecoder(/charset=["']?iso-8859-1/i.test(page.contentType) ? 'iso-8859-1' : 'utf-8').decode(page.bytes)
+  const html = decodeHtml(page.bytes, page.charset)
 
   const raw: RawRecipe | null = extractStructuredRecipe(html)
   if (body.imageOnly === true) {
@@ -196,6 +196,8 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     return json({ image } satisfies ImportUrlImageResponse)
   }
   let recipe: ImportedRecipe
+  // Set when the tags or the picture failed: such a result is not cached, so the next import tries again.
+  let complete = true
   if (raw) {
     recipe = {
       title: raw.title.slice(0, 160),
@@ -210,7 +212,9 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     if (time !== undefined) recipe.totalTime = Math.round(time)
     const nutrition = coerceNutrition(raw.nutrition)
     if (nutrition) recipe.nutrition = nutrition
-    recipe.image = await fetchRecipeImage([...(raw.images ?? []), ...ogImages(html)], page.url)
+    const pictures = [...(raw.images ?? []), ...ogImages(html)]
+    recipe.image = await fetchRecipeImage(pictures, page.url)
+    if (pictures.length && !recipe.image) complete = false
     try {
       recipe.tags = await aiTags(env, recipe.title, recipe.ingredients, lang)
     } catch (e) {
@@ -222,13 +226,17 @@ async function importUrl(env: Env, request: Request, ctx: ExecutionContext): Pro
     const ai = await aiExtractFromText(env, text, lang)
     if (!ai) throw fail('no_recipe')
     recipe = { ...ai, sourceUrl: target.href }
-    recipe.image = await fetchRecipeImage(ogImages(html), page.url)
+    const pictures = ogImages(html)
+    recipe.image = await fetchRecipeImage(pictures, page.url)
+    if (pictures.length && !recipe.image) complete = false
   }
+  // Before the effort fallback: it must not make failed tags look complete.
+  if (!Object.keys(recipe.tags).length) complete = false
   recipe.tags = withEffortFallback(recipe.tags, recipe.totalTime)
 
   const result: ImportUrlResponse = { recipe }
   const response = json(result)
-  if (cache) {
+  if (cache && complete) {
     const toCache = new Response(JSON.stringify(result), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=86400' } })
     ctx.waitUntil(cache.put(cacheKey, toCache))
   }

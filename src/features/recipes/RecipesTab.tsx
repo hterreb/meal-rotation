@@ -99,7 +99,8 @@ export function RecipesTab() {
     try {
       const url = firstUrl(await navigator.clipboard.readText())
       const id = url && knownRecipeId(recipes, url)
-      if (url) setView(id ? { kind: 'detail', id } : { kind: 'link', url })
+      // The sheet may be closed by now (the paste prompt waits for a tap): then open nothing.
+      if (url) setView((v) => (v.kind !== 'ideas' ? v : id ? { kind: 'detail', id } : { kind: 'link', url }))
       else setNoLink(true)
     } catch {
       setNoLink(true)

@@ -1,11 +1,23 @@
 // Import from a link and from pictures, up to the review screen.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
 import { importFromPictures, importFromUrl } from '../../api/client'
 import { LIMITS } from '../../api/contract'
 import { useT } from '../../i18n'
 import { draftFromImported, type RecipeDraft } from './draft'
 import { UPLOAD_EDGE, base64ToBlob, downscale, downscaleBlob, useObjectUrl } from './images'
+import { firstUrl } from './share'
 import { icons, ImportError, Sheet } from './ui'
+
+/** One import at a time; closing the sheet aborts it, so nothing opens later by itself. */
+function useImportAbort() {
+  const running = useRef<AbortController | null>(null)
+  useEffect(() => () => running.current?.abort(), [])
+  return () => {
+    running.current?.abort()
+    running.current = new AbortController()
+    return running.current.signal
+  }
+}
 
 interface Props {
   onClose: () => void
@@ -18,21 +30,22 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
   const [url, setUrl] = useState(initialUrl ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const started = useRef(false)
+  const start = useImportAbort()
 
   async function run(value = url) {
     const u = value.trim()
     if (!u || busy) return
+    const signal = start()
     setBusy(true)
     setError(null)
     try {
-      const r = await importFromUrl(u, lang)
+      const r = await importFromUrl(u, lang, signal)
       const image = r.image ? await downscaleBlob(base64ToBlob(r.image.base64, r.image.contentType)).catch(() => undefined) : undefined
-      onDraft(draftFromImported(r, { sourceType: 'url', image, sourceUrl: u }, lang))
+      if (!signal.aborted) onDraft(draftFromImported(r, { sourceType: 'url', image, sourceUrl: u }, lang))
     } catch (e) {
-      setError(e)
+      if (!signal.aborted) setError(e)
     } finally {
-      setBusy(false)
+      if (!signal.aborted) setBusy(false)
     }
   }
 
@@ -43,19 +56,25 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
     setPasteError(false)
     try {
       const text = (await navigator.clipboard.readText()).trim()
-      if (text) setUrl(text)
+      if (text) setUrl(firstUrl(text) ?? text)
       else setPasteError(true)
     } catch {
       setPasteError(true)
     }
   }
 
-  // A shared link starts the import at once.
+  // Pasted text with a link in it puts only the link in the field.
+  function pasted(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text')
+    const link = firstUrl(text)
+    if (!link || link === text.trim()) return
+    e.preventDefault()
+    setUrl(link)
+  }
+
+  // A shared link starts the import at once. (StrictMode runs this twice: the first request is aborted, the second runs.)
   useEffect(() => {
-    if (initialUrl && !started.current) {
-      started.current = true
-      void run(initialUrl)
-    }
+    if (initialUrl) void run(initialUrl)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -64,7 +83,7 @@ export function ImportLinkSheet({ onClose, onDraft, onTypeIt, initialUrl }: Prop
       <form onSubmit={(e) => { e.preventDefault(); void run() }}>
         <label className="r-field">
           <span className="r-label">{t('recipes.link.label')}</span>
-          <input className="r-input" type="url" inputMode="url" autoFocus placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <input className="r-input" type="url" inputMode="url" autoFocus placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} onPaste={pasted} />
         </label>
         {canPaste ? (
           <button type="button" className="r-btn r-btn--quiet r-btn--block" onClick={() => void paste()}>{t('recipes.link.paste')}</button>
@@ -99,6 +118,7 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
   const [error, setError] = useState<unknown>(null)
   const camera = useRef<HTMLInputElement>(null)
   const library = useRef<HTMLInputElement>(null)
+  const start = useImportAbort()
   const full = files.length >= LIMITS.importImages
 
   function add(list: FileList | null) {
@@ -110,6 +130,7 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
 
   async function run() {
     if (!files.length || busy) return
+    const signal = start()
     setBusy(true)
     setError(null)
     try {
@@ -118,16 +139,18 @@ export function ImportPictureSheet({ onClose, onDraft, onTypeIt }: Props) {
       const forAi: File[] = []
       const photos: File[] = []
       for (const f of files) {
+        if (signal.aborted) return
         const big = await downscale(f, UPLOAD_EDGE)
         forAi.push(big)
         photos.push(await downscale(big))
       }
-      const { recipe, lowConfidence } = await importFromPictures(forAi, lang)
-      onDraft(draftFromImported(recipe, { sourceType: 'picture', lowConfidence, image: photos[0], photos }, lang))
+      if (signal.aborted) return
+      const { recipe, lowConfidence } = await importFromPictures(forAi, lang, signal)
+      if (!signal.aborted) onDraft(draftFromImported(recipe, { sourceType: 'picture', lowConfidence, image: photos[0], photos }, lang))
     } catch (e) {
-      setError(e)
+      if (!signal.aborted) setError(e)
     } finally {
-      setBusy(false)
+      if (!signal.aborted) setBusy(false)
     }
   }
 

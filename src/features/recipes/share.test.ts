@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { knownRecipeId } from './share'
+import { firstUrl, knownRecipeId, sharedUrl } from './share'
+
+describe('firstUrl', () => {
+  it('drops punctuation and brackets around the link', () => {
+    expect(firstUrl('(see https://x.com/recipe).')).toBe('https://x.com/recipe')
+    expect(firstUrl('Look: https://x.com/recipe, yum!')).toBe('https://x.com/recipe')
+    expect(firstUrl('„https://x.com/a?b=1“…')).toBe('https://x.com/a?b=1')
+    expect(sharedUrl(`?text=${encodeURIComponent('[https://x.com/recipe].')}`)).toBe('https://x.com/recipe')
+  })
+  it('keeps brackets that belong to the link', () => {
+    const wiki = 'https://en.wikipedia.org/wiki/Pasta_(disambiguation)'
+    expect(firstUrl(wiki)).toBe(wiki)
+    expect(firstUrl(`(${wiki}).`)).toBe(wiki)
+    expect(firstUrl('https://x.com/a/')).toBe('https://x.com/a/')
+  })
+})
 
 describe('knownRecipeId', () => {
   const recipes = [{ id: 'a', sourceUrl: 'https://x.test/a' }, { id: 'b' }]

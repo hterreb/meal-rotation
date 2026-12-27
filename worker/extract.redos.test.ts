@@ -1,6 +1,6 @@
 // Regression: extraction must stay linear on hostile ~2 MB pages (CWE-1333, ReDoS).
 import { describe, expect, it } from 'vitest'
-import { extractStructuredRecipe, ogImages, pageTitle, parseMicrodata, visibleText } from './extract'
+import { decodeHtml, extractStructuredRecipe, ogImages, pageTitle, parseMicrodata, visibleText } from './extract'
 
 const SIZE = 2 * 1024 * 1024
 const BUDGET_MS = 1000
@@ -49,4 +49,9 @@ describe('extraction is linear on hostile input', () => {
       expect(ms).toBeLessThan(BUDGET_MS)
     })
   }
+})
+
+it('a meta charset followed by 64 KB of spaces is linear too', () => {
+  const bytes = new TextEncoder().encode(`<meta charset=${' '.repeat(65_000)}<`)
+  expect(timed(() => decodeHtml(bytes))).toBeLessThan(BUDGET_MS)
 })

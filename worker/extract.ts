@@ -21,16 +21,54 @@ export interface RawRecipe {
 type Json = unknown
 type Obj = Record<string, Json>
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', hellip: '...', deg: '°' }
+/** The named entities of U+00A0 to U+00FF, in code order. */
+const LATIN1 = ('nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest ' +
+  'Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig ' +
+  'agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml').split(' ')
+
+/** Names are case-sensitive (&Auml; and &auml; differ). */
+const ENTITIES: Record<string, string> = {
+  ...Object.fromEntries(LATIN1.map((name, i) => [name, String.fromCharCode(0xa0 + i)])),
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', shy: '', zwnj: '', ensp: ' ', emsp: ' ', thinsp: ' ',
+  ndash: '-', mdash: '-', hellip: '...', minus: '−', frasl: '⁄', bull: '•', prime: '′', Prime: '″', permil: '‰', le: '≤', ge: '≥',
+  lsquo: '‘', rsquo: '’', sbquo: '‚', ldquo: '“', rdquo: '”', bdquo: '„', lsaquo: '‹', rsaquo: '›', euro: '€', trade: '™',
+  frac13: '⅓', frac23: '⅔', frac15: '⅕', frac25: '⅖', frac35: '⅗', frac45: '⅘', frac16: '⅙', frac56: '⅚', frac18: '⅛', frac38: '⅜', frac58: '⅝', frac78: '⅞',
+  OElig: 'Œ', oelig: 'œ', Scaron: 'Š', scaron: 'š', Yuml: 'Ÿ',
+}
+
+const entity = (name: string): string | undefined => (Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : undefined)
 
 export function decodeEntities(s: string): string {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (m, e: string) => {
     if (e[0] === '#') {
       const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)
       return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : ' '
     }
-    return ENTITIES[e.toLowerCase()] ?? m
+    // Exact name first; the lower-case try keeps "&AMP;" and "&NBSP;" working.
+    return entity(e) ?? entity(e.toLowerCase()) ?? m
   })
+}
+
+/** Bytes searched for a `<meta>` charset. */
+const META_WINDOW = 64 * 1024
+
+/**
+ * Page bytes as text: the charset of the Content-Type header, else of the meta tag, else UTF-8.
+ * An unknown label falls back to UTF-8.
+ */
+export function decodeHtml(bytes: Uint8Array, headerCharset?: string): string {
+  let label = headerCharset
+  if (!label) {
+    const head = new TextDecoder('windows-1252').decode(bytes.subarray(0, META_WINDOW))
+    label = /<meta\s[^<>]*?charset\s*=\s*(?:["']\s*)?([\w.:-]+)/i.exec(head)?.[1]
+    // A meta tag that could be read as ASCII cannot be UTF-16 (HTML standard).
+    if (label && /^utf-16/i.test(label)) label = undefined
+  }
+  try {
+    return new TextDecoder(label || 'utf-8').decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
 }
 
 /** Longest string cleaned or tag-stripped; real recipe fields are far shorter. */

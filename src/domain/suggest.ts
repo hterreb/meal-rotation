@@ -1,6 +1,7 @@
 // On-device suggestion scoring (spec §7). Pure; no network, no Dexie, no React.
 import { DEFAULT_TIME_BUDGETS } from '../db/types'
 import { addDays, isFreeDay } from './rotation'
+import { effortFromTime } from './effort'
 import { round1, weekValue, type BalanceInput } from './balance'
 import { useItUp, type LeftoverSuggestion, type UseItUpInput } from './leftovers'
 import type {
@@ -157,8 +158,7 @@ const RANK: Record<Effort, number> = { quick: 0, normal: 1, slow: 2 }
 
 export function effortOf(r: Recipe): Effort {
   if (r.tags.effort) return r.tags.effort
-  if (r.totalTime === undefined) return 'normal'
-  return r.totalTime <= 30 ? 'quick' : r.totalTime >= 60 ? 'slow' : 'normal'
+  return effortFromTime(r.totalTime) ?? 'normal'
 }
 
 /** A slow cooker cooks unattended: its long total time fits any day, and it helps most on a busy one. */
