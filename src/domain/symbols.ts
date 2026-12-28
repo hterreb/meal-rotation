@@ -28,11 +28,11 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   // bakery and chilled dough
   bread: 'bread-loaf', toast_bread: 'bread-sliced', baguette: 'bread-baguette', bread_rolls: 'bread-rolls',
   burger_buns: 'bread-burger-buns', tortilla: 'bread-wraps', pita: 'bread-flatbread', naan: 'bread-naan',
-  puff_pastry: 'chill-puff-pastry', pizza_dough: 'chill-pizza-dough', shortcrust_pastry: 'chill-shortcrust',
+  puff_pastry: 'chill-puff-pastry', pizza_dough: 'chill-pizza-dough', dumpling_wrappers: 'chill-fresh-pasta', shortcrust_pastry: 'chill-shortcrust',
   // meat and fish
   chicken_breast: 'meat-chicken-breast', chicken_thigh: 'meat-chicken-thighs', whole_chicken: 'meat-whole-chicken',
   minced_beef: 'meat-beef-mince', minced_meat: 'meat-mixed-mince', beef: 'meat-stewing-beef', beef_steak: 'meat-steak',
-  pork_chop: 'meat-pork-chop', bacon: 'meat-bacon', ham: 'meat-ham', sausage: 'meat-sausages', salami: 'meat-salami',
+  pork_chop: 'meat-pork-chop', bacon: 'meat-bacon', ham: 'meat-ham', kassler: 'meat-ham', sausage: 'meat-sausages', salami: 'meat-salami',
   turkey: 'meat-turkey', lamb: 'meat-lamb',
   salmon: 'fish-salmon', smoked_salmon: 'fish-smoked-salmon', cod: 'fish-white-fish', shrimp: 'fish-prawns',
   trout: 'fish-whole', sea_bass: 'fish-whole', mackerel: 'fish-whole', mussels: 'fish-mussels',
@@ -104,7 +104,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   // bakery
   wholemeal_bread: 'bread-wholemeal', rye_bread: 'bread-rye', pretzel: 'bread-pretzel',
   croissants: 'bread-croissant', crispbread: 'bread-crispbread', bagels: 'bread-bagel', crumpets: 'bread-crumpets',
-  rusks: 'bread-rusks', part_baked_rolls: 'bread-part-baked', cake: 'bread-cake',
+  rusks: 'bread-rusks', croutons: 'bread-rusks', part_baked_rolls: 'bread-part-baked', cake: 'bread-cake',
   // meat and fish
   roasting_joint: 'meat-roast', rabbit: 'meat-roast', schnitzel: 'meat-schnitzel', pork_fillet: 'meat-pork-fillet',
   frankfurters: 'meat-frankfurters', bacon_lardons: 'meat-lardons', cured_ham: 'meat-cured-ham',
@@ -128,7 +128,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   wheat_biscuits: 'brek-wheat-biscuits',
   // cans, jars, stocks
   sardines: 'tin-sardines', jarred_red_cabbage: 'tin-red-cabbage', pickled_beetroot: 'tin-beetroot',
-  tinned_fruit: 'tin-fruit', apple_sauce: 'tin-apple-sauce', tinned_soup: 'tin-soup',
+  tinned_fruit: 'tin-fruit', apple_sauce: 'tin-apple-sauce', tinned_soup: 'tin-soup', condensed_soup: 'tin-soup',
   stock_cubes: 'spice-stock-cubes', liquid_stock: 'spice-liquid-stock', marmalade: 'brek-marmalade',
   yeast_extract: 'brek-yeast-extract',
   // baking, nuts, snacks and sweet

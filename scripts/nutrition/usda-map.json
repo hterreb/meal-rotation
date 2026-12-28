@@ -1766,5 +1766,17 @@
  "rabbit": {
   "ref": "172521",
   "name": "Game meat, rabbit, domesticated, composite of cuts, raw"
+ },
+ "condensed_soup": {
+  "ref": "171146",
+  "name": "Soup, cream of chicken, canned, condensed"
+ },
+ "croutons": {
+  "ref": "172751",
+  "name": "Croutons, plain"
+ },
+ "dumpling_wrappers": {
+  "ref": "172802",
+  "name": "Wonton wrappers (includes egg roll wrappers)"
  }
 }

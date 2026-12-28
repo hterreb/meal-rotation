@@ -202,5 +202,11 @@ describe('Regional words and cuts', () => {
     ['600 g Seitan Chicken Style (oder gekaufte vegane Hähnchen-Schnetzel)', 'seitan'],
     ['300 g Softpflaume', 'prunes'],
     ['2 Stk. Flammkuchenteig (je 260g)', 'pizza_dough'],
+    ['600 g Kasseler (ohne Knochen)', 'kassler'],
+    ['375 g Hähncheninnenbrustfilet', 'chicken_breast'],
+    ['1 (10.5 ounce) can condensed cream of chicken soup', 'condensed_soup'],
+    ['2 cups croutons (any flavor, about 4 ounces)', 'croutons'],
+    ['16-20 Gyoza Teigblätter (oder Wan-Tan-Teigblätter)', 'dumpling_wrappers'],
+    ['14 ounces Italian chicken sausage (uncooked, sweet or hot)', 'sausage'],
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
 })

@@ -90,6 +90,10 @@ const DEEP_FRY = /\b(?:ausbacken|frittier\w*|deep[- ]?fr(?:y|ying|ied)|for fryin
 const FRYING_SHARE = 0.15
 const FRYING_MIN_G = 60
 const num = (s: string): number => Number(s.replace(',', '.'))
+/** "bone-in leg of lamb", "Kotelett mit Knochen": a weighed amount includes the bone. */
+const BONE_IN = /\bbone[- ]?in\b|\bwith (?:the )?bone\b|\bmit knochen\b/i
+// ponytail: one edible share for every cut; per-cut shares if bone-in roasts stay off. Piece weights are edible already.
+const EDIBLE_SHARE = 0.75
 
 /** Grams of one line, and why it was odd. No grams and no note = nothing to count. Nutrition spec §4. */
 export function lineGrams(
@@ -106,21 +110,22 @@ export function lineGrams(
     return { note: 'noWeight' }
   }
   // The parser keeps the upper end of a range (enough to shop); nutrition takes the middle.
-  // ponytail: only when the parser kept the number as written ("1-2 lb" in grams keeps its upper end).
+  // "4 to 5 pounds" arrives as 2268 g: the same middle share of it.
   const range = line.rawText.match(RANGE)
-  const q = range && quantity === num(range[2]) ? (num(range[1]) + quantity) / 2 : quantity ?? 1
+  const q = range && quantity !== undefined && num(range[2]) > 0 ? (quantity * (num(range[1]) + num(range[2]))) / (2 * num(range[2])) : quantity ?? 1
+  const bone = BONE_IN.test(line.rawText) ? EDIBLE_SHARE : 1
   // A weight in the note beats a guess from a count or a spoon (not a weighed or measured amount).
   const stated = unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'l' ? null : (line.note ?? '').match(NOTE_WEIGHT)
   if (stated) {
     const w = (stated[1] ? (num(stated[1]) + num(stated[2])) / 2 : num(stated[2])) * (stated[3].toLowerCase() === 'kg' ? 1000 : 1)
-    return { grams: PER_PIECE.test(line.note ?? '') ? w * q : w }
+    return { grams: (PER_PIECE.test(line.note ?? '') ? w * q : w) * bone }
   }
   const named = !unit && info?.units ? unitInText(line.itemText ?? '', info.units) : undefined
   const own = unit ? info?.units?.[unit] : info?.units?.[named ?? 'piece']
   // "4 new potatoes", "1 large sweet potato", "1 kleine Zwiebel": a size word scales the piece weight.
   if (own !== undefined && (!unit || unit === 'piece') && !named) return { grams: q * own * sizeFactor(line.rawText) }
-  if (unit === 'g') return { grams: q }
-  if (unit === 'kg') return { grams: q * 1000 }
+  if (unit === 'g') return { grams: q * bone }
+  if (unit === 'kg') return { grams: q * 1000 * bone }
   if (own !== undefined && unit !== 'ml' && unit !== 'l') return { grams: q * own }
   if (unit && ML_PER_UNIT[unit] !== undefined) return { grams: q * ML_PER_UNIT[unit] * density }
   if (unit === 'pinch') return { grams: q * 0.5 }

@@ -1554,5 +1554,13 @@
  "seitan": {
   "ref": "C558000",
   "name": "Fleischersatz glutenhaltig (Seitan)"
+ },
+ "kassler": {
+  "ref": "W510000",
+  "name": "Kasseler, Rohpökelware, geräuchert"
+ },
+ "croutons": {
+  "ref": "X434442",
+  "name": "Weißbrotwürfel geröstet in Butter (Croutons)"
  }
 }

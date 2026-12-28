@@ -89,6 +89,13 @@ describe('lineGrams', () => {
     expect(lineGrams({ rawText: '4-6 Hähnchenkeulen', quantity: 6, itemText: 'Hähnchenkeulen' }, { units: { piece: 110 } }).grams).toBe(550)
     expect(lineGrams({ rawText: '1.5 - 1.8kg lamb leg', quantity: 1.8, unit: 'kg', itemText: 'lamb leg' }).grams).toBeCloseTo(1650)
     expect(lineGrams({ rawText: '14-ounce can diced tomatoes', quantity: 397, unit: 'g', itemText: 'can diced tomatoes' }).grams).toBe(397)
+    expect(lineGrams({ rawText: '4 to 5 pounds beef brisket', quantity: 2268, unit: 'g', itemText: 'beef brisket' }).grams).toBeCloseTo(2041.2)
+  })
+
+  it('counts a weighed bone-in cut at its edible share, a piece weight as it is', () => {
+    expect(lineGrams({ rawText: '2 kg bone-in leg of lamb', quantity: 2, unit: 'kg', itemText: 'bone-in leg of lamb' }).grams).toBe(1500)
+    expect(lineGrams({ rawText: '600 g Kasseler (ohne Knochen)', quantity: 600, unit: 'g', itemText: 'Kasseler' }).grams).toBe(600)
+    expect(lineGrams({ rawText: '4 bone-in chicken thighs', quantity: 4, itemText: 'bone-in chicken thighs' }, { units: { piece: 110 } }).grams).toBe(440)
   })
   it('scales a piece by a size word before the item', () => {
     const potato = { units: { piece: 150 } }

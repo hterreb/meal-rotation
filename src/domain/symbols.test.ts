@@ -18,6 +18,8 @@ describe('SYMBOL_BY_ITEM', () => {
     for (const [item, sym] of Object.entries(SYMBOL_BY_ITEM)) shared.set(sym, [...(shared.get(sym) ?? []), item])
     const multi = [...shared.entries()].filter(([, items]) => items.length > 1).map(([s, i]) => `${s}:${i.sort().join('+')}`).sort()
     expect(multi).toEqual([
+      'bread-rusks:croutons+rusks',
+      'chill-fresh-pasta:dumpling_wrappers+fresh_pasta',
       'chill-tofu:seitan+tofu',
       'dairy-butter:butter+herb_butter',
       'dairy-ghee:ghee+lard',
@@ -28,10 +30,12 @@ describe('SYMBOL_BY_ITEM', () => {
       'grain-lentils:lentils+red_lentils+split_peas',
       'grain-rice:basmati+brown_rice+pudding_rice+rice+risotto_rice+wild_rice',
       'herb-thyme:dried_thyme+thyme',
+      'meat-ham:ham+kassler',
       'meat-poultry-mince:minced_chicken+minced_turkey',
       'meat-roast:rabbit+roasting_joint',
       'spice-paprika:paprika_powder+smoked_paprika',
       'tin-kidney-beans:kidney_beans+pinto_beans+white_beans',
+      'tin-soup:condensed_soup+tinned_soup',
       'tin-sweetcorn:creamed_corn+sweetcorn',
     ])
   })
