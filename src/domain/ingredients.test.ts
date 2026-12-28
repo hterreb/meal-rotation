@@ -90,6 +90,15 @@ describe('parseIngredientLine: sized containers and dual units', () => {
     expect(parseIngredientLine('1 litre/1¾ pints vegetable stock')).toEqual({ quantity: 1, unit: 'l', item: 'vegetable stock', note: '1¾ pints' })
     expect(parseIngredientLine('150 - 180 g/ 5 - 6 oz chicken breast')).toEqual({ quantity: 180, unit: 'g', item: 'chicken breast', note: '150 - 180, 5 - 6 oz' })
   })
+  it('reads a unit joined to the number by a hyphen', () => {
+    expect(parseIngredientLine('14-ounce can diced tomatoes')).toEqual(parseIngredientLine('14 ounce can diced tomatoes'))
+    expect(parseIngredientLine('28-ounce can crushed tomatoes (Tuttorosso or San Marzano)')).toEqual({ quantity: 794, unit: 'g', item: 'can crushed tomatoes', note: 'Tuttorosso or San Marzano' })
+    expect(parseIngredientLine('14.5-oz. can diced tomatoes')).toMatchObject({ quantity: 411, unit: 'g' })
+    expect(parseIngredientLine('1-pound pork loin')).toEqual({ quantity: 454, unit: 'g', item: 'pork loin' })
+    expect(parseIngredientLine('250-g-Packung Quark')).toEqual({ quantity: 250, unit: 'g', item: 'Packung Quark' })
+    expect(parseIngredientLine('2 400-g-Dosen Tomaten')).toEqual({ quantity: 800, unit: 'g', item: 'Tomaten', note: '2 Dosen' })
+    expect(parseIngredientLine('2-inch piece ginger')).toEqual({ quantity: 2, item: 'inch piece ginger' })
+  })
   it('leaves a plain count and a plain unit alone', () => {
     expect(parseIngredientLine('2 cans chickpeas')).toEqual({ quantity: 2, unit: 'tin', item: 'chickpeas' })
     expect(parseIngredientLine('1 15 cm cinnamon stick').item).toBe('15 cm cinnamon stick')

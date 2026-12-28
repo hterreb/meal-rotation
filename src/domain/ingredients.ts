@@ -206,7 +206,7 @@ function parse(raw: string): ParsedIngredient {
   }
   // Sized containers "1 (15 oz.) can", "3 15oz. cans", "2 14-ounce cans beans": count x size, the count goes into the note.
   const sized = quantity !== undefined && !unit && !range
-    ? rest.match(new RegExp(`^\\s*\\(?\\s*(${NUM})\\s*-?\\s*(${UNIT_WORD})\\.?(?:${ALT})?\\s*\\)?\\s*(${PACK})(?=\\s|$)`, 'i'))
+    ? rest.match(new RegExp(`^\\s*\\(?\\s*(${NUM})\\s*-?\\s*(${UNIT_WORD})\\.?(?:${ALT})?\\s*\\)?[\\s-]*(${PACK})(?=\\s|$)`, 'i'))
     : null
   if (sized) {
     const each = parseNumber(sized[1] ?? '')
@@ -225,7 +225,8 @@ function parse(raw: string): ParsedIngredient {
       notes.push(size[1])
       rest = rest.slice(size[0].length)
     }
-    const u = rest.match(new RegExp(`^\\s*(${UNIT_WORD})\\.?(?=[\\s,(/]|$)`, 'i'))
+    // "14-ounce can diced tomatoes", "250-g-Packung Quark": hyphens may join the number, the unit and the container.
+    const u = rest.match(new RegExp(`^(?:\\s*|-)(${UNIT_WORD})\\.?(?=[\\s,(/]|-(?:${PACK})(?:\\s|$)|$)`, 'i'))
     const norm = u ? normalizeAmount(quantity, u[1]) : undefined
     if (u && norm) {
       quantity = norm.quantity
