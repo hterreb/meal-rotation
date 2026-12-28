@@ -97,6 +97,8 @@ it('nutrition accuracy', () => {
         label: rating?.label,
         // The label from the page's own fat, saturates, sugars and salt, with our serving weight and vegetables: information only, the targets are on energy.
         pageLabel: raw.nutrition ? rateRecipe({ ...raw.nutrition, servingWeight: f.servingWeight }, f.vegetableGrams)?.label : undefined,
+        levels: rating?.levels,
+        pageLevels: raw.nutrition ? rateRecipe({ ...raw.nutrition, servingWeight: f.servingWeight }, f.vegetableGrams)?.levels : undefined,
         notCounted: f.assumptions.filter((x) => x.kind === 'unmatched' || x.kind === 'noWeight')
           .map((x) => `${x.kind === 'noWeight' ? 'no weight' : 'unmatched'}: ${lines.find((l) => l.id === x.lineId)?.rawText}`),
         unlinked: lines.filter((l) => !l.itemId).length,
