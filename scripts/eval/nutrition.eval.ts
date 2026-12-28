@@ -95,12 +95,14 @@ it('nutrition accuracy', () => {
         err: Math.round(((f.energyKcal - kcal) / kcal) * 1000) / 10,
         coverage: Math.round(f.coverage * 100) / 100,
         label: rating?.label,
+        // The label from the page's own fat, saturates, sugars and salt, with our serving weight and vegetables: information only, the targets are on energy.
+        pageLabel: raw.nutrition ? rateRecipe({ ...raw.nutrition, servingWeight: f.servingWeight }, f.vegetableGrams)?.label : undefined,
         notCounted: f.assumptions.filter((x) => x.kind === 'unmatched' || x.kind === 'noWeight')
           .map((x) => `${x.kind === 'noWeight' ? 'no weight' : 'unmatched'}: ${lines.find((l) => l.id === x.lineId)?.rawText}`),
         unlinked: lines.filter((l) => !l.itemId).length,
       }
     }
-    rows.push({ ...e, title: raw.title, servings: raw.servings, stated: kcal, lines: base.length, local: run(false), ai: run(true) })
+    rows.push({ ...e, title: raw.title, servings: raw.servings, stated: kcal, pageValues: !!raw.nutrition, lines: base.length, local: run(false), ai: run(true) })
   }
 
   writeFileSync(join(DIR, 'nutrition/unmatched.json'), JSON.stringify([...unmatched.values()], null, 1))
@@ -130,4 +132,7 @@ it('nutrition accuracy', () => {
   console.log(`\n${tested.length} recipes tested, ${rows.length - tested.length} skipped, ${all.length - set.length} dropped as doubtful`)
   console.log(summary('local'))
   console.log(summary('ai'))
+  const full = tested.filter((r) => r.pageValues)
+  const same = full.filter((r) => (r.ai as { label?: string; pageLabel?: string }).label !== undefined && (r.ai as { label?: string }).label === (r.ai as { pageLabel?: string }).pageLabel)
+  console.log(`ai    same label as the page's own values: ${same.length}/${full.length} (${full.length ? Math.round((100 * same.length) / full.length) : '-'}%; ${full.length} pages state fat, saturates, sugars and salt; information only)`)
 }, 120_000)
