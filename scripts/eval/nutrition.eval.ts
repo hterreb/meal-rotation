@@ -95,7 +95,7 @@ it('nutrition accuracy', () => {
         err: Math.round(((f.energyKcal - kcal) / kcal) * 1000) / 10,
         coverage: Math.round(f.coverage * 100) / 100,
         label: rating?.label,
-        // The label from the page's own fat, saturates, sugars and salt, with our serving weight and vegetables: information only, the targets are on energy.
+        // The label from the page's own fat, saturates, sugars and salt, with our serving weight and vegetables (spec §4 target).
         pageLabel: raw.nutrition ? rateRecipe({ ...raw.nutrition, servingWeight: f.servingWeight }, f.vegetableGrams)?.label : undefined,
         levels: rating?.levels,
         pageLevels: raw.nutrition ? rateRecipe({ ...raw.nutrition, servingWeight: f.servingWeight }, f.vegetableGrams)?.levels : undefined,
@@ -118,11 +118,15 @@ it('nutrition accuracy', () => {
     const pct = (n: number) => Math.round((100 * n) / tested.length)
     const med = (a: number[]) => (a.length ? a[Math.floor(a.length / 2)] : NaN)
     const medAbs = med(errs.map(Math.abs).sort((a, b) => a - b))
-    // Target (nutrition spec §4, decided 27 December 2026): median |error| at most 15% and 80% within ±25%; a recipe without a label is a miss.
-    const pass = medAbs <= 15 && pct(within(25)) >= 80
+    const full = tested.filter((r) => r.pageValues)
+    const same = full.filter((r) => { const x = r[k] as { label?: string; pageLabel?: string }; return x.label !== undefined && x.label === x.pageLabel }).length
+    const samePct = full.length ? Math.round((100 * same) / full.length) : NaN
+    // Targets (nutrition spec §4, decided 29 December 2026): 85% labelled, median |error| at most 15%, and our label is the page's own
+    // for 80% of the pages that state fat, saturates, sugars and salt; a recipe without a label is a miss.
+    const pass = pct(ok.length) >= 85 && medAbs <= 15 && samePct >= 80
     return `${k.padEnd(5)} labelled ${ok.length}/${tested.length} (${pct(ok.length)}%, target 85%)` +
-      ` | median |error| ${medAbs}% (target ≤ 15%) | within ±25%: ${within(25)}/${tested.length} (${pct(within(25))}%, target 80%)` +
-      ` | within ±15%: ${pct(within(15))}% | median error ${med(errs)}% | ${pass ? 'PASS' : 'FAIL'}`
+      ` | median |error| ${medAbs}% (target ≤ 15%) | same label as the page: ${same}/${full.length} (${samePct}%, target 80%)` +
+      ` | within ±25%: ${pct(within(25))}% | within ±15%: ${pct(within(15))}% | median error ${med(errs)}% | ${pass ? 'PASS' : 'FAIL'}`
   }
   for (const r of rows) {
     if ('skipped' in r) { console.log(`SKIP ${r.lang} ${r.site} ${r.file}: ${r.skipped}`); continue }
@@ -134,7 +138,4 @@ it('nutrition accuracy', () => {
   console.log(`\n${tested.length} recipes tested, ${rows.length - tested.length} skipped, ${all.length - set.length} dropped as doubtful`)
   console.log(summary('local'))
   console.log(summary('ai'))
-  const full = tested.filter((r) => r.pageValues)
-  const same = full.filter((r) => (r.ai as { label?: string; pageLabel?: string }).label !== undefined && (r.ai as { label?: string }).label === (r.ai as { pageLabel?: string }).pageLabel)
-  console.log(`ai    same label as the page's own values: ${same.length}/${full.length} (${full.length ? Math.round((100 * same.length) / full.length) : '-'}%; ${full.length} pages state fat, saturates, sugars and salt; information only)`)
 }, 120_000)
