@@ -80,8 +80,16 @@ function sizeFactor(raw: string): number {
   return SIZES.find(([re]) => re.test(head))?.[1] ?? 1
 }
 /** A weight the line states in its note, "(about 800g)", "(ca. 400 g)"; "à 400 g" or "each 400g" is per piece. */
-const NOTE_WEIGHT = /(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i
-const PER_PIECE = /(?:^|\s)(?:à|je|each|per)\s*\d|\d\s*k?g\s+(?:each|je|pro stück)\b/i
+const NOTE_WEIGHT = /(?:(\d+(?:[.,]\d+)?)\s*(?:-|–|to|bis)\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i
+const PER_PIECE = /(?:^|\s)(?:à|je|each|per)\s*\d|\d\s*k?g\b.*\b(?:each|je|pro stück)\b/i
+/** "2 to 3 cups", "4-6 Hähnchenkeulen": a range at the start of the line. */
+const RANGE = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|to|bis)\s*(\d+(?:[.,]\d+)?)/i
+/** Deep-frying oil: most of it stays in the pan. */
+const DEEP_FRY = /\b(?:ausbacken|frittier\w*|deep[- ]?fr(?:y|ying|ied)|for frying)\b/i
+// ponytail: one absorbed share for every fried food, and below about 4 tablespoons the oil counts in full; a per-food uptake if fried dishes stay off.
+const FRYING_SHARE = 0.15
+const FRYING_MIN_G = 60
+const num = (s: string): number => Number(s.replace(',', '.'))
 
 /** Grams of one line, and why it was odd. No grams and no note = nothing to count. Nutrition spec §4. */
 export function lineGrams(
@@ -97,11 +105,14 @@ export function lineGrams(
     if (FAT_OIL.test(wordsOf(line))) return { grams: ASSUMED_FAT_ML * density, note: 'assumed' }
     return { note: 'noWeight' }
   }
-  const q = quantity ?? 1
+  // The parser keeps the upper end of a range (enough to shop); nutrition takes the middle.
+  // ponytail: only when the parser kept the number as written ("1-2 lb" in grams keeps its upper end).
+  const range = line.rawText.match(RANGE)
+  const q = range && quantity === num(range[2]) ? (num(range[1]) + quantity) / 2 : quantity ?? 1
   // A weight in the note beats a guess from a count or a spoon (not a weighed or measured amount).
   const stated = unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'l' ? null : (line.note ?? '').match(NOTE_WEIGHT)
   if (stated) {
-    const w = Number(stated[1].replace(',', '.')) * (stated[2].toLowerCase() === 'kg' ? 1000 : 1)
+    const w = (stated[1] ? (num(stated[1]) + num(stated[2])) / 2 : num(stated[2])) * (stated[3].toLowerCase() === 'kg' ? 1000 : 1)
     return { grams: PER_PIECE.test(line.note ?? '') ? w * q : w }
   }
   const named = !unit && info?.units ? unitInText(line.itemText ?? '', info.units) : undefined
@@ -164,6 +175,10 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
       grams = SALT_TO_TASTE_G * servings
       note = 'assumed'
       saltAssumed = true
+    }
+    if (grams !== undefined && grams >= FRYING_MIN_G && DEEP_FRY.test(line.rawText) && FAT_OIL.test(wordsOf(line))) {
+      grams = grams * FRYING_SHARE
+      note = 'assumed'
     }
     if (note) notes.push({ lineId: line.id, kind: note === 'noWeight' && !info && !water ? 'unmatched' : note, ...(grams !== undefined ? { grams } : {}) })
     if (grams === undefined) continue

@@ -1474,5 +1474,9 @@
  "fresh_cranberries": {
   "ref": "14-073",
   "name": "Cranberries"
+ },
+ "rabbit": {
+  "ref": "18-387",
+  "name": "Rabbit, raw, meat only"
  }
 }

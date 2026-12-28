@@ -79,6 +79,17 @@ describe('lineGrams', () => {
     expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Zucchini', note: 'à 200 g' }).grams).toBe(400)
     expect(lineGrams({ rawText: '', quantity: 200, unit: 'g', itemText: 'beef', note: 'about 1 kg raw' }).grams).toBe(200)
   })
+
+  it('reads a weight range and "each" anywhere in the note', () => {
+    expect(lineGrams({ rawText: '', quantity: 4, itemText: 'chicken breasts', note: ', 150 - 180g / 5 - 6 oz each (Note 1)' }).grams).toBe(660)
+    expect(lineGrams({ rawText: '', quantity: 2, itemText: 'Flammkuchenteig', unit: 'piece', note: 'je 260g' }).grams).toBe(520)
+  })
+
+  it('takes the middle of a range at the start of the line', () => {
+    expect(lineGrams({ rawText: '4-6 Hähnchenkeulen', quantity: 6, itemText: 'Hähnchenkeulen' }, { units: { piece: 110 } }).grams).toBe(550)
+    expect(lineGrams({ rawText: '1.5 - 1.8kg lamb leg', quantity: 1.8, unit: 'kg', itemText: 'lamb leg' }).grams).toBeCloseTo(1650)
+    expect(lineGrams({ rawText: '14-ounce can diced tomatoes', quantity: 397, unit: 'g', itemText: 'can diced tomatoes' }).grams).toBe(397)
+  })
   it('scales a piece by a size word before the item', () => {
     const potato = { units: { piece: 150 } }
     expect(lineGrams({ rawText: '4 new potatoes thinly sliced', quantity: 4 }, potato).grams).toBeCloseTo(210)
@@ -136,6 +147,14 @@ describe('calculateNutrition', () => {
     const dried = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'pasta', itemText: 'dried udon noodles', quantity: 100, unit: 'g' })], udon)!
     expect(dried.values.energyKcal).toBeCloseTo(350)
   })
+  it('counts deep-frying oil at an absorbed share, a little oil in full', () => {
+    const fry = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'olive_oil', itemText: 'neutrales Öl', rawText: 'ca. 200 ml neutrales Öl zum Ausbacken', quantity: 200, unit: 'ml' })], data)!
+    expect(fry.values.energyKcal).toBeCloseTo(200 * 0.92 * 0.15 * 9)
+    expect(fry.notes).toEqual([expect.objectContaining({ lineId: '1', kind: 'assumed' })])
+    const pan = calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'olive_oil', itemText: 'oil', rawText: '2 tbsp oil for frying', quantity: 2, unit: 'tbsp' })], data)!
+    expect(pan.values.energyKcal).toBeCloseTo(2 * 15 * 0.92 * 9)
+  })
+
   it('counts juice towards vegetables up to 80 g per serving', () => {
     const c = calculateNutrition(recipe, [
       line({ id: '1', itemId: 'orange_juice', quantity: 400, unit: 'ml' }),

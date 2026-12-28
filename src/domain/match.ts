@@ -65,7 +65,7 @@ const FILLER_WORDS = new Set([
   'boneless', 'skinless', 'lean', 'ready', 'rolled', 'vorwiegend', 'type', 'typ',
   // Prep and container words left in the item when no comma splits them off: "artichokes halved", "beans drained and rinsed".
   'halved', 'quartered', 'thinly', 'thickly', 'drained', 'rinsed', 'trimmed', 'and',
-  'ganze', 'ganzen', 'halbiert', 'halbierte', 'abgetropft', 'abgetropfte',
+  'ganze', 'ganzen', 'ganzes', 'halbiert', 'halbierte', 'abgetropft', 'abgetropfte',
   // Counting and packaging words the unit parser does not know: "1 bunch fresh coriander", "1 Kopf Salat".
   'bunch', 'head', 'sheet', 'pack', 'packet', 'package', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
   'bund', 'kopf', 'kpf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',

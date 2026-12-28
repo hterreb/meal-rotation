@@ -198,5 +198,9 @@ describe('Regional words and cuts', () => {
     ['10 ounce Chicken Cutlets', 'chicken_breast'],
     ['100 g Boursin', 'cream_cheese'],
     ['0.5 kpf Kraut', 'white_cabbage'],
+    ['1 ganzes Kaninchen (zerlegt)', 'rabbit'],
+    ['600 g Seitan Chicken Style (oder gekaufte vegane Hähnchen-Schnetzel)', 'seitan'],
+    ['300 g Softpflaume', 'prunes'],
+    ['2 Stk. Flammkuchenteig (je 260g)', 'pizza_dough'],
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
 })

@@ -1762,5 +1762,9 @@
  "creamed_corn": {
   "ref": "169215",
   "name": "Corn, sweet, yellow, canned, cream style, regular pack"
+ },
+ "rabbit": {
+  "ref": "172521",
+  "name": "Game meat, rabbit, domesticated, composite of cuts, raw"
  }
 }

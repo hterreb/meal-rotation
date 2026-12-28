@@ -1546,5 +1546,13 @@
  "herb_butter": {
   "ref": "Q656000",
   "name": "Knoblauchbutter/Kräuterbutter"
+ },
+ "rabbit": {
+  "ref": "V132100",
+  "name": "Kaninchen Fleisch, roh"
+ },
+ "seitan": {
+  "ref": "C558000",
+  "name": "Fleischersatz glutenhaltig (Seitan)"
  }
 }
