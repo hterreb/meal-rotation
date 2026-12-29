@@ -90,6 +90,8 @@ export interface NutritionFacts extends NutritionValues {
   assumptions: NutritionNote[]
   /** Stated and calculated energy differ by more than 25% (§12). */
   calculationDiffers?: boolean
+  /** Calculated energy above 1,500 kcal per serving: check the servings (§12). */
+  checkServings?: boolean
 }
 
 export const BALANCE_CHECKS = ['vegetables', 'fish', 'pulses', 'meat', 'wholegrain', 'variety'] as const

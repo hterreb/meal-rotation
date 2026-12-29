@@ -234,6 +234,7 @@ These follow the UI/UX design document, with one deliberate exception.
 | Servings missing | The recipe gets no label until the user sets them |
 | Servings changed | Per-serving values and the label are recalculated |
 | Stated and calculated values differ by more than 25% | The stated values are shown, with a note that the calculation differs |
+| Calculated energy above 1,500 kcal per serving | A note asks to check the number of servings: some pages give the amounts for more servings than they state |
 | Ingredient edited | The recipe is recalculated on the device from stored table values |
 | Fewer than three labelled dinners | No week score. The checks still show. |
 | Leftover planned on a day | Counts once, with its recipe’s score |

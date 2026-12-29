@@ -95,6 +95,7 @@ export function NutritionSection({ recipe, lines }: { recipe: Recipe; lines: rea
         <p className="n-fine">
           {facts.origin === 'user' ? t('nutrition.source.user') : facts.origin === 'recipe' ? t('nutrition.source.recipe') : t('nutrition.source.calculated', { table: n.source?.name ?? '' })}
           {facts.calculationDiffers ? ` ${t('nutrition.source.differs')}` : ''}
+          {facts.checkServings ? ` ${t('nutrition.source.servings')}` : ''}
         </p>
         {notes.length > 0 && (
           <>

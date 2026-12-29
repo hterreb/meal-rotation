@@ -248,6 +248,17 @@ describe('nutritionFacts', () => {
     expect(near.status === 'ok' && near.facts.calculationDiffers).toBeUndefined()
     expect(far.status === 'ok' && far.facts.calculationDiffers).toBe(true)
   })
+
+  it('asks to check the servings above 1,500 kcal per calculated serving only', () => {
+    const facts = (servings: number, o: Partial<Recipe> = {}) => {
+      const r = nutritionFacts({ id: 'r', servings, ...o }, [line({ id: '1', itemId: 'olive_oil', quantity: 180, unit: 'g' })], data)
+      return r.status === 'ok' ? r.facts : undefined
+    }
+    expect(facts(1)?.checkServings).toBe(true) // 1,620 kcal
+    expect(facts(2)?.checkServings).toBeUndefined() // 810 kcal
+    // The recipe's own values are shown: nothing to check.
+    expect(facts(1, { statedNutrition: { energyKcal: 1600, fat: 1, saturates: 1, sugars: 1, salt: 1 } })?.checkServings).toBeUndefined()
+  })
 })
 
 // 400 g servings, per 100 g only (expert review Q1): fat amber 12..70 g; saturates amber 6..20 g; sugars amber 20..90 g; salt amber 1.2..6 g

@@ -259,6 +259,9 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
 export const MIN_COVERAGE = 0.7 // owner's decision 21 December 2026 (expert review Q10); the spec started at 0.8
 /** Stated and calculated energy differ by more than this: say so (§12). */
 export const DIFFERS_SHARE = 0.25
+/** A calculated serving above this asks to check the servings (§12): some pages give the amounts for more servings than they state. */
+// ponytail: one energy limit; over 236 test recipes it flags 2 such pages and 1 real 1,577 kcal curry.
+export const CHECK_SERVINGS_KCAL = 1500
 const RATED = ['energyKcal', 'fat', 'saturates', 'sugars', 'salt'] as const
 
 export type FactsResult =
@@ -296,6 +299,7 @@ export function nutritionFacts(recipe: Pick<Recipe, 'id' | 'servings' | 'statedN
   }
   if (stated?.energyKcal !== undefined && calcOk && calc.values.energyKcal > 0
     && Math.abs(stated.energyKcal - calc.values.energyKcal) / stated.energyKcal > DIFFERS_SHARE) facts.calculationDiffers = true
+  if (facts.origin === 'calculated' && facts.energyKcal > CHECK_SERVINGS_KCAL) facts.checkServings = true
   return { status: 'ok', facts, saltAssumed: calc.saltAssumed }
 }
 
