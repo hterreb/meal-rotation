@@ -1,5 +1,6 @@
 // Legal texts. Inline links use [label](url). Facts are checked against worker/*.ts and the product spec.
 import type { Language } from '../../i18n'
+import { IMPRINT_URL } from '../../config/legal'
 
 export interface Section { h: string; p?: string[]; ul?: string[] }
 export interface Doc { title: string; sections: Section[] }
@@ -101,7 +102,7 @@ export function imprintDoc(lang: Language, address: string): Doc {
   return lang === 'de' ? {
     title: 'Impressum',
     sections: [
-      { h: 'Angaben gemäß § 5 DDG', p: [address] },
+      { h: 'Angaben gemäß § 5 DDG', p: [address, `Die Postanschrift steht im [Impressum von chaser studios](${IMPRINT_URL.de}). Es gilt für alle Apps von chaser studios.`] },
       { h: 'Kontakt', p: ['E-Mail: siehe oben. Das Angebot wird privat und nicht gewerblich betrieben.'] },
       { h: 'Haftung für Inhalte und Links', p: ['Meal Chaser importiert Rezepte von Seiten, die Sie selbst angeben. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. KI-Ergebnisse (Schlagwörter, Zutaten, Vorrats-Scan) können Fehler enthalten; bitte prüfen Sie sie, besonders bei Allergien.'] },
       { h: 'Essen-bis-Daten', p: ['Die Essen-bis-Daten für Reste sind allgemeine Richtwerte nach öffentlichen Empfehlungen, keine Garantie, dass ein Lebensmittel sicher ist. Sie hängen von Kühlung, Zubereitung und Lagerung ab, die die App nicht kennt. Sie können jedes Datum selbst ändern. Was Sie essen, entscheiden Sie selbst.'] },
@@ -113,7 +114,7 @@ export function imprintDoc(lang: Language, address: string): Doc {
   } : {
     title: 'Legal notice',
     sections: [
-      { h: 'Information under section 5 DDG (Germany)', p: [address] },
+      { h: 'Information under section 5 DDG (Germany)', p: [address, `The postal address is in the [imprint of chaser studios](${IMPRINT_URL.en}). It applies to all apps of chaser studios.`] },
       { h: 'Contact', p: ['Email: see above. The service is run privately and not commercially.'] },
       { h: 'Liability for content and links', p: ['Meal Chaser imports recipes from pages that you name yourself. Their operators are responsible for their content. AI results (tags, ingredients, pantry scan) can contain errors; please check them, especially for allergies.'] },
       { h: 'Eat-by dates', p: ['Eat-by dates for leftovers are general guidance taken from public recommendations, not a guarantee that food is safe. They depend on cooling, cooking and storage, which the app cannot know. You can change any date yourself. You decide what you eat.'] },

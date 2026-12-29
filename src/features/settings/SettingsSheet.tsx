@@ -12,7 +12,6 @@ import { isIos, isStandalone } from './platform'
 import { ClearHistory } from '../history'
 import { NutritionSettingsBlock } from '../nutrition'
 import { LegalSheet, type LegalPage } from '../legal'
-import { imprintReady } from '../../config/legal'
 import './settings.css'
 
 interface InstallPromptEvent extends Event {
@@ -161,7 +160,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <FeedbackSection />
         <p className="fine">{t('settings.privacy')}</p>
         <button type="button" className="btn legal-link" onClick={() => setLegal('privacy')}>{t('legal.privacy.link')}</button>
-        {imprintReady() && <button type="button" className="btn legal-link" onClick={() => setLegal('imprint')}>{t('legal.imprint.link')}</button>}
+        <button type="button" className="btn legal-link" onClick={() => setLegal('imprint')}>{t('legal.imprint.link')}</button>
         <p className="fine">{t('settings.version', { version: __APP_VERSION__ })}</p>
       </div>
       )}

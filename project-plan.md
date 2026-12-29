@@ -156,7 +156,7 @@ Spec rule: login comes only after the app is polished and feature complete. Each
 | --- | --- | --- | --- |
 | 5.1 | Login | L | Phases 0 to 3 done; approval for storage |
 | 5.2 | Household sharing | L | 5.1; shared library, rotation and pantry |
-| 5.3 | Premium AI subscription (stronger model for picture import and pantry scan, no daily limit) | L | 5.1; payment; D3 (pricing after the beta); Impressum postal address (TODO in `src/config/legal.ts`) |
+| 5.3 | Premium AI subscription (stronger model for picture import and pantry scan, no daily limit) | L | 5.1; payment; D3 (pricing after the beta) |
 | 5.4 | Two-way Bring! sync | L | Official Bring! partner API access. No unofficial API (spec §8) |
 | 5.5 | Reminders | L | 5.1 (D4): Web Push stores a push subscription per device |
 

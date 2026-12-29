@@ -1,5 +1,5 @@
 import { Fragment, useRef } from 'react'
-import { LEGAL, LEGAL_UPDATED, missingLegalFields } from '../../config/legal'
+import { LEGAL, LEGAL_UPDATED } from '../../config/legal'
 import { useSheet } from '../../components/sheetStack'
 import { useT } from '../../i18n'
 import { SheetHeader } from '../../components/SheetHeader'
@@ -23,27 +23,17 @@ function Inline({ text }: { text: string }) {
   return <>{out}</>
 }
 
-function addressText(): string {
-  const l = LEGAL
-  return [l.name, l.street, `${l.postalCode} ${l.city}`.trim(), l.country, l.email && `E-Mail / Email: ${l.email}`].filter(Boolean).join('\n')
-}
-
 export function LegalSheet({ page, onClose }: { page: LegalPage; onClose: () => void }) {
-  const { t, lang } = useT()
+  const { lang } = useT()
   const dialogRef = useRef<HTMLDivElement>(null)
   useSheet(dialogRef, onClose)
 
-  const address = addressText() || '–'
+  const address = `${LEGAL.name}\nE-Mail / Email: ${LEGAL.email}`
   const doc = (page === 'privacy' ? privacyDoc : imprintDoc)(lang, address)
-  // Only the Impressum needs the full address; the privacy policy needs name and email.
-  const missing = page === 'imprint' ? missingLegalFields() : []
   return (
     <div className="sheet" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="legal-title">
       <SheetHeader title={doc.title} titleId="legal-title" onClose={onClose} />
       <div className="sheet-body legal-body">
-        {import.meta.env.DEV && missing.length > 0 && (
-          <p className="legal-warn" role="alert">{t('legal.missing', { fields: missing.join(', ') })}</p>
-        )}
         <p className="fine">{lang === 'de' ? 'Stand' : 'Last updated'}: {LEGAL_UPDATED[lang]}</p>
         {doc.sections.map((s) => (
           <section key={s.h}>
