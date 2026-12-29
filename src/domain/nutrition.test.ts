@@ -23,6 +23,8 @@ const data: NutritionData = {
     foil: { group: 'other', nonFood: true },
     mystery: { group: 'other' },
     orange_juice: { group: 'fruit', juice: true },
+    tomato_paste: { group: 'vegetable' },
+    passata: { group: 'vegetable' },
   },
   table: {
     items: {
@@ -34,6 +36,8 @@ const data: NutritionData = {
       prepared_stock: { v: [2, 0, 0, 0, 0, 0, 0.1, 0.6] },
       salt: { v: [0, 0, 0, 0, 0, 0, 0, 98] },
       orange_juice: { v: [45, 0, 0, 10, 9, 0, 0.5, 0] },
+      tomato_paste: { v: [100, 0, 0, 20, 12, 4, 4, 0.1] },
+      passata: { v: [30, 0, 0, 5, 4, 1, 1, 0.1] },
     },
   },
   fallback: { items: { cod: { v: [80, 0.7, 0.1, 0, 0, 0, 18, 0.2] }, lentils: { v: [999, 9, 9, 9, 9, 9, 9, 0.05] } } },
@@ -96,6 +100,19 @@ describe('lineGrams', () => {
     expect(lineGrams({ rawText: '2 kg bone-in leg of lamb', quantity: 2, unit: 'kg', itemText: 'bone-in leg of lamb' }).grams).toBe(1500)
     expect(lineGrams({ rawText: '600 g Kasseler (ohne Knochen)', quantity: 600, unit: 'g', itemText: 'Kasseler' }).grams).toBe(600)
     expect(lineGrams({ rawText: '4 bone-in chicken thighs', quantity: 4, itemText: 'bone-in chicken thighs' }, { units: { piece: 110 } }).grams).toBe(440)
+    expect(lineGrams({ rawText: '1 6-bone pork loin rack', quantity: 1, itemText: '6-bone pork loin rack' }, { units: { piece: 400, bone: 190 } }).grams).toBe(1140)
+  })
+  it('reads ounces, pounds and fractions in the note; a size in front or "ca." after "à" is per piece', () => {
+    const oz = (quantity: number, note: string, rawText = '') => lineGrams({ rawText, quantity, itemText: 'x', note }, { units: { piece: 100 } }).grams
+    expect(oz(1, '15-ounce can')).toBeCloseTo(425.25)
+    expect(oz(2, '6-ounce, chicken or regular flavor')).toBeCloseTo(340.2)
+    expect(oz(4, '6-oz')).toBeCloseTo(680.4)
+    expect(oz(4, '6 ounces each', '4 bone-in pork loin chops (6 ounces each)')).toBeCloseTo(510.3)
+    expect(oz(1, '4 to 5 pounds, trimmed')).toBeCloseTo(2041.2)
+    expect(oz(4, 'about 1-1/2 pounds')).toBeCloseTo(680.4)
+    expect(oz(2, '1/2 lb')).toBeCloseTo(226.8)
+    expect(oz(4, 'à ca. 200 g')).toBe(800)
+    expect(oz(8, 'about 800g')).toBe(800)
   })
   it('scales a piece by a size word before the item', () => {
     const potato = { units: { piece: 150 } }
@@ -191,6 +208,12 @@ describe('calculateNutrition', () => {
     expect(c.values.salt).toBeCloseTo(((200 * 0.2) / 100 + 0.05 + 10 * 0.6) / 2) // lentil salt is null in the table: the fallback gives it
     expect(c.values.energyKcal).toBeCloseTo((160 + 300 + 20) / 2) // the table's own lentil energy wins over the fallback
     expect(c.coverage).toBe(1)
+  })
+  it('counts a US cup or can of tomato puree as passata, a spoon of tomato purée as paste', () => {
+    const kcal = (rawText: string, quantity: number) =>
+      calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'tomato_paste', rawText, quantity, unit: 'g' })], data)!.values.energyKcal
+    expect(kcal('14 ounces tomato puree', 397)).toBeCloseTo(119.1)
+    expect(kcal('2 tbsp tomato purée', 34)).toBeCloseTo(34)
   })
   it('counts unmatched weight as uncovered and leaves weightless lines out', () => {
     const c = calculateNutrition(recipe, [

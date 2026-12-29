@@ -1490,5 +1490,13 @@
  "minced_beef_lean": {
   "ref": "18-508",
   "name": "Beef, mince, raw, extra lean"
+ },
+ "crab": {
+  "ref": "16-392",
+  "name": "Crab, white meat, purchased cooked"
+ },
+ "stuffing_mix": {
+  "ref": "17-371",
+  "name": "Stuffing mix, dried"
  }
 }

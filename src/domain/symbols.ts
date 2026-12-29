@@ -34,7 +34,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   minced_beef: 'meat-beef-mince', minced_meat: 'meat-mixed-mince', beef: 'meat-stewing-beef', beef_steak: 'meat-steak',
   pork_chop: 'meat-pork-chop', bacon: 'meat-bacon', ham: 'meat-ham', kassler: 'meat-ham', sausage: 'meat-sausages', salami: 'meat-salami',
   turkey: 'meat-turkey', lamb: 'meat-lamb',
-  salmon: 'fish-salmon', smoked_salmon: 'fish-smoked-salmon', cod: 'fish-white-fish', shrimp: 'fish-prawns',
+  salmon: 'fish-salmon', smoked_salmon: 'fish-smoked-salmon', cod: 'fish-white-fish', shrimp: 'fish-prawns', crab: 'fish-prawns',
   trout: 'fish-whole', sea_bass: 'fish-whole', mackerel: 'fish-whole', mussels: 'fish-mussels',
   // dairy and eggs
   milk: 'dairy-milk', butter: 'dairy-butter', herb_butter: 'dairy-butter', margarine: 'dairy-margarine', egg: 'dairy-eggs', cream: 'dairy-cream', half_and_half: 'dairy-cream',
@@ -104,9 +104,9 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   // bakery
   wholemeal_bread: 'bread-wholemeal', rye_bread: 'bread-rye', pretzel: 'bread-pretzel',
   croissants: 'bread-croissant', crispbread: 'bread-crispbread', bagels: 'bread-bagel', crumpets: 'bread-crumpets',
-  rusks: 'bread-rusks', croutons: 'bread-rusks', part_baked_rolls: 'bread-part-baked', cake: 'bread-cake',
+  rusks: 'bread-rusks', croutons: 'bread-rusks', stuffing_mix: 'bake-breadcrumbs', part_baked_rolls: 'bread-part-baked', cake: 'bread-cake',
   // meat and fish
-  roasting_joint: 'meat-roast', rabbit: 'meat-roast', schnitzel: 'meat-schnitzel', pork_fillet: 'meat-pork-fillet',
+  roasting_joint: 'meat-roast', rabbit: 'meat-roast', wild_boar: 'meat-roast', schnitzel: 'meat-schnitzel', pork_fillet: 'meat-pork-fillet',
   frankfurters: 'meat-frankfurters', bacon_lardons: 'meat-lardons', cured_ham: 'meat-cured-ham',
   chorizo: 'meat-chorizo', cold_cuts: 'meat-cold-cuts', liver_sausage: 'meat-liver-sausage',
   burger_patties: 'meat-burger', meatballs: 'meat-meatballs', herring: 'fish-herring',

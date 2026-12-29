@@ -69,7 +69,7 @@ const FILLER_WORDS = new Set([
   // Counting and packaging words the unit parser does not know: "1 bunch fresh coriander", "1 Kopf Salat".
   'bunch', 'head', 'sheet', 'pack', 'packet', 'package', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
   'bund', 'kopf', 'kpf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
-  'nest', 'nests', 'punnet', 'pck', 'x', 'g', 'kg', 'ml', 'oz', 'lb',
+  'nest', 'nests', 'punnet', 'pck', 'x', 'g', 'kg', 'ml', 'oz', 'lb', 'box', 'boxes', 'fully',
   // Words that only describe the form or a variety (corpus of 276 pages, 29 December 2026): "crumbled feta cheese",
   // "reduced sodium chicken broth", "old-fashioned rolled oats", "floury potatoes". Not "cooked" or "shredded":
   // "shredded cooked chicken" would become "chicken", the whole bird with skin; the AI picks the breast.

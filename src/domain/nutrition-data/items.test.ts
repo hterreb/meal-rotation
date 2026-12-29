@@ -11,7 +11,7 @@ type Entry = {
   nonFood?: boolean
 }
 const data = items as Record<string, Entry>
-const UNITS = ['piece', 'clove', 'tin', 'bunch', 'jar', 'pack', 'slice', 'stick', 'sprig', 'handful', 'pinch', 'tsp', 'tbsp', 'cup', 'dash']
+const UNITS = ['piece', 'clove', 'tin', 'bunch', 'jar', 'pack', 'slice', 'stick', 'sprig', 'handful', 'pinch', 'tsp', 'tbsp', 'cup', 'dash', 'bone']
 
 describe('nutrition-data/items.json', () => {
   it('has an entry for every catalog id', () => {

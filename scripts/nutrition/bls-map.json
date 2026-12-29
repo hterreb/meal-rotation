@@ -1566,5 +1566,9 @@
  "minced_beef_lean": {
   "ref": "U070100",
   "name": "Rind Tatar/Schabefleisch, roh"
+ },
+ "wild_boar": {
+  "ref": "V250100",
+  "name": "Wildschwein Fleisch, roh"
  }
 }

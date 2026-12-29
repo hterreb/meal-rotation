@@ -79,9 +79,16 @@ function sizeFactor(raw: string): number {
   const head = raw.split(/[,(]/)[0]
   return SIZES.find(([re]) => re.test(head))?.[1] ?? 1
 }
-/** A weight the line states in its note, "(about 800g)", "(ca. 400 g)"; "à 400 g" or "each 400g" is per piece. */
-const NOTE_WEIGHT = /(?:(\d+(?:[.,]\d+)?)\s*(?:-|–|to|bis)\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i
-const PER_PIECE = /(?:^|\s)(?:à|je|each|per)\s*\d|\d\s*k?g\b.*\b(?:each|je|pro stück)\b/i
+/** A number: "200", "1,5", "1/2", "1-1/2", "1 1/2". */
+const NUM = String.raw`(?:\d+[- ])?\d+\/\d+|\d+(?:[.,]\d+)?`
+const MASS = String.raw`(?:kg|g|oz|ounces?|lbs?|pounds?)`
+/** A weight the line states in its note, "(about 800g)", "(ca. 400 g)", "(4 to 5 pounds)", "15-ounce can". A hyphen before a fraction is not a range. */
+const NOTE_WEIGHT = new RegExp(String.raw`(?:(${NUM})\s*(?:-(?!\d+\/)|–|to|bis)\s*)?(${NUM})\s*-?\s*(${MASS})\b`, 'i')
+/** Per piece: "à ca. 400 g", "each 400g", "6 ounces each", and a size in front, "2 (6-ounce) boxes", "4 (6-oz) fillets". */
+const PER_PIECE = new RegExp(String.raw`(?:^|\s)(?:à|je|each|per)\s*(?:(?:ca\.?|about|approx\.?|etwa)\s*)?\d|\d\s*${MASS}\b.*\b(?:each|je|pro stück)\b|^\s*(?:${NUM})\s*-\s*${MASS}\b`, 'i')
+const GRAMS_PER: [RegExp, number][] = [[/^kg/i, 1000], [/^(?:oz|ounce)/i, 28.35], [/^(?:lb|pound)/i, 453.6]]
+/** "6-bone pork loin rack", "4-bone rib roast": the item's edible grams per bone. */
+const BONES = /\b(\d+)[- ]bone\b/i
 /** "2 to 3 cups", "4-6 Hähnchenkeulen": a range at the start of the line. */
 const RANGE = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|to|bis)\s*(\d+(?:[.,]\d+)?)/i
 /** Deep-frying oil: most of it stays in the pan. */
@@ -89,7 +96,10 @@ const DEEP_FRY = /\b(?:ausbacken|frittier\w*|deep[- ]?fr(?:y|ying|ied)|for fryin
 // ponytail: one absorbed share for every fried food, and below about 4 tablespoons the oil counts in full; a per-food uptake if fried dishes stay off.
 const FRYING_SHARE = 0.15
 const FRYING_MIN_G = 60
-const num = (s: string): number => Number(s.replace(',', '.'))
+const num = (s: string): number => {
+  const f = s.match(/^(?:(\d+)[- ])?(\d+)\/(\d+)$/)
+  return f ? Number(f[1] ?? 0) + Number(f[2]) / Number(f[3]) : Number(s.replace(',', '.'))
+}
 /** "bone-in leg of lamb", "Kotelett mit Knochen": a weighed amount includes the bone. */
 const BONE_IN = /\bbone[- ]?in\b|\bwith (?:the )?bone\b|\bmit knochen\b/i
 // ponytail: one edible share for every cut; per-cut shares if bone-in roasts stay off. Piece weights are edible already.
@@ -117,9 +127,11 @@ export function lineGrams(
   // A weight in the note beats a guess from a count or a spoon (not a weighed or measured amount).
   const stated = unit === 'g' || unit === 'kg' || unit === 'ml' || unit === 'l' ? null : (line.note ?? '').match(NOTE_WEIGHT)
   if (stated) {
-    const w = (stated[1] ? (num(stated[1]) + num(stated[2])) / 2 : num(stated[2])) * (stated[3].toLowerCase() === 'kg' ? 1000 : 1)
+    const w = (stated[1] ? (num(stated[1]) + num(stated[2])) / 2 : num(stated[2])) * (GRAMS_PER.find(([re]) => re.test(stated[3]))?.[1] ?? 1)
     return { grams: (PER_PIECE.test(line.note ?? '') ? w * q : w) * bone }
   }
+  const bones = (line.itemText ?? '').match(BONES)
+  if (bones && !unit && info?.units?.bone) return { grams: q * num(bones[1]) * info.units.bone }
   const named = !unit && info?.units ? unitInText(line.itemText ?? '', info.units) : undefined
   const own = unit ? info?.units?.[unit] : info?.units?.[named ?? 'piece']
   // "4 new potatoes", "1 large sweet potato", "1 kleine Zwiebel": a size word scales the piece weight.
@@ -153,6 +165,7 @@ export interface Calculated {
 
 const KEYS = ['energyKcal', 'fat', 'saturates', 'carbohydrate', 'sugars', 'fibre', 'protein', 'salt'] as const
 const WATER = /^(\w+\s)?(water|wasser)$/i
+const PUREE = /\bpur[eé]e\b/i
 /** "lean ground beef", "extra lean", "mageres Rinderhack", Tatar. */
 const LEAN_WORD = /\b(?:extra[- ]?)?lean\b|\bmager\w*|\btatar\b|\bschabefleisch\b|\btartare\b/i
 /** "93/7", "90% lean": lean from 90; "80/20" and "80-85% lean" are the regular entry. */
@@ -184,6 +197,12 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
     let info = id ? data.items[id] : undefined
     if (info?.nonFood) continue
     let { grams, note } = lineGrams(line, info ?? undefined)
+    // US "tomato puree" (14 ounces, a cup) is passata; the UK "tomato purée" is paste, in spoons.
+    // ponytail: 200 g marks the US meaning; a per-locale link if it misfires.
+    if (id === 'tomato_paste' && grams !== undefined && grams >= 200 && PUREE.test(line.rawText)) {
+      id = 'passata'
+      info = data.items.passata
+    }
     if (note === 'notCounted' && SALT.test(wordsOf(line))) {
       // ponytail: "salt and pepper to taste" counts the salt only; pepper adds nothing worth weighing.
       id = 'salt'

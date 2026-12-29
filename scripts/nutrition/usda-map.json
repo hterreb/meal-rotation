@@ -1786,5 +1786,17 @@
  "half_and_half": {
   "ref": "171255",
   "name": "Cream, fluid, half and half"
+ },
+ "crab": {
+  "ref": "171966",
+  "name": "Crustaceans, crab, blue, canned"
+ },
+ "stuffing_mix": {
+  "ref": "174930",
+  "name": "Bread, stuffing, dry mix"
+ },
+ "wild_boar": {
+  "ref": "175297",
+  "name": "Game meat, boar, wild, raw"
  }
 }

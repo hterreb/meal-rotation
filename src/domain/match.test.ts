@@ -208,6 +208,13 @@ describe('Regional words and cuts', () => {
     ['2 cups croutons (any flavor, about 4 ounces)', 'croutons'],
     ['16-20 Gyoza Teigblätter (oder Wan-Tan-Teigblätter)', 'dumpling_wrappers'],
     ['14 ounces Italian chicken sausage (uncooked, sweet or hot)', 'sausage'],
+    ['8 Hähnchenunterkeulen', 'chicken_thigh'],
+    ['4 (6-oz) tilapia fillets', 'cod'],
+    ['1 fully cooked rotisserie chicken (shredded)', 'whole_chicken'],
+    ['800 g Wildschweinfleisch (ohne Knochen; z. B. aus der Keule)', 'wild_boar'],
+    ['1 pound lump crab meat (picked over for shells)', 'crab'],
+    ['2 (6-ounce) boxes stuffing mix (chicken or regular flavor)', 'stuffing_mix'],
+    ['150 g Kochsahne leicht', 'cream'],
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
 })
 
