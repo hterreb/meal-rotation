@@ -37,7 +37,7 @@ export const SYMBOL_BY_ITEM: Readonly<Record<string, string>> = {
   salmon: 'fish-salmon', smoked_salmon: 'fish-smoked-salmon', cod: 'fish-white-fish', shrimp: 'fish-prawns',
   trout: 'fish-whole', sea_bass: 'fish-whole', mackerel: 'fish-whole', mussels: 'fish-mussels',
   // dairy and eggs
-  milk: 'dairy-milk', butter: 'dairy-butter', herb_butter: 'dairy-butter', margarine: 'dairy-margarine', egg: 'dairy-eggs', cream: 'dairy-cream',
+  milk: 'dairy-milk', butter: 'dairy-butter', herb_butter: 'dairy-butter', margarine: 'dairy-margarine', egg: 'dairy-eggs', cream: 'dairy-cream', half_and_half: 'dairy-cream',
   sour_cream: 'dairy-sour-cream', creme_fraiche: 'dairy-creme-fraiche', yogurt: 'dairy-yoghurt',
   greek_yogurt: 'dairy-greek-yoghurt', quark: 'dairy-quark', buttermilk: 'dairy-buttermilk',
   oat_milk: 'dairy-oat-drink', soy_milk: 'dairy-plant-drink', almond_milk: 'dairy-plant-drink',

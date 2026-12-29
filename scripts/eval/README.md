@@ -3,6 +3,7 @@
 > summary: Scripts that measure the real AI of a local Worker, and the nutrition calculation, against fixed test sets.
 > `run_urls.py`: URL import (40 recipe links). `run_images.py`: picture import (20 recipe pictures) and pantry scan (30 fridge and pantry photos).
 > `nutrition.eval.ts` with `link_nutrition.py`: nutrition accuracy (50 recipe pages that state calories per serving; nutrition spec §4).
+> `gaps.eval.ts`: the ingredient lines the device cannot link, on a corpus of 276 recipe pages (catalog gaps).
 > The test sets (answer keys, photos, saved pages, results) are NOT in this repo: they have their own licences. They are in a private folder, by default `~/meal-chaser-eval`.
 > Results of the first runs: `project-plan.md`, items 2.4, 2.5 and 2.6.
 
@@ -46,6 +47,12 @@ Targets (nutrition spec §4): 85% of the recipes get a label; median energy erro
 Two sets: `nutrition/set.json` (50 recipes, used to tune the calculation) and `nutrition/holdout/set.json` (50 other recipes, collected 27 December 2026, never used for tuning). Run the holdout with `SET=nutrition/holdout/set.json`. Only the holdout result counts for the targets; after a run on it, do not tune on what it shows. Collect a new holdout set for the next check: `nutrition/holdout2/set.json` (collected 27 December 2026). When you collect, mark an entry `"doubtful": "<reason>"` if its stated energy looks impossible for its own ingredients and yield; the runner drops it and says how many. Mark only while collecting, never after a run. The runner also prints, for information only, how often our label (Light, Medium, Rich) is the same as the label from the page's own fat, saturates, sugars and salt, rated with our serving weight and vegetables. It counts pages that state all four. The next fresh set is `nutrition/holdout3/set.json`; holdout 2 became a tuning set on 28 December 2026.
 
 The reference is the page's own value, which the publisher also estimated. A difference is not always our error.
+
+## Catalog gaps (corpus)
+
+Set: `nutrition/corpus/set.json`, 276 recipe pages from 23 sites of the test sets, collected 29 December 2026 with `scripts/corpus.py` in the data folder. No calories needed. It is tuning data: a new holdout set skips its URLs.
+
+`npx vitest run --config scripts/eval/vitest.gaps.mjs` (Node 24, `TOP=<n>` lines). It runs the app's path up to the local link and prints the lines the device cannot link, by their summed share of the recipe's weighed grams. `none`: no catalog phrase in the text, a gap the AI cannot fill from its candidates either. `part`: a catalog phrase inside; the AI decides at save. 29 December 2026: 29.9% of the weighed grams unlinked on the device, 23.8% after the describing words and synonyms of that day.
 
 ## Scoring
 

@@ -70,8 +70,13 @@ const FILLER_WORDS = new Set([
   'bunch', 'head', 'sheet', 'pack', 'packet', 'package', 'glass', 'stalk', 'piece', 'inch', 'thumb', 'bag', 'splash', 'handful', 'rasher', 'rashers',
   'bund', 'kopf', 'kpf', 'knolle', 'topf', 'daumen', 'staengel', 'rolle', 'packung', 'paeckchen', 'wuerfel', 'becher', 'stueck', 'scheibe', 'scheiben', 'prise',
   'nest', 'nests', 'punnet', 'pck', 'x', 'g', 'kg', 'ml', 'oz', 'lb',
+  // Words that only describe the form or a variety (corpus of 276 pages, 29 December 2026): "crumbled feta cheese",
+  // "reduced sodium chicken broth", "old-fashioned rolled oats", "floury potatoes". Not "cooked" or "shredded":
+  // "shredded cooked chicken" would become "chicken", the whole bird with skin; the AI picks the breast.
+  'crumbled', 'cubed', 'seedless', 'deveined', 'unbleached', 'bleached', 'reduced', 'low', 'sodium',
+  'old', 'fashioned', 'sharp', 'floury', 'waxy', 'russet', 'tiny', 'fingerling', 'gemischte', 'fest', 'kochende',
 ])
-const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio|festkochend|mehligkochend)(e|er|es|en|em)?$/
+const FILLER_PATTERN = /^(frisch|reif|gross|klein|mittelgross|bio|festkochend|mehligkochend|tiefgekuehlt)(e|er|es|en|em)?$/
 
 export function isFiller(token: string): boolean {
   return FILLER_WORDS.has(token) || FILLER_PATTERN.test(token) || /^\d+$/.test(token)
@@ -131,6 +136,9 @@ function lookup(tokens: string[]): MatchResult | undefined {
   if (core.length > 0) {
     const cleaned = INDEX.get(key(core))
     if (cleaned) return { itemId: cleaned, confidence: CLEANED }
+    // "parmesan cheese", "shredded mozzarella cheese": a cheese named with the word cheese.
+    const cheese = core.length > 1 && /^(cheese|kaese)$/.test(core[core.length - 1]) ? INDEX.get(key(core.slice(0, -1))) : undefined
+    if (cheese && AISLE_OF.get(cheese) === 'dairy_eggs') return { itemId: cheese, confidence: CLEANED }
   }
   return undefined
 }

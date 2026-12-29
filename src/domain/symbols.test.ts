@@ -22,6 +22,7 @@ describe('SYMBOL_BY_ITEM', () => {
       'chill-fresh-pasta:dumpling_wrappers+fresh_pasta',
       'chill-tofu:seitan+tofu',
       'dairy-butter:butter+herb_butter',
+      'dairy-cream:cream+half_and_half',
       'dairy-ghee:ghee+lard',
       'dairy-plant-drink:almond_milk+soy_milk',
       'fish-whole:mackerel+sea_bass+trout',

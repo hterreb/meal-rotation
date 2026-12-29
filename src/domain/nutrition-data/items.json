@@ -187,6 +187,7 @@
  "margarine": { "group": "other", "density": 0.95, "units": { "piece": 250, "pack": 250 } },
  "egg": { "group": "other", "density": 1.03, "units": { "piece": 55 } },
  "cream": { "group": "other", "density": 1 },
+ "half_and_half": { "group": "other", "density": 1 },
  "sour_cream": { "group": "other", "units": { "piece": 200 } },
  "creme_fraiche": { "group": "other", "density": 1, "units": { "piece": 200 } },
  "yogurt": { "group": "other", "density": 1.03, "units": { "piece": 150, "pack": 500 } },

@@ -210,3 +210,27 @@ describe('Regional words and cuts', () => {
     ['14 ounces Italian chicken sausage (uncooked, sweet or hot)', 'sausage'],
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
 })
+
+describe('matchIngredient: describing words and "cheese" (corpus of 276 pages, 29 December 2026)', () => {
+  it.each([
+    ['crumbled feta cheese', 'feta'],
+    ['sharp cheddar cheese', 'cheddar'],
+    ['parmesan cheese', 'parmesan'],
+    ['Gouda Käse', 'gouda'],
+    ['reduced sodium chicken broth', 'chicken_broth'],
+    ['old-fashioned rolled oats', 'oats'],
+    ['floury potatoes', 'potato'],
+    ['mittelgroße vorwiegend fest kochende Kartoffeln', 'potato'],
+    ['tiefgekühlte Erbse', 'peas'],
+    ['half & half', 'half_and_half'],
+    ['Geflügelfond', 'chicken_broth'],
+    ['Frittierfett', 'vegetable_oil'],
+  ])('%s', (text, want) => expect(id(text)).toBe(want))
+  it('keeps items with "cheese" in their name and leaves the rest to the AI', () => {
+    expect(id('cream cheese')).toBe('cream_cheese')
+    expect(id('goat cheese')).toBe('goat_cheese')
+    expect(id('cheese sauce')).toBeUndefined()
+    // "Shredded cooked chicken" is not the whole bird: the AI decides.
+    expect(id('shredded cooked chicken')).toBeUndefined()
+  })
+})
