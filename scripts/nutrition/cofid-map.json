@@ -1498,5 +1498,9 @@
  "stuffing_mix": {
   "ref": "17-371",
   "name": "Stuffing mix, dried"
+ },
+ "roasting_joint": {
+  "ref": "18-085",
+  "name": "Beef, topside, raw, lean and fat"
  }
 }

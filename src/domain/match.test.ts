@@ -215,6 +215,7 @@ describe('Regional words and cuts', () => {
     ['1 pound lump crab meat (picked over for shells)', 'crab'],
     ['2 (6-ounce) boxes stuffing mix (chicken or regular flavor)', 'stuffing_mix'],
     ['150 g Kochsahne leicht', 'cream'],
+    ['500 g Paprikaschoten rot und gelb (nach Belieben gemischt)', 'bell_pepper'],
   ])('%s', (raw, want) => expect(line(raw)).toBe(want))
 })
 

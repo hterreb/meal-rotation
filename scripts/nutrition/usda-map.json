@@ -1798,5 +1798,9 @@
  "wild_boar": {
   "ref": "175297",
   "name": "Game meat, boar, wild, raw"
+ },
+ "roasting_joint": {
+  "ref": "169483",
+  "name": "Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8\" fat, all grades, raw"
  }
 }

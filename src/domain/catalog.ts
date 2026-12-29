@@ -59,7 +59,7 @@ export const CATALOG: readonly CatalogItem[] = [
     'tomato|Tomatoes|Tomaten|tomato;roma tomato;vine tomato;tomate|p',
     'cherry_tomato|Cherry tomatoes|Cherrytomaten|cocktail tomato;cherrytomate;kirschtomate;cocktailtomate|p',
     'cucumber|Cucumber|Gurke|salatgurke;salad cucumber;mini cucumber;mini cucumbers;minigurke;snackgurke|p',
-    'bell_pepper|Sweet pepper|Paprika|bell pepper;red pepper;green pepper;yellow pepper;red bell pepper;capsicum;paprikaschote;rote paprika;gelbe paprika;gruene paprika;yellow bell pepper;orange bell pepper;orange pepper;spitzpaprika;paprika rot;paprika gelb|p',
+    'bell_pepper|Sweet pepper|Paprika|bell pepper;red pepper;green pepper;yellow pepper;red bell pepper;capsicum;paprikaschote;paprikaschote rot und gelb;paprika rot und gelb;rote paprika;gelbe paprika;gruene paprika;yellow bell pepper;orange bell pepper;orange pepper;spitzpaprika;paprika rot;paprika gelb|p',
     'zucchini|Courgette|Zucchini|zucchini;zucchetti|p',
     'eggplant|Aubergine|Aubergine|eggplant;eggplants;melanzane|p',
     'carrot|Carrots|Karotten|carrot;moehre;mohrruebe;moehren;gelbe rube|p',
