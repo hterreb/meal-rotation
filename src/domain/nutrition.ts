@@ -153,6 +153,17 @@ export interface Calculated {
 
 const KEYS = ['energyKcal', 'fat', 'saturates', 'carbohydrate', 'sugars', 'fibre', 'protein', 'salt'] as const
 const WATER = /^(\w+\s)?(water|wasser)$/i
+/** "lean ground beef", "extra lean", "mageres Rinderhack", Tatar. */
+const LEAN_WORD = /\b(?:extra[- ]?)?lean\b|\bmager\w*|\btatar\b|\bschabefleisch\b|\btartare\b/i
+/** "93/7", "90% lean": lean from 90; "80/20" and "80-85% lean" are the regular entry. */
+const LEAN_SHARE = /\b(\d{2})\s*(?:%\s*lean\b|\/\s*\d{1,2}\b)/i
+/** "Rinderhackfleisch (oder Tatar)": an alternative after "or" does not count. */
+const ALTERNATIVE = /\b(?:or|oder)\b.*/i
+function isLean(raw: string): boolean {
+  const text = raw.replace(ALTERNATIVE, '')
+  const share = text.match(LEAN_SHARE)
+  return share ? Number(share[1]) >= 90 : LEAN_WORD.test(text)
+}
 
 export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: readonly IngredientLine[], data: NutritionData): Calculated | undefined {
   const servings = recipe.servings
@@ -199,9 +210,13 @@ export function calculateNutrition(recipe: Pick<Recipe, 'servings'>, lines: read
       // Water counts as covered, has no nutrients; it only adds cooked weight.
       continue
     }
+    // A lean cut has its own table entry "<id>_lean" (generated from the maps); the item, its group and units stay the same.
+    // ponytail: minced beef only, the one lean cut the test sets got wrong; add a "<id>_lean" map entry for another.
+    const lean = id && isLean(`${line.rawText} ${line.note ?? ''}`) ? `${id}_lean` : undefined
+    const tid = lean && (data.table.items[lean] || data.fallback?.items[lean]) ? lean : id
     // Per value: the chosen table, else the fallback (USDA). CoFID gives no energy for stock cubes and dry spices, and no saturates for some items.
-    const own = id ? data.table.items[id] : undefined
-    const fb = id ? data.fallback?.items[id] : undefined
+    const own = tid ? data.table.items[tid] : undefined
+    const fb = tid ? data.fallback?.items[tid] : undefined
     const entry = own || fb ? { v: KEYS.map((_, i) => own?.v[i] ?? fb?.v[i] ?? null) } : undefined
     if (!info || !entry || entry.v[0] == null) {
       uncovered += grams

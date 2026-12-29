@@ -1778,5 +1778,9 @@
  "dumpling_wrappers": {
   "ref": "172802",
   "name": "Wonton wrappers (includes egg roll wrappers)"
+ },
+ "minced_beef_lean": {
+  "ref": "174030",
+  "name": "Beef, ground, 90% lean meat / 10% fat, raw"
  }
 }

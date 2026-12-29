@@ -15,8 +15,10 @@ describe.each(Object.entries(tables))('%s', (_, { default: t }) => {
   it('has rows for known food items only, with eight sane values', () => {
     const known = items as Record<string, { nonFood?: boolean }>
     for (const [id, row] of Object.entries(t.items)) {
-      expect(known[id], id).toBeDefined()
-      expect(known[id].nonFood, id).toBeFalsy()
+      // "<id>_lean": the lean entry of a known item (nutrition.ts).
+      const item = id.replace(/_lean$/, '')
+      expect(known[item], id).toBeDefined()
+      expect(known[item].nonFood, id).toBeFalsy()
       expect(row.ref, id).toBeTruthy()
       expect(row.v, id).toHaveLength(8)
       const [kcal, fat, sat, carb, sugars, , protein, salt] = row.v

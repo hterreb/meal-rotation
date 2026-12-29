@@ -162,6 +162,15 @@ describe('calculateNutrition', () => {
     expect(pan.values.energyKcal).toBeCloseTo(2 * 15 * 0.92 * 9)
   })
 
+  it('uses the lean table entry for lean mince, the regular one for 80/20', () => {
+    const mince = { ...data, items: { ...data.items, minced_beef: { group: 'meat' as const } }, table: { items: { ...data.table.items, minced_beef: { v: [225, 16, 7, 0, 0, 0, 20, 0.2] } } }, fallback: { items: { minced_beef_lean: { v: [130, 4, 2, 0, 0, 0, 22, 0.2] } } } }
+    const kcal = (rawText: string) => calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'minced_beef', rawText, quantity: 100, unit: 'g' })], mince)!.values.energyKcal
+    for (const lean of ['100 g lean ground beef', '100 g extra-lean beef mince', '100 g mageres Rinderhack', '100 g Tatar', '100 g ground beef (93/7)', '100 g ground beef, 90% lean']) expect(kcal(lean), lean).toBe(130)
+    for (const regular of ['100 g ground beef', '100 g ground beef (80/20)', '100 g Ground beef (80–85% lean works best)', '100 g Rinderhackfleisch (oder Tatar)']) expect(kcal(regular), regular).toBe(225)
+    // No lean entry for the item: the regular one.
+    expect(calculateNutrition({ servings: 1 }, [line({ id: '1', itemId: 'chicken', rawText: '100 g lean chicken', quantity: 100, unit: 'g' })], mince)!.values.energyKcal).toBe(120)
+  })
+
   it('counts juice towards vegetables up to 80 g per serving', () => {
     const c = calculateNutrition(recipe, [
       line({ id: '1', itemId: 'orange_juice', quantity: 400, unit: 'ml' }),

@@ -1486,5 +1486,9 @@
  "kassler": {
   "ref": "19-020",
   "name": "Ham, gammon joint, raw"
+ },
+ "minced_beef_lean": {
+  "ref": "18-508",
+  "name": "Beef, mince, raw, extra lean"
  }
 }
