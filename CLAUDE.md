@@ -53,7 +53,7 @@
 
 ## Commands
 
-Use Node 24 for every command: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`. The default Node 23.6 crashes wrangler.
+Use Node 24 for every command: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`. The default Node 23.6 crashes wrangler. The npm scripts except `deploy` select the Homebrew Node 24 themselves. For every other command (npx, wrangler, node scripts), set the PATH first.
 
 - `npm run dev`: dev server
 - `npm run build`: typecheck, then build to `dist/`
