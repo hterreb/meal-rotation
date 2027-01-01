@@ -8,10 +8,12 @@ const rep = (s: string) => s.repeat(Math.ceil(SIZE / s.length))
 const LD_OPEN = '<script type="application/ld+json">'
 const MICRO = '<div itemscope itemtype="https://schema.org/Recipe">'
 
+/** CPU milliseconds, not elapsed time: on a busy machine elapsed time also counts the wait for a core. */
 function timed(fn: () => unknown): number {
-  const t = performance.now()
+  const start = process.cpuUsage()
   fn()
-  return performance.now() - t
+  const { user, system } = process.cpuUsage(start)
+  return (user + system) / 1000
 }
 
 const cases: Record<string, string> = {

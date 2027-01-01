@@ -4,22 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:unit": "vitest run --project unit",
-    "test:integration": "vitest run --project integration-client --project integration-worker",
-    "e2e": "playwright test",
-    "typecheck": "tsc -b",
+    "dev": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && vite",
+    "build": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && tsc -b && vite build",
+    "preview": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && vite preview",
+    "test": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && vitest run",
+    "test:unit": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && vitest run --project unit",
+    "test:integration": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && vitest run --project integration-client --project integration-worker",
+    "e2e": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && playwright test",
+    "typecheck": "export PATH=/opt/homebrew/opt/node@24/bin:$PATH && tsc -b",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
-    "@sentry/cloudflare": "^11.28.0",
-    "@sentry/feedback": "^11.28.0",
-    "@sentry/react": "^11.28.0",
+    "@sentry/cloudflare": "^11.29.0",
+    "@sentry/feedback": "^11.29.0",
+    "@sentry/react": "^11.29.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
@@ -27,29 +27,33 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vite-plugin": "^1.72.3",
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@playwright/test": "^1.66.1",
-    "@sentry/vite-plugin": "^11.28.0",
+    "@sentry/vite-plugin": "^11.29.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
+    "ws": "^8.23.4",
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
+    },
     "workbox-build": {
-      "glob": "^14.0.9",
+      "glob": "^15.0.14",
       "minimatch": "^11.0.8"
     }
   }
